@@ -19,8 +19,6 @@
  #include "../ra6b2/bsp_pd.h"
 #elif BSP_MCU_GROUP_RA6W1
  #include "../ra6w1/bsp_pd.h"
-#elif BSP_MCU_GROUP_RA6W3
- #include "../ra6w3/bsp_pd.h"
 #endif
 
 /** Common macro for FSP header files. There is also a corresponding FSP_FOOTER macro at the end of this file. */

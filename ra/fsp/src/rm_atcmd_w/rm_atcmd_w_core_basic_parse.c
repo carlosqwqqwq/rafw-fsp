@@ -13,8 +13,6 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-#include "rm_wifi.h"
-
 #include "fw_version.h"
 #if CFG_WIFI
  #include "iface_defs.h"
@@ -1853,11 +1851,7 @@ static void config_ap_atcmd (int device_mode)
 {
     char          ssid_str[wificonfigMAX_SSID_LEN + 1] = {0, };
     const char  * psk_str              = "12345678";
-    char          dhcp_lease_start[16] = {0, };
-    char          dhcp_lease_end[16]   = {0, };
-    unsigned long temp_ip;
     char        * country_code = NULL;
-    ip_addr_t     tmp_addr;
 
  #ifdef RM_MAP_PERSISTANT_W
     RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
@@ -1937,7 +1931,12 @@ static void config_ap_atcmd (int device_mode)
                                      WIFI_PROFILE_GATEWAY_1,
                                      DEFAULT_GATEWAY_WLAN1);
 
-  #if defined(__SUPPORT_IPV4__)
+  #if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_DHCP_SVR__)
+    char          dhcp_lease_start[16] = {0, };
+    char          dhcp_lease_end[16]   = {0, };
+    unsigned long temp_ip;
+    ip_addr_t     tmp_addr;
+
     ipaddr_aton(DEFAULT_IPADDR_WLAN1, &tmp_addr);
     temp_ip = lwip_htonl(ip4_addr_get_u32(ip_2_ip4(&tmp_addr)));
     longtoip((temp_ip + 1), dhcp_lease_start);
@@ -1954,7 +1953,7 @@ static void config_ap_atcmd (int device_mode)
    #if (LWIP_DHCPS && LWIP_IPV4)
     RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_SYSCFG, NVR_KEY_DHCPD, pdTRUE);
    #endif                              /* LWIP_DHCPS && LWIP_IPV4 */
-  #endif                               /* __SUPPORT_IPV4__ */
+  #endif                               /* __SUPPORT_IPV4__ && __SUPPORT_DHCP_SVR__ */
  #endif                                /* RM_MAP_PERSISTANT_W */
 }
 

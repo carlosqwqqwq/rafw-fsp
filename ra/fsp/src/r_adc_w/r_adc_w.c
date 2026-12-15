@@ -78,7 +78,7 @@ const adc_api_t g_adc_on_adc_w =
 /*******************************************************************************************************************//**
  * Initialize the ADC_W peripheral.
  * If interrupt is enabled, the function registers a callback function for notifying the user when ADC
- * interrupt event occurrs.
+ * interrupt event occurs.
  * Implements @ref adc_api_t::open.
  *
  * @retval FSP_SUCCESS                    Module is ready for use.

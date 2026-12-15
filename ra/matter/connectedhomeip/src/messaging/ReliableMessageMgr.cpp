@@ -36,9 +36,6 @@
 #include <messaging/ReliableMessageContext.h>
 #include <messaging/ReliableMessageMgr.h>
 #include <platform/ConnectivityManager.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 #include <tracing/metric_event.h>
 
 #if CHIP_CONFIG_ENABLE_ICD_SERVER

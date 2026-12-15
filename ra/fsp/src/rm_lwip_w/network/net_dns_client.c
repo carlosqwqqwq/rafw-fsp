@@ -42,20 +42,18 @@
 #include "util_api.h"
 #include "ip_addr.h"
 #include "rm_lwip_w_helper.h"
-#include "rm_vee_flash_w_rrq_nvram.h"
 #ifdef RM_MAP_PERSISTANT_W
 #include "rm_map_persistant_w.h"
 #endif
 
 #if LWIP_DNS
 
-#define CACHE_EXPIRETIME    (3600*24) // Sec.
-
 static int set_iface_dns_addr(int iface, bool Primary_DNS, char *ip_addr)
 {
 	UINT status = pdFAIL;
 #ifdef __SUPPORT_IPV4__
 	ip4_addr_t ipaddr;
+	ip_addr_t dnsaddr;
 
 	ipaddr.addr = ipaddr_addr(ip_addr);
 
@@ -64,12 +62,13 @@ static int set_iface_dns_addr(int iface, bool Primary_DNS, char *ip_addr)
 		status = pdFAIL;
 	} else {
 		// apply to dns immediately
+		ip_addr_copy_from_ip4(dnsaddr, ipaddr);
 		/* lwIP fails over to backup DNS servers in order, skipping empty
 		 * slots (see dns_next_server_idx() in dpm/dns.c), so the secondary
 		 * may sit at index 2. Index 1 is left for the IPv6 RDNSS server,
 		 * which nd6.c writes there when IPv6 is enabled - avoiding a
 		 * collision with the IPv4 secondary. */
-		dns_setserver(Primary_DNS ? 0 : 2, (const ip_addr_t *)&ipaddr);
+		dns_setserver(Primary_DNS ? 0 : 2, &dnsaddr);
 
 #ifdef RM_MAP_PERSISTANT_W
 		// save to nvram
@@ -131,7 +130,7 @@ typedef struct {
     volatile bool     waiter_gone; /* Set by the requester when it stops waiting (timeout).    */
 } dns_req_ctx_t;
 
-void dns_req_resolved(const char* domain, const ip_addr_t *ipaddr, void *arg)
+static void dns_req_resolved(const char* domain, const ip_addr_t *ipaddr, void *arg)
 {
 	dns_req_ctx_t *ctx = (dns_req_ctx_t *)arg;
 	if (!ctx)
@@ -312,6 +311,7 @@ bool dns_A_Query(char *domain_name, char *ipaddr_str, unsigned long wait_option)
 	return pdTRUE;
 }
 
+#if defined __SUPPORT_IPV6__
 bool dns_AAAA_Query(char *domain_name, char *ipaddr_str, unsigned long wait_option)
 {
 	ip_addr_t addr;
@@ -326,6 +326,7 @@ bool dns_AAAA_Query(char *domain_name, char *ipaddr_str, unsigned long wait_opti
 	ipaddr_ntoa_r(&addr, ipaddr_str, IP6ADDR_LEN);
 	return pdTRUE;
 }
+#endif /* __SUPPORT_IPV6__ */
 
 unsigned int dns_ALL_Query(unsigned char *domain_name,
 						unsigned char *record_buffer,

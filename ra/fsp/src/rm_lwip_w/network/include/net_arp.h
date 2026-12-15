@@ -55,12 +55,6 @@
 #define ARP_DEBUG_PRINT(...)
 #endif	/*ARP_DEBUG_PRINT*/
 
-#define DPM_ARP_TABLE_SIZE		(sizeof(NX_ARP) * NX_ARP_TABLE_DPM_SIZE)
-#define	POLL_STATE_CHK_STK_SZ	1024
-
-extern void stop_sys_apps_completed(void);
-extern void stop_user_apps_completed(void);
-
 struct cmd_arping_param{
 	UINT	status;
 	ip4_addr_t ipaddr;
@@ -69,15 +63,6 @@ struct cmd_arping_param{
 	UINT	interval;
 	int	ping_interface;
 };
-
-/**
- *********************************************************************************
- * @brief   Regist call-back function to save ARP table in RTM on DPM mode
- * @input[in]   None
- * @return  	None
- *********************************************************************************
- */
-void ra6wx_arp_setup_custom_nx_save_arp_table(void);
 
 /**
  *********************************************************************************
@@ -109,24 +94,9 @@ void save_arp_table(void);
 int restore_arp_table(void);
 void cleanup_arp_table(void);
 
-///// start --- move here from etharp.c //////
 #ifdef LWIP_HOOK_FILENAME
 #include LWIP_HOOK_FILENAME
 #endif
-
-/** Re-request a used ARP entry 1 minute before it would expire to prevent
- *  breaking a steadily used connection because the ARP entry timed out. */
-#define ARP_AGE_REREQUEST_USED_UNICAST		(ARP_MAXAGE - 30)
-#define ARP_AGE_REREQUEST_USED_BROADCAST	(ARP_MAXAGE - 15)
-
-/** the time an ARP entry stays pending after first request,
- *  for ARP_TMR_INTERVAL = 1000, this is
- *  10 seconds.
- *
- *  @internal Keep this number at least 2, otherwise it might
- *  run out instantly if the timeout occurs directly after a request.
- */
-#define ARP_MAXPENDING 5
 
 /** arping receive timeout - in milliseconds */
 #ifndef ETHARPING_RCV_TIMEO

@@ -4,11 +4,13 @@
 * SPDX-License-Identifier: BSD-3-Clause
 */
 
+#include <stdio.h>
 #include <string.h>
 #include "lwip/inet.h"
 #include "FreeRTOS.h"
 #include <stdlib.h>
 #include "rm_lwip_w_helper.h"
+#include "net_ip_handler.h"
 #ifdef R_RTC_W_HELPER_H
  #include "r_rtc_w_helper.h"
 #endif                                 /* R_RTC_W_HELPER_H */
@@ -38,8 +40,7 @@ long pow_long (long x, int order)
     return result;
 }
 
-#if LWIP_TESTCASE == 0
-
+#if defined(__SUPPORT_IPV4__)
 // returns the amount of bits used in a mask
 static int calcbits (long mask)
 {
@@ -55,8 +56,23 @@ static int calcbits (long mask)
 
     return bits;
 }
+#endif /* __SUPPORT_IPV4__ */
 
-#endif
+#ifdef R_RTC_W_HELPER_H
+void sntp_calendar_system_time_set (__time64_t * corrtime)
+{
+    struct tm ts;
+    memset(&ts, 0x00, sizeof(struct tm));
+
+    rtc_w_lock_take();
+    ts = *((struct tm *) ra6w1_localtime64(corrtime));
+    rtc_w_lock_give();
+
+  #ifdef R_RTC_W_H
+    R_RTC_W_CalendarTimeSet(R_RTC_W_GetCtrl(), &ts);
+  #endif                               /* R_RTC_W_H */
+}
+#endif                                /* R_RTC_W_HELPER_H */
 
 #if defined(__SUPPORT_IPV4__)
 
@@ -252,7 +268,35 @@ int isvalidIPsubnetRange (long ip, long subnetip, long subnet) // __SUPPORT_IPV4
     return status;
 }
 
- #if LWIP_TESTCASE == 0
+/* Validation check the local subnet of defined interface */
+int isvalidIPsubnetInterface (long ip, int iface) // __SUPPORT_IPV4__
+{
+    int     status;
+    char    ipstr[16];
+    char    smstr[16];
+    ip_addr_t tmp_addr;
+    unsigned long ip_val, sm_val;
+
+    /* IP Address */
+    if (!get_ip_info(iface, GET_IPADDR, ipstr)) {
+        return pdFAIL;
+    }
+
+    /* Subnet */
+    if (!get_ip_info(iface, GET_SUBNET, smstr)) {
+        return pdFAIL;
+    }
+
+    ipaddr_aton(ipstr, &tmp_addr);
+    ip_val = lwip_htonl(ip4_addr_get_u32(ip_2_ip4(&tmp_addr)));
+    memset(&tmp_addr, 0x00, sizeof(ip_addr_t));
+
+    ipaddr_aton(smstr, &tmp_addr);
+    sm_val = lwip_htonl(ip4_addr_get_u32(ip_2_ip4(&tmp_addr)));
+
+    status = isvalidIPsubnetRange(ip, ip_val, sm_val);
+    return status;
+}
 
 /*checks the subnetmask format and value. returns 1 for ok, 0 for not ok */
 int isvalidmask (char * theip)         // __SUPPORT_IPV4__
@@ -261,7 +305,10 @@ int isvalidmask (char * theip)         // __SUPPORT_IPV4__
     int       mbits, b = 31;
     ip_addr_t tmp_addr;
 
-    ipaddr_aton(theip, &tmp_addr);
+    if (!ipaddr_aton(theip, &tmp_addr) || !IP_IS_V4(&tmp_addr))
+    {
+        return pdFALSE;
+    }
     themask = (long) lwip_htonl(ip4_addr_get_u32(ip_2_ip4(&tmp_addr)));
 
     if ((themask == 0) || (themask == -1))
@@ -296,8 +343,6 @@ int isvalidmask (char * theip)         // __SUPPORT_IPV4__
 
     return pdTRUE;
 }
-
- #endif
 
 /**
  * API to check the validity of IP address range
@@ -836,21 +881,148 @@ int parse_IPv6_to_long (const char * pszText, unsigned long * ipv6addr, int * pn
     return 1;
 }
 
- #ifdef R_RTC_W_HELPER_H
-void sntp_calendar_system_time_set (__time64_t * corrtime)
+static int isvalidip6_hex (const char * p_ip)
 {
-    struct tm ts;
-    memset(&ts, 0x00, sizeof(struct tm));
+    ip6_addr_t addr;
+    int        digits = 0;
+    size_t     len;
 
-    rtc_w_lock_take();
-    ts = *((struct tm *) ra6w1_localtime64(corrtime));
-    rtc_w_lock_give();
+    if (p_ip == NULL)
+    {
+        return pdFALSE;
+    }
 
-  #ifdef R_RTC_W_H
-    R_RTC_W_CalendarTimeSet(R_RTC_W_GetCtrl(), &ts);
-  #endif                               /* R_RTC_W_H */
+    /* ip6addr_aton() alone ignores trailing text and 5+ digit groups */
+    for (const char * p = p_ip; *p != '\0'; p++)
+    {
+        if (*p == ':')
+        {
+            digits = 0;
+        }
+        else if (!lwip_isxdigit(*p) || (++digits > 4))
+        {
+            return pdFALSE;
+        }
+    }
+
+    /* ip6addr_aton() also accepts a single leading or trailing ':' */
+    len = strlen(p_ip);
+    if ((len < 2) || ((p_ip[0] == ':') && (p_ip[1] != ':')) ||
+        ((p_ip[len - 1] == ':') && (p_ip[len - 2] != ':')))
+    {
+        return pdFALSE;
+    }
+
+    /* Link-local needs a zone ID, which a plain literal cannot carry */
+    if (!ip6addr_aton(p_ip, &addr) || ip6_addr_isany(&addr) || ip6_addr_ismulticast(&addr) ||
+        ip6_addr_isloopback(&addr) || ip6_addr_islinklocal(&addr))
+    {
+        return pdFALSE;
+    }
+
+    return pdTRUE;
 }
 
- #endif                                /* R_RTC_W_HELPER_H */
+int normalizeip6 (const char * p_ip, char * p_hex, size_t hex_size)
+{
+    char   normalized[IP6ADDR_LEN];
+    size_t len;
 
+    if ((p_ip == NULL) || (p_hex == NULL) || (hex_size == 0))
+    {
+        return pdFALSE;
+    }
+
+    const char * dot = strchr(p_ip, '.');
+
+    if (dot != NULL)
+    {
+        const char * colon = strrchr(p_ip, ':');
+        unsigned int octets[4];
+
+        if ((colon == NULL) || (dot < colon))
+        {
+            return pdFALSE;
+        }
+
+        size_t       prefix_len = (size_t) (colon + 1 - p_ip);
+        const char * p          = colon + 1;
+
+        if (prefix_len >= sizeof(normalized))
+        {
+            return pdFALSE;
+        }
+
+        for (unsigned int i = 0; i < 4; i++)
+        {
+            const char * start  = p;
+            unsigned int value  = 0;
+            unsigned int digits = 0;
+
+            while (lwip_isdigit(*p))
+            {
+                if (++digits > 3)
+                {
+                    return pdFALSE;
+                }
+
+                value = value * 10 + (unsigned int) (*p++ - '0');
+            }
+
+            if ((digits == 0) || (value > 255) || ((digits > 1) && (*start == '0')) ||
+                (*p != ((i < 3) ? '.' : '\0')))
+            {
+                return pdFALSE;
+            }
+
+            octets[i] = value;
+            if (i < 3)
+            {
+                p++;
+            }
+        }
+
+        memcpy(normalized, p_ip, prefix_len);
+        int written = snprintf(normalized + prefix_len, sizeof(normalized) - prefix_len,
+                               "%x:%x", (octets[0] << 8) | octets[1],
+                               (octets[2] << 8) | octets[3]);
+
+        if ((written < 0) || ((size_t) written >= sizeof(normalized) - prefix_len))
+        {
+            return pdFALSE;
+        }
+    }
+    else
+    {
+        len = strlen(p_ip);
+        if (len >= sizeof(normalized))
+        {
+            return pdFALSE;
+        }
+
+        memcpy(normalized, p_ip, len + 1);
+    }
+
+    if (!isvalidip6_hex(normalized))
+    {
+        return pdFALSE;
+    }
+
+    len = strlen(normalized);
+    if (len >= hex_size)
+    {
+        return pdFALSE;
+    }
+
+    memcpy(p_hex, normalized, len + 1);
+
+    return pdTRUE;
+}
+
+int isvalidip6 (const char * p_ip)
+{
+    char normalized[IP6ADDR_LEN];
+
+    return normalizeip6(p_ip, normalized, sizeof(normalized));
+}
 #endif                                 /* __SUPPORT_IPV6__ */

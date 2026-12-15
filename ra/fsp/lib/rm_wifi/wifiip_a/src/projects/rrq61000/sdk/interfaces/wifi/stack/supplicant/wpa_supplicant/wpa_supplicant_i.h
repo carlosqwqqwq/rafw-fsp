@@ -2164,7 +2164,8 @@ int get_sta_signal_poll(void);
 void set_supp_ip_str(char *src_str);
 int * freq_range_to_channel_list_by_mode(struct wpa_supplicant *wpa_s, 
                                                      char *val, enum hostapd_hw_mode mode);
-int wpa_supplicant_ctrl_iface_scan_results(struct wpa_supplicant *wpa_s, char *buf, size_t buflen);
+int wpa_supplicant_ctrl_iface_scan_results(struct wpa_supplicant *wpa_s, char *buf, size_t buflen,
+					   int include_phy_tags);
 #ifdef CONFIG_SAE
 int chk_support_sae_groups(int group);
 #endif // CONFIG_SAE

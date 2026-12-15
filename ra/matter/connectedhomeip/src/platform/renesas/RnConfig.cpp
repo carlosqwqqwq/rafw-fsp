@@ -29,7 +29,7 @@
 #include "platform/renesas/RnConfig.h"
 
 #include "FreeRTOS.h"
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 
 #define MAX_MKEY_LEN	16
 
@@ -103,7 +103,6 @@ CHIP_ERROR RnConfig::ReadConfigValue(Key key, uint64_t & val)
     CHIP_ERROR err;
 
     char tmpKey[MAX_MKEY_LEN] = {0,};
-    int rc, storedVal;
 
     if (ValidConfigKey(key) == false) {
         err = CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND; // Verify key id.
@@ -126,11 +125,11 @@ CHIP_ERROR RnConfig::ReadConfigValue(Key key, uint64_t & val)
         if (dataLen == 8) {
             val = ((uint64_t)tmpBuf[7] << 56) | ((uint64_t)tmpBuf[6] << 48) | ((uint64_t)tmpBuf[5] << 40) | ((uint64_t)tmpBuf[4] << 32) |
                 tmpBuf[3] << 24 | tmpBuf[2] << 16 | tmpBuf[1] << 8 | tmpBuf[0];
-            ChipLogError(DeviceLayer, "[%s:%s:%d] err=0x%lx", __FILENAME__, __func__, __LINE__, err.Format());
             err = CHIP_NO_ERROR;
-        } else {
             ChipLogError(DeviceLayer, "[%s:%s:%d] err=0x%lx", __FILENAME__, __func__, __LINE__, err.Format());
+        } else {
             err = CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND; //fix this
+            ChipLogError(DeviceLayer, "[%s:%s:%d] err=0x%lx", __FILENAME__, __func__, __LINE__, err.Format());
         }
     } else {
         err = CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND;
@@ -183,7 +182,6 @@ CHIP_ERROR RnConfig::ReadConfigValueBin(Key key, uint8_t * buf, size_t bufSize, 
 
     char tmpKey[MAX_MKEY_LEN] = {0,};
     uint8_t *tmpBuf = NULL;
-    int rc;
     size_t dataLen = 0;
     outLen = 0;
 
@@ -218,7 +216,6 @@ CHIP_ERROR RnConfig::ReadConfigValueBin(Key key, uint8_t * buf, size_t bufSize, 
 
     char tmpKey[MAX_MKEY_LEN] = {0,};
     uint8_t *tmpBuf = NULL;
-    int rc;
     size_t dataLen = 0;
     outLen = 0;
 
@@ -259,7 +256,6 @@ CHIP_ERROR RnConfig::ReadConfigValueBin(Key key, uint8_t * buf, size_t bufSize, 
 
     char tmpKey[MAX_MKEY_LEN] = {0,};
     uint8_t *tmpBuf = NULL;
-    int rc;
     size_t dataLen = 0;
     outLen = 0;
 
@@ -381,7 +377,6 @@ CHIP_ERROR RnConfig::WriteConfigValue(Key key, uint64_t val)
     CHIP_ERROR err;
 
     char tmpKey[MAX_MKEY_LEN] = {0,};
-    int tmpVal = (int)val;
 
     if (ValidConfigKey(key) == false) {
         err = CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND; // Verify key id.

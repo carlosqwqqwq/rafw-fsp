@@ -28,9 +28,7 @@
 #include <platform/LockTracker.h>
 #include <platform/internal/CHIPDeviceLayerInternal.h>
 #include <stdlib.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#include "RnDPMManager.h"
+#if USE_MATTER_PMGR_SLEEP4
 #include <app/server/Dnssd.h>
 #endif
 
@@ -456,18 +454,6 @@ void ICDManager::UpdateOperationState(OperationalState state)
         {
             ChipLogError(AppServer, "Failed to set Slow Polling Interval: err %" CHIP_ERROR_FORMAT, err.Format());
         }
-#if defined(__USE_MATTER_DPM_APP__)
-        RENES_LOG("[%s:%d][dpmwork] ActiveMode =====> IdleMode", __func__, __LINE__);
-        if (RM_PMGR_W_dpm_is_enabled())
-        {
-            chip::app::RnDPMManager* MatDpmMgr = chip::app::RnDPMManager::getInstance();
-            if(MatDpmMgr->GetDPMStatus())
-            {
-                 MatDpmMgr->CheckingDPMEnter(MatDpmMgr);
-            }
-        }
-#endif
-
         postObserverEvent(ObserverEventType::EnterIdleMode);
     }
     else if (state == OperationalState::ActiveMode)
@@ -501,17 +487,14 @@ void ICDManager::UpdateOperationState(OperationalState state)
             mTransitionToIdleCalled = false;
             DeviceLayer::SystemLayer().StartTimer(activeModeJitterInterval, OnTransitionToIdle, this);
 
-#if defined(__USE_MATTER_DPM_APP__)
-            RENES_LOG("[%s:%d][dpmwork] IdleMode ======> ActiveMode", __func__, __LINE__);
-            // Re-advertise operational DNS-SD so the controller can rediscover
-            // the node after the DPM sleep window.  Without this the AP's
-            // multicast buffer may have been missed and the controller cannot
-            // resolve the device, causing it to show as offline even though
-            // the Wi-Fi association is still intact.
+#if USE_MATTER_PMGR_SLEEP4
+            // Re-advertise operational DNS-SD so the controller can rediscover the node
+            // after Wi-Fi power-save. The AP's multicast buffer may have missed the
+            // advertisement while the radio was in power-save, so re-advertise explicitly
+            // on ActiveMode entry rather than relying on the missed multicast.
             app::DnssdServer::Instance().AdvertiseOperational();
-            RENES_LOG("[%s:%d][dpmwork] mDNS operational re-advertised on ActiveMode entry", __func__, __LINE__);
-#endif
-            CHIP_ERROR err =DeviceLayer::ConnectivityMgr().SetPollingInterval(ICDConfigurationData::GetInstance().GetFastPollingInterval());
+#endif // USE_MATTER_PMGR_SLEEP4
+            CHIP_ERROR err = DeviceLayer::ConnectivityMgr().SetPollingInterval(ICDConfigurationData::GetInstance().GetFastPollingInterval());
             if (err != CHIP_NO_ERROR)
             {
                 ChipLogError(AppServer, "Failed to set Fast Polling Interval: err %" CHIP_ERROR_FORMAT, err.Format());

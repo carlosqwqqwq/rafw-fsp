@@ -58,6 +58,27 @@ typedef enum
     eWiFiSecurityNotSupported          ///< Unknown Security
 } WIFISecurity_t;
 
+/**
+ * @brief Wi-Fi 802.11 PHY/standard generation bitmask reported for a scanned AP.
+ *
+ * An AP is typically backward compatible and advertises capability IEs for
+ * every generation it supports up to its highest one (e.g. an 802.11ax AP
+ * commonly also sets the 802.11n and 802.11ac bits), so more than one bit
+ * may be set at the same time. Derived from the HT/VHT/HE/EHT Capability
+ * IEs (and, for legacy 802.11a/b/g, from band + ERP Information IE) found
+ * in the scanned Beacon/Probe Response.
+ *
+ * @see WIFIScanResult_t.ucPhyStandard
+ */
+#define WIFI_PHY_STANDARD_UNKNOWN    0x00U
+#define WIFI_PHY_STANDARD_80211B     0x01U ///< Legacy 802.11b (2.4 GHz, no HT/VHT/HE/EHT IE)
+#define WIFI_PHY_STANDARD_80211A     0x02U ///< Legacy 802.11a (non-2.4 GHz, no HT/VHT/HE/EHT IE)
+#define WIFI_PHY_STANDARD_80211G     0x04U ///< Legacy 802.11g (2.4 GHz, ERP Information IE present)
+#define WIFI_PHY_STANDARD_80211N     0x08U ///< 802.11n / Wi-Fi 4 (HT Capability IE present)
+#define WIFI_PHY_STANDARD_80211AC    0x10U ///< 802.11ac / Wi-Fi 5 (VHT Capability IE present)
+#define WIFI_PHY_STANDARD_80211AX    0x20U ///< 802.11ax / Wi-Fi 6 (HE Capability IE present)
+#define WIFI_PHY_STANDARD_80211BE    0x40U ///< 802.11be / Wi-Fi 7 (EHT Capability IE present)
+
 /** Wi-Fi device modes */
 typedef enum
 {
@@ -121,9 +142,12 @@ typedef struct
     uint8_t        ucSSID[wificonfigMAX_SSID_LEN];   ///< SSID of the Wi-Fi network (binary array, not C-string)
     uint8_t        ucSSIDLength;                     ///< SSID length
     uint8_t        ucBSSID[wificonfigMAX_BSSID_LEN]; ///< BSSID of the Wi-Fi network (binary array, not C-string)
-    WIFISecurity_t xSecurity;                        ///< Security type of the Wi-Fi network
+    /// Security type of the Wi-Fi network.
+    /// May hold extended values defined by implementation.
+    WIFISecurity_t xSecurity;
     int8_t         cRSSI;                            ///< Signal strength of the Wi-Fi network
     uint8_t        ucChannel;                        ///< Channel of the Wi-Fi network
+    uint8_t        ucPhyStandard;                    ///< 802.11 PHY/standard generation bitmask (see WIFI_PHY_STANDARD_* macros).
 } WIFIScanResult_t;
 
 /** Wi-Fi SoftAP connected station info */

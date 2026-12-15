@@ -347,6 +347,64 @@ int wpa_driver_fc80211_get_bssid(void *priv, UCHAR *bssid)
 	return 0;
 }
 
+#if CFG_PMGR
+/**
+ * wpa_driver_fc80211_dpm_restore_bssid_ssid - Restore drv->bssid after DPM wakeup
+ *
+ * DPM (deep sleep) fast-wakeup reconnection restores the connection state
+ * at the MAC layer (see dpm_mac_restore_bssid()/dpm_sta_add_req_handler() in
+ * dpm_mac.c) and at the wpa_supplicant core layer (wpa_s->bssid, see
+ * wpa_supp_dpm_restore_conn_info()), but it never goes through the normal
+ * connect-result event path (mlme_event_connect() in this file) that would
+ * otherwise set drv->bssid/drv->associated. Without this, drv->bssid stays
+ * all-zero and any later driver query that relies on it (e.g. signal poll
+ * via fc80211_get_link_signal()) ends up requesting station info for an
+ * invalid/empty BSSID.
+ *
+ * @ssid/@ssid_len are restored into drv->ssid/drv->ssid_len for the same
+ * reason: after DPM fast-wakeup the driver data is freshly zero-allocated,
+ * so drv->ssid_len stays 0 unless restored here. Since
+ * wpa_driver_fc80211_get_ssid() only checks drv->associated before
+ * returning drv->ssid/drv->ssid_len, leaving ssid_len at 0 while marking
+ * associated = 1 would make it report success with an empty SSID, which
+ * can cause wpa_supplicant_get_ssid() to mis-match a zero-length-SSID
+ * network profile and STATUS to report a blank SSID.
+ *
+ * The BSSID restore is the primary operation and must not be gated on
+ * SSID validity: a wildcard/hidden-SSID profile (ssid_len == 0) or a
+ * NULL/corrupted SSID after DPM wakeup is expected in some cases, and
+ * must not cause drv->bssid to stay unrestored (that would reintroduce
+ * the original CONNISSUES-416 defect). The SSID restore is therefore
+ * best-effort: if it is missing/invalid, drv->ssid/ssid_len are left
+ * untouched and a warning is logged, but the BSSID is still restored
+ * and the function still reports success.
+ */
+int wpa_driver_fc80211_dpm_restore_bssid_ssid(void *priv, const u8 *bssid,
+					  const u8 *ssid, size_t ssid_len)
+{
+	struct i802_bss *bss = priv;
+	struct wpa_driver_fc80211_data *drv = bss->drv;
+
+	if (!bssid || is_zero_ether_addr(bssid))
+		return -1;
+
+	drv->associated = 1;
+	os_memcpy(drv->bssid, bssid, ETH_ALEN);
+	os_memcpy(drv->prev_bssid, drv->bssid, ETH_ALEN);
+
+	if (ssid && ssid_len > 0 && ssid_len <= sizeof(drv->ssid)) {
+		os_memcpy(drv->ssid, ssid, ssid_len);
+		drv->ssid_len = ssid_len;
+	} else {
+		wpa_printf(MSG_WARNING,
+			   "nl80211: DPM restore: SSID missing/invalid (ssid=%p ssid_len=%zu); BSSID restored, SSID left unset",
+			   ssid, ssid_len);
+	}
+
+	return 0;
+}
+#endif /* CFG_PMGR */
+
 int wpa_driver_fc80211_get_ssid(void *priv, UCHAR *ssid)
 {
 	struct i802_bss *bss = priv;
@@ -3290,7 +3348,7 @@ int wpa_driver_fc80211_p2p_ps_from_ps(void *priv, int p2p_ps_status)
 		return 0;
 #ifdef CONFIG_P2P_CONCURRENT
 	if (get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION) {
-		ra6wx_drv_prt("[%s] P2P-PS unabailable on Concurrent mode\n");
+		ra6wx_drv_prt("[%s] P2P-PS unavailable on Concurrent mode\n", __func__);
 		return -1;
 	}
 #endif // CONFIG_P2P_CONCURRENT
@@ -6281,9 +6339,10 @@ void send_scan_event(struct wpa_driver_fc80211_data *drv,
 	union wpa_event_data event;
 	struct scan_info *info;
 	u8 *data_ptr = (u8 *)drv_msg_buf->data->data;
+	size_t remaining = 0;
 	int i;
-#define MAX_REPORT_FREQS	24
-	u16 freqs[MAX_REPORT_FREQS];
+#define MAX_REPORT_FREQS   42   /* = SCAN_CHANNEL_MAX = 14 + 28 */
+	int freqs[MAX_REPORT_FREQS];
 
 	TX_FUNC_START("");
 
@@ -6303,6 +6362,10 @@ void send_scan_event(struct wpa_driver_fc80211_data *drv,
 	info = &event.scan_info;
 	info->aborted = aborted;
 
+	/* Never parse more than what was actually serialized by the sender. */
+	remaining = (drv_msg_buf->data->data_len > 0) ?
+			(size_t)drv_msg_buf->data->data_len : 0;
+
 	if (drv_msg_buf->data->attr.n_ssids > 0) {
 		ra6wx_drv_prt("<%s> n_ssids=%d\n",
 				__func__, drv_msg_buf->data->attr.n_ssids);
@@ -6310,9 +6373,20 @@ void send_scan_event(struct wpa_driver_fc80211_data *drv,
 		for (i = 0; i < drv_msg_buf->data->attr.n_ssids; i++) {
 			struct wpa_driver_scan_ssid *s =
 					&info->ssids[info->num_ssids];
-			s->ssid_len = *data_ptr++;
+			u8 ssid_len = 0;
+
+			if (remaining < sizeof(u8))
+				break;
+			ssid_len = *data_ptr++;
+			remaining -= sizeof(u8);
+
+			if (remaining < ssid_len)
+				break;
+
+			s->ssid_len = ssid_len;
 			s->ssid = data_ptr;
-			data_ptr += s->ssid_len;
+			data_ptr += ssid_len;
+			remaining -= ssid_len;
 			ra6wx_drv_prt("<%s> Scan probed for SSID '%s'\n",
 				__func__, wpa_ssid_txt(s->ssid, s->ssid_len));
 		}
@@ -6326,15 +6400,21 @@ void send_scan_event(struct wpa_driver_fc80211_data *drv,
 		end = pos + sizeof(msg);
 		*pos = '\0';
 
-		for (i = 0; i < drv_msg_buf->data->attr.n_channels; i++) {
-			memcpy((void *)&freqs[i], (u16 *)data_ptr,  sizeof(u16));
+		for (i = 0; i < drv_msg_buf->data->attr.n_channels && i < MAX_REPORT_FREQS; i++) {
+			u32 freq_val;
+
+			if (remaining < sizeof(u32))
+				break;
+
+			memcpy(&freq_val, data_ptr, sizeof(u32));   /* read 4 bytes */
+			data_ptr += sizeof(u32);                    /* advance 4 bytes */
+			remaining -= sizeof(u32);
+
+			freqs[i] = (int)freq_val;
+
 			res = os_snprintf(pos, end - pos, " %d", freqs[i]);
 			if (res > 0 && end - pos > res)
 				pos += res;
-			if (i == MAX_REPORT_FREQS - 1)
-				break;
-
-			data_ptr += 2;
 		}
 
 		info->freqs = (const int *)freqs;
@@ -7576,14 +7656,17 @@ const struct wpa_driver_ops wpa_driver_fc80211_ops = {
 	.desc = "FCI fc80211",
 
 	.get_bssid = wpa_driver_fc80211_get_bssid,
+#if CFG_PMGR
+	.dpm_restore_bssid_ssid = wpa_driver_fc80211_dpm_restore_bssid_ssid,
+#endif /* CFG_PMGR */
 	.get_ssid = wpa_driver_fc80211_get_ssid,
 	.set_key = driver_fc80211_set_key,
 	.abort_scan = driver_fc80211_abort_scan,
 	.scan2 = driver_fc80211_scan2,
 	.get_scan_results2 = wpa_driver_fc80211_get_scan_results,
 	.set_country = wpa_driver_fc80211_set_country,
-	.get_country = wpa_driver_fc80211_get_country,    
-	.free_umac_scan_results = wpa_driver_fc80211_free_umac_scan_results, //MODIFY_SUPPLICANT_FOR_FREERTOS
+	.get_country = wpa_driver_fc80211_get_country,
+	.free_umac_scan_results = wpa_driver_fc80211_free_umac_scan_results,
 	.deauthenticate = driver_fc80211_deauthenticate,
 	.authenticate = driver_fc80211_authenticate,
 	.associate = wpa_driver_fc80211_associate,

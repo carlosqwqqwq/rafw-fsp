@@ -414,7 +414,7 @@
  * When the USB DMA is enabled, the default end points with DMA are EP1 and EP2. \n
  * It is possible only one TX and one RX end point to use DMA.\n
  * User can choose a different pair of end points to use the DMA as needed according to app requirements.\n
- * To change the end points using DMA, set in the the custom_config_xxx.h file the desired values for the macros:
+ * To change the end points using DMA, set in the custom_config_xxx.h file the desired values for the macros:
  * \par \c dg_configUSB_TX_DMA_EP
  * valid values: 1,3,5\n
  * default value: 1
@@ -429,7 +429,7 @@
 /**
  * \brief The USB TX end point (D-->H) to enable the DMA.\n
  * User can choose a different pair of end points to use the DMA as needed according to app requirements.\n
- * To change the TX end point using DMA, set in the the custom_config_xxx.h file the desired value for this macros.
+ * To change the TX end point using DMA, set in the custom_config_xxx.h file the desired value for this macros.
  * \par \c dg_configUSB_TX_DMA_EP
  * valid values: 1,3,5\n
  * default value: 1
@@ -441,7 +441,7 @@
 /**
  * \brief The USB RX end point (D-->H) to enable the DMA.\n
  * User can choose a different pair of end points to use the DMA as needed according to app requirements.\n
- * To change the RX end point using DMA, set in the the custom_config_xxx.h file the desired value for this macros.
+ * To change the RX end point using DMA, set in the custom_config_xxx.h file the desired value for this macros.
  * \par \c dg_configUSB_RX_DMA_EP
  * valid values: 2,4,6\n
  * default value: 2

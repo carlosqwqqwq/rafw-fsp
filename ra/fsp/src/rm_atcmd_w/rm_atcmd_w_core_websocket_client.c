@@ -192,21 +192,21 @@ static void websocket_auto_start (void * pvParameters)
         return;
     }
 
- #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+ #if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                       g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                       &task_wdog_id);
-    g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                     task_wdog_id,
-                                                     ATCMD_WEBSOCKET_CLIENT_WDOG_LATENCY);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->registerTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                             gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                             &task_wdog_id);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           task_wdog_id,
+                                                           ATCMD_WEBSOCKET_CLIENT_WDOG_LATENCY);
  #endif
 
     /* Use Null URI to indicate try load form RTM */
     websocket_client_connect(NULL, "\0");
 
- #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+ #if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->unregisterTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, task_wdog_id);
  #endif
 
     vTaskDelete(NULL);

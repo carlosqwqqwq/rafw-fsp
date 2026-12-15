@@ -543,9 +543,30 @@ int RM_PMGR_W_socket_dpm_tcp_sess_is_any_connected_one_existing(void)
     return pdFALSE;
 }
 
+#if defined __SUPPORT_IPV6__
+static int RM_PMGR_W_ipv6_find_next_hop (const dpm_supp_ipv6_info_t * p_info, const ip6_addr_t * p_dst)
+{
+    if ((p_info == NULL) || (p_dst == NULL)) {
+        return -1;
+    }
+
+    for (int i = 0 ; i < DPM_NEIGHBOR_NUM ; i++) {
+        if (ip6_addr_isany_val(p_info->dpm_next_hop_address[i])) {
+            continue;
+        }
+
+        if (ip6_addr_cmp_zoneless(&p_info->dpm_next_hop_address[i], p_dst)) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+#endif /* __SUPPORT_IPV6__ */
+
 static void RM_PMGR_W_dpm_tcp_session_info_set(int sessno, struct tcp_pcb *pcb)
 {
-	uint32_t remote_ip;
+	uint32_t remote_ip = 0;
 	uint8_t dst_mac[6] = {0,};
 
 	if (pcb->state != ESTABLISHED) {
@@ -553,11 +574,58 @@ static void RM_PMGR_W_dpm_tcp_session_info_set(int sessno, struct tcp_pcb *pcb)
 	}
 	
 	/* TCP destination IP */
-	remote_ip = ip_addr_get_ip4_u32(((ip_addr_t*)(&(pcb->remote_ip))));
-	romac4rtos_set_tcp_ipv4_n(sessno, remote_ip);
+	if(IP_IS_V4_VAL(pcb->remote_ip)) 
+	{
+#if defined __SUPPORT_IPV4__
+		remote_ip = ip_addr_get_ip4_u32(((ip_addr_t*)(&(pcb->remote_ip))));
 
-	/* TCP destination MAC */
-	etharp_get_mac_from_ip(WLAN0_IFACE, (ip4_addr_t *)(&remote_ip), &dst_mac[0]);
+		/* TCP destination MAC */
+		if (!etharp_get_mac_from_ip(WLAN0_IFACE, (ip4_addr_t *)&remote_ip, &dst_mac[0])) {
+            return;
+        }
+
+		romac4rtos_set_tcp_ipv4_n(sessno, remote_ip);
+		romac4rtos_set_tcp_ipv6_n(sessno, NULL);
+#else
+		return;
+#endif /* __SUPPORT_IPV4__ */
+	}
+	else if(IP_IS_V6_VAL(pcb->remote_ip))
+	{
+#if defined __SUPPORT_IPV6__
+		/* Get IPv6 Neighbor Advertisement Information */
+		dpm_supp_ipv6_info_t *dpm_ipv6_info = NULL;
+		fsp_err_t ret;
+		int nh;
+
+		ret = RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_IPV6_INFO_PTR, NULL, NULL, (void **)(&dpm_ipv6_info));
+        if ((ret != FSP_SUCCESS) || (dpm_ipv6_info == NULL)) {
+            return;
+        }
+		
+        nh = RM_PMGR_W_ipv6_find_next_hop(dpm_ipv6_info, ip_2_ip6(&pcb->remote_ip));
+
+		if (nh < 0) {
+            nh = (int)dpm_ipv6_info->dpm_router_idx;
+        }
+
+        if ((nh < 0) || (nh >= DPM_NEIGHBOR_NUM)) {
+            return;
+        }
+
+        memcpy(&dst_mac[0], dpm_ipv6_info->dpm_neighbor_macaddr[nh], DPM_ETH_ALEN);
+
+		romac4rtos_set_tcp_ipv4_n(sessno, 0);
+		romac4rtos_set_tcp_ipv6_n(sessno, (uint8_t *)ip_2_ip6(&(pcb->remote_ip))->addr);
+#else
+		return;
+#endif /* __SUPPORT_IPV6__ */
+	}
+	else
+	{
+		return;
+	}
+
 	romac4rtos_set_tcp_target_mac_n(sessno, dst_mac);
 
 	/* TCP Session info */
@@ -596,7 +664,9 @@ static void RM_PMGR_W_dpm_tcp_session_info_set(int sessno, struct tcp_pcb *pcb)
 		pcb->remote_port,
 		pcb->snd_nxt,
 		pcb->rcv_nxt,
-		pcb->rcv_ann_wndm);
+		pcb->rcv_ann_wnd);
+#else
+	(void)remote_ip;
 #endif	// FOR_DEBUG
 }
 
@@ -849,9 +919,12 @@ static int ptim_udph_conf_find_entry(uint16_t lport, uint16_t dport)
 int RM_PMGR_W_socket_dpm_ptim_udph_config(void)
 {
     int idx = 0;
-
+#if defined __SUPPORT_IPV4__
     uint32_t dst_ip = 0;
+#endif /* __SUPPORT_IPV4__ */
+#if defined __SUPPORT_IPV6__
     uint32_t dst_ip6[4] = {0,};
+#endif /* __SUPPORT_IPV6__ */
     uint8_t dst_mac[6] = {0,};
     uint8_t ip_type = 0;
 
@@ -877,6 +950,7 @@ int RM_PMGR_W_socket_dpm_ptim_udph_config(void)
 
     for (pcb = udp_pcbs ; pcb != NULL ; pcb = pcb->next) 
     {
+		memset(dst_mac, 0, sizeof(dst_mac));
 
         idx = ptim_udph_conf_find_entry(pcb->local_port, pcb->remote_port);
         if (idx == -1) 
@@ -905,27 +979,55 @@ int RM_PMGR_W_socket_dpm_ptim_udph_config(void)
 
             if (ip_type == IPADDR_TYPE_V4)
             {
-#if LWIP_IPV4
+#if defined __SUPPORT_IPV4__
                 dst_ip = htonl(g_ptim_udph_conf.ptim_udph_config[idx].peer_ip);
-                romac4rtos_set_udp_ipv4_n(idx, *((uint32_t *)dst_ip));
-                etharp_get_mac_from_ip(WLAN0_IFACE, (ip4_addr_t *)(&dst_ip), &dst_mac[0]);
-#endif /* LWIP_IPV4 */
+                if (!etharp_get_mac_from_ip(WLAN0_IFACE, (ip4_addr_t *)(&dst_ip), &dst_mac[0])) {
+                    continue;
+                }
+                romac4rtos_set_udp_ipv4_n(idx, dst_ip);
+#else
+				continue;
+#endif /* __SUPPORT_IPV4__ */
             } 
             else if (ip_type == IPADDR_TYPE_V6)
             {
-#if LWIP_IPV6
+#if defined __SUPPORT_IPV6__
+				dpm_supp_ipv6_info_t * dpm_ipv6_info = NULL;
+                ip6_addr_t             peer6;
+                fsp_err_t              ret;
+                int                    nh;
+
                 dst_ip6[0] = g_ptim_udph_conf.ptim_udph_config[idx].peer_ip6[0];
                 dst_ip6[1] = g_ptim_udph_conf.ptim_udph_config[idx].peer_ip6[1];
                 dst_ip6[2] = g_ptim_udph_conf.ptim_udph_config[idx].peer_ip6[2];
                 dst_ip6[3] = g_ptim_udph_conf.ptim_udph_config[idx].peer_ip6[3];
-                romac4rtos_set_udp_ipv6_n(idx, (uint8_t *)dst_ip6);
-#if CFG_PMGR
+
                 /* Get IPv6 Neighbor Advertisement Information */
-                dpm_supp_ipv6_info_t     *dpm_ipv6_info;
-                RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_IPV6_INFO_PTR, NULL, NULL, (void**)(&dpm_ipv6_info));
-                memcpy(&dst_mac[0], dpm_ipv6_info->dpm_neighbor_macaddr[0], DPM_ETH_ALEN);
-#endif /* CFG_PMGR */
-#endif /* LWIP_IPV6 */
+				ret = RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_IPV6_INFO_PTR, NULL, NULL, (void **)(&dpm_ipv6_info));
+				if ((ret != FSP_SUCCESS) || (dpm_ipv6_info == NULL)) {
+					continue;
+				}
+
+				memset(&peer6, 0, sizeof(peer6));
+                peer6.addr[0] = dst_ip6[0];
+                peer6.addr[1] = dst_ip6[1];
+                peer6.addr[2] = dst_ip6[2];
+                peer6.addr[3] = dst_ip6[3];
+				
+				nh = RM_PMGR_W_ipv6_find_next_hop(dpm_ipv6_info, &peer6);
+				if (nh < 0) {
+					nh = (int)dpm_ipv6_info->dpm_router_idx;
+				}
+				if ((nh < 0) || (nh >= DPM_NEIGHBOR_NUM)) {
+					continue;
+				}
+
+				memcpy(&dst_mac[0], dpm_ipv6_info->dpm_neighbor_macaddr[nh], DPM_ETH_ALEN);
+
+				romac4rtos_set_udp_ipv6_n(idx, (uint8_t *)dst_ip6);
+#else
+				continue;
+#endif /* __SUPPORT_IPV6__ */
             }
 
             romac4rtos_set_udp_target_mac_n(idx, dst_mac);
@@ -951,6 +1053,10 @@ int RM_PMGR_W_socket_dpm_tcp_sess_is_connected(char *name)
 void RM_PMGR_W_socket_dpm_tcpka_update_pcb(void)
 {
     dpm_tcp_sess_info *sess_info = NULL;
+
+	if (!dpm_tcp_sess_list) {
+		RM_PMGR_W_socket_dpm_init();
+	}
 
     for (int i = 0 ; i < DPM_SOCK_MAX_TCP_SESS ; i++) 
     {

@@ -15,6 +15,10 @@
 #include "rm_pmgr_api.h"
 #include "rm_ble_abs_gtl_storage.h"
 
+#if (BLE_ABS_CFG_SLEEP_SUPPORT == 1) && !CFG_PMGR
+ #error "BLE_ABS_CFG_SLEEP_SUPPORT requires PMGR (CFG_PMGR), which is disabled when BSP Sleep Mode is disabled."
+#endif
+
 /***********************************************************************************************************************
  * Defines
  **********************************************************************************************************************/

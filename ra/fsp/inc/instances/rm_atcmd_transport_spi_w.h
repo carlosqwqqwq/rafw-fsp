@@ -83,6 +83,8 @@ typedef struct st_atcmd_transport_spi_w_extended_cfg
     const spi_instance_t * spi_instances[ATCMD_TRANSPORT_W_CFG_MAX_NUMBER_SPI_PORTS];
     /*  Reset pin used for module */
     const bsp_io_port_pin_t reset_pin;
+    /*  Duration (in microseconds) of the GPIO interrupt reset delay */
+    const uint32_t gpio_int_reset_delay_us;
 } atcmd_transport_spi_w_extended_cfg_t;
 
 /** AT_TRANSPORT private control block. DO NOT MODIFY. */

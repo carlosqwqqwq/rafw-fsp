@@ -39,9 +39,9 @@ bsp_grp_irq_cb_t g_bsp_group_irq_sources[BSP_GRP_IRQ_TOTAL_ITEMS] BSP_SECTION_EA
 
 static void (* g_bsp_group_nmi_cb)(const uint32_t * p_exception_args);
 
-BSP_WEAK_REFERENCE void NMI_HandlerC(unsigned long * exception_args);
-BSP_WEAK_REFERENCE void HardFault_HandlerC(unsigned long * exception_args);
-BSP_WEAK_REFERENCE void SecureFault_HandlerC(unsigned long * exception_args);
+BSP_RETAIN_SYMBOL BSP_WEAK_REFERENCE void NMI_HandlerC(unsigned long * exception_args);
+BSP_RETAIN_SYMBOL BSP_WEAK_REFERENCE void HardFault_HandlerC(unsigned long * exception_args);
+BSP_RETAIN_SYMBOL BSP_WEAK_REFERENCE void SecureFault_HandlerC(unsigned long * exception_args);
 
 #if BSP_FEATURE_BSP_HAS_ICU
 static void bsp_group_irq_call(bsp_grp_irq_t irq);

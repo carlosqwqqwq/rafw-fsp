@@ -7,6 +7,7 @@
 #ifndef RM_LWIP_W_HELPER_H
 #define RM_LWIP_W_HELPER_H
 
+#include <stddef.h>
 #include "lwip/stats.h"
 
 /* helper functions used by other modules internally */
@@ -19,6 +20,7 @@ int isvalidmask(char *theip);
 int isvalidIPrange(long ip, long firstIP, long lastIP);
 void longtoip(long ip, char *ipbuf);
 int isvalidIPsubnetRange(long ip, long subnetip, long subnet);
+int isvalidIPsubnetInterface(long ip, int iface);
 long subnetRangeFirstIP(long ip, long subnet);
 #endif /* __SUPPORT_IPV4__ */
 
@@ -28,6 +30,10 @@ void ipv6long2str(unsigned long *ipv6_long, char *ipv6_str);
 
 /* Stirng ==> LONG[4] */
 int parse_IPv6_to_long(const char *pszText, unsigned long *ipv6addr, int *pnPort);
+/* Zone-less, non-link-local unicast IPv6 literal check. returns 1 for ok, 0 for not ok */
+int isvalidip6(const char * p_ip);
+/* Validate and convert a literal to hex; buffers may alias. Returns 1 on success. */
+int normalizeip6(const char * p_ip, char * p_hex, size_t hex_size);
 #endif    /* __SUPPORT_IPV6__ */
 
 /* Stats */

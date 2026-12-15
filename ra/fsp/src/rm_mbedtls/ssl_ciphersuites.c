@@ -277,7 +277,7 @@ static const int ciphersuite_preference[] =
     0
 };
 
-#if defined(BSP_MCU_GROUP_RA6W1) || defined(BSP_MCU_GROUP_RA6W3)
+#if defined(BSP_MCU_GROUP_RA6W1)
 
 static const int ciphersuite_rrq_preference[] =
 {
@@ -2086,7 +2086,7 @@ static const mbedtls_ssl_ciphersuite_t ciphersuite_definitions[] =
       0, 0, 0 }
 };
 
-#if !defined(MBEDTLS_SSL_CIPHERSUITES) || defined(BSP_MCU_GROUP_RA6W1) || defined(BSP_MCU_GROUP_RA6W3)
+#if !defined(MBEDTLS_SSL_CIPHERSUITES) || defined(BSP_MCU_GROUP_RA6W1)
 #define MAX_CIPHERSUITES    sizeof(ciphersuite_definitions) /         \
     sizeof(ciphersuite_definitions[0])
 static int supported_ciphersuites[MAX_CIPHERSUITES];
@@ -2098,7 +2098,7 @@ static int ciphersuite_is_removed(const mbedtls_ssl_ciphersuite_t *cs_info)
     (void) cs_info;
 
     return 0;
-} 
+}
 #endif
 
 const int *mbedtls_ssl_list_ciphersuites(void)
@@ -2132,7 +2132,7 @@ const int *mbedtls_ssl_list_ciphersuites(void)
 #endif /* MBEDTLS_SSL_CIPHERSUITES */
 }
 
-#if defined(BSP_MCU_GROUP_RA6W1) || defined(BSP_MCU_GROUP_RA6W3)
+#if defined(BSP_MCU_GROUP_RA6W1)
 
 const int *mbedtls_ssl_list_rrq_ciphersuites( void )
 {

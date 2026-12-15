@@ -20,6 +20,7 @@
  #include "net_common.h"
  #include "util_api.h"
  #include "supp_config.h"
+ #include "sys_feature.h"
  #include "rm_vee_flash_w_rrq_nvram.h"
  #include "rm_wifi.h"
  #include "rm_wifi_helper.h"
@@ -29,6 +30,7 @@
  #endif                                /* CFG_PMGR */
  #include "net_ip_handler.h"
  #include "lwip/dhcp.h"
+ #include "lwip/netif.h"
 
  #if defined(__SUPPORT_MQTT__)
   #include "rm_atcmd_w_core_mqtt_parse.h"
@@ -38,6 +40,7 @@
   #include dg_configADNVPARAM_PROJ_FILE
  #endif
  #include <strings.h>
+ #include <stdarg.h>
 
 /***********************************************************************************************************************
  * Macro definitions
@@ -203,6 +206,9 @@ typedef enum
     RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_STADISCONN = 1,
     RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_APCONN     = 2,
     RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_APDISCONN  = 3,
+    RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_P2P_FOUND  = 4,
+    RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_P2P_GO_READY = 5,
+    RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_P2P_CONNECTED = 6,
     RM_ATCMD_W_CORE_WIFI_ASYNC_INIT_DONE         = 10,
     RM_ATCMD_W_CORE_WIFI_ASYNC_CONN_FAILURE      = 11,
     RM_ATCMD_W_CORE_WIFI_ASYNC_PRINT             = 12,
@@ -262,6 +268,10 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFCC);
 RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFSCAN);
 RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFSCAN);
 RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFSCAN);
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFSCANEXT);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFSCANEXT);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFSCANEXT);
 
 RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFRSSI);
 RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFRSSI);
@@ -371,6 +381,10 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFWMP);
 RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFWMP);
 RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFWMP);
 
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFDMODE);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFDMODE);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFDMODE);
+
 RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFFP2P);
 RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFFP2P);
 RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFFP2P);
@@ -390,6 +404,26 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFDP2P);
 RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFPP2P);
 RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFPP2P);
 RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFPP2P);
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFGETP2P);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFGETP2P);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFGETP2P);
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFGAP2P);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFGAP2P);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFGAP2P);
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFCSETUP);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFCSETUP);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFCSETUP);
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFCCONNECT);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFCCONNECT);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFCCONNECT);
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFPSSID);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFPSSID);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFPSSID);
 
 RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFPLCH);
 RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFPLCH);
@@ -443,6 +477,12 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(GETNVRWIFIPF);
 RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(GETNVRWIFIPF);
 RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(GETNVRWIFIPF);
 
+#if WIFI_CFG_802_11D_ENABLE
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WF11DSKIP);
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WF11DSKIP);
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WF11DSKIP);
+#endif
+
 static fsp_err_atcmd_err_code rm_atcmd_w_parse_channel_arg(int                    * argc,
                                                            char * const           * argv,
                                                            WIFINetworkParamsExt_t * net_params);
@@ -454,8 +494,14 @@ static int                    rm_atcmd_w_core_wifi_cp_str(char       * p_dest,
                                                           const size_t destlen,
                                                           const char * p_src,
                                                           const size_t srclen);
-static void update_wifi_stat_buf(WIFIConnectionInfoExt_t * connection_info_ext,
+static bool                   rm_atcmd_w_core_wifi_buf_append(char       * p_buf,
+                                                              size_t       buf_len,
+                                                              size_t     * p_offset,
+                                                              const char * p_format,
+                                                              ...);
+static bool update_wifi_stat_buf(WIFIConnectionInfoExt_t * connection_info_ext,
                                  char                    * p_buf,
+                                 size_t                    buf_len,
                                  size_t                    offset);
 static int    hex_2_num(char c);
 static int    hex_2_byte(const char * hex);
@@ -484,6 +530,20 @@ static void  rm_atcmd_w_core_wifi_async_task_entry(void * p_params);
 unsigned int rm_atcmd_w_core_wifi_set_async_msg(void * const p_ctrl, int index, unsigned char * p_in,
                                                 unsigned int inlen);
 unsigned int rm_atcmd_w_core_wifi_oper_async_msg(rm_atcmd_w_core_wifi_async_msg_t * p_async_msg);
+
+#if WIFI_CFG_802_11D_ENABLE
+#define ATCMD_11D_EVT_RECEIVED    (0x01)
+#define ATCMD_11D_EVT_WAIT_MS     (300)
+static volatile WIFI_11DEvent_t wifi_11d_err_reason = WIFI_11D_EVENT_MAX;
+static EventGroupHandle_t       gp_evt_grp_11d      = NULL;
+static void rm_atcmd_w_core_wifi_11d_event_handler(WIFIEventExt_t * xEventExt);
+static fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_conv_11d_evt_2_err_code (WIFI_11DEvent_t dot11d_event);
+static fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_wait_11d_err_code(void);
+#endif
+
+static void rm_atcmd_w_core_wifi_do_connect (WIFINetworkParamsExt_t * p_net_params, 
+                                                               fsp_err_atcmd_err_code * err,
+                                                           atcmd_w_ctrl_t * const p_at_ctrl);
 
 /***********************************************************************************************************************
  * Private global variables
@@ -588,6 +648,15 @@ const atcmd_w_core_module_t at_core_wifi_module[] =
         RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFSCAN),
         RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFSCAN),
         RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFSCAN),
+    },
+    {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFSCANEXT),
+        ATCMD_W_TYPE_A,
+        1,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFSCANEXT),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFSCANEXT),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFSCANEXT),
     },
     {
         RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFRSSI),
@@ -834,7 +903,16 @@ const atcmd_w_core_module_t at_core_wifi_module[] =
         RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFWMP),
         RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFWMP),
     },
- #ifndef ATCMD_P2P_CONFIG
+ #ifdef __SUPPORT_P2P__
+    {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFDMODE),
+        ATCMD_W_TYPE_A,
+        1,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFDMODE),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFDMODE),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFDMODE),
+    },
     {
         RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFFP2P),
         ATCMD_W_TYPE_A,
@@ -881,6 +959,51 @@ const atcmd_w_core_module_t at_core_wifi_module[] =
         RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFPP2P),
     },
     {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFGETP2P),
+        ATCMD_W_TYPE_A,
+        0,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFGETP2P),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFGETP2P),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFGETP2P),
+    },
+    {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFGAP2P),
+        ATCMD_W_TYPE_A,
+        0,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFGAP2P),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFGAP2P),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFGAP2P),
+    },
+    {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFCSETUP),
+        ATCMD_W_TYPE_A,
+        1,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFCSETUP),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFCSETUP),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFCSETUP),
+    },
+    {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFCCONNECT),
+        ATCMD_W_TYPE_A,
+        3,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFCCONNECT),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFCCONNECT),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFCCONNECT),
+    },
+    {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFPSSID),
+        ATCMD_W_TYPE_A,
+        1,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WFPSSID),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFPSSID),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFPSSID),
+    },
+    {
         RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFPLCH),
         ATCMD_W_TYPE_A,
         1,
@@ -925,7 +1048,7 @@ const atcmd_w_core_module_t at_core_wifi_module[] =
         RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WFPDN),
         RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WFPDN),
     },
- #endif                                /* ATCMD_P2P_CONFIG */
+ #endif                                /* __SUPPORT_P2P__ */
     {
         RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WFSMSAVE),
         ATCMD_W_TYPE_A,
@@ -998,6 +1121,17 @@ const atcmd_w_core_module_t at_core_wifi_module[] =
         RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(GETNVRWIFIPF),
         RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(GETNVRWIFIPF)
     },
+#if WIFI_CFG_802_11D_ENABLE
+    {
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CODE(WF11DSKIP),
+        ATCMD_W_TYPE_A,
+        1,
+        0,
+        RM_ATCMD_W_CORE_WIFI_ATCMD_CB_P(WF11DSKIP),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB_P(WF11DSKIP),
+        RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB_P(WF11DSKIP),
+    },
+#endif
     {
         NULL,
         ATCMD_W_TYPE_MAX,
@@ -1016,6 +1150,11 @@ const atcmd_w_core_module_t at_core_wifi_module[] =
  */
 static int                is_waiting_for_wf_jap_result_in_progress = FALSE;
 static EventGroupHandle_t gp_evt_grp_wfjap = NULL;
+
+/* Event group and event bits for WFCCONNECT async operations */
+static EventGroupHandle_t gp_evt_grp_wfcconnect = NULL;
+#define EVT_WFCCONNECT_DHCP_BOUND    (0x01)  /* STA interface got IP via DHCP */
+#define WFCCONNECT_DHCP_POLL_TIMEOUT_MS (15000)  /* 15 seconds max wait for DHCP */
 
 atcmd_w_ctrl_t * gp_at_ctrl = NULL;
 char             atcmd_mac_table[6][18];
@@ -1062,6 +1201,11 @@ uint32_t RM_ATCMD_W_CORE_WIFI_open (atcmd_w_ctrl_t * const p_at_ctrl)
         gp_evt_grp_wfjap = xEventGroupCreate();
     }
 
+    if (gp_evt_grp_wfcconnect == NULL)
+    {
+        gp_evt_grp_wfcconnect = xEventGroupCreate();
+    }
+
     err = rm_wifi_set_atcmd_event_callback(p_at_ctrl, &RM_ATCMD_W_CORE_WIFI_asynchony_event_cb);
 
     err += rm_wifi_set_startup_atcmd_event_callback(p_at_ctrl, &RM_ATCMD_W_CORE_WIFI_startup_event_cb);
@@ -1071,6 +1215,19 @@ uint32_t RM_ATCMD_W_CORE_WIFI_open (atcmd_w_ctrl_t * const p_at_ctrl)
  #endif
 
     rm_atcmd_w_core_wifi_start_async_task();
+
+#if WIFI_CFG_802_11D_ENABLE
+    if (gp_evt_grp_11d == NULL)
+    {
+        gp_evt_grp_11d = xEventGroupCreate();
+    }
+
+    if (eWiFiSuccess != WIFI_RegisterEventExt(eWiFiEventExt11D,
+                                              rm_atcmd_w_core_wifi_11d_event_handler))
+    {
+        err = FSP_ERR_UNSUPPORTED;
+    }
+#endif
 
     return err;
 }
@@ -1087,6 +1244,12 @@ uint32_t RM_ATCMD_W_CORE_WIFI_close (atcmd_w_ctrl_t * const p_at_ctrl)
         gp_evt_grp_wfjap = NULL;
     }
 
+    if (gp_evt_grp_wfcconnect)
+    {
+        vEventGroupDelete(gp_evt_grp_wfcconnect);
+        gp_evt_grp_wfcconnect = NULL;
+    }
+
     err = (fsp_err_atcmd_err_code) rm_wifi_set_atcmd_event_callback(NULL, NULL);
 
     rm_atcmd_w_core_wifi_set_async_msg(NULL, RM_ATCMD_W_CORE_WIFI_ASYNC_CLOSE, NULL, 0);
@@ -1095,6 +1258,16 @@ uint32_t RM_ATCMD_W_CORE_WIFI_close (atcmd_w_ctrl_t * const p_at_ctrl)
     {
         err = FSP_ERR_AT_CMD_ERR_SYS_BUSY;
     }
+
+#if WIFI_CFG_802_11D_ENABLE
+    WIFI_RegisterEventExt(eWiFiEventExt11D, NULL);
+
+    if (gp_evt_grp_11d)
+    {
+        vEventGroupDelete(gp_evt_grp_11d);
+        gp_evt_grp_11d = NULL;
+    }
+#endif
 
     return err;
 }
@@ -1369,7 +1542,8 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFSTAT)
 
     char * p_buf               = NULL;
     const int prefix_reply_len = (strlen(argv[0] + 2) + 4);
-    const int p_buf_len        = (512 + prefix_reply_len);
+    const int p_buf_len        = (512 + 2 * (RM_WIFI_SSID_TEXT_SIZE - (wificonfigMAX_SSID_LEN + 1)) +
+                                 prefix_reply_len);
     size_t offset              = 0;
 
     p_buf = (char *) pvPortMalloc(p_buf_len);
@@ -1394,8 +1568,15 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFSTAT)
         else if (wifi_err == eWiFiSuccess)
         {
             /* Send response */
-            update_wifi_stat_buf(connection_info_ext, p_buf, offset);
-            RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) p_buf, strlen(p_buf));
+            if (!update_wifi_stat_buf(connection_info_ext, p_buf, p_buf_len, offset))
+            {
+                printf("Failed to format Wi-Fi status response\n");
+                err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_STATUS;
+            }
+            else
+            {
+                RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) p_buf, strlen(p_buf));
+            }
         }
     }
 
@@ -1823,28 +2004,36 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFSCAN)
             goto end;
         }
 
-        for (idx = 0; scan_result[idx].ucSSIDLength && idx < bss_count; idx++)
+        for (idx = 0; idx < bss_count && scan_result[idx].ucSSIDLength; idx++)
         {
             char ssid[wificonfigMAX_SSID_LEN + 1] = {0};
             const char * p_security_str           = "(Unknown Security)";
 
             /* BSSID */
-            offset += snprintf(p_buf + offset,
-                               p_buf_len - offset,
-                               "%02x:%02x:%02x:%02x:%02x:%02x\t",
-                               scan_result[idx].ucBSSID[0],
-                               scan_result[idx].ucBSSID[1],
-                               scan_result[idx].ucBSSID[2],
-                               scan_result[idx].ucBSSID[3],
-                               scan_result[idx].ucBSSID[4],
-                               scan_result[idx].ucBSSID[5]);
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf,
+                                                 (size_t) p_buf_len,
+                                                 &offset,
+                                                 "%02x:%02x:%02x:%02x:%02x:%02x\t",
+                                                 scan_result[idx].ucBSSID[0],
+                                                 scan_result[idx].ucBSSID[1],
+                                                 scan_result[idx].ucBSSID[2],
+                                                 scan_result[idx].ucBSSID[3],
+                                                 scan_result[idx].ucBSSID[4],
+                                                 scan_result[idx].ucBSSID[5]))
+            {
+                break;
+            }
 
             /* Signal and Channel */
-            offset += snprintf(p_buf + offset,
-                               p_buf_len - offset,
-                               "%d\t%d\t",
-                               scan_result[idx].cRSSI,
-                               scan_result[idx].ucChannel);
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf,
+                                                 (size_t) p_buf_len,
+                                                 &offset,
+                                                 "%d\t%d\t",
+                                                 scan_result[idx].cRSSI,
+                                                 scan_result[idx].ucChannel))
+            {
+                break;
+            }
 
             /* Security */
             switch ((WIFISecurityExt_t) scan_result[idx].xSecurity)
@@ -1940,12 +2129,25 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFSCAN)
                 }
             }
 
-            offset += snprintf(p_buf + offset, p_buf_len - offset, "%s\t", p_security_str);
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf, (size_t) p_buf_len, &offset, "%s\t", p_security_str))
+            {
+                break;
+            }
 
             /* SSID */
             memcpy(ssid, scan_result[idx].ucSSID, scan_result[idx].ucSSIDLength);
             ssid[scan_result[idx].ucSSIDLength] = '\0';
-            offset += snprintf(p_buf + offset, p_buf_len - offset, "%s\n", ssid);
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf, (size_t) p_buf_len, &offset, "%s\n", ssid))
+            {
+                break;
+            }
+        }
+
+        /* Drop a record left incomplete by a full buffer; +2 keeps the prefix's own "\r\n". */
+        char * p_last_nl = strrchr(p_buf + 2, '\n');
+        if (p_last_nl != NULL)
+        {
+            p_last_nl[1] = '\0';
         }
 
         RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) p_buf, strlen(p_buf));
@@ -1959,12 +2161,15 @@ end:
 
     if (p_buf)
     {
-        vPortFree(scan_result);
         vPortFree(p_buf);
         p_buf       = NULL;
-        scan_result = NULL;
     }
 
+    if (scan_result)
+    {
+        vPortFree(scan_result);
+        scan_result = NULL;
+    }
     return err;
 }
 
@@ -1978,6 +2183,357 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFSCAN)
 RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFSCAN)
 {
     const char * p_description = "[STA] Get Scan Results. If <band> is specified : 2(2GHz), 5(5GHz)";
+
+    return p_description;
+}
+
+/*******************************************************************************************************************//**
+ *  Build a human readable 802.11 PHY/standard generation tag from the
+ *  WIFIScanResult_t.ucPhyStandard bitmask, mirroring the "[11N+AC+AX+BE]"
+ *  / "[11B+G]" / "[11A]" convention used by "wpa_cli scan phy" (see
+ *  WIFI_PHY_STANDARD_* macros in rm_wifi_api.h and the tag generation in
+ *  wpa_supplicant_ctrl_iface_scan_result()).
+ *
+ * @param[in]   ucPhyStandard  Bitmask of WIFI_PHY_STANDARD_* flags.
+ * @param[out]  p_buf          Destination buffer.
+ * @param[in]   buf_len        Size of p_buf.
+ *
+ * @return p_buf
+ **********************************************************************************************************************/
+static const char * rm_atcmd_w_core_wifi_phy_standard_str(uint8_t ucPhyStandard, char * p_buf, size_t buf_len)
+{
+    size_t offset = 0;
+    int    first  = 1;
+
+    rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "[11");
+
+    if (ucPhyStandard & WIFI_PHY_STANDARD_80211B)
+    {
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "%sB", first ? "" : "+");
+        first = 0;
+    }
+
+    if (ucPhyStandard & WIFI_PHY_STANDARD_80211A)
+    {
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "%sA", first ? "" : "+");
+        first = 0;
+    }
+
+    if (ucPhyStandard & WIFI_PHY_STANDARD_80211G)
+    {
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "%sG", first ? "" : "+");
+        first = 0;
+    }
+
+    if (ucPhyStandard & WIFI_PHY_STANDARD_80211N)
+    {
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "%sN", first ? "" : "+");
+        first = 0;
+    }
+
+    if (ucPhyStandard & WIFI_PHY_STANDARD_80211AC)
+    {
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "%sAC", first ? "" : "+");
+        first = 0;
+    }
+
+    if (ucPhyStandard & WIFI_PHY_STANDARD_80211AX)
+    {
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "%sAX", first ? "" : "+");
+        first = 0;
+    }
+
+    if (ucPhyStandard & WIFI_PHY_STANDARD_80211BE)
+    {
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "%sBE", first ? "" : "+");
+        first = 0;
+    }
+
+    if (first)
+    {
+        /* Unknown: no PHY tag was requested/returned for this entry. */
+        rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "N/A");
+    }
+
+    rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "]");
+
+    return p_buf;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFSCANEXT)
+{
+    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+
+    char * p_buf = NULL;
+ #if (ATCMD_TRANSPORT_SDIO_W == 1 || ATCMD_TRANSPORT_SPI_W == 1)
+    const int p_buf_len = ATCMD_W_RESP_LEN_MAX;
+ #else
+    const int prefix_reply_len = (strlen(argv[0] + 2) + 4);
+    const int p_buf_len        = (CLI_SCAN_RSP_BUF_SIZE + prefix_reply_len);
+ #endif
+    size_t offset = 0;
+    int band      = 0;
+    int idx;
+    uint8_t bss_count = DEFAULT_BSS_MAX_COUNT;
+
+    WIFIReturnCode_t wifi_err;
+    WIFIScanExtendedConfig_t pxScanConfigExtended = {0};
+
+    /* This is the only difference vs. AT+WFSCAN: request the 802.11
+     * PHY/standard generation tag be included in each scan result
+     * (see WIFIScanResult_t.ucPhyStandard). AT+WFSCAN leaves this at its
+     * default (0/disabled) and stays byte-for-byte unchanged. */
+    pxScanConfigExtended.ucIncludePhyInfo = 1;
+
+ #if (ATCMD_TRANSPORT_SDIO_W == 1 || ATCMD_TRANSPORT_SPI_W == 1)
+    bss_count = DEFAULT_BSS_MAX_COUNT_AT_SPI_SDIO;
+ #endif
+    int scan_res_size              = (bss_count * sizeof(WIFIScanResult_t));
+    WIFIScanResult_t * scan_result = pvPortMalloc(scan_res_size);
+    if (scan_result == NULL)
+    {
+        err = FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
+        goto end;
+    }
+
+    if ((argc == 1) || (argc == 2))
+    {
+        p_buf = (char *) pvPortMalloc(p_buf_len);
+        if (!p_buf)
+        {
+            err = FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
+            goto end;
+        }
+
+        memset(p_buf, 0x00, p_buf_len);
+
+        /* Added prefix for response */
+        offset = sprintf(p_buf, "\r\n%s:", rm_atcmd_w_core_common_strupr(argv[0] + 2));
+
+        if (argc == 2)
+        {
+            if (rm_atcmd_w_core_common_stoi(argv[1], &band, POL_1) != 0)
+            {
+                err = FSP_ERR_AT_CMD_ERR_WIFI_SCAN_BAND_TYPE;
+                goto end;
+            }
+
+            if ((band != 2) && (band != 5))
+            {
+                err = FSP_ERR_AT_CMD_ERR_WIFI_SCAN_BAND_RANGE;
+                goto end;
+            }
+        }
+
+        if (band == 2)
+        {
+            pxScanConfigExtended.ucBand = eWiFiBand2G;
+        }
+        else if (band == 5)
+        {
+            pxScanConfigExtended.ucBand = eWiFiBand5G;
+        }
+        else
+        {
+            pxScanConfigExtended.ucBand = eWiFiBandDual;
+        }
+
+        wifi_err = WIFI_ScanExtended(scan_result, bss_count, &pxScanConfigExtended);
+        if (wifi_err != eWiFiSuccess)
+        {
+            err = FSP_ERR_AT_CMD_ERR_NO_RESULT;
+            goto end;
+        }
+
+        for (idx = 0; idx < bss_count && scan_result[idx].ucSSIDLength; idx++)
+        {
+            char ssid[wificonfigMAX_SSID_LEN + 1] = {0};
+            char phy_tag[24]                      = {0};
+            const char * p_security_str            = "(Unknown Security)";
+
+            /* BSSID */
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf,
+                                                 (size_t) p_buf_len,
+                                                 &offset,
+                                                 "%02x:%02x:%02x:%02x:%02x:%02x\t",
+                                                 scan_result[idx].ucBSSID[0],
+                                                 scan_result[idx].ucBSSID[1],
+                                                 scan_result[idx].ucBSSID[2],
+                                                 scan_result[idx].ucBSSID[3],
+                                                 scan_result[idx].ucBSSID[4],
+                                                 scan_result[idx].ucBSSID[5]))
+            {
+                break;
+            }
+
+            /* Signal and Channel */
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf,
+                                                 (size_t) p_buf_len,
+                                                 &offset,
+                                                 "%d\t%d\t",
+                                                 scan_result[idx].cRSSI,
+                                                 scan_result[idx].ucChannel))
+            {
+                break;
+            }
+
+            /* Security */
+            switch ((WIFISecurityExt_t) scan_result[idx].xSecurity)
+            {
+                case eWiFiSecurityOpen_ext:
+                {
+                    p_security_str = "(No Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWEP_ext:
+                {
+                    p_security_str = "(WEP Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA_ext:
+                {
+                    p_security_str = "(WPA Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA2_ext:
+                {
+                    p_security_str = "(WPA2 Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA2_ent_ext:
+                {
+                    p_security_str = "(WPA2 Enterprise Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA3_ext:
+                {
+                    p_security_str = "(WPA3 Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA_ent_ext:
+                {
+                    p_security_str = "(WPA Enterprise Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA_WPA2_ent_ext:
+                {
+                    p_security_str = "(WPA/WPA2 Enterprise Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA2_WPA3_ent_ext:
+                {
+                    p_security_str = "(WPA2/WPA3 Enterprise Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA3_ent_ext:
+                {
+                    p_security_str = "(WPA3 Enterprise Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA3_192B_ent_ext:
+                {
+                    p_security_str = "(WPA3 192B Enterprise Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA_WPA2_ext:
+                {
+                    p_security_str = "(WPA/WPA2 Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA2_WPA3_ext:
+                {
+                    p_security_str = "(WPA2/WPA3 Security)";
+                    break;
+                }
+
+                case eWiFiSecurityWPA3_OWE_ext:
+                {
+                    p_security_str = "(OWE Security)";
+                    break;
+                }
+
+                default:
+                {
+                    p_security_str = "(Unknown Security)";
+                    break;
+                }
+            }
+
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf, (size_t) p_buf_len, &offset, "%s\t", p_security_str))
+            {
+                break;
+            }
+
+            /* PHY/standard generation (added vs. AT+WFSCAN) */
+            rm_atcmd_w_core_wifi_phy_standard_str(scan_result[idx].ucPhyStandard, phy_tag, sizeof(phy_tag));
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf, (size_t) p_buf_len, &offset, "%s\t", phy_tag))
+            {
+                break;
+            }
+
+            /* SSID */
+            memcpy(ssid, scan_result[idx].ucSSID, scan_result[idx].ucSSIDLength);
+            ssid[scan_result[idx].ucSSIDLength] = '\0';
+            if (!rm_atcmd_w_core_wifi_buf_append(p_buf, (size_t) p_buf_len, &offset, "%s\n", ssid))
+            {
+                break;
+            }
+        }
+
+        /* Drop a record left incomplete by a full buffer; +2 keeps the prefix's own "\n". */
+        char * p_last_nl = strrchr(p_buf + 2, '\n');
+        if (p_last_nl != NULL)
+        {
+            p_last_nl[1] = '\0';
+        }
+
+        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) p_buf, strlen(p_buf));
+    }
+    else
+    {
+        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+    }
+
+end:
+
+    if (p_buf)
+    {
+        vPortFree(p_buf);
+        p_buf       = NULL;
+    }
+
+    if (scan_result)
+    {
+        vPortFree(scan_result);
+        scan_result = NULL;
+    }
+
+    return err;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFSCANEXT)
+{
+    const char * p_usage = "<band>";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFSCANEXT)
+{
+    const char * p_description =
+        "[STA] Get Scan Results with 802.11 PHY/standard tag (b/g/n/ac/ax/be). If <band> is specified : 2(2GHz), 5(5GHz)";
 
     return p_description;
 }
@@ -2055,7 +2611,6 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAP)
     int tmp_int     = 0;
     int band        = WPA_SETBAND_AUTO;
 
-    WIFIReturnCode_t wifi_err;
     WIFINetworkParamsExt_t * net_params = NULL;
 
     if ((run_mode != WIFI_DEVICE_MODE_EXT_STATION) && (run_mode != WIFI_DEVICE_MODE_EXT_AP_STATION))
@@ -2308,33 +2863,16 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAP)
                     val_2 = CC_VAL_ENC_CCMP;
                 }
 
-                if ((val_1 == CC_VAL_AUTH_SAE) || (val_1 == CC_VAL_AUTH_RSN_SAE))
-                {
   #ifdef RM_MAP_PERSISTANT_W
-                    RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                                    ENV_GROUP_WIFICFG,
-                                                    NVR_KEY_SAE_PASS_0,
-                                                    &p_nv_str);
+                RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                                ENV_GROUP_WIFIPROFILE,
+                                                WIFI_PROFILE_ENCKEY_0,
+                                                &p_nv_str);
   #endif
 
-                    if (p_nv_str && strlen(p_nv_str))
-                    {
-                        memcpy(val_3, (p_nv_str + 1), (strlen(p_nv_str) - 2));
-                    }
-                }
-                else
+                if (p_nv_str && strlen(p_nv_str))
                 {
-  #ifdef RM_MAP_PERSISTANT_W
-                    RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                                    ENV_GROUP_WIFIPROFILE,
-                                                    WIFI_PROFILE_ENCKEY_0,
-                                                    &p_nv_str);
-  #endif
-
-                    if (p_nv_str && strlen(p_nv_str))
-                    {
-                        memcpy(val_3, (p_nv_str + 1), (strlen(p_nv_str) - 2));
-                    }
+                    memcpy(val_3, (p_nv_str + 1), (strlen(p_nv_str) - 2));
                 }
 
                 sprintf(p_resp, "'%s',%d,%d,'%s'", val_0, val_1, val_2, val_3);
@@ -3231,32 +3769,8 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAP)
         }
 
         net_params->hidden_ssid = is_ssid_hidden;
-
-        wifi_err = WIFI_ConnectAPExt(net_params);
-        if (wifi_err)
-        {
-            err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
-            WIFI_Disconnect();
-            goto end;
-        }
-        else
-        {
-            /* After giving all the parameters set the profile as complete so that on next reboot it will fetch the value
-             * from persistant memory and connect , only in case of connect AP CMD's we will set this to true
-             */
-            RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                          ENV_GROUP_WIFIPROFILE,
-                                          WIFI_PROFILE_COMPLETE,
-                                          1);
-
-            char resp_str[16] = "\r\nOK\r\n";
-
-            RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
-
-            err = FSP_ERR_AT_CMD_ERR_CMD_OK_WO_PRINT;
-
-            atcmd_rsp_wifi_conn(p_at_ctrl);
-        }
+        
+        rm_atcmd_w_core_wifi_do_connect(net_params, &err, p_at_ctrl);        
     }
 
 end:
@@ -3311,7 +3825,6 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAPA)
     const int run_mode = get_run_mode();
     int band           = WPA_SETBAND_AUTO;
 
-    WIFIReturnCode_t wifi_err;
     WIFINetworkParamsExt_t * net_params = NULL;
 
     if ((run_mode != WIFI_DEVICE_MODE_EXT_STATION) && (run_mode != WIFI_DEVICE_MODE_EXT_AP_STATION))
@@ -3847,31 +4360,7 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAPA)
             }
         }
 
-        wifi_err = WIFI_ConnectAPExt(net_params);
-        if (wifi_err)
-        {
-            err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
-            WIFI_Disconnect();
-            goto end;
-        }
-        else
-        {
-            /* After giving all the parameters set the profile as complete so that on next reboot it will fetch the value
-             * from persistant memory and connect , only in case of connect AP CMD's we will set this to true
-             */
-            RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                          ENV_GROUP_WIFIPROFILE,
-                                          WIFI_PROFILE_COMPLETE,
-                                          1);
-
-            char resp_str[16] = "\r\nOK\r\n";
-
-            RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
-
-            err = FSP_ERR_AT_CMD_ERR_CMD_OK_WO_PRINT;
-
-            atcmd_rsp_wifi_conn(p_at_ctrl);
-        }
+        rm_atcmd_w_core_wifi_do_connect(net_params, &err, p_at_ctrl);
     }
 
 end:
@@ -3927,7 +4416,6 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAPA3)
     const int run_mode = get_run_mode();
     int band           = WPA_SETBAND_AUTO;
 
-    WIFIReturnCode_t wifi_err;
     WIFINetworkParamsExt_t * net_params = NULL;
 
     if ((run_mode != WIFI_DEVICE_MODE_EXT_STATION) && (run_mode != WIFI_DEVICE_MODE_EXT_AP_STATION))
@@ -4728,31 +5216,7 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAPA3)
                     }
                 }
 
-                wifi_err = WIFI_ConnectAPExt(net_params);
-                if (wifi_err)
-                {
-                    err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
-                    WIFI_Disconnect();
-                    goto end;
-                }
-                else
-                {
-                    /* After giving all the parameters set the profile as complete so that on next reboot it will fetch the value
-                     * from persistant memory and connect , only in case of connect AP CMD's we will set this to true
-                     */
-                    RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                                  ENV_GROUP_WIFIPROFILE,
-                                                  WIFI_PROFILE_COMPLETE,
-                                                  1);
-
-                    char resp_str[16] = "\r\nOK\r\n";
-
-                    RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
-
-                    err = FSP_ERR_AT_CMD_ERR_CMD_OK_WO_PRINT;
-
-                    atcmd_rsp_wifi_conn(p_at_ctrl);
-                }
+            rm_atcmd_w_core_wifi_do_connect(net_params, &err, p_at_ctrl); 
         }
 
 end:
@@ -4819,7 +5283,6 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAPMK)
     size_t psk_len     = 0;
     char input[RM_ATCMD_W_CORE_WIFI_PMK_HEX_STR_LEN + 2] = {0};
 
-    WIFIReturnCode_t wifi_err           = 0;
     WIFINetworkParamsExt_t * net_params = NULL;
 
     /* Require at least 3 user arguments: <ssid>, <auth>, <pmk> (argc includes argv[0]) */
@@ -5099,23 +5562,7 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFJAPMK)
 
     net_params->hidden_ssid = is_ssid_hidden;
 
-    wifi_err = WIFI_ConnectAPExt(net_params);
-    if (wifi_err)
-    {
-        err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
-        WIFI_Disconnect();
-        goto end;
-    }
-    else
-    {
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_COMPLETE, 1);
- #endif
-        char resp_str[16] = "\r\nOK\r\n";
-        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
-        err = FSP_ERR_AT_CMD_ERR_CMD_OK_WO_PRINT;
-        atcmd_rsp_wifi_conn(p_at_ctrl);
-    }
+    rm_atcmd_w_core_wifi_do_connect(net_params, &err, p_at_ctrl);
 
 end:
 
@@ -8029,9 +8476,7 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFRAP)
 
     p_reply = (p_buf + strlen(p_buf));
 
-    atcmd_set_init_done_msg_to_mcu_on_softap(pdFALSE);
     ret = ra6w1_cli_reply("ap restart", NULL, p_reply);
-    atcmd_set_init_done_msg_to_mcu_on_softap(pdTRUE);
 
     if ((ret < 0) || (strncmp(p_reply, "FAIL", 4) == 0))
     {
@@ -9303,6 +9748,436 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFPP2P)
     return p_description;
 }
 
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFGETP2P)
+{
+ #if defined(__SUPPORT_P2P__)
+    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+    WIFIReturnCode_t wifi_err  = eWiFiSuccess;
+
+    char * p_buf              = NULL;
+    char * p_reply            = NULL;
+    const int prefix_resp_len = (strlen(argv[0] + 2) + 4);
+    const int p_buf_len       = (256 + prefix_resp_len);
+
+    p_buf = (char *) pvPortCalloc(p_buf_len, sizeof(char));
+    if (p_buf == NULL)
+    {
+        return FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
+    }
+
+    /* Added prefix for response */
+    sprintf(p_buf, "\r\n%s:", rm_atcmd_w_core_common_strupr(argv[0] + 2));
+
+    p_reply = (p_buf + strlen(p_buf));
+
+    wifi_err = WIFI_P2PGet(p_reply);
+    if (wifi_err != eWiFiSuccess)
+    {
+        err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_GET_PARAM;
+    }
+    else if (strncmp(p_reply, "OK", 2) != 0)
+    {
+        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) p_buf, strlen(p_buf));
+    }
+
+    if (p_buf)
+    {
+        vPortFree(p_buf);
+        p_buf   = NULL;
+        p_reply = NULL;
+    }
+
+    return err;
+ #else
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                // __SUPPORT_P2P__
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFGETP2P)
+{
+    const char * p_usage = "";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFGETP2P)
+{
+    const char * p_description = "[P2P] Get P2P parameters";
+
+    return p_description;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFGAP2P)
+{
+ #if defined(__SUPPORT_P2P__)
+    WIFIReturnCode_t wifi_err = eWiFiSuccess;
+
+    wifi_err = WIFI_P2PGroupAdd();
+    if (wifi_err != eWiFiSuccess)
+    {
+        return FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_GRP_ADD;
+    }
+
+    return FSP_ERR_AT_CMD_ERR_CMD_OK;
+ #else
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                // __SUPPORT_P2P__
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFGAP2P)
+{
+    const char * p_usage = "";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFGAP2P)
+{
+    const char * p_description = "[P2P] Add P2P group (become autonomous GO)";
+
+    return p_description;
+}
+
+/**********************************************************************************************************************//**
+ * AT+WFCSETUP
+ *   Initialize concurrent Station + WiFi Direct mode (WIFI_DEVICE_MODE_EXT_P2P_STATION).
+ *   Steps: WIFI_SetModeExt -> interface init -> WIFI_SetCountryCode -> DHCP client setup.
+ **********************************************************************************************************************/
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFCSETUP)
+{
+ #if defined(__SUPPORT_WIFI_CONCURRENT__) && defined(__SUPPORT_P2P__)
+    WIFIReturnCode_t wifi_err;
+
+    if (argc > 1)
+    {
+        return FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+    }
+
+    /* Switch to concurrent STA + P2P mode */
+    wifi_err = WIFI_SetModeExt(WIFI_DEVICE_MODE_EXT_P2P_STATION);
+    if (wifi_err != eWiFiSuccess)
+    {
+        printf("[%s] WIFI_SetModeExt failed: %d\n", __func__, wifi_err);
+        return FSP_ERR_AT_CMD_ERR_WIFI_CLI_STATUS;
+    }
+
+    /* Initialize wlan0 (STA) and wlan1 (P2P) network interfaces */
+    if (ra6w1_network_main_setup_p2p_station_interfaces() != pdPASS)
+    {
+        return FSP_ERR_AT_CMD_ERR_WIFI_CLI_STATUS;
+    }
+
+    /* Apply persisted country code, or default if none configured */
+    char * p_country_code = DEFAULT_AP_COUNTRY;
+ #ifdef RM_MAP_PERSISTANT_W
+    char * p_nv_country_code = NULL;
+    if (0 == RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                             ENV_GROUP_WIFIPROFILE,
+                                             WIFI_PROFILE_COUNTRY_CODE,
+                                             &p_nv_country_code))
+    {
+        if (p_nv_country_code && strlen(p_nv_country_code))
+        {
+            p_country_code = p_nv_country_code;
+        }
+    }
+ #endif
+
+    wifi_err = WIFI_SetCountryCode(p_country_code);
+    if (wifi_err != eWiFiSuccess)
+    {
+        return FSP_ERR_AT_CMD_ERR_WIFI_CLI_COUNTRY;
+    }
+
+    /* Configure wlan0 (STA) as DHCP client so it obtains an IP from the AP */
+    ra6w1_network_main_set_netmode(WLAN0_IFACE, DHCPCLIENT, 0);
+
+ #ifdef RM_MAP_PERSISTANT_W
+    RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                  ENV_GROUP_WIFIPROFILE,
+                                  WIFI_PROFILE_SYS_MODE,
+                                  WIFI_DEVICE_MODE_EXT_P2P_STATION);
+ #endif
+
+    printf("\n\n>>> setup completed\n\n");
+    return FSP_ERR_AT_CMD_ERR_CMD_OK;
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                // __SUPPORT_WIFI_CONCURRENT__ && __SUPPORT_P2P__
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFCSETUP)
+{
+    const char * p_usage = "";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFCSETUP)
+{
+    const char * p_description = "[CON] Enter Station + WiFi Direct concurrent mode";
+
+    return p_description;
+}
+
+/**********************************************************************************************************************//**
+ * AT+WFCCONNECT=<ssid>,<sec>[,<key>]
+ *   Connect the STA (wlan0) to an AP while in concurrent mode, then start the WiFi Direct GO (wlan1).
+ *   Mirrors Easy Setup's apply_params() P2P_STATION order: apply_sta() immediately followed by
+ *   WIFI_P2PGroupAdd(), so the group forms before the SDK's internal P2P-find timer can retune the
+ *   shared radio and drop the STA link.
+ *   <sec> : 0=OPEN, 2=WPA, 3=WPA2, 4=WPA/WPA2. <key> required for secured modes (8..63 chars).
+ **********************************************************************************************************************/
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFCCONNECT)
+{
+ #if defined(__SUPPORT_WIFI_CONCURRENT__) && defined(__SUPPORT_P2P__)
+    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+    WIFIReturnCode_t wifi_err;
+    WIFINetworkParamsExt_t * net_params = NULL;
+    int sec = 0;
+
+
+    /* Must be in concurrent P2P_STATION mode with both interfaces initialized (AT+WFCSETUP first) */
+    if (get_run_mode() != WIFI_DEVICE_MODE_EXT_P2P_STATION)
+    {
+        err = FSP_ERR_AT_CMD_ERR_COMMON_SYS_MODE;
+        goto end;
+    }
+
+    if ((ra6w1_network_main_check_net_init(WLAN0_IFACE) != pdPASS) ||
+        (ra6w1_network_main_check_net_init(WLAN1_IFACE) != pdPASS))
+    {
+        err = FSP_ERR_AT_CMD_ERR_COMMON_SYS_MODE;
+        goto end;
+    }
+
+    if (argc < 3)
+    {
+        err = FSP_ERR_AT_CMD_ERR_INSUFFICIENT_ARGS;
+        goto end;
+    }
+
+    if (argc > 4)
+    {
+        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+        goto end;
+    }
+
+    if ((strlen(argv[1]) == 0) || (strlen(argv[1]) > wificonfigMAX_SSID_LEN))
+    {
+        err = FSP_ERR_AT_CMD_ERR_WIFI_JAP_SSID_LEN;
+        goto end;
+    }
+
+    if (rm_atcmd_w_core_common_stoi(argv[2], &sec, POL_1) != 0)
+    {
+        err = FSP_ERR_AT_CMD_ERR_WIFI_JAP_SECU_ARG_TYPE;
+        goto end;
+    }
+
+    net_params = pvPortMalloc(sizeof(WIFINetworkParamsExt_t));
+    if (!net_params)
+    {
+        err = FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
+        goto end;
+    }
+
+    rm_atcmd_w_core_wifi_init_network_params(net_params);
+
+    net_params->xNetworkParams.ucSSIDLength = strlen(argv[1]);
+    memcpy(net_params->xNetworkParams.ucSSID, argv[1], net_params->xNetworkParams.ucSSIDLength);
+
+    /* Concurrent P2P_STATION shares a single 2.4GHz radio */
+    net_params->ucBand = eWiFiBand2G;
+
+    switch (sec)
+    {
+        case CC_VAL_AUTH_OPEN:
+        {
+            net_params->xNetworkParams.xSecurity = (WIFISecurity_t) eWiFiSecurityOpen_ext;
+            break;
+        }
+
+        case CC_VAL_AUTH_WPA:
+        {
+            net_params->xNetworkParams.xSecurity = (WIFISecurity_t) eWiFiSecurityWPA_ext;
+            break;
+        }
+
+        case CC_VAL_AUTH_WPA2:
+        {
+            net_params->xNetworkParams.xSecurity = (WIFISecurity_t) eWiFiSecurityWPA2_ext;
+            break;
+        }
+
+        case CC_VAL_AUTH_WPA_AUTO:
+        {
+            net_params->xNetworkParams.xSecurity = (WIFISecurity_t) eWiFiSecurityWPA_WPA2_ext;
+            break;
+        }
+
+        default:
+        {
+            err = FSP_ERR_AT_CMD_ERR_WIFI_JAP_SECU_ARG_RANGE;
+            goto end;
+        }
+    }
+
+    if (sec != CC_VAL_AUTH_OPEN)
+    {
+        size_t key_len;
+
+        if (argc != 4)
+        {
+            err = FSP_ERR_AT_CMD_ERR_INSUFFICIENT_ARGS;
+            goto end;
+        }
+
+        key_len = strlen(argv[3]);
+        if ((key_len < 8) || (key_len > wificonfigMAX_PSK_LEN))
+        {
+            err = FSP_ERR_AT_CMD_ERR_WIFI_JAP_WPA_KEY_LEN;
+            goto end;
+        }
+
+        net_params->xNetworkParams.xPassword.xWPA.ucLength = key_len;
+        memcpy(net_params->xNetworkParams.xPassword.xWPA.cPassphrase, argv[3], key_len);
+    }
+
+    /* Clear wlan0 IP before connecting to eliminate stale address from previous sessions. */
+    {
+        struct netif *pxNetIf = netif_get_by_index(WLAN0_IFACE + 2);
+        if (pxNetIf != NULL)
+        {
+            ip4_addr_t ipaddr, netmask, gw;
+            IP4_ADDR(&ipaddr, 0, 0, 0, 0);
+            IP4_ADDR(&netmask, 0, 0, 0, 0);
+            IP4_ADDR(&gw, 0, 0, 0, 0);
+            netif_set_addr(pxNetIf, &ipaddr, &netmask, &gw);
+        }
+        else
+        {
+            err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
+            goto end;
+        }
+    }
+
+    /* Initiate STA connection
+     * Note: WIFI_ConnectAPExt() return value is intentionally ignored because
+     * it may report timeout even when connection succeeds in the background.
+     * Real connection failure is detected by DHCP polling timeout below. */
+    WIFI_ConnectAPExt(net_params);
+
+    /* Wait for DHCP assignment with polling (event-based approach deferred) */
+    int timeout_count = 0;
+    int max_polls = 150;  /* 150 * 100ms = 15 seconds */
+    
+    while (timeout_count < max_polls)
+    {
+        if (chk_ipaddress(WLAN0_IFACE) == pdPASS)
+        {
+            break;  /* Exit when IP is obtained */
+        }
+        vTaskDelay(portCONVERT_MS_2_TICKS(100));
+        timeout_count++;
+    }
+    
+    if (timeout_count >= max_polls)
+    {
+        WIFI_Disconnect();
+        err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
+        goto end;
+    }
+
+    /* Start P2P GO immediately after DHCP to prevent SDK's internal P2P-find timer from retuning radio. */
+    wifi_err = WIFI_P2PGroupAdd();
+    if (wifi_err != eWiFiSuccess)
+    {
+        err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_GRP_ADD;
+        goto end;
+    }
+
+end:
+
+    if (net_params)
+    {
+        vPortFree(net_params);
+        net_params = NULL;
+    }
+#ifdef DEBUG
+    if (err == FSP_ERR_AT_CMD_ERR_CMD_OK)
+    {
+        printf("\n\n>>> [AT+WFCCONNECT] SUCCESS, Returned value=0x%06X\n\n", err);
+    }
+    else
+    {
+        printf("\n\n>>> [AT+WFCCONNECT] FAILED, Returned value=0x%06X\n\n", err);
+    }
+#endif
+    return err;
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                // __SUPPORT_WIFI_CONCURRENT__ && __SUPPORT_P2P__
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFCCONNECT)
+{
+    const char * p_usage = "<ssid>,<sec>[,<key>]";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFCCONNECT)
+{
+    const char * p_description = "[CON] Connect to AP and form WiFi Direct GO in concurrent mode";
+
+    return p_description;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFPSSID)
+{
+ #if defined(__SUPPORT_P2P__)
+    WIFIReturnCode_t wifi_err = eWiFiSuccess;
+
+    if (argc != 2)
+    {
+        return (argc < 2) ? FSP_ERR_AT_CMD_ERR_INSUFFICIENT_ARGS : FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+    }
+
+    if (strlen(argv[1]) > wificonfigSSID_POSTFIX_MAX_LEN)
+    {
+        return FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_SSID_POSTFIX_LEN;
+    }
+
+    wifi_err = WIFI_P2PSetSsidPostfix(argv[1]);
+    if (wifi_err != eWiFiSuccess)
+    {
+        return FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_SSID_POSTFIX;
+    }
+
+    return FSP_ERR_AT_CMD_ERR_CMD_OK;
+ #else
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                // __SUPPORT_P2P__
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFPSSID)
+{
+    const char * p_usage = "<ssid_postfix>";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFPSSID)
+{
+    const char * p_description = "[P2P] Set GO SSID suffix (max 22 chars)";
+
+    return p_description;
+}
+
 RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFPLCH)
 {
  #if defined(__SUPPORT_P2P__)
@@ -9401,15 +10276,26 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFPOCH)
     {
         /* AT+WFPOCH=<ch> */
         ch = rm_atcmd_w_core_common_atoi(argv[1]);
-        if ((ch != 0) && (ch != 1) && (ch != 6) && (ch != 11))
+        /* Allowed channels: 0=Auto, 1/6/11=2.4GHz, 36/40/44/48=5GHz */
+        if ((ch != 0) && (ch != 1) && (ch != 6) && (ch != 11) &&
+            (ch != 36) && (ch != 40) && (ch != 44) && (ch != 48))
         {
             return FSP_ERR_AT_CMD_ERR_WIFI_P2P_OPERATION_CH_RANGE;
         }
 
-        wifi_err = WIFI_P2PSetOperChan(ch);
-        if (wifi_err != eWiFiSuccess)
+        /* Channel 0 = Auto: Reinitialize P2P to clear old channel setting. */
+        if (ch == 0)
         {
-            return FSP_ERR_AT_CMD_ERR_WIFI_P2P_OPERATION_CH;
+            rm_wifi_read_p2p_settings_and_reinit();
+        }
+        else
+        {
+            /* p2p_set oper_channel already recreates an active GO on the new channel (supp_ctrl_iface.c). */
+            wifi_err = WIFI_P2PSetOperChan(ch);
+            if (wifi_err != eWiFiSuccess)
+            {
+                return FSP_ERR_AT_CMD_ERR_WIFI_P2P_OPERATION_CH;
+            }
         }
 
   #ifdef RM_MAP_PERSISTANT_W
@@ -9459,7 +10345,7 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFPGI)
         if (RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG, ENV_P2P_GO_INTENT, &intent))
   #endif
         {
-            intent = DEFAULT_P2P_GO_INTENT;
+            intent = WIFI_DIR_GO_INTENT_DFLT;
         }
 
         sprintf(resp_str, "\r\n%s:%d", rm_atcmd_w_core_common_strupr(argv[0] + 2), intent);
@@ -9507,6 +10393,168 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFPGI)
 RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFPGI)
 {
     const char * p_description = "[P2P] Set GO Intent (0~15)";
+
+    return p_description;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WFDMODE)
+{
+ #if defined(__SUPPORT_P2P__)
+    e_wifi_device_mode_ext_t target_mode = WIFI_DEVICE_MODE_EXT_STATION;
+    e_wifi_device_mode_ext_t cur_mode    = WIFI_DEVICE_MODE_EXT_STATION;
+    char resp_str[32] = {0x00, };
+
+    if ((argc == 1) || rm_atcmd_w_core_common_is_query_arg(argc, argv[1]))
+    {
+        /* AT+WFDMODE=? */
+        const char * p_mode_str = "STA";
+
+        if (FSP_SUCCESS != rm_wifi_get_mode(&cur_mode))
+        {
+            return FSP_ERR_AT_CMD_ERR_WIFI_CLI_STATUS;
+        }
+
+        if (cur_mode == WIFI_DEVICE_MODE_EXT_P2P)
+        {
+            p_mode_str = "GC";
+        }
+        else if (cur_mode == WIFI_DEVICE_MODE_EXT_P2P_GO)
+        {
+            p_mode_str = "GO";
+        }
+        else if (cur_mode == WIFI_DEVICE_MODE_EXT_P2P_STATION)
+        {
+            /* Concurrent P2P mode: STA + GO */
+            p_mode_str = "STA,GO";
+        }
+
+        sprintf(resp_str, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), p_mode_str);
+        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
+
+        return FSP_ERR_AT_CMD_ERR_CMD_OK;
+    }
+    else if (argc == 2)
+    {
+        /* AT+WFDMODE=<GC|GO|STA> */
+        char * p_arg = rm_atcmd_w_core_common_strupr(argv[1]);
+
+        if (0 == strcmp(p_arg, "GC"))
+        {
+            target_mode = WIFI_DEVICE_MODE_EXT_P2P;
+        }
+        else if (0 == strcmp(p_arg, "GO"))
+        {
+            target_mode = WIFI_DEVICE_MODE_EXT_P2P_GO;
+        }
+        else if (0 == strcmp(p_arg, "STA"))
+        {
+            target_mode = WIFI_DEVICE_MODE_EXT_STATION;
+        }
+        else
+        {
+            return FSP_ERR_AT_CMD_ERR_COMMON_ARG_TYPE;
+        }
+
+        /* Initialize wlan1 netif for GC and GO modes */
+        if ((target_mode == WIFI_DEVICE_MODE_EXT_P2P) || (target_mode == WIFI_DEVICE_MODE_EXT_P2P_GO))
+        {
+            if (ra6w1_network_main_init_p2p_netif() != pdPASS)
+            {
+                return FSP_ERR_AT_CMD_ERR_WIFI_CLI_STATUS;
+            }
+        }
+        /* Restore STA netif state when switching back to STA mode */
+        else if (target_mode == WIFI_DEVICE_MODE_EXT_STATION)
+        {
+            struct netif *wlan0 = netif_get_by_index(WLAN0_IFACE + 2);
+            struct netif *wlan1 = netif_get_by_index(WLAN1_IFACE + 2);
+            if (wlan0 != NULL)
+                netif_set_default(wlan0);
+            if (wlan1 != NULL)
+                netif_set_down(wlan1);
+        }
+
+        /* Restart the supplicant in the requested runtime mode. */
+        if (FSP_SUCCESS != rm_wifi_set_mode(target_mode))
+        {
+            return FSP_ERR_AT_CMD_ERR_WIFI_CLI_STATUS;
+        }
+
+        if ((target_mode == WIFI_DEVICE_MODE_EXT_P2P) || (target_mode == WIFI_DEVICE_MODE_EXT_P2P_GO))
+        {
+            wifi_p2p_ext p2p_cfg = {0};
+
+            p2p_cfg.oper_chan      = DEFAULT_P2P_OPER_CHANNEL;
+            p2p_cfg.listen_chan    = DEFAULT_P2P_LISTEN_CHANNEL;
+            p2p_cfg.go_intent_chan = WIFI_DIR_GO_INTENT_DFLT;
+
+  #ifdef RM_MAP_PERSISTANT_W
+            int    nv_val   = 0;
+            char * p_nv_str = NULL;
+
+            if (0 == RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG,
+                                                  ENV_P2P_OPER_CHANNEL, &nv_val))
+            {
+                if ((nv_val == 0) || (nv_val == 1) || (nv_val == 6) || (nv_val == 11))
+                {
+                    p2p_cfg.oper_chan = (unsigned char) nv_val;
+                }
+            }
+
+            if (0 == RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG,
+                                                  ENV_P2P_LISTEN_CHANNEL, &nv_val))
+            {
+                if ((nv_val == 0) || (nv_val == 1) || (nv_val == 6) || (nv_val == 11))
+                {
+                    p2p_cfg.listen_chan = (unsigned char) nv_val;
+                }
+            }
+
+            if (0 == RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG,
+                                                  ENV_P2P_GO_INTENT, &nv_val))
+            {
+                if ((nv_val >= 0) && (nv_val <= 15))
+                {
+                    p2p_cfg.go_intent_chan = (unsigned char) nv_val;
+                }
+            }
+
+            if (FSP_SUCCESS == RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
+                                                               WIFI_PROFILE_P2P_SSID_POSTFIX, &p_nv_str))
+            {
+                bsp_safe_strcpy(p2p_cfg.ssid_postfix, p_nv_str, sizeof(p2p_cfg.ssid_postfix));
+            }
+  #endif
+
+            /* Push config_default (WPS) and p2p_set channel/intent settings. */
+            if (eWiFiSuccess != WIFI_SetupP2P(&p2p_cfg))
+            {
+                return FSP_ERR_AT_CMD_ERR_WIFI_CLI_STATUS;
+            }
+        }
+
+        return FSP_ERR_AT_CMD_ERR_CMD_OK;
+    }
+    else
+    {
+        return FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+    }
+ #else
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                // __SUPPORT_P2P__
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WFDMODE)
+{
+    const char * p_usage = "<GC|GO|STA>";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WFDMODE)
+{
+    const char * p_description = "[P2P] Set/Get Wi-Fi Direct runtime mode";
 
     return p_description;
 }
@@ -10573,6 +11621,89 @@ RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(GETNVRWIFIPF)
     return p_description;
 }
 
+#if WIFI_CFG_802_11D_ENABLE
+RM_ATCMD_W_CORE_WIFI_ATCMD_CB(WF11DSKIP)
+{
+    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+
+    char result_str[32] = {0, };
+    int  flag = 0;
+    bool bFlag = false;
+
+    if ((argc == 1) || rm_atcmd_w_core_common_is_query_arg(argc, argv[1]))
+    {
+        /* AT+WF11DSKIP=? */
+        if (WIFI_GetSkipDot11d(&bFlag) == eWiFiSuccess)
+        {
+            flag = (bFlag == true) ? 1 : 0;
+            snprintf(result_str, sizeof(result_str), "\r\n%s:%d", rm_atcmd_w_core_common_strupr(argv[0] + 2), flag);
+            RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) result_str, strlen(result_str));
+        }
+        else
+        {
+            err = FSP_ERR_AT_CMD_ERR_UNKNOWN;
+            goto end;
+        }
+    }
+    else if (argc == 2)
+    {
+        /* AT+WF11DSKIP=<flag> */
+        if (rm_atcmd_w_core_common_stoi(argv[1], &flag, POL_1) != 0)
+        {
+            err = FSP_ERR_AT_CMD_ERR_WRONG_ARGUMENTS;
+            goto end;
+        }
+
+        if (rm_atcmd_w_core_common_is_in_valid_range(flag, 0, 1) == pdFALSE)
+        {
+            err = FSP_ERR_AT_CMD_ERR_WRONG_ARGUMENTS;
+        }
+        else
+        {
+            bFlag = (flag == 1) ? true : false;
+
+            if (WIFI_SetSkipDot11d(&bFlag) != eWiFiSuccess)
+            {
+                err = FSP_ERR_AT_CMD_ERR_UNKNOWN;
+                goto end;
+            }
+#if CFG_PMGR
+            RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SKIP_11D, bFlag ? 1L : 0L, 0);
+#endif
+            
+#ifdef RM_MAP_PERSISTANT_W
+            RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                              ENV_GROUP_WIFIPROFILE,
+                                              WIFI_PROFILE_11D_SKIP,
+                                              flag);
+#endif            
+        }
+    }
+    else
+    {
+        err = FSP_ERR_AT_CMD_ERR_UNKNOWN;
+    }
+
+end:
+
+    return err;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_FORMAT_CB(WF11DSKIP)
+{
+    const char * p_usage = "<flag>";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_WIFI_ATCMD_BRIEF_CB(WF11DSKIP)
+{
+    const char * p_description = "Set skipping or not skipping 802.11D opearation";
+
+    return p_description;
+}
+#endif
+
 static int rm_atcmd_w_core_wifi_init_network_params (WIFINetworkParamsExt_t * p_net_params)
 {
     if (!p_net_params)
@@ -10606,6 +11737,55 @@ static int rm_atcmd_w_core_wifi_cp_str (char * p_dest, const size_t destlen, con
     }
 
     return 0;
+}
+
+/*******************************************************************************************************************//**
+ *  Append a formatted string at *p_offset and advance it by the number of characters actually stored.
+ *
+ *  Unlike a bare "offset += snprintf()", the offset never grows past the buffer, so the remaining size
+ *  (buf_len - *p_offset) cannot wrap around and a later call cannot write outside the buffer.
+ *
+ * @param[in]      p_buf     Destination buffer.
+ * @param[in]      buf_len   Size of p_buf.
+ * @param[in,out]  p_offset  Current write position, updated on success.
+ * @param[in]      p_format  printf style format string.
+ *
+ * @retval true   The whole string was appended.
+ * @retval false  The buffer is full or the string was truncated; nothing more may be appended.
+ **********************************************************************************************************************/
+static bool rm_atcmd_w_core_wifi_buf_append (char * p_buf, size_t buf_len, size_t * p_offset, const char * p_format, ...)
+{
+    va_list args;
+    int     written;
+    size_t  remaining;
+
+    if ((p_buf == NULL) || (p_offset == NULL) || (buf_len == 0) || (*p_offset >= buf_len))
+    {
+        return false;
+    }
+
+    remaining = buf_len - *p_offset;
+
+    va_start(args, p_format);
+    written = vsnprintf(p_buf + *p_offset, remaining, p_format, args);
+    va_end(args);
+
+    if (written < 0)
+    {
+        return false;
+    }
+
+    /* vsnprintf() returns the length the result would have had, so this detects truncation. */
+    if ((size_t) written >= remaining)
+    {
+        *p_offset = buf_len - 1;
+
+        return false;
+    }
+
+    *p_offset += (size_t) written;
+
+    return true;
 }
 
 fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_get_channel (int interface, int * p_channel)
@@ -10691,11 +11871,70 @@ static fsp_err_atcmd_err_code rm_atcmd_w_parse_channel_arg (int                 
     return err;
 }
 
+/* Parse a "[ch=]<n>[,<n>...]" channel list into net_params. Allocates
+ * net_params->pucChannelList, which the caller must free. */
+static bool rm_atcmd_w_parse_channel_list (const char * channel_arg, WIFINetworkParamsExt_t * net_params)
+{
+    extern char * strtok_r(char * str, const char * delim, char ** saveptr);
+    char channels[128];
+    char * parse_ptr        = channels;
+    char * ch_ptr           = NULL;
+    char * save_ptr         = NULL;
+    uint32_t * channel_list = NULL;
+    uint8_t ch_count        = 0;
+
+    bsp_safe_strcpy(channels, channel_arg, sizeof(channels));
+
+    /* Skip "ch=" (case-insensitive) prefix if present */
+    if (((parse_ptr[0] == 'c') || (parse_ptr[0] == 'C')) &&
+        ((parse_ptr[1] == 'h') || (parse_ptr[1] == 'H')) &&
+        (parse_ptr[2] == '='))
+    {
+        parse_ptr += 3;
+    }
+
+    channel_list = pvPortMalloc(wificonfigMAX_CHANNEL_LIST * sizeof(uint32_t));
+    if (NULL == channel_list)
+    {
+        return false;
+    }
+
+    ch_ptr = strtok_r(parse_ptr, " \t,", &save_ptr);
+    while ((NULL != ch_ptr) && (ch_count < wificonfigMAX_CHANNEL_LIST))
+    {
+        int ch_val = atoi(ch_ptr);
+
+        /* Validate channel range: 2G (1-14) or 5G (36-165) */
+        if ((ch_val < 1) || ((ch_val > 14) && (ch_val < 36)) || (ch_val > 165))
+        {
+            vPortFree(channel_list);
+
+            return false;
+        }
+
+        channel_list[ch_count++] = (uint32_t) ch_val;
+        ch_ptr                   = strtok_r(NULL, " \t,", &save_ptr);
+    }
+
+    if (ch_count > 0)
+    {
+        net_params->ucNumChannels  = ch_count;
+        net_params->pucChannelList = channel_list;
+    }
+    else
+    {
+        vPortFree(channel_list);
+        net_params->ucNumChannels  = 0;
+        net_params->pucChannelList = NULL;
+    }
+
+    return true;
+}
+
 static fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_parse_channels (const char             * channel_arg,
                                                                    WIFINetworkParamsExt_t * net_params)
 {
     extern int  ra6w1_regdb_ch_to_freq(int ch);
-    extern bool wifi_parse_channels(const char * channel_arg, WIFINetworkParamsExt_t * net_params);
 
     fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
     uint8_t ch_count           = 0;
@@ -10731,7 +11970,7 @@ static fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_parse_channels (const char   
         return FSP_ERR_AT_CMD_ERR_CMD_OK;
     }
 
-    if (!wifi_parse_channels(channel_arg, net_params))
+    if (!rm_atcmd_w_parse_channel_list(channel_arg, net_params))
     {
         /* Must clean up the heap allocation of entap on failure */
         if (entap && net_params)
@@ -10803,135 +12042,148 @@ static fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_parse_channels (const char   
     return err;
 }
 
-static void update_wifi_stat_buf (WIFIConnectionInfoExt_t * connection_info_ext, char * p_buf, size_t offset)
+static bool update_wifi_stat_buf (WIFIConnectionInfoExt_t * connection_info_ext, char * p_buf,
+                                 size_t buf_len, size_t offset)
 {
     for (int i = 0; i < 2; i++)
     {
-        char ssid[wificonfigMAX_SSID_LEN + 1];
+        char ssid[RM_WIFI_SSID_TEXT_SIZE];
+        const char * security_text;
 
-        memcpy(ssid, connection_info_ext[i].connection_info.ucSSID,
-               connection_info_ext[i].connection_info.ucSSIDLength);
-        ssid[connection_info_ext[i].connection_info.ucSSIDLength] = '\0';
+        if (rm_wifi_ssid_encode(connection_info_ext[i].connection_info.ucSSID,
+                                connection_info_ext[i].connection_info.ucSSIDLength,
+                                ssid, sizeof(ssid)) != FSP_SUCCESS)
+        {
+            return false;
+        }
+
         if (connection_info_ext[i].connection_info.ucSSIDLength == 0)
         {
             continue;
         }
 
-        offset += sprintf(p_buf + offset, "Interface %d:\n", i);
-        offset += sprintf(p_buf + offset, "SSID_LENGTH:%d ", connection_info_ext[i].connection_info.ucSSIDLength);
-        offset += sprintf(p_buf + offset, "SSID:%s ", ssid);
-        offset += sprintf(p_buf + offset,
-                          "BSSID:%02x:%02x:%02x:%02x:%02x:%02x ",
-                          connection_info_ext[i].connection_info.ucBSSID[0],
-                          connection_info_ext[i].connection_info.ucBSSID[1],
-                          connection_info_ext[i].connection_info.ucBSSID[2],
-                          connection_info_ext[i].connection_info.ucBSSID[3],
-                          connection_info_ext[i].connection_info.ucBSSID[4],
-                          connection_info_ext[i].connection_info.ucBSSID[5]);
-        offset += sprintf(p_buf + offset, "SECURITY:%d", connection_info_ext[i].connection_info.xSecurity);
         switch ((WIFISecurityExt_t) connection_info_ext[i].connection_info.xSecurity)
         {
             case eWiFiSecurityOpen_ext:
             {
-                offset += sprintf(p_buf + offset, "(No Security) ");
+                security_text = "(No Security) ";
                 break;
             }
 
             case eWiFiSecurityWEP_ext:
             {
-                offset += sprintf(p_buf + offset, "(WEP Security) ");
+                security_text = "(WEP Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA Security) ");
+                security_text = "(WPA Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA2_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA2 Security) ");
+                security_text = "(WPA2 Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA2_ent_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA2 Enterprise Security) ");
+                security_text = "(WPA2 Enterprise Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA3_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA3 Security) ");
+                security_text = "(WPA3 Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA_ent_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA Enterprise Security) ");
+                security_text = "(WPA Enterprise Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA_WPA2_ent_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA/WPA2 Enterprise Security) ");
+                security_text = "(WPA/WPA2 Enterprise Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA2_WPA3_ent_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA2/WPA3 Enterprise Security) ");
+                security_text = "(WPA2/WPA3 Enterprise Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA3_ent_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA3 Enterprise Security) ");
+                security_text = "(WPA3 Enterprise Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA3_192B_ent_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA3 192B Enterprise Security) ");
+                security_text = "(WPA3 192B Enterprise Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA_WPA2_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA/WPA2 Security) ");
+                security_text = "(WPA/WPA2 Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA2_WPA3_ext:
             {
-                offset += sprintf(p_buf + offset, "(WPA2/WPA3 Security) ");
+                security_text = "(WPA2/WPA3 Security) ";
                 break;
             }
 
             case eWiFiSecurityWPA3_OWE_ext:
             {
-                offset += sprintf(p_buf + offset, "(OWE Security) ");
+                security_text = "(OWE Security) ";
                 break;
             }
 
             default:
             {
-                offset += sprintf(p_buf + offset, "(Unknown Security) ");
+                security_text = "(Unknown Security) ";
                 break;
             }
         }
 
-        offset += sprintf(p_buf + offset, "CHANNEL:%d\n", connection_info_ext[i].connection_info.ucChannel);
-
-        if (connection_info_ext[i].wifi_generation)
+        if (!rm_atcmd_w_core_wifi_buf_append(
+                p_buf, buf_len, &offset,
+                "Interface %d:\nSSID_LENGTH:%u SSID:%s "
+                "BSSID:%02x:%02x:%02x:%02x:%02x:%02x SECURITY:%d%sCHANNEL:%d\n",
+                i, (unsigned int) strlen(ssid), ssid,
+                connection_info_ext[i].connection_info.ucBSSID[0],
+                connection_info_ext[i].connection_info.ucBSSID[1],
+                connection_info_ext[i].connection_info.ucBSSID[2],
+                connection_info_ext[i].connection_info.ucBSSID[3],
+                connection_info_ext[i].connection_info.ucBSSID[4],
+                connection_info_ext[i].connection_info.ucBSSID[5],
+                connection_info_ext[i].connection_info.xSecurity, security_text,
+                connection_info_ext[i].connection_info.ucChannel))
         {
-            offset += sprintf(p_buf + offset, "WIFI GENERATION:%u\n", connection_info_ext[i].wifi_generation);
+            return false;
+        }
+
+        if (connection_info_ext[i].wifi_generation &&
+            !rm_atcmd_w_core_wifi_buf_append(p_buf, buf_len, &offset, "WIFI GENERATION:%u\n",
+                                             connection_info_ext[i].wifi_generation))
+        {
+            return false;
         }
     }
+
+    return true;
 }
 
-static WIFIReturnCode_t update_persistant_wifi_profile (char * ssid) {
+static WIFIReturnCode_t update_persistant_wifi_profile (char * ssid, size_t ssid_size) {
     WIFIReturnCode_t wifi_err = eWiFiSuccess;
     WIFIConnectionInfoExt_t connection_info_ext[2];
 
@@ -10956,14 +12208,19 @@ static WIFIReturnCode_t update_persistant_wifi_profile (char * ssid) {
  #ifdef RM_MAP_PERSISTANT_W
         else
         {
-            memcpy(ssid,
-                   (char *) connection_info_ext[0].connection_info.ucSSID,
-                   connection_info_ext[0].connection_info.ucSSIDLength);
-            ssid[connection_info_ext[0].connection_info.ucSSIDLength] = '\0';
+            if (rm_wifi_ssid_encode(connection_info_ext[0].connection_info.ucSSID,
+                                    connection_info_ext[0].connection_info.ucSSIDLength,
+                                    ssid, ssid_size) != FSP_SUCCESS)
+            {
+                printf("Failed to encode SSID for string profile\n");
+                vPortFree(p_reply);
+                return eWiFiFailure;
+            }
+
             RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
                                              ENV_GROUP_WIFIPROFILE,
                                              WIFI_PROFILE_SSID_0,
-                                             (char *) connection_info_ext[0].connection_info.ucSSID);
+                                             ssid);
             RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
                                           ENV_GROUP_WIFIPROFILE,
                                           WIFI_PROFILE_SECURITY_0,
@@ -11251,11 +12508,6 @@ static WIFIReturnCode_t update_persistant_wifi_profile (char * ssid) {
 
     static void atcmd_rsp_wifi_conn (atcmd_w_ctrl_t * const p_at_ctrl)
     {
- #if CFG_PMGR
-        extern void dpm_abnormal_chk_hold(void);
-        extern void force_dpm_abnormal_sleep_by_wifi_conn_fail(void);
-        extern void dpm_abnormal_chk_resume(void);
- #endif                                /* CFG_PMGR */
         extern volatile int wifi_conn_fail_reason_code;
 
         int old_reason_code = 0;
@@ -11266,28 +12518,12 @@ static WIFIReturnCode_t update_persistant_wifi_profile (char * ssid) {
 
         is_waiting_for_wf_jap_result_in_progress = TRUE;
 
- #if CFG_PMGR
-        if (RM_PMGR_W_dpm_is_enabled())
-        {
-            dpm_abnormal_chk_hold();
-        }
- #endif                                /* CFG_PMGR */
-
 LBL_WIFI_RSP_CHK:
         event = xEventGroupWaitBits(gp_evt_grp_wfjap, EVT_WFJAP_CONN_SENT, pdTRUE, pdFALSE, wait_opt * 5);
 
         if (event & EVT_WFJAP_CONN_SENT)
         {
-            is_waiting_for_wf_jap_result_in_progress = FALSE;
-
- #if CFG_PMGR
-            if (RM_PMGR_W_dpm_is_enabled())
-            {
-                force_dpm_abnormal_sleep_by_wifi_conn_fail();
-                dpm_abnormal_chk_resume();
-            }
- #endif                                /* CFG_PMGR */
-
+            is_waiting_for_wf_jap_result_in_progress = FALSE;                             /* CFG_PMGR */
             goto LBL_WIFI_RSP_CHK_END;
         }
         else
@@ -11317,15 +12553,7 @@ LBL_WIFI_RSP_CHK:
 
  #if defined(__SUPPORT_MQTT__)
         RM_ATCMD_W_CORE_NETWORK_MQTT_set_wfdap_state(pdFALSE);
- #endif
-
- #if CFG_PMGR
-        if (RM_PMGR_W_dpm_is_enabled())
-        {
-            force_dpm_abnormal_sleep_by_wifi_conn_fail();
-            dpm_abnormal_chk_resume();
-        }
- #endif                                /* CFG_PMGR */
+ #endif                              /* CFG_PMGR */
 
 LBL_WIFI_RSP_CHK_END:
     }
@@ -11631,11 +12859,8 @@ LBL_WIFI_RSP_CHK_END:
                         }
                     }
 
- #if CFG_PMGR
-                    if ((netmode == DHCPCLIENT) && !RM_PMGR_W_dpm_is_wakeup())
- #else
+                    /* DHCP client: report when DHCP has bound (in DPM wakeup too, after the lease is verified) */
                     if (netmode == DHCPCLIENT)
- #endif                                /* CFG_PMGR */
                     {
                         goto end;
                     }
@@ -11654,7 +12879,7 @@ LBL_WIFI_RSP_CHK_END:
  #if defined(__SUPPORT_MQTT__)
                     RM_ATCMD_W_CORE_NETWORK_MQTT_set_wfdap_err_state(pdTRUE);
  #endif
-                    if (eWiFiSuccess != update_persistant_wifi_profile(ssid_str))
+                    if (eWiFiSuccess != update_persistant_wifi_profile(ssid_str, sizeof(ssid_str)))
                     {
  #if defined(__SUPPORT_MQTT__)
                         RM_ATCMD_W_CORE_NETWORK_MQTT_set_wfdap_err_state(pdTRUE);
@@ -11763,6 +12988,53 @@ LBL_WIFI_RSP_CHK_END:
                         break;
                     }
                 }
+
+                break;
+            }
+
+            case RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_P2P_FOUND:
+            {
+                if ((inlen > 0) && (p_in != NULL))
+                {
+                    snprintf(p_resp,
+                             p_resp_len,
+                             "\r\n+WFP2P:%.*s\r\n",
+                             (int) inlen,
+                             (const char *) p_in);
+
+                    RM_ATCMD_W_CORE_Write(p_ctrl,
+                                          (uint8_t *) p_resp,
+                                          strlen(p_resp));
+                }
+
+                break;
+            }
+
+            case RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_P2P_GO_READY:
+            {
+                if ((inlen > 0) && (p_in != NULL))
+                {
+                    snprintf(p_resp,
+                             p_resp_len,
+                             "\r\n+P2PGOREADY:%.*s\r\n",
+                             (int) inlen,
+                             (const char *) p_in);
+
+                    RM_ATCMD_W_CORE_Write(p_ctrl,
+                                          (uint8_t *) p_resp,
+                                          strlen(p_resp));
+                }
+
+                break;
+            }
+
+            case RM_ATCMD_W_CORE_WIFI_ASYNC_ATC_EV_P2P_CONNECTED:
+            {
+                snprintf(p_resp, p_resp_len, "\r\n+WFCP2P:CONNECTED\r\n");
+
+                RM_ATCMD_W_CORE_Write(p_ctrl,
+                                      (uint8_t *) p_resp,
+                                      strlen(p_resp));
 
                 break;
             }
@@ -11879,5 +13151,125 @@ end:
         }
 
         return pdFALSE;
+    }
+
+#if WIFI_CFG_802_11D_ENABLE
+    static void rm_atcmd_w_core_wifi_11d_event_handler (WIFIEventExt_t * xEventExt)
+    {
+        WIFI_11DEvent_t event;
+
+        if (xEventExt == NULL)
+        {
+            return;
+        }
+
+        event = xEventExt->xInfo.x11D.xEvent;
+
+        if (event == WIFI_11D_EVENT_COUNTRY_CHANGE_SUCCESSFUL)
+        {
+#ifdef RM_MAP_PERSISTANT_W
+            RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                                      ENV_GROUP_WIFIPROFILE,
+                                                  WIFI_PROFILE_COUNTRY_CODE,
+                                         xEventExt->xInfo.x11D.country_code);
+#endif
+        }
+
+        wifi_11d_err_reason = event;
+
+        if (gp_evt_grp_11d != NULL)
+        {
+            xEventGroupSetBits(gp_evt_grp_11d, ATCMD_11D_EVT_RECEIVED);
+        }
+    }
+
+    static fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_conv_11d_evt_2_err_code (WIFI_11DEvent_t dot11d_event)
+    {
+        fsp_err_atcmd_err_code atcmd_err_code = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
+
+        if (dot11d_event == WIFI_11D_EVENT_ERR_NO_COUNTRY_IE)
+        {
+            atcmd_err_code = FSP_ERR_AT_CMD_ERR_WIFI_11D_NO_COUNTRY_IE;
+        }
+        else if (dot11d_event == WIFI_11D_EVENT_ERR_COUNTRY_CODE_INVALID)
+        {
+            atcmd_err_code = FSP_ERR_AT_CMD_ERR_WIFI_11D_COUNTRY_CODE_INVALID;
+        }
+        else if (dot11d_event == WIFI_11D_EVENT_ERR_COUNTRY_CHANGE_FAIL)
+        {
+            atcmd_err_code = FSP_ERR_AT_CMD_ERR_WIFI_11D_COUNTRY_CHANGE_FAIL;
+        }
+
+        return atcmd_err_code;
+    }
+
+    static fsp_err_atcmd_err_code rm_atcmd_w_core_wifi_wait_11d_err_code (void)
+    {
+        WIFI_11DEvent_t reason = wifi_11d_err_reason;
+
+        /* 11D events are queued and dispatched by rm_wifi_event_handler_thread, so
+        * the event may still be in flight now that WIFI_ConnectAPExt() returned.
+        * Wait briefly rather than sampling immediately. */
+        if ((reason == WIFI_11D_EVENT_MAX) && (gp_evt_grp_11d != NULL))
+        {
+            (void) xEventGroupWaitBits(gp_evt_grp_11d,
+                                    ATCMD_11D_EVT_RECEIVED,
+                                    pdTRUE,     /* clear on exit */
+                                    pdFALSE,    /* any bit       */
+                                    portCONVERT_MS_2_TICKS(ATCMD_11D_EVT_WAIT_MS));
+
+            reason = wifi_11d_err_reason;
+        }
+
+        /* On timeout reason is still WIFI_11D_EVENT_MAX and the helper falls back
+        * to FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK. */
+        return rm_atcmd_w_core_wifi_conv_11d_evt_2_err_code(reason);
+    }    
+
+#endif /* WIFI_CFG_802_11D_ENABLE */
+
+    static void rm_atcmd_w_core_wifi_do_connect (WIFINetworkParamsExt_t * p_net_params, 
+                                                          fsp_err_atcmd_err_code * err,
+                                                      atcmd_w_ctrl_t * const p_at_ctrl)
+    {
+        WIFIReturnCode_t wifi_err;
+    #if WIFI_CFG_802_11D_ENABLE
+        wifi_11d_err_reason = WIFI_11D_EVENT_MAX;
+
+        if (gp_evt_grp_11d != NULL)
+        {
+            xEventGroupClearBits(gp_evt_grp_11d, ATCMD_11D_EVT_RECEIVED);
+        }
+    #endif
+
+        wifi_err = WIFI_ConnectAPExt(p_net_params);
+
+        if (wifi_err)
+        {
+#if WIFI_CFG_802_11D_ENABLE
+            *err = rm_atcmd_w_core_wifi_wait_11d_err_code();
+#else
+            *err = FSP_ERR_AT_CMD_ERR_WIFI_CLI_SELECT_NETWORK;
+#endif
+            WIFI_Disconnect();
+        }
+        else
+        {
+#if WIFI_CFG_802_11D_ENABLE
+            wifi_11d_err_reason = WIFI_11D_EVENT_MAX;
+#endif
+#ifdef RM_MAP_PERSISTANT_W
+            RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                          ENV_GROUP_WIFIPROFILE,
+                                          WIFI_PROFILE_COMPLETE,
+                                          1);
+#endif
+            char resp_str[16] = "\r\nOK\r\n";
+            RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
+            *err = FSP_ERR_AT_CMD_ERR_CMD_OK_WO_PRINT;
+            atcmd_rsp_wifi_conn(p_at_ctrl);
+        }
+
+        return;
     }
 #endif                                 /* CFG_WIFI */

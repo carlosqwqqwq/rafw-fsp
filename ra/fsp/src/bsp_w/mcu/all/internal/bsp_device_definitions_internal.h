@@ -158,11 +158,6 @@
 /* Family Wildcard */
 #define RA6B2XX                  (_DEVICE_MK_FAMILY(3333))
 
-
-/* RA6W3xx Device Variants */
-/* Family Wildcard */
-#define RA6W3XX                  (_DEVICE_MK_FAMILY(W300))
-
 /* DA1469X Device Variants */
 #define DA14691                  (_DEVICE_MK_FAMILY(690) | _DEVICE_MK_VARIANT(1))
 #define DA14693                  (_DEVICE_MK_FAMILY(690) | _DEVICE_MK_VARIANT(3))
@@ -313,13 +308,13 @@ typedef union
 
     struct
     {
-        uint32_t step     :  4;
-        uint32_t swc      :  5;
-        uint32_t revision :  3;
+        uint32_t step        :  4;
+        uint32_t swc         :  5;
+        uint32_t revision    :  3;
         uint32_t reserved_12 : 1;
-        uint32_t variant  :  4;
-        uint32_t chip_id  :  4;
-        uint32_t family   : 11;
+        uint32_t variant     :  4;
+        uint32_t chip_id     :  4;
+        uint32_t family      : 11;
     } bits;
 } bsp_device_info_t;
 

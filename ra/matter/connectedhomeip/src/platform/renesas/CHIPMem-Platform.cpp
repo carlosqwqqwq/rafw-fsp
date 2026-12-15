@@ -47,7 +47,7 @@
 #include <lib/support/CHIPMem.h>
 
 #include "rn_mem.h"
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 #include "task.h"
 
 #include <atomic>
@@ -62,11 +62,11 @@ extern "C" void memMonitoringTrackFree(void * ptr, size_t size);
 
 // eddy buiding 
 // to do : make or link memory tracking function
-void memMonitoringTrackAlloc(void * ptr, size_t size)
+extern "C" __attribute__((weak)) void memMonitoringTrackAlloc(void * ptr, size_t size)
 {
 	return;
 }
-void memMonitoringTrackFree(void * ptr, size_t size)
+extern "C" __attribute__((weak)) void memMonitoringTrackFree(void * ptr, size_t size)
 {
 	return;
 }

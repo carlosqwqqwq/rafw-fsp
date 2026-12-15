@@ -3006,6 +3006,7 @@ static void r_sdemmc_handle_interrupt_fn1 (sdemmc_w_instance_ctrl_t * p_ctrl, sd
     {
         /* Clear the fn1 ack to arm interrupt. Write 1 to clear the interrupt */
         p_ctrl->p_reg->SDIO_AHB_FN1_INT_REG = (SDEMMC_W_FN1_READY);
+        p_args->event |= SDEMMC_W_PRIV_EVENT_SDIO_FN1_ENABLED;
     }
 }
 
@@ -3244,10 +3245,10 @@ static void r_sdemmc_hw_sdio_device_init (sdemmc_w_instance_ctrl_t * p_ctrl)
     p_ctrl->p_reg->SDIO_AHB_FN0_INT_REG = (SDEMMC_W_VALUE_AHB_FN0_INT_ENA & 0x0003);
 
     /* Program the AHB_FN1_INT_ENABLE */
-    p_ctrl->p_reg->SDIO_AHB_FN1_INT_ENABLE_REG = (SDEMMC_W_VALUE_AHB_FN1_INT_ENA & 0x11C3);
+    p_ctrl->p_reg->SDIO_AHB_FN1_INT_ENABLE_REG = (SDEMMC_W_VALUE_AHB_FN1_INT_ENA & 0x31C3);
 
     /* Program the AHB_FN1_INT_STS_ENABLE */
-    p_ctrl->p_reg->SDIO_AHB_FN1_INT_REG = (SDEMMC_W_VALUE_AHB_FN1_INT_ENA & 0x11C3);
+    p_ctrl->p_reg->SDIO_AHB_FN1_INT_REG = (SDEMMC_W_VALUE_AHB_FN1_INT_ENA & 0x31C3);
 
     /* Program the FBR Register - For Function1 */
     p_ctrl->p_reg->SDIO_FBR_REG = (SDEMMC_W_VALUE_FBR & 0x3FFF);

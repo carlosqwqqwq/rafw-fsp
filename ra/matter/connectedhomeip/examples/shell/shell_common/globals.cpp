@@ -16,7 +16,3 @@
  */
 
 #include <Globals.h>
-
-#if defined(__USE_MATTER_DPM_APP__)
-std::unordered_map<chip::NodeId, chip::CATValues> gCATsTable;
-#endif

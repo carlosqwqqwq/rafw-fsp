@@ -2965,6 +2965,24 @@ static void wpas_dev_found(void *ctx, const u8 *addr,
 		os_free(wfd_dev_info_hex);
 #endif	/* CONFIG_WIFI_DISPLAY */
 
+#if (ATCMD_IF_SUPPORT == 1)
+		/* Forward the discovered P2P device to the AT command console as an
+		 * asynchronous URC ("+WFP2P:<mac> <name>"). The AT layer owns the final
+		 * wire format; here we only pass the raw MAC and device name. */
+		if (gp_wifi_atcmd_ctrl && gp_wifi_atcmd_event_cb) {
+			char at_buf[80];
+			int  at_len;
+
+			at_len = os_snprintf(at_buf, sizeof(at_buf), MACSTR2 " %s",
+					     MAC2STR(addr), info->device_name);
+			if (at_len > 0 && at_len < (int) sizeof(at_buf)) {
+				gp_wifi_atcmd_event_cb(gp_wifi_atcmd_ctrl, 4 /* P2P_FOUND */,
+						       (unsigned char *) at_buf,
+						       (unsigned int) at_len);
+			}
+		}
+#endif	/* ATCMD_IF_SUPPORT */
+
 }
 
 

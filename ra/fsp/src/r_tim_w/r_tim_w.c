@@ -77,6 +77,16 @@ static void     r_tim_w_call_callback(tim_w_instance_ctrl_t * p_ctrl, uint8_t ev
 static void     r_tim_w_freeze(tim_w_instance_ctrl_t * const p_instance_ctrl);
 static void     r_tim_w_unfreeze(tim_w_instance_ctrl_t * const p_instance_ctrl);
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+static bool r_tim_w_is_vdd_timer(tim_w_instance_ctrl_t const * const p_instance_ctrl);
+
+#endif
+
+#if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+static bool r_tim_w_is_lf_timer(tim_w_instance_ctrl_t const * const p_instance_ctrl);
+
+#endif
+
 /***********************************************************************************************************************
  * ISR prototypes
  **********************************************************************************************************************/
@@ -140,6 +150,7 @@ const timer_api_t g_timer_on_tim_w =
  * @retval FSP_ERR_ALREADY_OPEN           Module is already open.
  * @retval FSP_ERR_IRQ_BSP_DISABLED       timer_cfg_t::p_callback is not NULL, but ISR is not enabled.
  * @retval FSP_ERR_INVALID_MODE           PWM mode cant be accessed without TIM_W_CFG_OUTPUT_SUPPORT_ENABLE == 1
+ *                                        VDD timer is not in periodic mode.
  * @retval FSP_ERR_INVALID_CHANNEL        PWM sync supports only TIM as master.
  * @retval FSP_ERR_INVALID_ARGUMENT       Invalid argument passed for one-shot mode, capture/compare as well as count down
  *                                        are not supported.
@@ -148,6 +159,8 @@ const timer_api_t g_timer_on_tim_w =
  *                                        PWM sync can not be set without the PWM mode active.
  *                                        CCM Channel configuration is empty while channel size is not zero.
  *                                        Elc_channel exceeds the CCM channel size.
+ *                                        VDD timer: count source is not LP clock, direction is not up, or free_run is not set.
+ *                                        LF timer: count source is not LP clock.
  * @retval FSP_ERR_IP_CHANNEL_NOT_PRESENT The channel requested in the p_cfg parameter is not available on this device.
  **********************************************************************************************************************/
 fsp_err_t R_TIM_W_Open (timer_ctrl_t * const p_ctrl, timer_cfg_t const * const p_cfg) // NOLINT(readability-function-cognitive-complexity)
@@ -159,6 +172,24 @@ fsp_err_t R_TIM_W_Open (timer_ctrl_t * const p_ctrl, timer_cfg_t const * const p
     FSP_ASSERT(NULL != p_instance_ctrl);
 
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_cfg->p_extend;
+
+ #if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (TIM_W_VDD_TIM == p_cfg->channel)
+    {
+        FSP_ERROR_RETURN(TIMER_MODE_PERIODIC == p_cfg->mode, FSP_ERR_INVALID_MODE);
+        FSP_ERROR_RETURN(TIM_W_CLOCK_LP_CLK == p_extend->count_source, FSP_ERR_INVALID_ARGUMENT);
+        FSP_ERROR_RETURN(TIMER_DIRECTION_UP == p_extend->direction, FSP_ERR_INVALID_ARGUMENT);
+        FSP_ERROR_RETURN(true == p_extend->free_run, FSP_ERR_INVALID_ARGUMENT);
+    }
+ #endif
+
+ #if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+    if (TIM_W_LF_TIM == p_cfg->channel)
+    {
+        /* LF timer is only wired to the LP clock. */
+        FSP_ERROR_RETURN(TIM_W_CLOCK_LP_CLK == p_extend->count_source, FSP_ERR_INVALID_ARGUMENT);
+    }
+ #endif
 
     /* Check power domains before setting any hardware registers */
  #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
@@ -192,6 +223,17 @@ fsp_err_t R_TIM_W_Open (timer_ctrl_t * const p_ctrl, timer_cfg_t const * const p
         /* One-shot does not support count down */
         FSP_ERROR_RETURN(p_extend->direction == TIMER_DIRECTION_UP, FSP_ERR_INVALID_ARGUMENT);
     }
+
+ #if BSP_FEATURE_TIM_W_ONESHOT_IRQ_REQUIRES_SW_STOP
+    if (p_extend->oneshot_switch_to_periodic)
+    {
+        /* IRQs in one-shot mode are supported through the auto-switch, so it only applies to one-shot mode. */
+        FSP_ERROR_RETURN(TIMER_MODE_ONE_SHOT == p_cfg->mode, FSP_ERR_INVALID_MODE);
+
+        /* The ISR must run to stop the timer after the IRQ, otherwise it keeps counting in periodic mode. */
+        FSP_ERROR_RETURN(p_cfg->cycle_end_irq >= 0, FSP_ERR_IRQ_BSP_DISABLED);
+    }
+ #endif
 
  #if BSP_MCU_GROUP_RA6W1               //! Add PC test
     if (p_extend->oneshot_switch_to_periodic)
@@ -229,9 +271,18 @@ fsp_err_t R_TIM_W_Open (timer_ctrl_t * const p_ctrl, timer_cfg_t const * const p
         }
 
  #else
-        FSP_ERROR_RETURN(BSP_FEATURE_TIM_W_NUM_OF_CCM_CHANNELS >= //! Modify for RA6W1
+  #if BSP_MCU_GROUP_RA6B2
+
+        /* TIM2, TIM5, and TIM6 have 4 channels, other Timers have 8 channels. */
+        uint32_t max_ccm_channels =
+            ((TIM_W_TIM2 == p_cfg->channel) || (TIM_W_TIM5 == p_cfg->channel) || (TIM_W_TIM6 == p_cfg->channel)) ?
+            4U : BSP_FEATURE_TIM_W_NUM_OF_CCM_CHANNELS;
+        FSP_ERROR_RETURN(max_ccm_channels >= p_extend->p_ccm_cfg->ccm_channel_size, FSP_ERR_INVALID_ARGUMENT);
+  #else
+        FSP_ERROR_RETURN(BSP_FEATURE_TIM_W_NUM_OF_CCM_CHANNELS >=
                          p_extend->p_ccm_cfg->ccm_channel_size,
                          FSP_ERR_INVALID_ARGUMENT);
+  #endif
  #endif
 
  #if !BSP_FEATURE_ELC_MISSING
@@ -254,8 +305,10 @@ fsp_err_t R_TIM_W_Open (timer_ctrl_t * const p_ctrl, timer_cfg_t const * const p
         /* Ensure PWM period does not exceed max value */
         FSP_ERROR_RETURN(p_cfg->period_counts <= TIM_W_PWM_MAX, FSP_ERR_INVALID_ARGUMENT);
 
-        /* Ensure Duty Cycle does not exceed Period value */
-        FSP_ERROR_RETURN(p_cfg->duty_cycle_counts <= p_cfg->period_counts, FSP_ERR_INVALID_ARGUMENT);
+        /* Ensure Duty Cycle fits the register and does not exceed the PWM cycle length. */
+        FSP_ERROR_RETURN((p_cfg->duty_cycle_counts <= TIM_W_PWM_MAX) &&
+                         (p_cfg->duty_cycle_counts <= p_cfg->period_counts + 1U),
+                         FSP_ERR_INVALID_ARGUMENT);
     }
 
     if (0U != p_extend->pwm_sync_map)
@@ -263,11 +316,7 @@ fsp_err_t R_TIM_W_Open (timer_ctrl_t * const p_ctrl, timer_cfg_t const * const p
         /* Ensure PWM sync is not activated without pwm mode */
         FSP_ERROR_RETURN(TIMER_MODE_PWM == p_cfg->mode, FSP_ERR_INVALID_ARGUMENT);
 
-  #if BSP_MCU_GROUP_RA6W3
-
-        /* Ensure the master channel on pwm sync is TIM_W_TIM1 or TIM_W_TIM8 */
-        FSP_ERROR_RETURN((TIM_W_TIM1 == p_cfg->channel) || (TIM_W_TIM8 == p_cfg->channel), FSP_ERR_INVALID_CHANNEL);
-  #elif BSP_MCU_GROUP_RA6W1
+  #if   BSP_MCU_GROUP_RA6W1
 
         /* Ensure the master channel on pwm sync is TIM_W_TIM1 or TIM_W_TIM5 */
         FSP_ERROR_RETURN((TIM_W_TIM1 == p_cfg->channel) || (TIM_W_TIM5 == p_cfg->channel), FSP_ERR_INVALID_CHANNEL);
@@ -313,6 +362,15 @@ fsp_err_t R_TIM_W_Stop (timer_ctrl_t * const p_ctrl)
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
+
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_PAUSE_REG_b.TIM_PAUSE = 1U;
+
+        return FSP_SUCCESS;
+    }
+#endif
 
 #if TIM_W_CFG_OUTPUT_SUPPORT_ENABLE
 
@@ -366,6 +424,16 @@ fsp_err_t R_TIM_W_Start (timer_ctrl_t * const p_ctrl)
 
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_PAUSE_REG_b.TIM_PAUSE = 0U;
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_EN     = 1U;
+
+        return FSP_SUCCESS;
+    }
+#endif
+
 #if TIM_W_CFG_OUTPUT_SUPPORT_ENABLE
     if (0U != p_extend->pwm_sync_map)
     {
@@ -376,6 +444,9 @@ fsp_err_t R_TIM_W_Start (timer_ctrl_t * const p_ctrl)
 
     if (TIMER_MODE_ONE_SHOT == p_instance_ctrl->p_cfg->mode)
     {
+#if BSP_FEATURE_TIM_W_ONESHOT_IRQ_REQUIRES_SW_STOP
+        p_instance_ctrl->oneshot_irq_done = false;
+#endif
         p_instance_ctrl->p_reg->TIMER_CTRL_REG_b.TIM_EN = 1U;
         FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_reg->TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
         p_instance_ctrl->p_reg->TIMER_ONESHOT_TRIGGER_REG = 1U;
@@ -418,6 +489,26 @@ fsp_err_t R_TIM_W_Reset (timer_ctrl_t * const p_ctrl)
 
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        uint32_t was_enabled = p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_EN;
+
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_EN = 0U;
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CLEAR_REG_b.TIM_CLEAR_VAL = 1U;
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+
+        if (was_enabled)
+        {
+            p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_EN = 1U;
+            FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+        }
+
+        return FSP_SUCCESS;
+    }
+#endif
+
     /* Keep track of the timer state */
     timer_state_t timer_pause_state = TIMER_STATE_COUNTING;
     timer_state_t timer_en_state    = TIMER_STATE_COUNTING;
@@ -456,6 +547,13 @@ fsp_err_t R_TIM_W_Reset (timer_ctrl_t * const p_ctrl)
         FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_reg->TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
     }
 
+#if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+    if (r_tim_w_is_lf_timer(p_instance_ctrl))
+    {
+        p_instance_ctrl->p_reg->TIMER_CLEAR_REG_b.TIM_CLEAR_VAL = 1U;
+    }
+#endif
+
     if (TIMER_STATE_STOPPED == timer_pause_state)
     {
         r_tim_w_freeze(p_instance_ctrl);
@@ -486,6 +584,7 @@ fsp_err_t R_TIM_W_Reset (timer_ctrl_t * const p_ctrl)
  * @retval FSP_SUCCESS                  External events successfully enabled.
  * @retval FSP_ERR_ASSERTION            p_ctrl was NULL.
  * @retval FSP_ERR_NOT_OPEN             The instance is not opened.
+ * @retval FSP_ERR_UNSUPPORTED          Operation is not supported by the VDD timer.
  **********************************************************************************************************************/
 fsp_err_t R_TIM_W_Enable (timer_ctrl_t * const p_ctrl) // NOLINT(readability-function-cognitive-complexity)
 {
@@ -494,6 +593,9 @@ fsp_err_t R_TIM_W_Enable (timer_ctrl_t * const p_ctrl) // NOLINT(readability-fun
 #if TIM_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_instance_ctrl);
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+#endif
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    FSP_ERROR_RETURN(!r_tim_w_is_vdd_timer(p_instance_ctrl), FSP_ERR_UNSUPPORTED);
 #endif
     p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
 
@@ -702,6 +804,8 @@ fsp_err_t R_TIM_W_Enable (timer_ctrl_t * const p_ctrl) // NOLINT(readability-fun
             {
                 p_instance_ctrl->p_reg->TIMER_PWM_SYNC_REG_b.SYNC_ENABLE = 1U;
             }
+
+            break;
         }
 
         default:
@@ -720,9 +824,9 @@ fsp_err_t R_TIM_W_Enable (timer_ctrl_t * const p_ctrl) // NOLINT(readability-fun
 
     /* Set timer elc task */
     p_instance_ctrl->p_reg->TIMER_ELC_TASK_REG =
-        ((p_extend->elc_task << TIMER_TIMER_ELC_TASK_REG_TIM_ELC_TASK_Pos) &
+        (((uint32_t) p_extend->elc_task << TIMER_TIMER_ELC_TASK_REG_TIM_ELC_TASK_Pos) &
          TIMER_TIMER_ELC_TASK_REG_TIM_ELC_TASK_Msk) |
-        ((p_extend->p_ccm_cfg->elc_channel <<
+        (((uint32_t) p_extend->p_ccm_cfg->elc_channel <<
             TIMER_TIMER_ELC_TASK_REG_TIM_ELC_TASK_CAPTURE_Pos) &
          TIMER_TIMER_ELC_TASK_REG_TIM_ELC_TASK_CAPTURE_Msk);
 #endif
@@ -750,6 +854,7 @@ fsp_err_t R_TIM_W_Enable (timer_ctrl_t * const p_ctrl) // NOLINT(readability-fun
  * @retval FSP_SUCCESS                 External events successfully disabled.
  * @retval FSP_ERR_ASSERTION           p_ctrl was NULL.
  * @retval FSP_ERR_NOT_OPEN            The instance is not opened.
+ * @retval FSP_ERR_UNSUPPORTED         Operation is not supported by the VDD timer.
  **********************************************************************************************************************/
 fsp_err_t R_TIM_W_Disable (timer_ctrl_t * const p_ctrl)
 {
@@ -757,6 +862,9 @@ fsp_err_t R_TIM_W_Disable (timer_ctrl_t * const p_ctrl)
 #if TIM_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_instance_ctrl);
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+#endif
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    FSP_ERROR_RETURN(!r_tim_w_is_vdd_timer(p_instance_ctrl), FSP_ERR_UNSUPPORTED);
 #endif
 
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
@@ -804,6 +912,16 @@ fsp_err_t R_TIM_W_PeriodSet (timer_ctrl_t * const p_ctrl, uint32_t const period_
 
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_THRESHOLD_REG = period_counts;
+
+        return FSP_SUCCESS;
+    }
+#endif
+
     if (TIMER_MODE_PERIODIC == p_instance_ctrl->p_cfg->mode)
     {
         p_instance_ctrl->p_reg->TIM_W_THRESHOLD_REG = period_counts;
@@ -831,7 +949,7 @@ fsp_err_t R_TIM_W_PeriodSet (timer_ctrl_t * const p_ctrl, uint32_t const period_
         p_instance_ctrl->p_reg->TIMER_PWM_CTRL_REG =
             ((period_counts << TIMER_TIMER_PWM_CTRL_REG_TIM_PWM_FREQ_Pos) &
              TIMER_TIMER_PWM_CTRL_REG_TIM_PWM_FREQ_Msk) |
-            (((period_counts >> 1) << TIMER_TIMER_PWM_CTRL_REG_TIM_PWM_DC_Pos) &
+            (((((period_counts & TIM_W_PWM_MAX) + 1U) >> 1) << TIMER_TIMER_PWM_CTRL_REG_TIM_PWM_DC_Pos) &
              TIMER_TIMER_PWM_CTRL_REG_TIM_PWM_DC_Msk);
     }
     else if (TIMER_MODE_PWM == p_instance_ctrl->p_cfg->mode)
@@ -869,6 +987,16 @@ fsp_err_t R_TIM_W_PeriodSet_light (timer_ctrl_t * const p_ctrl, uint32_t const p
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_THRESHOLD_REG = period_counts;
+
+        return FSP_SUCCESS;
+    }
+#endif
+
     p_instance_ctrl->p_reg->TIM_W_THRESHOLD_REG = period_counts;
 
     return FSP_SUCCESS;
@@ -891,7 +1019,7 @@ fsp_err_t R_TIM_W_PeriodSet_light (timer_ctrl_t * const p_ctrl, uint32_t const p
  * @retval FSP_ERR_NOT_OPEN            The instance is not opened.
  * @retval FSP_ERR_INVALID_ARGUMENT    Duty cycle is larger than period.
  * @retval FSP_ERR_INVALID_MODE        Duty cycle can only be configured in PWM mode.
- * @retval FSP_ERR_UNSUPPORTED         TIM_W_CFG_OUTPUT_SUPPORT_ENABLE is 0.
+ * @retval FSP_ERR_UNSUPPORTED         TIM_W_CFG_OUTPUT_SUPPORT_ENABLE is 0, or the instance is a VDD timer.
  **********************************************************************************************************************/
 fsp_err_t R_TIM_W_DutyCycleSet (timer_ctrl_t * const p_ctrl, uint32_t const duty_cycle_counts, uint32_t const pin)
 {
@@ -900,14 +1028,21 @@ fsp_err_t R_TIM_W_DutyCycleSet (timer_ctrl_t * const p_ctrl, uint32_t const duty
     tim_w_instance_ctrl_t * p_instance_ctrl = (tim_w_instance_ctrl_t *) p_ctrl;
  #if TIM_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_instance_ctrl);
-    timer_cfg_t * p_cfg = (timer_cfg_t *) p_instance_ctrl->p_cfg;
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+ #endif
+ #if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    FSP_ERROR_RETURN(!r_tim_w_is_vdd_timer(p_instance_ctrl), FSP_ERR_UNSUPPORTED);
+ #endif
+ #if TIM_W_CFG_PARAM_CHECKING_ENABLE
+    timer_cfg_t * p_cfg = (timer_cfg_t *) p_instance_ctrl->p_cfg;
 
     /* Duty Cycle can be configured only in TIMER_MODE_PWM mode. */
     FSP_ERROR_RETURN(TIMER_MODE_PWM == p_cfg->mode, FSP_ERR_INVALID_MODE);
 
-    /* DC value can not exceed period value */
-    FSP_ERROR_RETURN(duty_cycle_counts <= p_cfg->period_counts, FSP_ERR_INVALID_ARGUMENT);
+    /* DC value can not exceed the register width or the current PWM cycle length. */
+    FSP_ERROR_RETURN((duty_cycle_counts <= TIM_W_PWM_MAX) &&
+                     (duty_cycle_counts <= p_instance_ctrl->p_reg->TIMER_PWM_CTRL_REG_b.TIM_PWM_FREQ + 1U),
+                     FSP_ERR_INVALID_ARGUMENT);
  #endif
 
     p_instance_ctrl->p_reg->TIMER_PWM_CTRL_REG_b.TIM_PWM_DC = (uint16_t) duty_cycle_counts;
@@ -938,6 +1073,7 @@ fsp_err_t R_TIM_W_DutyCycleSet (timer_ctrl_t * const p_ctrl, uint32_t const duty
  * @retval FSP_ERR_NOT_ENABLED      Requested compare channel is disabled.
  *                                  CCM channel configuration is NULL.
  * @retval FSP_ERR_INVALID_MODE     Compare match operation is only available on periodic mode.
+ * @retval FSP_ERR_UNSUPPORTED      Compare match is unavailable on this device or the instance is a VDD timer.
  **********************************************************************************************************************/
 fsp_err_t R_TIM_W_CompareMatchSet (timer_ctrl_t * const        p_ctrl,
                                    uint32_t const              compare_match_value,
@@ -948,9 +1084,14 @@ fsp_err_t R_TIM_W_CompareMatchSet (timer_ctrl_t * const        p_ctrl,
 
  #if TIM_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_instance_ctrl);
+    FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+ #endif
+ #if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    FSP_ERROR_RETURN(!r_tim_w_is_vdd_timer(p_instance_ctrl), FSP_ERR_UNSUPPORTED);
+ #endif
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
 
-    FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+ #if TIM_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ERROR_RETURN(TIMER_MODE_PERIODIC == p_instance_ctrl->p_cfg->mode, FSP_ERR_INVALID_MODE);
 
     /* Confirm that requested compare match channel is enabled */
@@ -959,8 +1100,6 @@ fsp_err_t R_TIM_W_CompareMatchSet (timer_ctrl_t * const        p_ctrl,
     FSP_ERROR_RETURN(
         TIM_W_CCM_OPERATION_COMPARE_MATCH == p_extend->p_ccm_cfg->p_ccm_channel_cfg[match_channel].operation,
         FSP_ERR_NOT_ENABLED);
- #else
-    tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
  #endif
 
     /* Set compare match value. */
@@ -997,6 +1136,7 @@ fsp_err_t R_TIM_W_CompareMatchSet (timer_ctrl_t * const        p_ctrl,
  * @retval FSP_ERR_ASSERTION        p_ctrl or p_captures was NULL.
  * @retval FSP_ERR_NOT_OPEN         The instance is not opened.
  * @retval FSP_ERR_INVALID_MODE     Capture operation is only available on periodic mode.
+ * @retval FSP_ERR_UNSUPPORTED      Sequential capture is unavailable on this device or the instance is a VDD timer.
  **********************************************************************************************************************/
 fsp_err_t R_TIM_W_SequentialCapturesGet (timer_ctrl_t * const p_ctrl, uint32_t * const p_captures)
 {
@@ -1007,6 +1147,11 @@ fsp_err_t R_TIM_W_SequentialCapturesGet (timer_ctrl_t * const p_ctrl, uint32_t *
     FSP_ASSERT(NULL != p_instance_ctrl);
     FSP_ASSERT(NULL != p_captures);
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+ #endif
+ #if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    FSP_ERROR_RETURN(!r_tim_w_is_vdd_timer(p_instance_ctrl), FSP_ERR_UNSUPPORTED);
+ #endif
+ #if TIM_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ERROR_RETURN(TIMER_MODE_PERIODIC == p_instance_ctrl->p_cfg->mode, FSP_ERR_INVALID_MODE);
  #endif
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
@@ -1047,6 +1192,18 @@ fsp_err_t R_TIM_W_InfoGet (timer_ctrl_t * const p_ctrl, timer_info_t * const p_i
     FSP_ASSERT(NULL != p_info);
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
+
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        p_info->period_counts   = p_instance_ctrl->p_vdd_reg->VDD_TIMER_THRESHOLD_REG;
+        p_info->clock_frequency = r_tim_w_clock_frequency_get(p_instance_ctrl);
+        p_info->count_direction = TIMER_DIRECTION_UP;
+
+        return FSP_SUCCESS;
+    }
+#endif
+
     if (TIMER_MODE_PERIODIC == p_instance_ctrl->p_cfg->mode)
     {
         p_info->period_counts = p_instance_ctrl->p_reg->TIM_W_THRESHOLD_REG;
@@ -1087,6 +1244,18 @@ fsp_err_t R_TIM_W_StatusGet (timer_ctrl_t * const p_ctrl, timer_status_t * const
     FSP_ASSERT(NULL != p_instance_ctrl);
     FSP_ASSERT(NULL != p_status);
     FSP_ERROR_RETURN(TIM_W_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+#endif
+
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        p_status->counter = p_instance_ctrl->p_vdd_reg->VDD_TIMER_TIMER_VAL_REG_b.TIM_TIMER_VALUE;
+        p_status->state   = (p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_EN &&
+                             !p_instance_ctrl->p_vdd_reg->VDD_TIMER_PAUSE_REG_b.TIM_PAUSE) ?
+                            TIMER_STATE_COUNTING : TIMER_STATE_STOPPED;
+
+        return FSP_SUCCESS;
+    }
 #endif
 
 #if !BSP_FEATURE_TIM_W_SUPPORTS_PAUSE_NATIVELY
@@ -1143,6 +1312,7 @@ fsp_err_t R_TIM_W_StatusGet (timer_ctrl_t * const p_ctrl, timer_status_t * const
  *
  * @retval  FSP_SUCCESS                  Callback updated successfully.
  * @retval  FSP_ERR_ASSERTION            A required pointer is NULL.
+ * @retval  FSP_ERR_INVALID_POINTER      p_context is not in non-secure memory when p_callback is non-secure.
  * @retval  FSP_ERR_NOT_OPEN             The control block has not been opened.
  * @retval  FSP_ERR_NO_CALLBACK_MEMORY   p_callback is non-secure and p_callback_memory is either secure or NULL.
  **********************************************************************************************************************/
@@ -1158,8 +1328,26 @@ fsp_err_t R_TIM_W_CallbackSet (timer_ctrl_t * const          p_api_ctrl,
     FSP_ASSERT(p_callback);
     FSP_ERROR_RETURN(TIM_W_OPEN == p_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
+#if BSP_TZ_SECURE_BUILD
+    bool callback_is_secure =
+        (NULL == cmse_check_address_range((void *) p_callback, sizeof(void *), CMSE_AU_NONSECURE));
 
-    p_ctrl->p_callback        = p_callback;
+    if ((!callback_is_secure) && (NULL != p_context))
+    {
+        FSP_ERROR_RETURN(NULL != cmse_check_address_range(p_context, 1U, CMSE_AU_NONSECURE), FSP_ERR_INVALID_POINTER);
+    }
+
+    /* In secure projects, p_callback_memory must be provided in non-secure space if p_callback is non-secure */
+    timer_callback_args_t * const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,
+                                                                                        CMSE_AU_NONSECURE);
+    FSP_ERROR_RETURN(callback_is_secure || (NULL != p_callback_memory_checked), FSP_ERR_NO_CALLBACK_MEMORY);
+
+    /* Wrap non-secure callback */
+    p_ctrl->p_callback = callback_is_secure ? p_callback :
+                         (void (*)(timer_callback_args_t *))cmse_nsfptr_create(p_callback);
+#else
+    p_ctrl->p_callback = p_callback;
+#endif
     p_ctrl->p_context         = p_context;
     p_ctrl->p_callback_memory = p_callback_memory;
 
@@ -1186,6 +1374,25 @@ fsp_err_t R_TIM_W_Close (timer_ctrl_t * const p_ctrl)
 #endif
 
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
+
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        /* Keep the LP clock enabled until the timer and timer clock have stopped synchronizing. */
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_EN = 0U;
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_CLK_EN = 0U;
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+
+        /* Do not wait for synchronization after disabling the LP clock. */
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG = 0U;
+        r_tim_w_disable_irq(p_instance_ctrl->p_cfg->cycle_end_irq);
+        p_instance_ctrl->open = 0U;
+
+        return FSP_SUCCESS;
+    }
+#endif
 
     /* Disables external events */
     r_tim_w_hardware_events_disable(p_instance_ctrl);
@@ -1229,26 +1436,22 @@ fsp_err_t R_TIM_W_Close (timer_ctrl_t * const p_ctrl)
     }
 
     /* Stop timer clock. */
-    p_instance_ctrl->p_reg->TIMER_CTRL_REG = 0U;
-    FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_reg->TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+#if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+    if (r_tim_w_is_lf_timer(p_instance_ctrl))
+    {
+        p_instance_ctrl->p_reg->TIMER_CTRL_REG_b.TIM_CLK_EN = 0U;
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_reg->TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+        ((LFTIMER_Type *) p_instance_ctrl->p_reg)->LFTIMER_CTRL_REG = 0U;
+    }
+    else
+#endif
+    {
+        p_instance_ctrl->p_reg->TIMER_CTRL_REG = 0U;
+        FSP_HARDWARE_REGISTER_WAIT(p_instance_ctrl->p_reg->TIMER_STATUS_REG_b.TIM_TIMER_BUSY, 0U);
+    }
 
     /* Clear open flag. */
     p_instance_ctrl->open = 0U;
-#if BSP_MCU_GROUP_RA6W3
-    FSP_CRITICAL_SECTION_DEFINE;
-    FSP_CRITICAL_SECTION_ENTER;
-    if (TIM_W_TIM8 <= p_instance_ctrl->p_cfg->channel)
-    {
-        /* Disable the PD_SLP timer clock only if all TIM8–TIM10 are closed */
-        if ((0 == TIMER8->TIMER8_CTRL_REG) &&
-            (0 == TIMER9->TIMER9_CTRL_REG) &&
-            (0 == TIMER10->TIMER10_CTRL_REG))
-        {
-            CRG_TOP->CLK_PD_SLP_REG_b.SLP_TIMER_ENABLE = 0;
-        }
-    }
-    FSP_CRITICAL_SECTION_EXIT;
-#endif
 
     return FSP_SUCCESS;
 }
@@ -1270,22 +1473,14 @@ static void r_tim_w_common_open (tim_w_instance_ctrl_t * const p_instance_ctrl, 
     /* Initialize control structure.  */
     p_instance_ctrl->p_cfg = p_cfg;
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    p_instance_ctrl->p_vdd_reg = NULL;
+    p_instance_ctrl->p_reg     = NULL;
+#endif
+
 #if defined(TIMER9) && defined(TIMER10)
 
     /* Save register base address. */
- #if BSP_MCU_GROUP_RA6W3
-    if (TIM_W_TIM8 > p_cfg->channel)
-    {
-        uint32_t base_address = (uint32_t) TIMER + (p_cfg->channel * ((uint32_t) TIMER2 - (uint32_t) TIMER));
-        p_instance_ctrl->p_reg = (TIMER_Type *) base_address;
-    }
-    else
-    {
-        uint32_t base_address = (uint32_t) TIMER8 +
-                                ((p_cfg->channel - TIM_W_TIM8) * ((uint32_t) TIMER9 - (uint32_t) TIMER8));
-        p_instance_ctrl->p_reg = (TIMER_Type *) base_address;
-    }
- #endif
 #else
  #if !BSP_MCU_GROUP_RA6B2
     if (TIM_W_TIM8 > p_cfg->channel)
@@ -1333,6 +1528,18 @@ static void r_tim_w_common_open (tim_w_instance_ctrl_t * const p_instance_ctrl, 
             break;
         }
 
+        case TIM_W_LF_TIM:
+        {
+            p_instance_ctrl->p_reg = (TIMER_Type *) LFTIMER;
+            break;
+        }
+
+        case TIM_W_VDD_TIM:
+        {
+            p_instance_ctrl->p_vdd_reg = (VDD_TIMER_Type *) VDD_TIMER;
+            break;
+        }
+
         default:
         {
             break;
@@ -1358,6 +1565,44 @@ static void r_tim_w_hardware_initialize (tim_w_instance_ctrl_t * const p_instanc
     /* Save pointer to extended configuration structure. */
     tim_w_extended_cfg_t * p_extend = (tim_w_extended_cfg_t *) p_cfg->p_extend;
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        uint32_t ctrl_reg = 0U;
+        uint32_t timeout  = TIM_W_TIMEOUT;
+
+        while ((1U == p_instance_ctrl->p_vdd_reg->VDD_TIMER_STATUS_REG_b.TIM_TIMER_BUSY) && --timeout)
+        {
+            ;
+        }
+
+        /* Enable the LP clock before programming any other VDD timer register. */
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG_b.TIM_SYS_CLK_EN = 1U;
+
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_SETTINGS_REG_b.TIM_PRESCALER = p_cfg->source_div;
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_THRESHOLD_REG                = p_cfg->period_counts;
+ #if BSP_FEATURE_TIM_W_SUPPORTS_BUFFER_REG_UPDATE
+
+        /* Buffered TIM_RELOAD prevents an early re-trigger while an OS-suppressed tick value is pending. */
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_MODE_SELECT_REG_b.TIM_BUF_RELOAD =
+            p_extend->buffered_reload_update;
+ #endif
+        ctrl_reg |= (1UL << VDD_TIMER_VDD_TIMER_CTRL_REG_TIM_SYS_CLK_EN_Pos);
+        ctrl_reg |= ((uint32_t) p_extend->free_run <<
+                     VDD_TIMER_VDD_TIMER_CTRL_REG_TIM_FREE_RUN_MODE_EN_Pos);
+        ctrl_reg |= (1UL << VDD_TIMER_VDD_TIMER_CTRL_REG_TIM_IRQ_EN_Pos) |
+                    (1UL << VDD_TIMER_VDD_TIMER_CTRL_REG_TIM_CLK_EN_Pos);
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CTRL_REG = ctrl_reg;
+
+        if (p_cfg->cycle_end_irq >= (IRQn_Type) 0U)
+        {
+            R_BSP_IrqCfgEnable(p_cfg->cycle_end_irq, p_cfg->cycle_end_ipl, p_instance_ctrl);
+        }
+
+        return;
+    }
+#endif
+
     uint32_t ctrl_reg      = 0U;
     uint32_t threshold_reg = 0U;
 
@@ -1375,17 +1620,6 @@ static void r_tim_w_hardware_initialize (tim_w_instance_ctrl_t * const p_instanc
 #endif
     };
 
-#if BSP_MCU_GROUP_RA6W3
-    FSP_CRITICAL_SECTION_DEFINE;
-    FSP_CRITICAL_SECTION_ENTER;
-
-    if (TIM_W_TIM8 <= p_cfg->channel)
-    {
-        /* Enable the PD_SLP timer clock */
-        CRG_TOP->CLK_PD_SLP_REG_b.SLP_TIMER_ENABLE = 1;
-    }
-#endif
-
     /* Check busy flag & set timer's clk prescaler ( 1/(2^N), N = 0 to 8 ). */
     uint32_t timeout = TIM_W_TIMEOUT;
     while ((1 == p_instance_ctrl->p_reg->TIMER_STATUS_REG_b.TIM_TIMER_BUSY) && --timeout)
@@ -1393,9 +1627,24 @@ static void r_tim_w_hardware_initialize (tim_w_instance_ctrl_t * const p_instanc
         ;
     }
 
+#if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+    if (r_tim_w_is_lf_timer(p_instance_ctrl))
+    {
+        /* This bit must be set before programming any other LF timer register. */
+        ((LFTIMER_Type *) p_instance_ctrl->p_reg)->LFTIMER_CTRL_REG_b.TIM_LP_CLK_EN = 1U;
+    }
+#endif
+
     p_instance_ctrl->p_reg->TIM_W_PRESCALER = p_cfg->source_div;
 
     FSP_REG_VAR_FIELD_SET(TIMER, TIMER_CTRL_REG, TIM_SYS_CLK_EN, ctrl_reg, p_extend->count_source);
+#if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+    if (r_tim_w_is_lf_timer(p_instance_ctrl))
+    {
+        /* The LF timer repurposes this bit as TIM_LP_CLK_EN, which must be kept enabled. */
+        FSP_REG_VAR_FIELD_SET(TIMER, TIMER_CTRL_REG, TIM_SYS_CLK_EN, ctrl_reg, 1U);
+    }
+#endif
     FSP_REG_VAR_FIELD_SET(TIMER, TIMER_CTRL_REG, TIM_CLK_EN, ctrl_reg, 1U);
     FSP_REG_VAR_FIELD_SET(TIMER, TIMER_CTRL_REG, TIM_COUNT_DOWN_EN, ctrl_reg, !(p_extend->direction));
     FSP_REG_VAR_FIELD_SET(TIMER, TIMER_CTRL_REG, TIM_FREE_RUN_MODE_EN, ctrl_reg, p_extend->free_run);
@@ -1510,8 +1759,24 @@ static void r_tim_w_hardware_initialize (tim_w_instance_ctrl_t * const p_instanc
     }
 
     p_instance_ctrl->p_reg->TIMER_CTRL_REG = ctrl_reg;
-#if BSP_MCU_GROUP_RA6W3
-    FSP_CRITICAL_SECTION_EXIT;
+
+#if BSP_FEATURE_TIM_W_SUPPORTS_BUFFER_REG_UPDATE
+
+    /* Each register's buffering is independently controlled, matching the underlying hardware behavior. */
+    uint32_t mode_select_reg = 0U;
+    FSP_REG_VAR_FIELD_SET(TIMER,
+                          TIMER_MODE_SELECT_REG,
+                          TIM_BUF_RELOAD,
+                          mode_select_reg,
+                          p_extend->buffered_reload_update);
+    FSP_REG_VAR_FIELD_SET(TIMER, TIMER_MODE_SELECT_REG, TIM_BUF_PWM_CTRL, mode_select_reg,
+                          p_extend->buffered_pwm_update);
+    FSP_REG_VAR_FIELD_SET(TIMER,
+                          TIMER_MODE_SELECT_REG,
+                          TIM_BUF_SHOTWIDTH,
+                          mode_select_reg,
+                          p_extend->buffered_shotwidth_update);
+    p_instance_ctrl->p_reg->TIMER_MODE_SELECT_REG = mode_select_reg;
 #endif
 
 #if TIM_W_CFG_OUTPUT_SUPPORT_ENABLE
@@ -1520,8 +1785,8 @@ static void r_tim_w_hardware_initialize (tim_w_instance_ctrl_t * const p_instanc
 
     if (TIMER_MODE_PERIODIC == p_cfg->mode)
     {
-        /* Periodic with output support generates a 50% duty cycle PWM along with timer functionality */
-        FSP_REG_VAR_FIELD_SET(TIMER, TIMER_PWM_CTRL_REG, TIM_PWM_DC, pwm_reg, p_cfg->period_counts >> 1);
+        FSP_REG_VAR_FIELD_SET(TIMER, TIMER_PWM_CTRL_REG, TIM_PWM_DC, pwm_reg,
+                              ((p_cfg->period_counts & TIM_W_PWM_MAX) + 1U) >> 1);
     }
     else if (TIMER_MODE_PWM == p_cfg->mode)
     {
@@ -1674,6 +1939,31 @@ static uint32_t r_tim_w_clock_frequency_get (tim_w_instance_ctrl_t * const p_ins
     uint32_t prescaler_val  = 0;
     uint32_t timer_clk_freq = 0;
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        timer_clk_freq = R_BSP_LPClockHzGet();
+        prescaler_val  = p_instance_ctrl->p_vdd_reg->VDD_TIMER_SETTINGS_REG_b.TIM_PRESCALER;
+
+        return timer_clk_freq / (1U << prescaler_val);
+    }
+#endif
+
+#if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+    if (r_tim_w_is_lf_timer(p_instance_ctrl))
+    {
+        /* The LF timer is only clocked from the LP clock, regardless of TIM_SYS_CLK_EN's value. */
+ #if BSP_FEATURE_CGC_HAS_LP_CLOCK
+        timer_clk_freq = R_BSP_LPClockHzGet();
+ #else
+        timer_clk_freq = TIM_W_PRV_LP_CLK_HZ;
+ #endif
+        prescaler_val = p_instance_ctrl->p_reg->TIM_W_PRESCALER;
+
+        return timer_clk_freq / (1U << prescaler_val);
+    }
+#endif
+
 #if BSP_MCU_GROUP_RA6W1
     timer_clk_freq = R_FSP_SystemClockHzGet(FSP_PRIV_CLOCK_TIMER + p_instance_ctrl->p_cfg->channel);
 #else
@@ -1737,6 +2027,34 @@ static void r_tim_w_unfreeze (tim_w_instance_ctrl_t * const p_instance_ctrl)
 #endif
 }
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+
+/*******************************************************************************************************************//**
+ * Check if the timer is a VDD timer
+ *
+ * @param[in]  p_instance_ctrl         Instance control structure
+ **********************************************************************************************************************/
+static bool r_tim_w_is_vdd_timer (tim_w_instance_ctrl_t const * const p_instance_ctrl)
+{
+    return NULL != p_instance_ctrl->p_vdd_reg;
+}
+
+#endif
+
+#if BSP_FEATURE_TIM_W_HAS_LF_TIMER
+
+/*******************************************************************************************************************//**
+ * Check if the timer is the LF timer
+ *
+ * @param[in]  p_instance_ctrl         Instance control structure
+ **********************************************************************************************************************/
+static bool r_tim_w_is_lf_timer (tim_w_instance_ctrl_t const * const p_instance_ctrl)
+{
+    return (TIMER_Type *) LFTIMER == p_instance_ctrl->p_reg;
+}
+
+#endif
+
 /*******************************************************************************************************************//**
  * Calls user callback.
  *
@@ -1747,6 +2065,11 @@ static void r_tim_w_unfreeze (tim_w_instance_ctrl_t * const p_instance_ctrl)
 static void r_tim_w_call_callback (tim_w_instance_ctrl_t * p_ctrl, uint8_t event, uint32_t capture)
 {
     timer_callback_args_t args;
+
+    if (NULL == p_ctrl->p_callback)
+    {
+        return;
+    }
 
     /* Store callback arguments in memory provided by user if available.  This allows callback arguments to be
      * stored in non-secure memory so they can be accessed by a non-secure callback function. */
@@ -1765,7 +2088,26 @@ static void r_tim_w_call_callback (tim_w_instance_ctrl_t * p_ctrl, uint8_t event
     p_args->event     = (timer_event_t) event;
     p_args->capture   = capture;
     p_args->p_context = p_ctrl->p_context;
+#if BSP_TZ_SECURE_BUILD
+
+    /* p_callback can point to a secure function or a non-secure function. */
+    if (!cmse_is_nsfptr(p_ctrl->p_callback))
+    {
+        /* If p_callback is secure, then the project does not need to change security state. */
+        p_ctrl->p_callback(p_args);
+    }
+    else
+    {
+        /* If p_callback is non-secure, then the project must change to non-secure state in order to call the callback. */
+        tim_w_prv_ns_callback p_callback = (tim_w_prv_ns_callback) p_ctrl->p_callback;
+        p_callback(p_args);
+    }
+
+#else
+
+    /* If the project is not TrustZone Secure, then it will never need to change security state in order to call the callback. */
     p_ctrl->p_callback(p_args);
+#endif
 
     if (NULL != p_ctrl->p_callback_memory)
     {
@@ -1853,7 +2195,7 @@ void r_tim_w_ccm_isr (void)
 #endif
     if (NULL != p_instance_ctrl->p_callback)
     {
-        r_tim_w_call_callback(p_instance_ctrl, callback_event, capture_val);
+        r_tim_w_call_callback(p_instance_ctrl, (uint8_t) callback_event, capture_val);
     }
 
     /* Restore context if RTOS is used */
@@ -1873,8 +2215,27 @@ void r_tim_w_generic_isr (void)
     /* Recover ISR context saved in open. */
     tim_w_instance_ctrl_t * p_instance_ctrl = (tim_w_instance_ctrl_t *) R_FSP_IsrContextGet(irq);
 
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    if (r_tim_w_is_vdd_timer(p_instance_ctrl))
+    {
+        p_instance_ctrl->p_vdd_reg->VDD_TIMER_CLEAR_REG_b.TIM_CLEAR_IRQ_STATUS = 1U;
+        R_BSP_IrqClearPending(irq);
+        if (NULL != p_instance_ctrl->p_callback)
+        {
+            r_tim_w_call_callback(p_instance_ctrl, TIMER_EVENT_CYCLE_END, 0U);
+        }
+
+        FSP_CONTEXT_RESTORE;
+
+        return;
+    }
+#endif
+
     timer_event_t event;
     uint32_t      timer_status = p_instance_ctrl->p_reg->TIMER_STATUS_REG;
+#if BSP_FEATURE_TIM_W_ONESHOT_IRQ_REQUIRES_SW_STOP
+    bool skip_callback = false;
+#endif
 
     /* Store the event that caused the generic irq
      * and clear the equivalent status register
@@ -1899,6 +2260,20 @@ void r_tim_w_generic_isr (void)
     else                               /* Counter has wrapped around */
     {
         event = TIMER_EVENT_CYCLE_END;
+#if BSP_FEATURE_TIM_W_ONESHOT_IRQ_REQUIRES_SW_STOP
+
+        /* One-shot mode IRQ: stop the auto-switched counter so only one IRQ is generated per trigger.
+         * With reload = 0 the hardware would otherwise keep raising IRQs until the timer is disabled. */
+        if ((TIMER_MODE_ONE_SHOT == p_instance_ctrl->p_cfg->mode) &&
+            (1U == p_instance_ctrl->p_reg->TIMER_CTRL_REG_b.TIM_ONESHOT_SWITCH))
+        {
+            p_instance_ctrl->p_reg->TIMER_CTRL_REG_b.TIM_EN = 0U;
+
+            /* On LP clock TIM_EN = 0 takes a few LP cycles to sync, so further IRQs may still arrive. */
+            skip_callback = p_instance_ctrl->oneshot_irq_done;
+            p_instance_ctrl->oneshot_irq_done = true;
+        }
+#endif
 #if BSP_MCU_GROUP_RA6W1
         p_instance_ctrl->p_reg->TIMER_CLEAR_IRQ_REG = 1U;
 #else
@@ -1909,9 +2284,13 @@ void r_tim_w_generic_isr (void)
     /* Clear pending IRQ to make sure it doesn't fire again after exiting */
     R_BSP_IrqClearPending(irq);
 
+#if BSP_FEATURE_TIM_W_ONESHOT_IRQ_REQUIRES_SW_STOP
+    if ((NULL != p_instance_ctrl->p_callback) && !skip_callback)
+#else
     if (NULL != p_instance_ctrl->p_callback)
+#endif
     {
-        r_tim_w_call_callback(p_instance_ctrl, event, 0);
+        r_tim_w_call_callback(p_instance_ctrl, (uint8_t) event, 0);
     }
 
     /* Clear pending IRQ a second time after callback to account for repeated interrupts from 0 period setting. */

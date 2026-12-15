@@ -22,6 +22,7 @@
  #include "rm_atcmd_w_core.h"
  #include "rm_vee_flash_w_rrq_nvram.h"
  #include "net_common.h"
+ #include "net_network_main.h"
 
  #ifdef RM_MAP_PERSISTANT_W
   #include "rm_map_persistant_w.h"
@@ -33,8 +34,6 @@
 
  #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
  #pragma GCC diagnostic ignored "-Wsign-conversion"
-
-extern int interface_select;
 
 static TaskHandle_t       at_ota_proc_xHandle = NULL;
 static EventGroupHandle_t at_ota_event_group;
@@ -242,19 +241,18 @@ const uint32_t atcmd_w_ota_update_crc32_tab[] =
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d
 };
 
-uint32_t atcmd_w_ota_update_crc32 (const void * buf, size_t size)
+uint32_t atcmd_w_ota_update_crc32 (uint32_t crc, const void * buf, size_t size)
 {
     const uint8_t * p = buf;
-    uint32_t        crc;
 
-    crc = ~0U;
+    crc ^= UINT32_MAX;
 
     while (size--)
     {
         crc = atcmd_w_ota_update_crc32_tab[(crc ^ *p++) & 0xFF] ^ (crc >> 8);
     }
 
-    return crc ^ ~0U;
+    return crc ^ UINT32_MAX;
 }
 
 void atcmd_w_ota_update_set_boot_index (UINT boot_idx)
@@ -1121,7 +1119,7 @@ UINT32 atcmd_w_ota_update_url_fingerprint (const char * url)
     }
 
     /* Reuse the firmware CRC32 routine as a cheap, stable URL identity hash. */
-    return (UINT32) atcmd_w_ota_update_crc32((const void *) url, strlen(url));
+    return (UINT32) atcmd_w_ota_update_crc32(0, url, strlen(url));
 }
 
 void atcmd_w_ota_update_write_nvram_resume (atcmd_w_ota_update_type update_type,
@@ -1453,22 +1451,19 @@ UINT atcmd_w_ota_update_process_create (atcmd_w_ctrl_t * const p_at_ctrl, ATCMD_
     UINT         addr     = 0;
     BaseType_t   xReturned;
     TaskHandle_t task_handle;
+    int iface = 0;
 
     if (atcmd_w_ota_update_get_proc_state() == ATCMD_W_OTA_STATE_PROGRESS)
     {
-        if (atcmd_w_ota_update_process_stop() != ATCMD_W_OTA_SUCCESS)
-        {
-            return ATCMD_W_OTA_FAILED;
-        }
-
-        vTaskDelay(portCONVERT_MS_2_TICKS(100));
+        return ATCMD_W_OTA_NOT_ALL_DOWNLOAD;
     }
 
     ATCMD_W_OTA_INFO("\n- OTA Update : <%s> Download - Start\n",
                      atcmd_w_ota_update_type_to_text(update_conf->update_type));
 
     wait_cnt = 0;
-    while (chk_network_ready((UCHAR) interface_select) != pdTRUE)
+    iface = ra6w1_network_main_get_interface();
+    while (chk_network_ready((UCHAR) iface) != pdTRUE)
     {
         vTaskDelay(portCONVERT_MS_2_TICKS(100));
         wait_cnt++;

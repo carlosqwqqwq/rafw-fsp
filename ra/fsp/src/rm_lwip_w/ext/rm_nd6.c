@@ -52,7 +52,11 @@ static ip6_addr_t multicast_address;
 static void nd6_send_ra(struct netif *netif, u8_t flags);
 #endif /* LWIP_IPV6_SEND_ROUTER_ADVERT */
 extern int get_run_mode(void);
+/* print_separate_bar() is a weak symbol provided by rm_cli_w; without the CLI
+ * stack it is not linked, so the separator line is simply omitted. */
+#if CFG_CLI
 extern void print_separate_bar(unsigned char text, unsigned char loop_count, unsigned char CR_loop_count);
+#endif // CFG_CLI
 
 #if LWIP_IPV6_SEND_ROUTER_ADVERT
 
@@ -275,7 +279,9 @@ void nd6_display_neighbor_cache_netif(struct netif *netif)
 
   printf("%-39s %-17s ", "IPv6 Address", "MAC Address");
   printf("%-10s %-4s %6s %6s%6s\n", "State", "Time", "Router", "RTTime", " RTFlag");
+#if CFG_CLI
   print_separate_bar('=', 94, 1);
+#endif // CFG_CLI
 
   for (i = 0; i < LWIP_ND6_NUM_NEIGHBORS; i++) {
     if (neighbor_cache[i].netif == netif) {
@@ -320,6 +326,8 @@ void nd6_display_neighbor_cache_netif(struct netif *netif)
     }
   }
 
+#if CFG_CLI
   print_separate_bar('-', 94, 1);
+#endif // CFG_CLI
 }
 #endif /* LWIP_IPV6 */

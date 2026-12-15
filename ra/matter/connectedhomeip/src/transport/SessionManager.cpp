@@ -47,10 +47,6 @@
 #include <transport/SecureMessageCodec.h>
 #include <transport/TracingStructs.h>
 #include <transport/TransportMgr.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#include "RnDPMManager.h"
-#endif
 
 
 namespace chip {
@@ -301,64 +297,6 @@ CHIP_ERROR SessionManager::PrepareMessage(const SessionHandle & sessionHandle, P
         sourceNodeId = session->GetLocalScopedNodeId().GetNodeId();
         CryptoContext::BuildNonce(nonce, packetHeader.GetSecurityFlags(), messageCounter, sourceNodeId);
 
-#if defined(__USE_MATTER_DPM_APP__)
-       if (RM_PMGR_W_dpm_is_enabled()) {
-           if (gMatRtmPtr) {
-                gMatRtmPtr->msg_cnt = messageCounter;
-                if (gMatRtmPtr->addr_string[0] == 0 && gMatRtmPtr->addr_string[1] == 0) {
-                    memset(gMatRtmPtr->addr_string, 0, sizeof(gMatRtmPtr->addr_string));
-                    destination_address.GetIPAddress().ToString(gMatRtmPtr->addr_string);
-                    RENES_LOG("[%s:%d][dpmwork][dpm] Inet::IPAddress::kMaxStringLength=%d, sizeof(gMatRtmPtr->addr_string)=%d", __func__, __LINE__,
-                        Inet::IPAddress::kMaxStringLength, sizeof(gMatRtmPtr->addr_string));
-                    gMatRtmPtr->local_port = destination_address.GetPort();
-                    RENES_LOG("[%s:%d][dpmwork][dpm] address.port=%d", __func__, __LINE__, gMatRtmPtr->local_port)
-
-                    memset(gMatRtmPtr->inf_name, 0, sizeof(gMatRtmPtr->inf_name));
-                    destination_address.GetInterface().GetInterfaceName(gMatRtmPtr->inf_name, sizeof(gMatRtmPtr->inf_name));
-                }
-                ReliableMessageProtocolConfig tmpMRPConfig = GetDefaultMRPConfig();
-                if (gMatRtmPtr->mrp_idle == 0)
-                    gMatRtmPtr->mrp_idle = (uint32_t)(tmpMRPConfig.mIdleRetransTimeout.count());
-                if (gMatRtmPtr->mrp_retrans == 0)
-                    gMatRtmPtr->mrp_retrans = (uint32_t)(tmpMRPConfig.mActiveRetransTimeout.count());
-                if (gMatRtmPtr->mrp_thresh == 0)
-                    gMatRtmPtr->mrp_thresh = (uint32_t)(tmpMRPConfig.mActiveThresholdTime.count());
-       }
-       else {
-           RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-           }
-       }
-
-        auto * msgTypeName  = Protocols::GetMessageTypeName(payloadHeader.GetProtocolID(), payloadHeader.GetMessageType());
-        chip::app::RnDPMManager* MatDpmMgr = chip::app::RnDPMManager::getInstance();
-
-        if(!strcmp(msgTypeName, STR_REPORT_DATA))
-        {
-            if (payloadHeader.GetAckMessageCounter().HasValue())
-            {
-                MatDpmMgr->SetDPMStatus(payloadHeader.GetExchangeID(), packetHeader.GetMessageCounter(), payloadHeader.GetAckMessageCounter().Value(), msgTypeName);
-            }
-            else
-            {
-                MatDpmMgr->SetDPMStatus(payloadHeader.GetExchangeID(), packetHeader.GetMessageCounter(), 0, msgTypeName);
-            }
-        }
-        else if(!strcmp(msgTypeName, STR_INVOKE_CMD_RES))
-        {
-            if (payloadHeader.GetAckMessageCounter().HasValue())
-                MatDpmMgr->SetDPMStatus(payloadHeader.GetExchangeID(), packetHeader.GetMessageCounter(), payloadHeader.GetAckMessageCounter().Value(), msgTypeName);
-        }
-        else if(!strcmp(msgTypeName, STR_SUBSCRIBE_RES))
-        {
-            if (payloadHeader.GetAckMessageCounter().HasValue())
-                MatDpmMgr->SetDPMStatus(payloadHeader.GetExchangeID(), packetHeader.GetMessageCounter(), payloadHeader.GetAckMessageCounter().Value(), msgTypeName);
-        }
-        else if(!strcmp(msgTypeName, STR_STANDALONE_ACK))
-        {
-            if (payloadHeader.GetAckMessageCounter().HasValue())
-                 MatDpmMgr->SetDPMStatus(payloadHeader.GetExchangeID(), packetHeader.GetMessageCounter(), payloadHeader.GetAckMessageCounter().Value(), msgTypeName);
-        }
-#endif
         ReturnErrorOnFailure(SecureMessageCodec::Encrypt(session->GetCryptoContext(), nonce, payloadHeader, packetHeader, message));
 
 #if CHIP_PROGRESS_LOGGING
@@ -634,27 +572,6 @@ void SessionManager::ExpireAllPASESessions()
     });
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-bool SessionManager::IsAnyActiveSession()
-{
-    bool activeSessionExist = false;
-    uint8_t activeSessionCnt = 0;
-    mSecureSessions.ForEachSession([&](auto session) {
-        if (session->IsActiveSession()) {
-            activeSessionCnt++;
-        }
-        return Loop::Continue;
-    });
-    RENES_LOG("[%s:%d][dpmwork] Checking the active sessions (cnt=%d)", __func__, __LINE__, activeSessionCnt);
-    if (activeSessionCnt) {
-        activeSessionExist = true;
-    }
-    else {
-        activeSessionExist = false;
-    }
-    return activeSessionExist;
-}
-#endif
 void SessionManager::ExpireAllSecureSessions()
 {
     mSecureSessions.ForEachSession([&](auto session) {
@@ -1061,22 +978,6 @@ void SessionManager::SecureUnicastMessageDispatch(const PacketHeader & partialPa
         return;
     }
 
-#if defined(__USE_MATTER_DPM_APP__)
-    else {
-		if (RM_PMGR_W_dpm_is_enabled()) {
-			static bool flagFirst = false;
-			if (RM_PMGR_W_dpm_is_wakeup()) {
-		        RENES_LOG("[%s:%d][dpmwork] Data received on a session (LSID=%d)", __func__, __LINE__, packetHeader.GetSessionId());
-				if (!flagFirst) {
-					if (gMatRtmPtr->active_lsid == packetHeader.GetSessionId()) {
-						RENES_LOG("[%s:%d][dpmwork][firstwakeup] Data received on a session (LSID=%d)", __func__, __LINE__, packetHeader.GetSessionId());
-						flagFirst = true;
-					}
-				}
-			}
-		}
-    }
-#endif
 
     // We need to allow through messages even on sessions that are pending
     // evictions, because for some cases (UpdateNOC, RemoveFabric, etc) there

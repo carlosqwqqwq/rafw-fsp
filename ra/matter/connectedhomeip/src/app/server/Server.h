@@ -444,10 +444,6 @@ public:
 
     static Server & GetInstance() { return sServer; }
 
-#if defined(__USE_MATTER_DPM_APP__)
-public:
-    void CheckServerReadyEventAlt();
-#endif
 
 private:
     Server() {}

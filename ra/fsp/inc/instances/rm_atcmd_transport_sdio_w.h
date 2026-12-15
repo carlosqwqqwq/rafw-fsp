@@ -19,7 +19,6 @@
  #include "rm_atcmd_transport_w_api.h"
 
  #include "FreeRTOS.h"
- #include "event_groups.h"
  #include "semphr.h"
  #include "stream_buffer.h"
  #include "rm_atcmd_w_core.h"
@@ -40,18 +39,6 @@ FSP_HEADER
 /***********************************************************************************************************************
  * Typedef definitions
  **********************************************************************************************************************/
-typedef enum e_atcmd_transport_sdio_w_stat
-{
-    ATCMD_TRANSPORT_SDIO_W_STAT_IDLE = 0,
-    ATCMD_TRANSPORT_SDIO_W_STAT_WAIT_WR_REQ,
-    ATCMD_TRANSPORT_SDIO_W_STAT_WAIT_WR_TRIGGER,
-    ATCMD_TRANSPORT_SDIO_W_STAT_WAIT_WR_RESP,
-    ATCMD_TRANSPORT_SDIO_W_STAT_WAIT_WR_RX_DATA,
-    ATCMD_TRANSPORT_SDIO_W_STAT_WAIT_AT_TRIGGER = 10,
-    ATCMD_TRANSPORT_SDIO_W_STAT_WAIT_AT_RESP,
-    ATCMD_TRANSPORT_SDIO_W_STAT_WAIT_AT_TX_DATA,
-} atcmd_transport_sdio_w_stat_t;
-
 typedef enum e_atcmd_transport_sdio_w_send_stat
 {
     ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE = 0,
@@ -72,22 +59,11 @@ typedef struct st_atcmd_sdio_transport_w_extended_cfg
     const bsp_io_port_pin_t gpio_pin;
 } atcmd_sdio_transport_w_extended_cfg_t;
 
-typedef enum e_atcmd_transport_sdio_w_cmd_type
-{
-    ATCMD_TRANSPORT_SDIO_W_CMD_TYPE_NONE = 0,
-    ATCMD_TRANSPORT_SDIO_W_CMD_TYPE_AT,
-    ATCMD_TRANSPORT_SDIO_W_CMD_TYPE_ESC,
-    ATCMD_TRANSPORT_SDIO_W_CMD_TYPE_MAX
-} atcmd_transport_sdio_w_cmd_type_t;
-
 /** ATCMD_TRANSPORT private control block. DO NOT MODIFY. */
 typedef struct st_atcmd_transport_sdio_w_instance_ctrl
 {
     /*  Pointer to initial configurations. */
     atcmd_transport_w_cfg_t const * p_cfg;
-
-    /*  number of SDIOs currently used for communication with module */
-    uint32_t num_sdios;
 
     /*  Flag to indicate if transport instance has been initialized */
     uint32_t   open;
@@ -113,11 +89,17 @@ typedef struct st_atcmd_transport_sdio_w_instance_ctrl
     /*  SDIO instance object */
     sdmmc_instance_t * sdio_instance_objects[ATCMD_TRANSPORT_W_CFG_MAX_NUMBER_SDIO_PORTS];
 
-    /* SDIO device write event group */
-    EventGroupHandle_t sdio_write_event_group;
+    /* SDIO device write completion semaphore */
+    SemaphoreHandle_t sdio_write_sem;
 
-    /* SDIO device write event group data */
-    StaticEventGroup_t sdio_write_event_group_data;
+    /* SDIO device write completion semaphore data */
+    StaticSemaphore_t sdio_write_sem_data;
+
+    /* SDIO Function 1 enable notification semaphore */
+    SemaphoreHandle_t sdio_func1_en_sem;
+
+    /* SDIO Function 1 enable notification semaphore data */
+    StaticSemaphore_t sdio_func1_en_sem_data;
 } atcmd_transport_sdio_w_instance_ctrl_t;
 
 /***********************************************************************************************************************

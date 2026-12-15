@@ -1,13 +1,4 @@
 /**
- * \addtogroup BSP
- \{
- * \addtogroup DEVICES
- \{
- * \addtogroup CLK
- \{
- */
-
-/**
  ****************************************************************************************
  *
  * @file ra6w1/bsp_clocks.c
@@ -949,7 +940,7 @@ BSP_PLACE_CODE_IN_RAM void pll_off (void)
 }
 
 /*******************************************************************************************************************//**
- * Enable mirror for acessing RTC register.
+ * Enable mirror for accessing RTC register.
  *
  * @note  The RTC block uses a 32khz clock.
  *        Because of this, bus access also uses 32khz.
@@ -1067,10 +1058,53 @@ void bsp_clock_init_rrq61 (void)
 {
     int i;
 
-    /*------------------- Configure XTAL32K_CTRL_REG ------------------*/
-    CRG_COM->XTAL32K_CTRL_REG_b.XTAL32K_ENABLE = BSP_CLOCKS_CLOCK_ENABLED(BSP_CFG_XTALK_CLK_SOURCE);
-#if (BSP_CFG_LP_CLK_SOURCE == BSP_CLOCKS_SOURCE_CLOCK_RCX)
-    RTC->CLK_XTAL32K_REG_b.XTAL_CLK_SEL = 0;
+    /*------------------ Start XTAL40M if not already running -------------------*/
+    if (!CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_XTAL40M)
+    {
+        CRG_COM->XTAL40M_CTRL_REG_b.XTAL40M_EN = 1;
+
+        /* Wait until external clock settles down*/
+        FSP_HARDWARE_REGISTER_WAIT(CRG_COM->XTAL40M_CTRL_REG_b.XTAL40M_RDY, 1);
+
+        /* Switch to higher frequency oscillator */
+        CRG_TOP->CLK_CTRL_REG_b.SYS_CLK_SEL = 1;
+    }
+
+    /*------------------- Configure LP clock ------------------*/
+#if BSP_CLOCKS_CLOCK_ENABLED(BSP_CFG_RCX_CLK_SOURCE) || BSP_CLOCKS_CLOCK_ENABLED(BSP_CFG_XTALK_CLK_SOURCE)
+ #if ((BSP_CFG_LP_CLOCK_SOURCE == BSP_CLOCKS_SOURCE_CLOCK_XTALK) && \
+    (BSP_CFG_XTALK_CLK_SOURCE == BSP_CLOCKS_CLOCK_DISABLED))
+  #error Selected BSP_CFG_LP_CLOCK_SOURCE & BSP_CFG_XTALK_CLK_SOURCE combination is not supported!
+ #endif
+
+ #if ((BSP_CFG_LP_CLOCK_SOURCE == BSP_CLOCKS_SOURCE_CLOCK_RCX) && \
+    (BSP_CFG_RCX_CLK_SOURCE == BSP_CLOCKS_CLOCK_DISABLED))
+  #error Selected BSP_CFG_LP_CLOCK_SOURCE & BSP_CFG_RCX_CLK_SOURCE combination is not supported!
+ #endif
+
+ #if BSP_CFG_LP_CLOCK_SOURCE == BSP_CLOCKS_SOURCE_CLOCK_RCX
+    RTC->CLK_XTAL32K_REG_b.PDB_OSC_EN = 1;
+ #else
+    RTC->CLK_XTAL32K_REG_b.XTAL_BAT_EN         = 1;
+    CRG_COM->XTAL32K_CTRL_REG_b.XTAL32K_ENABLE = 1;
+
+    /* Wait until external LP clock settles down*/
+    FSP_HARDWARE_REGISTER_WAIT(RTC->READ_STATUS_REG_b.XTAL_RDY_BAT_RD_STATUS, 1);
+ #endif
+
+    RTC->CLK_XTAL32K_REG_b.XTAL_CLK_SEL = BSP_CFG_LP_CLOCK_SOURCE == BSP_CLOCKS_SOURCE_CLOCK_XTALK;
+
+    bsp_prv_rtc_mirror_init();
+#endif
+
+#if (BSP_CFG_LP_CLOCK_SOURCE != BSP_CLOCKS_SOURCE_CLOCK_RCX) || BSP_CFG_RCX_CLK_SOURCE == BSP_CLOCKS_CLOCK_DISABLED
+    RTC->RCX32K_REG = 0;
+    RTC->CLK_XTAL32K_REG_b.PDB_OSC_EN = 0;
+#endif
+
+#if (BSP_CFG_LP_CLOCK_SOURCE != BSP_CLOCKS_SOURCE_CLOCK_XTALK) || BSP_CFG_XTALK_CLK_SOURCE == BSP_CLOCKS_CLOCK_DISABLED
+    CRG_COM->XTAL32K_CTRL_REG_b.XTAL32K_ENABLE = 0;
+    RTC->CLK_XTAL32K_REG_b.XTAL_BAT_EN         = 0;
 #endif
 
     /*-------------------- Configure CRG_TOP->CLK_AMBA_REG ----------------------*/
@@ -1169,12 +1203,9 @@ void bsp_clock_init_rrq61 (void)
 
     /* Initialize SystemCoreClock variable. */
     SystemCoreClockUpdate();
+
+    /* The g_bsp_lp_clock variable needs to be updated. */
+    R_BSP_LPClockUpdate();
 }
 
 #endif
-
-/**
- \}
- \}
- \}
- */

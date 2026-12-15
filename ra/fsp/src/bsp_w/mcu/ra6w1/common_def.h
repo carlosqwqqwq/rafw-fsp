@@ -41,6 +41,12 @@
  #ifdef RM_MAP_PERSISTANT_W
   #include "rm_map_persistant_w.h"
  #endif
+ #if CFG_WIFI
+  #include "rm_wifi_config.h"
+ #endif /* CFG_WIFI */
+ #if CFG_CLI
+  #include "rm_cli_w_config.h"
+ #endif /* CFG_CLI */
 
  #define NVR_MAGIC_CODE                      0x7E7EBEAF
  #define NVR_KEY_MAGIC_CODE                  "INIT_MAGIC"
@@ -334,7 +340,11 @@
  #define DFLT_DHCP_S_DNS_IP                  "8.8.8.8"
 
  #define DFLT_AP_COUNTRY_CODE                "KR"
+ #if WIFI_CFG_802_11D_ENABLE
+ #define DFLT_STA_COUNTRY_CODE               "WW"
+ #else
  #define DFLT_STA_COUNTRY_CODE               "KR"
+ #endif /* WIFI_CFG_802_11D_ENABLE */
  #define DFLT_AP_ACS                         MODE_DISABLE
  #define DFLT_AP_DHCP_S                      MODE_ENABLE
  #define DFLT_DHCP_C                         MODE_ENABLE
@@ -647,8 +657,8 @@ extern void trc_que_proc_print(UINT16 tag, const char * fmt, ...);
  #define SCAN_SSID_IDX                 4
 
  #define HIDDEN_SSID_DETECTION_CHAR    '\t'
- #define CLI_SCAN_RSP_BUF_SIZE         6144
- #define SCAN_RESULT_BUF_SIZE          6144
+ #define CLI_SCAN_RSP_BUF_SIZE         7264
+ #define SCAN_RESULT_BUF_SIZE          7264
  #define SSID_BASE64_LEN_MAX           48
  #define DEFAULT_BSS_MAX_COUNT         80
 
@@ -688,14 +698,14 @@ extern void trc_que_proc_print(UINT16 tag, const char * fmt, ...);
  #define PRINTF(...)    printf(__VA_ARGS__)
  #define Vprintf(...)
 
- #if dg_configUSE_CONSOLE && CFG_CLI
+ #if CFG_CLI
 extern int getchar_nowait();
 
   #define GETC()           getchar()
   #define GETC_NOWAIT()    getchar_nowait()
  #else
   #define GETC()           getchar()
-  #define GETC_NOWAIT()
+  #define GETC_NOWAIT()    (-1)
  #endif
 
  #define PUTC(ch)

@@ -38,9 +38,6 @@
 #include <lib/support/logging/CHIPLogging.h>
 #include <system/SystemClock.h>
 #include <system/SystemLayer.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 #include <tracing/metric_event.h>
 
 using namespace chip::Callback;
@@ -297,81 +294,6 @@ void OperationalSessionSetup::UpdateDeviceData(const ResolveResult & result)
     // Do not touch `this` instance anymore; it has been destroyed in DequeueConnectionCallbacks.
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-void OperationalSessionSetup::RecoverAddrData()
-{
-	if (RM_PMGR_W_dpm_is_enabled() && RM_PMGR_W_dpm_is_wakeup()) {
-		if (gMatRtmPtr) {
-			const ReliableMessageProtocolConfig mrpTestConfig(static_cast<System::Clock::Milliseconds32>(gMatRtmPtr->mrp_idle),
-				static_cast<System::Clock::Milliseconds32>(gMatRtmPtr->mrp_retrans),
-				static_cast<System::Clock::Milliseconds16>(gMatRtmPtr->mrp_thresh));
-            RENES_LOG("[%s:%d][dpmwork][wakeup] sizeof(gMatRtmPtr->addr_string)=%d", __func__, __LINE__,  sizeof(gMatRtmPtr->addr_string));
-            Inet::InterfaceId tmpInfId = Inet::InterfaceId();
-            tmpInfId.InterfaceNameToId((const char *)gMatRtmPtr->inf_name, tmpInfId);
-            Inet::IPAddress tmpIPAddr = Inet::IPAddress();
-            tmpIPAddr.FromString(gMatRtmPtr->addr_string, tmpIPAddr);
-
-            Transport::PeerAddress peerAddress = Transport::PeerAddress::UDP(tmpIPAddr, gMatRtmPtr->local_port, tmpInfId);
-
-			RENES_LOG("[%s:%d][dpmwork][wakeup] idle=%lu, retrans=%lu, threshold=%lu", __func__, __LINE__, gMatRtmPtr->mrp_idle,
-				gMatRtmPtr->mrp_retrans, gMatRtmPtr->mrp_thresh);
-
-			UpdateDeviceDataAlt(peerAddress, mrpTestConfig);
-		}
-		else {
-			RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-		}
-	}
-}
-
-void OperationalSessionSetup::UpdateDeviceDataAlt(const Transport::PeerAddress & addr, const ReliableMessageProtocolConfig & config)
-{
-#if CHIP_DETAIL_LOGGING
-    char peerAddrBuff[Transport::PeerAddress::kMaxToStringSize];
-    addr.ToString(peerAddrBuff);
-
-    ChipLogDetail(Discovery, "OperationalSessionSetup[%u:" ChipLogFormatX64 "]: Updating device address to %s while in state %d",
-                  mPeerId.GetFabricIndex(), ChipLogValueX64(mPeerId.GetNodeId()), peerAddrBuff, static_cast<int>(mState));
-#endif
-
-    ResolveResult result;
-    result.mrpRemoteConfig = config;
-    mDeviceAddress = addr;
-
-    // Initialize CASE session state with any MRP parameters that DNS-SD has provided.
-    // It can be overridden by CASE session protocol messages that include MRP parameters.
-    if (mCASEClient)
-    {
-        mCASEClient->SetRemoteMRPIntervals(config);
-    }
-
-	MoveToState(State::ResolvingAddress);
-
-    MoveToState(State::HasAddress);
-    mInitParams.sessionManager->UpdateAllSessionsPeerAddress(mPeerId, addr);
-
-    CHIP_ERROR err = EstablishConnection(result);
-    LogErrorOnFailure(err);
-    if (err == CHIP_NO_ERROR)
-    {
-        // We expect to get a callback via OnSessionEstablished or OnSessionEstablishmentError to continue
-        // the state machine forward.
-        DequeueConnectionCallbacks(err);
-        return;
-    }
-
-    // Move to the ResolvingAddress state, in case we have more results,
-    // since we expect to receive results in that state.
-    MoveToState(State::ResolvingAddress);
-    if (CHIP_NO_ERROR == Resolver::Instance().TryNextResult(mAddressLookupHandle))
-    {
-        // No need to NotifyRetryHandlers, since we never actually
-        // spent any time trying the previous result.
-        return;
-    }
-
-}
-#endif
 
 CHIP_ERROR OperationalSessionSetup::EstablishConnection(const ResolveResult & result)
 {
@@ -409,17 +331,6 @@ CHIP_ERROR OperationalSessionSetup::EstablishConnection(const ResolveResult & re
     }
 
     MoveToState(State::Connecting);
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		static bool flagFirst = false;
-		if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-			MoveToState(State::SecureConnected);
-			flagFirst = true;
-            RM_PMGR_W_dpm_rcv_ready_set(const_cast<char*>(MATTER_JOB_NAME));
-            RENES_LOG("[%s:%d][dpmwork] call RM_PMGR_W_dpm_rcv_ready_set(port:%d)", __func__, __LINE__, CHIP_PORT);
-        }
-	}
-#endif
 
     return CHIP_NO_ERROR;
 }
@@ -595,25 +506,6 @@ void OperationalSessionSetup::OnResponderBusy(System::Clock::Milliseconds16 requ
 
 void OperationalSessionSetup::OnSessionEstablished(const SessionHandle & session)
 {
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_wakeup()) {
-		if (!mSecureSession.Grab(session))
-		{
-			// Got an invalid session, just dispatch an error.	We have to do this
-			// so we don't leak.
-			RENES_LOG("[%s:%d][dpmwork] call DequeueConnectionCallbacks(CHIP_ERROR_INCORRECT_STATE)", __func__, __LINE__);
-			DequeueConnectionCallbacks(CHIP_ERROR_INCORRECT_STATE);
-
-			// Do not touch `this` instance anymore; it has been destroyed in DequeueConnectionCallbacks.
-			return;
-		}
-
-		MoveToState(State::SecureConnected);
-
-		DequeueConnectionCallbacks(CHIP_NO_ERROR, ReleaseBehavior::DoNotRelease);
-		return;
-	}
-#endif
     VerifyOrReturn(mState == State::Connecting,
                    ChipLogError(Discovery, "OnSessionEstablished was called while we were not connecting"));
 
@@ -749,39 +641,7 @@ void OperationalSessionSetup::PerformAddressUpdate()
 
 void OperationalSessionSetup::OnNodeAddressResolved(const PeerId & peerId, const ResolveResult & result)
 {
-#if !defined(__USE_MATTER_DPM_APP__)
     UpdateDeviceData(result);
-#else
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		static bool flagFirst = false;
-		if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-			flagFirst = true;
-			RENES_LOG("[%s:%d][dpmwork][wakeup] first bypass...", __func__, __LINE__);
-			return;
-		}
-		if (gMatRtmPtr) {
-			memset(gMatRtmPtr->addr_string, 0, sizeof(gMatRtmPtr->addr_string));
-			result.address.GetIPAddress().ToString(gMatRtmPtr->addr_string);
-            RENES_LOG("[%s:%d][dpmwork][dpm] Inet::IPAddress::kMaxStringLength=%d, sizeof(gMatRtmPtr->addr_string)=%d", __func__, __LINE__,
-                Inet::IPAddress::kMaxStringLength, sizeof(gMatRtmPtr->addr_string));
-            gMatRtmPtr->local_port = result.address.GetPort();
-            RENES_LOG("[%s:%d][dpmwork][dpm] address.port=%d", __func__, __LINE__, gMatRtmPtr->local_port)
-
-            memset(gMatRtmPtr->inf_name, 0, sizeof(gMatRtmPtr->inf_name));
-            result.address.GetInterface().GetInterfaceName(gMatRtmPtr->inf_name, sizeof(gMatRtmPtr->inf_name));
-
-			gMatRtmPtr->mrp_idle = (uint32_t)(result.mrpRemoteConfig.mIdleRetransTimeout.count());
-			gMatRtmPtr->mrp_retrans = (uint32_t)result.mrpRemoteConfig.mActiveRetransTimeout.count();
-			gMatRtmPtr->mrp_thresh = (uint32_t)result.mrpRemoteConfig.mActiveThresholdTime.count();
-		}
-		else {
-			RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-		}
-
-	}
-	UpdateDeviceData(result);
-#endif
-
 }
 
 void OperationalSessionSetup::OnNodeAddressResolutionFailed(const PeerId & peerId, CHIP_ERROR reason)

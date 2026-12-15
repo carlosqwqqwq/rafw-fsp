@@ -159,6 +159,10 @@ typedef enum _fsp_err_atcmd_err_code
     FSP_ERR_AT_CMD_ERR_WIFI_ENTAP_WPA_HIDDEN_RANGE  = 0x5001d5,
     FSP_ERR_AT_CMD_ERR_WIFI_JAPMK_PMK_FMT           = 0x5001d6,
 
+    FSP_ERR_AT_CMD_ERR_WIFI_11D_NO_COUNTRY_IE        = 0x5001d7, /*< WIFI Error Code for 802.11D */
+    FSP_ERR_AT_CMD_ERR_WIFI_11D_COUNTRY_CODE_INVALID = 0x5001d8,
+    FSP_ERR_AT_CMD_ERR_WIFI_11D_COUNTRY_CHANGE_FAIL  = 0x5001d9,
+
     FSP_ERR_AT_CMD_ERR_WIFI_P2P_CONN_WPS_TYPE      = 0x5001e1, /*< AT-CMD WiFI-Wi-Fi Direct,p2p_connect<MAC> */
     FSP_ERR_AT_CMD_ERR_WIFI_P2P_UNSUPPORT_WPS_TYPE = 0x5001e2,
     FSP_ERR_AT_CMD_ERR_WIFI_P2P_CONN_JOIN_TYPE     = 0x5001e3,
@@ -183,30 +187,35 @@ typedef enum _fsp_err_atcmd_err_code
     FSP_ERR_AT_CMD_ERR_WIFI_CLI_DEAUTHENTICATE     = 0x5001fb, /*< cli deauthenticate <MAC> */
     FSP_ERR_AT_CMD_ERR_WIFI_CLI_DISASSOCIATE       = 0x5001fc, /*< cli disassociate <MAC> */
 
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PBC_ANY    = 0x5001fe,     /*< AT-CMD WIFI CLI operation relevant */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PIN_GET    = 0x5001ff,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PIN_ANY    = 0x500200,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PIN_NUM    = 0x500201,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_CANCEL     = 0x500202,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_COUNTRY        = 0x500203,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CH_TL    = 0x500204,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_STOP     = 0x500205,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMAX_GET = 0x500206,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMAX_SET = 0x500207,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMIN_GET = 0x500208,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMIN_SET = 0x500209,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PBC_ANY    = 0x500230,     /*< AT-CMD WIFI CLI operation relevant */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PIN_GET    = 0x500231,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PIN_ANY    = 0x500232,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_PIN_NUM    = 0x500233,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_WPS_CANCEL     = 0x500234,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_COUNTRY        = 0x500235,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CH_TL    = 0x500236,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_STOP     = 0x500237,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMAX_GET = 0x500238,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMAX_SET = 0x500239,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMIN_GET = 0x50023a,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_PSCAN_CMIN_SET = 0x50023b,
 
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_SOFTAP_START   = 0x50020a,      /*< cli ap start */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_SOFTAP_STOP    = 0x50020b,      /*< cli ap stop */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_SOFTAP_RESTART = 0x50020c,      /*< cli ap restart */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_SOFTAP_START   = 0x50023c,      /*< cli ap start */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_SOFTAP_STOP    = 0x50023d,      /*< cli ap stop */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_SOFTAP_RESTART = 0x50023e,      /*< cli ap restart */
+    
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_FIND            = 0x50023f, /*< cli p2p_find */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_FIND_STOP       = 0x500240, /*< cli p2p_stop_find */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_JOIN            = 0x500241, /*< cli p2p_connect pbc <join> */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_GRP_REMOVE      = 0x500242, /*< cli p2p_group_remove */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_PEER_INFO       = 0x500243, /*< cli p2p_peers */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_LISTEN_CH       = 0x500244,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_LISTEN_CH_RANGE = 0x500245,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_GET_PARAM       = 0x500246, /*< cli p2p_get */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_GRP_ADD         = 0x500247, /*< cli p2p_group_add */
 
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_FIND            = 0x500212, /*< cli p2p_find */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_FIND_STOP       = 0x500213, /*< cli p2p_stop_find */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_JOIN            = 0x500214, /*< cli p2p_connect pbc <join> */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_GRP_REMOVE      = 0x500215, /*< cli p2p_group_remove */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_PEER_INFO       = 0x500216, /*< cli p2p_peers */
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_LISTEN_CH       = 0x500217,
-    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_LISTEN_CH_RANGE = 0x500218,
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_SSID_POSTFIX     = 0x500248, /*< cli p2p_set ssid_postfix - AT+WFPSSID */
+    FSP_ERR_AT_CMD_ERR_WIFI_CLI_P2P_SSID_POSTFIX_LEN = 0x500249, /*< ssid_postfix too long */
 
     FSP_ERR_AT_CMD_ERR_NW_NET_IF_NOT_INITIALIZE = 0x500258,     /*< AT-CMD Network function relevant */
     FSP_ERR_AT_CMD_ERR_NW_NET_IF_IS_DOWN        = 0x500259,
@@ -327,6 +336,7 @@ typedef enum _fsp_err_atcmd_err_code
     FSP_ERR_AT_CMD_ERR_NW_OTA_BY_MCU_INIT             = 0x5002c1,
     FSP_ERR_AT_CMD_ERR_NW_OTA_SET_TLS_AUTH_MODE_NVRAM = 0x5002c2,
     FSP_ERR_AT_CMD_ERR_NW_OTA_SET_MCU_FW_NAME         = 0x5002c3,
+    FSP_ERR_AT_CMD_ERR_NW_OTA_ALREADY_IN_PROGRESS     = 0x5002c4,
 
     FSP_ERR_AT_CMD_ERR_NW_MODULE_NOT_RESERVED = 0x5002d7,           /*< For Certificates relevant */
 
@@ -408,19 +418,21 @@ typedef enum _fsp_err_atcmd_err_code
     FSP_ERR_AT_CMD_ERR_SSL_CERT_ERR_FOPEN_FAILED        = 0x500323,
     FSP_ERR_AT_CMD_ERR_SSL_CERT_ERR_MEM_FAILED          = 0x500324,
 
-    FSP_ERR_AT_CMD_ERR_SECURE_RESYNC_REQ = 0x50032a, /*< AT-CMD Secure Channel relevant */
+    FSP_ERR_AT_CMD_ERR_SECURE_RESYNC_REQ = 0x50032a,    /*< AT-CMD Secure Channel relevant */
 
-    FSP_ERR_AT_CMD_ERR_RESERVED_XXX = 0x500330,      /*< Reserved error-code */
+    FSP_ERR_AT_CMD_ERR_NW_DHCPC_NOT_ACTIVE = 0x50032b,  /*< No active DHCP-Client lease to release */
 
-    FSP_ERR_AT_CMD_ERR_BLE_XXX = 0x500370,           /*< AT-CMD BLE function */
+    FSP_ERR_AT_CMD_ERR_RESERVED_XXX = 0x500330,         /*< Reserved error-code */
 
-    FSP_ERR_AT_CMD_ERR_PROV_XXX = 0x50037a,          /*< AT-CMD Provision function */
+    FSP_ERR_AT_CMD_ERR_BLE_XXX = 0x500370,              /*< AT-CMD BLE function */
 
-    FSP_ERR_AT_CMD_ERR_RF_XXX = 0x500384,            /*< AT-CMD RF function */
+    FSP_ERR_AT_CMD_ERR_PROV_XXX = 0x50037a,             /*< AT-CMD Provision function */
 
-    FSP_ERR_AT_CMD_ERR_PERI_XXX = 0x5003b6,          /*< AT-CMD Peripheral function */
+    FSP_ERR_AT_CMD_ERR_RF_XXX = 0x500384,               /*< AT-CMD RF function */
 
-    FSP_ERR_AT_CMD_ERR_UNKNOWN = 0x5003e7            /*< Unknown error */
+    FSP_ERR_AT_CMD_ERR_PERI_XXX = 0x5003b6,             /*< AT-CMD Peripheral function */
+
+    FSP_ERR_AT_CMD_ERR_UNKNOWN = 0x5003e7               /*< Unknown error */
 } fsp_err_atcmd_err_code;
 
 #endif

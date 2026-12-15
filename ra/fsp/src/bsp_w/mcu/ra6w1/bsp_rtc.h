@@ -11,11 +11,16 @@
 #ifdef UNIT_TESTING
  #include "fake_regs.h"
 #endif
+
 /***********************************************************************************************************************
  * Macro definitions
  **********************************************************************************************************************/
 #define BSP_PRV_RTC_CLOCK_TO_SEC(clk)    (((unsigned long long) clk) >> 15ULL)
 #define __uptime()                       BSP_PRV_RTC_CLOCK_TO_SEC(R_BSP_SystemRtcCountGet()) // Get elapsed time after system power up(for 64bit)
+
+/* Upper bound on software retries of the direct FRC counter read, in addition to the retries the hardware
+ * already performs internally (reported via RTC_FRC_STATUS_REG). Bounds worst-case loop time on a persistent glitch. */
+#define BSP_PRV_RTC_FRC_READ_MAX_RETRIES    (8U)
 
 // TIN-TODO: This macro was located in bsp_common and guarded with the same features as the RTC function.
 // Consider moving this under a header file of the power manager.
@@ -42,23 +47,37 @@
  **********************************************************************************************************************/
 static inline uint64_t R_BSP_SystemRtcCountGet (void)
 {
-    volatile uint64_t ret_time = 0;
+    uint32_t lo, hi;
 
     /* Check RTC register mirror done */
     if (RTC->RTC_IRQ_STATUS_REG_b.RTC_IRQ_STATUS == 0x01)
     {
-        /* faster to access register on rtc thourgh mirror.*/
-        ret_time |= RTC->RTC_MR_FRC0_REG;
-        ret_time |= (uint64_t) (RTC->RTC_MR_FRC1_REG) << 32;
+        /* Mirror registers are snapshotted atomically by hardware. */
+        lo = RTC->RTC_MR_FRC0_REG;
+        hi = RTC->RTC_MR_FRC1_REG;
     }
     else
     {
-        /* direct to access register on rtc */
-        ret_time |= RTC->FRC_CNT_0_REG;
-        ret_time |= (uint64_t) RTC->FRC_CNT_1_REG << 32;
+        /*
+         * Direct registers are two separate 32-bit reads.  If the low word
+         * wraps between the two reads the combined value will be ~2^32 counts
+         * ahead of actual.  Re-read until the high word is stable and the
+         * hardware reports a valid FRC sample (RTC_FRC_STATUS_REG bit 2) to
+         * guarantee a coherent, glitch-free 64-bit sample.  Retries are
+         * bounded so a persistent hardware fault cannot hang the caller.
+         */
+        uint32_t retries = 0U;
+
+        do
+        {
+            hi = RTC->FRC_CNT_1_REG;
+            lo = RTC->FRC_CNT_0_REG;
+            retries++;
+        } while (((RTC->FRC_CNT_1_REG != hi) || (0U != (RTC->RTC_FRC_STATUS_REG_b.RTC_FRC_STATUS & 0x4U))) &&
+                 (retries < BSP_PRV_RTC_FRC_READ_MAX_RETRIES));
     }
 
-    return ret_time;
+    return ((uint64_t) hi << 32) | lo;
 }
 
 /*******************************************************************************************************************//**
@@ -68,23 +87,46 @@ static inline uint64_t R_BSP_SystemRtcCountGet (void)
  * @param [in] to      The second 36-bit value.
  *
  * @return     The RTC difference between the two values.
+ *
+ * @note       The result is only correct when 'to' is at most one full 36-bit period ahead of 'from' (i.e. at most
+ *             one counter wrap has occurred). Calling with a reversed pair, or a pair spanning more than one wrap,
+ *             returns a large, unspecified forward-distance value rather than 0.
  **********************************************************************************************************************/
 static inline uint64_t R_BSP_SystemRtcDiff (uint64_t from, uint64_t to)
 {
-    const int64_t full_range = (1LL << 36);
-    const int64_t half_range = full_range >> 1;
-    const int64_t diff       = (int64_t) to - (int64_t) from;
+    const uint64_t full_range = (1ULL << 36);
+    const uint64_t mask       = full_range - 1ULL;
+    const uint64_t from_36    = from & mask;
+    const uint64_t to_36      = to & mask;
 
-    if (diff >= 0)
+    if (to_36 >= from_36)
     {
-        /* 'from' comes after 'to', but it wrapped : 'to' comes after 'from', no wrapping */
-        return diff >= half_range ? 0 : (uint64_t) (diff);
+        return to_36 - from_36;
     }
-    else
-    {
-        /* 'from' comes after 'to', no wrapping : 'to' comes after 'from', but it wrapped */
-        return diff >= -half_range ? 0 : (uint64_t) (diff + full_range);
-    }
+
+    return (to_36 + full_range) - from_36;
+}
+
+/*******************************************************************************************************************//**
+ * Calculate the RTC clocks remaining until a programmed deadline, clamping an already-expired deadline to 0.
+ *
+ * Unlike R_BSP_SystemRtcDiff() (which returns a raw forward-distance and cannot tell a just-passed deadline from
+ * one nearly a full period ahead), this helper interprets the 36-bit distance as signed around the half period: a
+ * deadline still in the future - even one that crosses the 36-bit rollover - lies in the lower half ahead of 'now'
+ * and returns the true remaining count, while a deadline that has already elapsed lies in the upper half and returns
+ * 0. This bounds the usable interval to just under half an RTC period (~12 days).
+ *
+ * @param [in] now         The current 36-bit RTC count.
+ * @param [in] deadline    The programmed 36-bit deadline RTC count.
+ *
+ * @return     RTC clocks remaining until the deadline, or 0 if the deadline has already passed.
+ **********************************************************************************************************************/
+static inline uint64_t R_BSP_SystemRtcRemain (uint64_t now, uint64_t deadline)
+{
+    const uint64_t half_period = 1ULL << 35;
+    const uint64_t remaining   = R_BSP_SystemRtcDiff(now, deadline);
+
+    return (remaining >= half_period) ? 0ULL : remaining;
 }
 
 /*******************************************************************************************************************//**

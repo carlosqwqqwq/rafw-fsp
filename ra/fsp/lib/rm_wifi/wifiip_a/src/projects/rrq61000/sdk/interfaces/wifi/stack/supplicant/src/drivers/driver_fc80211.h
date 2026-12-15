@@ -696,6 +696,8 @@ int fc80211_get_macaddr(struct i802_bss *bss);
 struct fc80211_softmac_data *fc80211_get_softmac_data_ap(struct i802_bss *bss);
 void fc80211_put_softmac_data_ap(struct i802_bss *bss);
 int wpa_driver_fc80211_get_bssid(void *priv, UCHAR *bssid);
+int wpa_driver_fc80211_dpm_restore_bssid_ssid(void *priv, const u8 *bssid,
+					  const u8 *ssid, size_t ssid_len);
 int wpa_driver_fc80211_get_ssid(void *priv, UCHAR *ssid);
 void mlme_event_connect(struct wpa_driver_fc80211_data *drv, struct i802_bss *bss, ra6wx_drv_msg_buf_t *drv_msg_buf);
 void mlme_event_auth(struct wpa_driver_fc80211_data *drv,

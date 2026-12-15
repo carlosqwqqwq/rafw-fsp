@@ -74,16 +74,10 @@ void ra6w1_net_check(int iface_flag, int simple);
 
 int get_netmode(int iface);
 UINT set_netmode(UCHAR iface, UCHAR mode, UCHAR save);
-int getSysMode(void);
-int setSysMode(int mode);
 int get_sys_mode(void);
 
 void iface_updown(UINT iface, UINT flag);
 void reconfig_net(int state);
-
-#ifdef	__TICKTIME__
-time_t tick_time(time_t *p);
-#endif	/* __TICKTIME__ */
 
 long get_time_zone(void);
 unsigned long set_time_zone(long timezone);

@@ -7,8 +7,9 @@
 #ifndef __SLEEP_MGMT_REGS_H__
 #define __SLEEP_MGMT_REGS_H__
 
-#if CFG_WIFI
 #include "FreeRTOS.h"
+
+#if CFG_WIFI
 #include "rm_wifi.h"
 
 #include "lwip/dns.h"
@@ -80,7 +81,9 @@ typedef struct _dpm_flag_in_rtm {
 
     unsigned char    dpm_http_svr_enable;  /* for http-server use */
 
-    char            reserved[10];
+    unsigned char    dpm_dot11d_skip; /* for retaining skip_11d flag */
+    
+    char            reserved[9];
 } dpm_flag_in_rtm_t;                    // Total : 64 Bytes
 
 /* Data structure in Retention memory for DPM operation */
@@ -109,6 +112,7 @@ typedef  struct {
     unsigned long    dpm_dhcp_server_ip;
 } dpm_supp_ip_info_t;                // Total : 40 Bytes
 
+#if defined __SUPPORT_IPV6__
 typedef  struct {
     /* for IPV6 Network Instance */
     ip6_addr_t       dpm_next_hop_address[DPM_NEIGHBOR_NUM]; // 20 * 5
@@ -126,6 +130,7 @@ typedef  struct {
     unsigned long    dpm_ipv6_pref_life;
     unsigned long    dpm_reachable_time;    // 12 Bytes
 } dpm_supp_ipv6_info_t;                  // Total : 196 Bytes
+#endif /* __SUPPORT_IPV6__ */
 
 typedef     struct {
     int        mode;
@@ -323,23 +328,28 @@ typedef struct {
 #define FLAG_ALLOC_SZ                   (sizeof(dpm_flag_in_rtm_t))
 #define NET_INFO_ALLOC_SZ               (sizeof(dpm_supp_net_info_t))
 #define NET_IP_ALLOC_SZ                 (sizeof(dpm_supp_ip_info_t))
+#if defined __SUPPORT_IPV6__
 #define NET_IPV6_ALLOC_SZ               (sizeof(dpm_supp_ipv6_info_t))
+#else
+#define NET_IPV6_ALLOC_SZ               (0)
+#endif /* __SUPPORT_IPV6__ */
 #define CONN_INFO_ALLOC_SZ              (sizeof(dpm_supp_conn_info_t))
 #define KEY_INFO_ALLOC_SZ               (sizeof(dpm_supp_key_info_t))
-#if LWIP_IPV4
+#if defined __SUPPORT_IPV4__
 #ifdef RM_LWIP_W_CLEANED
 #define ARP_ALLOC_SZ                    (sizeof(struct rm_etharp_entry) * ARP_TABLE_SIZE)
 #else
 #define ARP_ALLOC_SZ                    (sizeof(struct etharp_entry) * ARP_TABLE_SIZE)
 #endif /* RM_LWIP_W_CLEANED */
-#endif /* LWIP_IPV4 */
+#else
+#define ARP_ALLOC_SZ                    (0)
+#endif /* __SUPPORT_IPV4__ */
 #define DNS_ALLOC_SZ                    (sizeof(struct dpm_dns_cache_entry))
 #define RTC_TIMER_ALLOC_SZ              (sizeof(dpm_timer_list_t))
 #define MONITOR_ALLOC_SZ                (sizeof(dpm_monitor_info_t))
 
 #define USER_DATA_ALLOC_SZ              RA6WX_RTM_USER_SIZE
 
-#if LWIP_IPV4
 #define SUPP_ALLOC_SZ                   (                        \
                                         FLAG_ALLOC_SZ +          \
                                         NET_INFO_ALLOC_SZ +      \
@@ -352,18 +362,6 @@ typedef struct {
                                         RTC_TIMER_ALLOC_SZ +     \
                                         MONITOR_ALLOC_SZ         \
                                         )
-#else
-#define SUPP_ALLOC_SZ                   (                        \
-                                        FLAG_ALLOC_SZ +          \
-                                        NET_INFO_ALLOC_SZ +      \
-                                        NET_IP_ALLOC_SZ +        \
-                                        CONN_INFO_ALLOC_SZ +     \
-                                        KEY_INFO_ALLOC_SZ +      \
-                                        DNS_ALLOC_SZ +           \
-                                        RTC_TIMER_ALLOC_SZ +     \
-                                        MONITOR_ALLOC_SZ         \
-                                        )
-#endif
 
 #define APP_ALLOC_SZ                    (MAC_ALLOC_SZ + SUPP_ALLOC_SZ)
 
@@ -385,11 +383,7 @@ typedef struct {
 #define RTM_SUPP_CONN_INFO_BASE        (RTM_SUPP_IPV6_INFO_BASE     + NET_IPV6_ALLOC_SZ)
 #define RTM_SUPP_KEY_INFO_BASE         (RTM_SUPP_CONN_INFO_BASE + CONN_INFO_ALLOC_SZ)
 #define RTM_ARP_BASE                   ((RTM_SUPP_KEY_INFO_BASE + KEY_INFO_ALLOC_SZ))
-#if LWIP_IPV4
 #define RTM_DNS_BASE                   (RTM_ARP_BASE        + ARP_ALLOC_SZ)
-#else
-#define RTM_DNS_BASE                   (RTM_ARP_BASE)
-#endif
 #define RTM_RTC_TIMER_BASE             (RTM_DNS_BASE        + DNS_ALLOC_SZ)
 #define RTM_DPM_MONITOR_BASE           (RTM_RTC_TIMER_BASE    + RTC_TIMER_ALLOC_SZ)
 
@@ -400,12 +394,15 @@ typedef struct {
 #define RTM_FLAG_PTR                   ((dpm_flag_in_rtm_t *)   RTM_FLAG_BASE)
 #define RTM_SUPP_NET_INFO_PTR          ((dpm_supp_net_info_t *) RTM_SUPP_NET_INFO_BASE)
 #define RTM_SUPP_IP_INFO_PTR           ((dpm_supp_ip_info_t *)  RTM_SUPP_IP_INFO_BASE)
-#define RTM_SUPP_IPV6_INFO_PTR         ((dpm_supp_ip_info_t *)  RTM_SUPP_IPV6_INFO_BASE)
+#if defined __SUPPORT_IPV6__
+#define RTM_SUPP_IPV6_INFO_PTR         ((dpm_supp_ipv6_info_t *)  RTM_SUPP_IPV6_INFO_BASE)
+#endif /* __SUPPORT_IPV6__ */
 #define RTM_SUPP_CONN_INFO_PTR         ((dpm_supp_conn_info_t *)RTM_SUPP_CONN_INFO_BASE)
 #define RTM_SUPP_CONN_EXT_INFO_PTR     ((dpm_supp_conn_ext_info_t *)RTM_SUPP_CONN_EXT_INFO_BASE)
 #define RTM_SUPP_KEY_INFO_PTR          ((dpm_supp_key_info_t *) RTM_SUPP_KEY_INFO_BASE)
-
+#if defined __SUPPORT_IPV4__
 #define RTM_ARP_PTR                    ((unsigned char *)RTM_ARP_BASE)
+#endif /* __SUPPORT_IPV4__ */
 #define RTM_DNS_PTR                    ((unsigned char *)RTM_DNS_BASE)
 
 #define RTM_RTC_TIMER_PTR              ((dpm_timer_list_t *) RTM_RTC_TIMER_BASE)

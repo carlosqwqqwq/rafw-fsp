@@ -36,10 +36,6 @@ public:
                                  Aes128KeyHandle & i2rKey, Aes128KeyHandle & r2iKey,
                                  AttestationChallenge & attestationChallenge) override;
     void DestroyKey(Symmetric128BitsKeyHandle & key) override;
-#if defined(__USE_MATTER_DPM_APP__)
-	CHIP_ERROR DeriveSessionKeysAlt(const ByteSpan & secret, const ByteSpan & salt, const ByteSpan & info, Aes128KeyHandle & i2rKey,
-								 Aes128KeyHandle & r2iKey, AttestationChallenge & attestationChallenge) override;
-#endif
     void DestroyKey(HkdfKeyHandle & key) override;
 };
 

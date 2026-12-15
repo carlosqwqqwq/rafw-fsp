@@ -4,12 +4,12 @@
 * SPDX-License-Identifier: BSD-3-Clause
 */
 
-#include "bsp_api.h"
-#if CFG_WIFI
- #include "FreeRTOS.h"
- #include "rm_wifi.h"
+ #include "bsp_api.h"
 
+ #if CFG_WIFI
+ #include "FreeRTOS.h"
  #include <ctype.h>
+ #include "rm_wifi.h"
  #include "rm_https_api.h"
  #include "rm_https_w.h"
  #include "rm_http_client.h"
@@ -809,7 +809,7 @@ static UINT32 atcmd_w_ota_response_validator_crc (const char * payload)
 
             if (e > v)
             {
-                return (UINT32) atcmd_w_ota_update_crc32((const void *) v, (size_t) (e - v));
+                return (UINT32) atcmd_w_ota_update_crc32(0, v, (size_t) (e - v));
             }
         }
     }
@@ -1665,6 +1665,6 @@ UINT atcmd_w_ota_update_http_client_request (atcmd_w_ota_update_proc_t * at_ota_
     return status;
 }
 
-#endif                                 /* CFG_WIFI */
+#endif /* CFG_WIFI */
 
 /* EOF */

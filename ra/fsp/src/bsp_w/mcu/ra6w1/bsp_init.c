@@ -24,6 +24,9 @@
  **********************************************************************************************************************/
 #define TRNG_SYS_RETRY_LIMIT (1000)
 
+/* Default XTAL40M value */
+#define XTAL_DEFAULT_VALUE   (0x25076F)
+
 /***********************************************************************************************************************
  * Typedef definitions
  **********************************************************************************************************************/
@@ -78,6 +81,8 @@ static void ra6w1_SystemInitPostC (void)
      * necessary.
      *//* If WDT watchdog is not used - freeze it */
     uint32_t s = 0U;
+    bool xtal_trim_applied = false;
+
 
     for (int tries = 0; tries < TRNG_SYS_RETRY_LIMIT; tries++)
     {
@@ -95,7 +100,6 @@ static void ra6w1_SystemInitPostC (void)
     SystemCoreClockUpdate();
 
 #if BSP_FEATURE_BSP_USE_TCS
-
     /* enable OTP to read TCS values */
     bsp_otp_init();
     bsp_otp_mode_set(BSP_OTP_MODE_READ);
@@ -103,9 +107,29 @@ static void ra6w1_SystemInitPostC (void)
     /* get TCS values */
     bsp_tcs_get_trim_values_from_cs();
 
+    /* Try to apply XTAL trimming value from the TCS. */
+    xtal_trim_applied = bsp_tcs_apply_reg_pairs(BSP_TCS_GROUP_PD_WIFI_TRIM_XTAL);
+
     /* Close OTP */
     bsp_otp_close();
 #endif
+
+    if (!xtal_trim_applied)
+    {
+        FSP_CRITICAL_SECTION_DEFINE;
+
+        /* If it failed to read TCS (as a virgin chip),
+         * set up XTAL default value for EVK board
+         */
+        FSP_CRITICAL_SECTION_ENTER;
+        CRG_COM->XTAL40M_CTRL_REG &= ~((uint32_t) CRG_COM_XTAL40M_CTRL_REG_XTAL40M_CCTRL_Msk |
+                                       (uint32_t) CRG_COM_XTAL40M_CTRL_REG_XTAL40_GAIN_Msk);
+        CRG_COM->XTAL40M_CTRL_REG |=
+            (uint32_t) (XTAL_DEFAULT_VALUE & (CRG_COM_XTAL40M_CTRL_REG_XTAL40M_CCTRL_Msk |
+                                              CRG_COM_XTAL40M_CTRL_REG_XTAL40_GAIN_Msk));
+        FSP_CRITICAL_SECTION_EXIT;
+    }
+
 
 #if defined(CONFIG_RETARGET) || defined(CONFIG_RTT)
 

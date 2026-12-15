@@ -45,18 +45,7 @@ FSP_HEADER
 #define TIM_W_PWM_SYNC_TIMER3      (0b00000010)
 #define TIM_W_PWM_SYNC_TIMER4      (0b00000100)
 
-#if BSP_MCU_GROUP_RA6W3
- #define TIM_W_TIM9                (8U)
- #define TIM_W_TIM10               (9U)
-
- #define TIM_W_CHANNEL_MAX         (TIM_W_TIM10)
-
- #define TIM_W_PWM_SYNC_TIMER5     (0b00001000)
- #define TIM_W_PWM_SYNC_TIMER6     (0b00010000)
- #define TIM_W_PWM_SYNC_TIMER7     (0b00100000)
- #define TIM_W_PWM_SYNC_TIMER8     (0b01000000)
- #define TIM_W_PWM_SYNC_TIMER9     (0b10000000)
-#elif defined(BSP_MCU_GROUP_RA6B1) || defined(BSP_MCU_GROUP_RA6U1)
+#if   defined(BSP_MCU_GROUP_RA6B1) || defined(BSP_MCU_GROUP_RA6U1)
  #define TIM_W_PWM_SYNC_TIMER5     (0b00001000)
  #define TIM_W_PWM_SYNC_TIMER6     (0b00010000)
  #define TIM_W_PWM_SYNC_TIMER7     (0b00100000)
@@ -134,10 +123,16 @@ typedef struct st_tim_w_instance_ctrl
     uint32_t            open;                     ///< Whether or not channel is open
     const timer_cfg_t * p_cfg;                    ///< Pointer to initial configurations
     TIMER_Type        * p_reg;                    ///< Base register for this channel
+#if BSP_FEATURE_TIM_W_HAS_VDD_TIMER
+    VDD_TIMER_Type * p_vdd_reg;                   ///< Base register for the PD_VDD timer
+#endif
 
     void (* p_callback)(timer_callback_args_t *); ///< Pointer to callback
     timer_callback_args_t * p_callback_memory;    ///< Pointer to optional callback argument memory
     void * p_context;                             ///< Pointer to context to be passed into callback function
+#if BSP_FEATURE_TIM_W_ONESHOT_IRQ_REQUIRES_SW_STOP
+    bool oneshot_irq_done;                        ///< One-shot mode IRQ already reported for the current trigger
+#endif
 } tim_w_instance_ctrl_t;
 
 /** Configuration structure for non-periodic Capture/CompareMatch channels. */
@@ -185,6 +180,12 @@ typedef struct st_tim_w_extended_cfg
     bool              free_run;        ///< Free-running mode (up-count only)
     tim_w_clock_t     count_source;    ///< Clock source supplied to timer
     timer_direction_t direction;       ///< Counter direction
+
+#if BSP_FEATURE_TIM_W_SUPPORTS_BUFFER_REG_UPDATE
+    bool buffered_reload_update;       ///< Enable buffered updates of the reload (period) register.
+    bool buffered_pwm_update;          ///< Enable buffered updates of the PWM frequency/duty cycle register.
+    bool buffered_shotwidth_update;    ///< Enable buffered updates of the one-shot width register.
+#endif
 
 #if BSP_FEATURE_TIM_W_SUPPORTS_OVERFLOW_UNDERFLOW
     uint8_t   overflow_ipl;

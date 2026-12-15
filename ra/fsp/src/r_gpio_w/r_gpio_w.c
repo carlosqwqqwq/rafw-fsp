@@ -20,8 +20,6 @@
  **********************************************************************************************************************/
 #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2
  #define GPIO_PD                         BSP_PD_COM
-#elif BSP_MCU_GROUP_RA6W3
- #define GPIO_PD                         BSP_PD_SYS
 #endif
 
 /* "PORT" in ASCII, used to determine if the module is open */
@@ -164,6 +162,11 @@ fsp_err_t R_GPIO_W_Open (ioport_ctrl_t * const p_ctrl, const ioport_cfg_t * p_cf
     {
         R_BSP_RetainedIoClear();
         r_gpio_w_pins_config(p_instance_ctrl, p_cfg);
+
+        /* Sleep 2 wakes through a full boot, so R_BSP_RetainedIoRecovery() never runs and the retention
+         * domains armed before sleep would keep the pads frozen at their latched level. Release them after
+         * the pads have been reconfigured. */
+        R_BSP_RetainedIoReleaseAll();
     }
 
 #else
@@ -326,7 +329,7 @@ fsp_err_t R_GPIO_W_PortRead (ioport_ctrl_t * const p_ctrl, bsp_io_port_t port, i
  * @retval FSP_SUCCESS                  Port written to
  * @retval FSP_ERR_INVALID_ARGUMENT     The port and/or mask not valid
  * @retval FSP_ERR_NOT_OPEN             The module has not been opened
- * @retval FSP_ERR_ASSERTION            NULL pointerd
+ * @retval FSP_ERR_ASSERTION            NULL pointer
  *
  * @note This function is re-entrant for different ports. This function makes use of the Set port pins and Reset port pins registers to atomically
  * modify the levels on the specified pins on a port.
@@ -357,8 +360,8 @@ fsp_err_t R_GPIO_W_PortWrite (ioport_ctrl_t * const p_ctrl, bsp_io_port_t port, 
  *
  * @retval FSP_SUCCESS                  Pin written to
  * @retval FSP_ERR_INVALID_ARGUMENT     The pin and/or level not valid
- * @retval FSP_ERR_NOT_OPEN             The module has not been opene
- * @retval FSP_ERR_ASSERTION            NULL pointerd
+ * @retval FSP_ERR_NOT_OPEN             The module has not been opened
+ * @retval FSP_ERR_ASSERTION            NULL pointer
  *
  * @note This function is re-entrant for different pins. This function makes use of the Set port pins and Reset port pins registers to atomically
  * modify the level on the specified pin on a port.
@@ -735,7 +738,7 @@ static fsp_err_t r_gpio_w_wakeup (ioport_ctrl_t * p_ctrl)
 
         if (port_pin != BSP_IO_PORT_FF_PIN_FF)
         {
-            uint8_t port = (uint8_t) ((port_pin >> BSP_IO_PORT_OFFSET) & BSP_IO_PORT_BITS);
+            uint8_t port = (uint8_t) ((port_pin & BSP_IO_PORT_BITS) >> BSP_IO_PORT_OFFSET);
             uint8_t pin  = (uint8_t) (port_pin & BSP_IO_PIN_BITS);
 
             bool irq_enabled    = !!(gpio_w_sel[port] & (1 << pin));

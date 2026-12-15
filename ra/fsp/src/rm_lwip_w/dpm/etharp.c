@@ -624,8 +624,9 @@ etharp_cleanup_netif(struct netif *netif)
 #if CFG_PMGR
   /* cleanup arp table for dpm */
   cleanup_arp_table();
-  
+#if CFG_WIFI
   romac4rtos_reset_st_rxst_pending_arp_req();
+#endif /* CFG_WIFI */
 #endif /* CFG_PMGR */
 }
 
@@ -787,9 +788,9 @@ etharp_input(struct pbuf *p, struct netif *netif)
     case PP_HTONS(ARP_REPLY):
       /* ARP reply. We already updated the ARP cache earlier. */
       LWIP_DEBUGF(ETHARP_DEBUG | LWIP_DBG_TRACE, ("etharp_input: incoming ARP reply\n"));
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
       romac4rtos_handle_arp_reply(sipaddr.addr);
-#endif
+#endif /* CFG_PMGR && CFG_WIFI */
 #if (LWIP_DHCP && DHCP_DOES_ARP_CHECK)
       /* DHCP wants to know about ARP replies from any host with an
        * IP address also offered to us by the DHCP server. We do not
@@ -1248,9 +1249,9 @@ etharp_raw(struct netif *netif, const struct eth_addr *ethsrc_addr,
 static err_t
 etharp_request_dst(struct netif *netif, const ip4_addr_t *ipaddr, const struct eth_addr *hw_dst_addr)
 {
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
   romac4rtos_mark_arp_request_pending(ipaddr->addr);
-#endif
+#endif /* CFG_PMGR && CFG_WIFI */
   return etharp_raw(netif, (struct eth_addr *)netif->hwaddr, hw_dst_addr,
                     (struct eth_addr *)netif->hwaddr, netif_ip4_addr(netif), &ethzero,
                     ipaddr, ARP_REQUEST);

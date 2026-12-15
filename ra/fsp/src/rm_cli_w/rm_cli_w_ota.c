@@ -33,7 +33,9 @@
 #include "bsp_api.h"
 #if defined(__SUPPORT_OTA__)
  #include "FreeRTOS.h"
+ #if CFG_WIFI
  #include "rm_wifi.h"
+ #endif                                 /* CFG_WIFI */
 
  #include <stdlib.h>
  #include <stdbool.h>

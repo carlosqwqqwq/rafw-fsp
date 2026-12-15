@@ -57,9 +57,9 @@
  #define BSP_PRV_RUNNING_AT_RCHS_MASK           CRG_TOP_CLK_CTRL_REG_RUNNING_AT_RC32M_Msk
 #endif
 
-#if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2
+#if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
  #define BSP_PRV_RUNNING_AT_XTALM               CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_XTAL32M
-#elif BSP_MCU_GROUP_RA6W1 || BSP_MCU_GROUP_RA6W3
+#elif (BSP_MCU_GROUP_RA6W1)
  #define BSP_PRV_RUNNING_AT_XTALM               CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_XTAL40M
 #endif
 
@@ -189,9 +189,7 @@ static void bsp_prv_clock_xtalm_start (void)
 {
     if (0 == BSP_PRV_RUNNING_AT_XTALM)
     {
-  #if !BSP_MCU_GROUP_RA6W3             /* TODO: Workaround for OSPI XIP */
         BSP_CHECK_DEBUG(FSP_SUCCESS == bsp_clock_xtalm_preconditions_check());
-  #endif
 
         bsp_clock_xtalm_enable(true);
 
@@ -210,18 +208,12 @@ static void bsp_prv_clock_xtalm_start (void)
 
 bool bsp_clock_xtalm_is_enabled (void)
 {
- #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2
+ #if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
 
     return XTAL32M->XTAL32M_ENABLE_REG &
            (XTAL32M_XTAL32M_ENABLE_REG_LDOXTAL_EN_Msk |
             XTAL32M_XTAL32M_ENABLE_REG_EN_XTAL_BIAS_Msk |
             XTAL32M_XTAL32M_ENABLE_REG_EN_XTAL_OSC_Msk);
- #elif BSP_MCU_GROUP_RA6W3
-
-    return XTAL32M->XTAL40M_ENABLE_REG &
-           (XTAL32M_XTAL40M_ENABLE_REG_LDOXTAL_EN_Msk |
-            XTAL32M_XTAL40M_ENABLE_REG_EN_XTAL_BIAS_Msk |
-            XTAL32M_XTAL40M_ENABLE_REG_EN_XTAL_OSC_Msk);
  #elif BSP_MCU_GROUP_RA6W1
 
     return CRG_COM->XTAL40M_CTRL_REG_b.XTAL40M_RDY;
@@ -471,9 +463,9 @@ void bsp_clock_sysclk_set (fsp_priv_source_clock_t clock)
 #if BSP_CLOCK_CFG_MAIN_OSC_POPULATED
         case FSP_PRIV_CLOCK_XTALM:
         {
- #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+ #if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
             while (!CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_XTAL32M)
- #elif BSP_MCU_GROUP_RA6W1 || BSP_MCU_GROUP_RA6W3
+ #elif BSP_MCU_GROUP_RA6W1
             while (!CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_XTAL40M)
  #endif
             {
@@ -485,10 +477,8 @@ void bsp_clock_sysclk_set (fsp_priv_source_clock_t clock)
  #if BSP_FEATURE_CGC_HAS_XTALM_DBLR
         case FSP_PRIV_CLOCK_XTALM_DBLR:
         {
-  #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+  #if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
             while (!CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_XTAL64M)
-  #elif BSP_MCU_GROUP_RA6W3
-            while (!CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_XTAL80M)
   #endif
             {
             }
@@ -510,10 +500,8 @@ void bsp_clock_sysclk_set (fsp_priv_source_clock_t clock)
 #if BSP_PRV_PLL_SUPPORTED
         case FSP_PRIV_CLOCK_PLL:
         {
- #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+ #if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
             while (!CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_PLL)
- #elif BSP_MCU_GROUP_RA6W3
-            while (!CRG_TOP->CLK_CTRL_REG_b.RUNNING_AT_PLL320M)
  #endif
             {
             }
@@ -521,7 +509,7 @@ void bsp_clock_sysclk_set (fsp_priv_source_clock_t clock)
             return;
         }
 #endif
-#if BSP_MCU_GROUP_RA6B1
+#if (BSP_MCU_GROUP_RA6B1)
         case FSP_PRIV_CLOCK_RCLP:
 #endif
 #if BSP_FEATURE_CGC_ANY_LP_CLK_CAN_BE_SYS_CLK
@@ -729,7 +717,7 @@ void bsp_clock_init (void)
   #endif
 
     // TODO
-  #if !defined(BSP_MCU_GROUP_RA6W1) && !defined(BSP_MCU_GROUP_RA6W3)
+  #if !defined(BSP_MCU_GROUP_RA6W1)
    #if BSP_CLOCK_CFG_MAIN_OSC_POPULATED
     bsp_clock_msr_sel_t ref_clock = BSP_CLOCK_MSR_SEL_XTAL32M;
    #else
@@ -744,7 +732,7 @@ void bsp_clock_init (void)
   #if BSP_FEATURE_CGC_HAS_SOSC
    #if BSP_CLOCK_CFG_SUBCLOCK_POPULATED
     bsp_clock_xtalk_enable(true);
-    #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+    #if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
     R_BSP_SoftwareDelay(BSP_CLOCK_CFG_SUBCLOCK_STABILIZATION_MS, BSP_DELAY_UNITS_MILLISECONDS);
     #endif
    #endif
@@ -755,6 +743,24 @@ void bsp_clock_init (void)
     bsp_clock_lpclk_set((fsp_priv_source_clock_t) BSP_CFG_LP_CLOCK_SOURCE);
 
     R_BSP_LPClockUpdate();
+ #endif
+
+ #if defined(BSP_CFG_RTC_CLOCK_SOURCE) && (BSP_CFG_RTC_CLOCK_SOURCE != BSP_CFG_LP_CLOCK_SOURCE)
+
+    /* The RTC clock source is independent of the LP clock, so start it if it was not started as LP clock. */
+  #if BSP_CLOCKS_SOURCE_CLOCK_RCX == BSP_CFG_RTC_CLOCK_SOURCE
+   #if BSP_FEATURE_CGC_HAS_RCX_CONTROL
+    bsp_clock_rcx_enable(true);
+    #if BSP_FEATURE_CGC_RCX_STABILIZATION_MAX_US
+    R_BSP_SoftwareDelay(BSP_FEATURE_CGC_RCX_STABILIZATION_MAX_US, BSP_DELAY_UNITS_MICROSECONDS);
+    #endif
+   #endif
+  #elif BSP_CLOCKS_SOURCE_CLOCK_XTALK == BSP_CFG_RTC_CLOCK_SOURCE
+   #if BSP_FEATURE_CGC_HAS_SOSC && BSP_CLOCK_CFG_SUBCLOCK_POPULATED
+    bsp_clock_xtalk_enable(true);
+    R_BSP_SoftwareDelay(BSP_CLOCK_CFG_SUBCLOCK_STABILIZATION_MS, BSP_DELAY_UNITS_MILLISECONDS);
+   #endif
+  #endif
  #endif
 
  #if BSP_CLOCK_CFG_MAIN_OSC_POPULATED
@@ -778,8 +784,7 @@ void bsp_clock_init (void)
 
 /*******************************************************************************************************************//**
  * Gets the frequency of a source clock.
- * @param[in]   clock   Pointer to Octaclk setting structure which provides information regarding
- *                                  Octaclk source and divider settings to be applied.
+ * @param[in]   clock   Source clock to query.
  * @return     Frequency of requested clock in Hertz.
  **********************************************************************************************************************/
 uint32_t R_BSP_SourceClockHzGet (fsp_priv_source_clock_t clock)
@@ -795,8 +800,7 @@ uint32_t R_BSP_SourceClockHzGet (fsp_priv_source_clock_t clock)
 
 /*******************************************************************************************************************//**
  * Sets the frequency of a source clock.
- * @param[in]   clock   Pointer to Octaclk setting structure which provides information regarding
- *                                  Octaclk source and divider settings to be applied.
+ * @param[in]   clock   Source clock to set.
  * @param[in]   freq    Frequency of requested clock in Hertz.
  **********************************************************************************************************************/
 void R_BSP_SourceClockHzSet (fsp_priv_source_clock_t clock, uint32_t freq)
@@ -877,9 +881,9 @@ void R_BSP_Init_RTC (void)
     div_frac = (uint16_t) (10 * (lp_clk_freq - (div_int * 100))); // NOLINT
 
     clk_rtc_div  = div_frac;
-    clk_rtc_div += div_int << CRG_AON_CLK_RTCDIV_REG_RTC_DIV_INT_Pos;
+    clk_rtc_div += (uint32_t) div_int << CRG_AON_CLK_RTCDIV_REG_RTC_DIV_INT_Pos;
 
-    clk_rtc_div += (CRG_TOP->CLK_CTRL_REG_b.LP_CLK_SEL) << CRG_AON_CLK_RTCDIV_REG_RTC_CLK_SEL_Pos;
+    clk_rtc_div += ((uint32_t) CRG_TOP->CLK_CTRL_REG_b.LP_CLK_SEL) << CRG_AON_CLK_RTCDIV_REG_RTC_CLK_SEL_Pos;
 
     CRG_AON->CLK_RTCDIV_REG = clk_rtc_div;
 

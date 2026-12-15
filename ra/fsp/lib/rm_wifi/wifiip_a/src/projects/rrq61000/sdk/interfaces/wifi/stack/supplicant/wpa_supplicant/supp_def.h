@@ -68,7 +68,7 @@
 
     #ifdef __SUPPORT_P2P__
         #define CONFIG_P2P
-        #undef  CONFIG_P2P_CONCURRENT // currently, it's not suppotred. it should be deleted when suppoted.
+        #define  CONFIG_P2P_CONCURRENT
     #else
         #undef  CONFIG_P2P
     #endif /* __SUPPORT_P2P__ */

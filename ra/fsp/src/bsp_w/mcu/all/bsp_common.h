@@ -152,18 +152,18 @@ static inline uint32_t BSP_GET_SP_IAR (void)
 
   #define BSP_GET_SP()    (BSP_GET_SP_IAR())
  #else
-  #define BSP_GET_SP()                                                                     \
-    ({                                                                                     \
-        uint32_t bsp_ret;                                                                  \
-                                                                                           \
-        __ASM volatile (                                                                   \
-            "  .syntax unified    \n"  /* Prevent non-unified syntax */                    \
-            "   mov %[bsp_ret], sp\n"  /* Move SP value on a general purpose register . */ \
-            :[bsp_ret] "=r" (bsp_ret)  /* Output operands: Store the SP value on bsp_ret */\
-            :                          /* Input operands: None */                          \
-            :                          /* Clobbers: None */                                \
-            );                                                                             \
-        bsp_ret;                                                                           \
+  #define BSP_GET_SP()                                                                      \
+    ({                                                                                      \
+        uint32_t bsp_ret;                                                                   \
+                                                                                            \
+        __ASM volatile (                                                                    \
+            "  .syntax unified    \n"  /* Prevent non-unified syntax */                     \
+            "   mov %[bsp_ret], sp\n"  /* Move SP value on a general purpose register . */  \
+            :[bsp_ret] "=r" (bsp_ret)  /* Output operands: Store the SP value on bsp_ret */ \
+            :                          /* Input operands: None */                           \
+            :                          /* Clobbers: None */                                 \
+            );                                                                              \
+        bsp_ret;                                                                            \
     })
  #endif
 #else
@@ -312,7 +312,7 @@ static inline uint32_t BSP_GET_SP_IAR (void)
  * Returns a register address value by index
  */
 #define FSP_REG_ADDR_GET_INDEXED(base, reg, stride, index) \
-    ((&base->reg) + (((intptr_t) (index)) * ((stride) / sizeof(base->reg))))
+    ((&base->reg) + (((intptr_t) (index)) * ((intptr_t) ((stride) / sizeof(base->reg)))))
 
 /**
  * \brief Return the value of a register field by index (provided a register stride).
@@ -763,15 +763,6 @@ __STATIC_INLINE uint32_t R_FSP_SystemClockHzGet (fsp_priv_clock_t clock)
             break;
         }
  #endif
- #if BSP_MCU_GROUP_RA6W3
-        case FSP_PRIV_CLOCK_UART:
-        {
-  #if defined(BOARD_RA6W3XX_PAL)
-            sys_clk_Hz = EMULATOR_BASE_CLOCK;
-  #endif
-            break;
-        }
- #endif
         default:
         {
             BSP_CHECK_FATAL(0);
@@ -992,14 +983,15 @@ __STATIC_INLINE void bsp_safe_strcpy (char * dst, const char * src, size_t dst_s
         return;
     }
 
- #if defined(__GNUC__)
-  #pragma GCC diagnostic push
-  #pragma GCC diagnostic ignored "-Wstringop-truncation"
- #endif
+    /* -Wstringop-truncation is a GCC-only diagnostic; Clang defines __GNUC__ but rejects the pragma. */
+#if defined(__GNUC__) && !defined(__clang__) && !defined(__ARMCC_VERSION)
+ #pragma GCC diagnostic push
+ #pragma GCC diagnostic ignored "-Wstringop-truncation"
+#endif
     strncpy(dst, src, dst_size - 1);
- #if defined(__GNUC__)
-  #pragma GCC diagnostic pop
- #endif
+#if defined(__GNUC__) && !defined(__clang__) && !defined(__ARMCC_VERSION)
+ #pragma GCC diagnostic pop
+#endif
     dst[dst_size - 1] = '\0';
 }
 

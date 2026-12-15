@@ -11,9 +11,11 @@
 #define RM_ATCMD_W_CORE_SOCKET_UDP_SESSION_H
 
 #include "FreeRTOS.h"
-#include "rm_wifi.h"
-
 #include "task.h"
+
+#if CFG_WIFI
+#include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "lwip/sockets.h"
 #include "lwip/netdb.h"

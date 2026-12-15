@@ -49,9 +49,6 @@
 #include <tracing/macros.h>
 #include <tracing/metric_event.h>
 #include <transport/SessionManager.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 namespace {
 
@@ -579,27 +576,9 @@ CHIP_ERROR CASESession::EstablishSession(SessionManager & sessionManager, Fabric
     }
     else
     {
-#if !defined(__USE_MATTER_DPM_APP__)
         MATTER_LOG_METRIC_BEGIN(kMetricDeviceCASESessionSigma1);
         err = SendSigma1();
         SuccessOrExit(err);
-#else
-        if (RM_PMGR_W_dpm_is_enabled()) {
-            static bool flagFirst = false;
-            if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-                err = HandleSigma2ResumeAlt();
-                ChipLogError(SecureChannel, "[dpmwork]HandleSigma2ResumeAlt(): err %" CHIP_ERROR_FORMAT, err.Format());
-                flagFirst = true;
-            }
-            else {
-                err = SendSigma1();
-            }
-        }
-        else {
-            err = SendSigma1();
-        }
-        SuccessOrExit(err);
-#endif
     }
 
 exit:
@@ -872,12 +851,6 @@ CHIP_ERROR CASESession::SendSigma1()
         }
     }
 
-#if defined(__USE_MATTER_DPM_APP__)
-    else {
-        RENES_LOG("[%s:%d][dpmwork] mSessionResumptionStorage == nullptr", __func__, __LINE__);
-    }
-    RENES_LOG("[%s:%d][dpmwork] mPeerNodeId=0x%016llx, resuming=%d", __func__, __LINE__, mPeerNodeId, resuming);
-#endif
 
     ReturnErrorOnFailure(tlvWriter.EndContainer(outerContainerType));
     ReturnErrorOnFailure(tlvWriter.Finalize(&msg_R1));
@@ -1334,23 +1307,6 @@ CHIP_ERROR CASESession::HandleSigma2Resume(System::PacketBufferHandle && msg)
     }
 
     ChipLogDetail(SecureChannel, "Peer assigned session session ID %d", responderSessionId);
-#if defined(__USE_MATTER_DPM_APP__)
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        if (gMatRtmPtr) {
-            static bool flagFirst = false;
-            if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-				if (gMatRtmPtr->peer_session_id != 0 && gMatRtmPtr->peer_session_id != 0xffff) {
-	                responderSessionId = gMatRtmPtr->peer_session_id;
-				}
-                flagFirst = true;
-                RENES_LOG("[%s:%d][dpmwork][wakeup] peer_session_id = %d", __func__, __LINE__, responderSessionId);
-            }
-        }
-        else {
-            RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-        }
-    }
-#endif
 
     SetPeerSessionId(responderSessionId);
 
@@ -1375,93 +1331,6 @@ exit:
     return err;
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-CHIP_ERROR CASESession::DeriveSecureSessionAlt(CryptoContext & session)
-{
-    switch (mState)
-    {
-    case State::kFinished: {
-        std::array<uint8_t, sizeof(mIPK) + kSHA256_Hash_Length> msg_salt;
-
-        {
-            Encoding::LittleEndian::BufferWriter bbuf(msg_salt);
-            bbuf.Put(mIPK, sizeof(mIPK));
-            bbuf.Put(mMessageDigest, sizeof(mMessageDigest));
-
-            VerifyOrReturnError(bbuf.Fit(), CHIP_ERROR_BUFFER_TOO_SMALL);
-        }
-
-        ReturnErrorOnFailure(session.InitFromSecretAlt(*mSessionManager->GetSessionKeystore(), mSharedSecret.Span(),
-                                                    ByteSpan(msg_salt), CryptoContext::SessionInfoType::kSessionEstablishment,
-                                                    mRole));
-
-        return CHIP_NO_ERROR;
-    }
-    case State::kFinishedViaResume: {
-        std::array<uint8_t, sizeof(mInitiatorRandom) + decltype(mResumeResumptionId)().size()> msg_salt;
-
-        {
-            Encoding::LittleEndian::BufferWriter bbuf(msg_salt);
-            bbuf.Put(mInitiatorRandom, sizeof(mInitiatorRandom));
-            bbuf.Put(mResumeResumptionId.data(), mResumeResumptionId.size());
-            VerifyOrReturnError(bbuf.Fit(), CHIP_ERROR_BUFFER_TOO_SMALL);
-        }
-
-        ReturnErrorOnFailure(session.InitFromSecretAlt(*mSessionManager->GetSessionKeystore(), mSharedSecret.Span(),
-                                                    ByteSpan(msg_salt), CryptoContext::SessionInfoType::kSessionResumption, mRole));
-
-        return CHIP_NO_ERROR;
-    }
-    default:
-        return CHIP_ERROR_INCORRECT_STATE;
-    }
-}
-
-CHIP_ERROR CASESession::HandleSigma2ResumeAlt()
-{
-    MATTER_TRACE_SCOPE("HandleSigma2ResumeAlt", "CASESession");
-    CHIP_ERROR err = CHIP_NO_ERROR;
-    System::PacketBufferTLVReader tlvReader;
-    TLV::TLVType containerType = TLV::kTLVType_Structure;
-
-    uint16_t responderSessionId;
-
-    uint32_t decodeTagIdSeq = 0;
-
-    ChipLogDetail(SecureChannel, "Received Sigma2Resume msg");
-
-    uint8_t sigma2ResumeMIC[CHIP_CRYPTO_AEAD_MIC_LENGTH_BYTES];
-
-	mExchangeCtxt.Value()->GetSessionHandle()->AsUnauthenticatedSession()->SetRemoteSessionParameters(
-            GetRemoteSessionParameters());
-
-    ChipLogDetail(SecureChannel, "Peer assigned session session ID %d", responderSessionId);
-#if defined(__USE_MATTER_DPM_APP__)
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        if (gMatRtmPtr) {
-            static bool flagFirst = false;
-            if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-				if (gMatRtmPtr->peer_session_id != 0 && gMatRtmPtr->peer_session_id != 0xffff) {
-	                responderSessionId = gMatRtmPtr->peer_session_id;
-				}
-                flagFirst = true;
-                RENES_LOG("[%s:%d][dpmwork][wakeup] peer_session_id = %d", __func__, __LINE__, responderSessionId);
-            }
-        }
-        else {
-            RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-        }
-    }
-#endif
-    SetPeerSessionId(responderSessionId);
-
-    mState = State::kFinishedViaResume;
-    FinishAlt();
-
-    ChipLogProgress(SecureChannel, "[dpmwork] err function HandleSigma2ResumeAlt");
-    return err;
-}
-#endif
 
 CHIP_ERROR CASESession::HandleSigma2_and_SendSigma3(System::PacketBufferHandle && msg)
 {
@@ -2262,19 +2131,6 @@ void CASESession::OnSuccessStatusReport()
         break;
     }
 
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-	    if (gMatRtmPtr) {
-	        if (RM_PMGR_W_dpm_is_wakeup()) {
-	            gMatRtmPtr->success_status_report = 1;
-	            RENES_LOG("[%s:%d][dpmwork][wakeup] gMatRtmPtr->success_status_report = %d", __func__, __LINE__, gMatRtmPtr->success_status_report);
-	        }
-	    }
-	    else {
-	      RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-	    }
-	}
-#endif
 
     Finish();
 }

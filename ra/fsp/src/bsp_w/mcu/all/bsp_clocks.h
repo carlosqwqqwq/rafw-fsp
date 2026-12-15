@@ -35,6 +35,9 @@ FSP_HEADER
  #define BSP_CLOCKS_SOURCE_CLOCK_PLL           (3)
  #define BSP_CLOCKS_SOURCE_CLOCK_RCLP          (4)
  #define BSP_CLOCKS_SOURCE_CLOCK_RCX           (5)
+
+/* Not a physical clock: marks a clock selection that follows the LP clock (for example the RTC clock). */
+ #define BSP_CLOCKS_SOURCE_CLOCK_LP_CLK        (0xFEU)
 #elif BSP_MCU_GROUP_RA6W1
  #define BSP_CLOCKS_SOURCE_CLOCK_PLL           3 /* also value for CLK_CTRL_REG.SYS_CLK_SEL */
  #define BSP_CLOCKS_SOURCE_CLOCK_RCX           4
@@ -92,7 +95,7 @@ FSP_HEADER
  #if BSP_PRV_PLL_RELOCK_WORKAROUND
   #define BSP_PLL_FREQ_HZ                      (32000000)
  #else
-  #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+  #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2
    #define BSP_PLL_FREQ_HZ                     (128000000)
   #elif BSP_MCU_GROUP_RA6W1
    #define BSP_PLL_FREQ_HZ                     (480000000)
@@ -124,6 +127,16 @@ FSP_HEADER
   #define BSP_STARTUP_LP_CLOCK_HZ            (BSP_RCX_HZ)
  #elif BSP_CLOCKS_SOURCE_CLOCK_XTALK == BSP_CFG_LP_CLOCK_SOURCE
   #define BSP_STARTUP_LP_CLOCK_HZ            (BSP_CFG_XTALK_HZ)
+ #endif
+#endif
+
+#if defined(BSP_CFG_RTC_CLOCK_SOURCE)
+ #if BSP_CLOCKS_SOURCE_CLOCK_RCX == BSP_CFG_RTC_CLOCK_SOURCE
+  #define BSP_STARTUP_RTC_CLOCK_HZ           (BSP_RCX_HZ)
+ #elif BSP_CLOCKS_SOURCE_CLOCK_XTALK == BSP_CFG_RTC_CLOCK_SOURCE
+  #define BSP_STARTUP_RTC_CLOCK_HZ           (BSP_CFG_XTALK_HZ)
+ #elif BSP_CLOCKS_SOURCE_CLOCK_LP_CLK == BSP_CFG_RTC_CLOCK_SOURCE
+  #define BSP_STARTUP_RTC_CLOCK_HZ           (BSP_STARTUP_LP_CLOCK_HZ)
  #endif
 #endif
 
@@ -280,10 +293,10 @@ bool bsp_clock_xtalm_64m_output_is_enabled(void);
 
 #if BSP_FEATURE_CGC_HAS_SOSC
 void bsp_clock_xtalk_enable(bool enable);
+bool bsp_clock_xtalk_is_enabled(void);
 
  #if BSP_CLOCK_CFG_SUBCLOCK_POPULATED
 void bsp_clock_xtalk_configure(void);
-bool bsp_clock_xtalk_is_enabled(void);
 
  #endif
 #endif
@@ -295,7 +308,7 @@ void      bsp_clock_pll_enable(bool enable);
 bool      bsp_clock_pll_is_enabled(void);
 bool      bsp_clock_pll_is_locked(void);
 
- #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+ #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2
 void bsp_clock_usbpll_enable(bool enable);
 bool bsp_clock_usbpll_is_locked(void);
 
@@ -312,7 +325,7 @@ void bsp_clock_sysclk_set(fsp_priv_source_clock_t clock);
 void bsp_clock_set(fsp_priv_source_clock_t clock, uint32_t clk_amba_reg_div);
 void bsp_clock_hclk_set(uint8_t sys_clock_sel, uint8_t hclk_div);
 
-#if !BSP_MCU_GROUP_RA6W1 && !BSP_MCU_GROUP_RA6W3
+#if !BSP_MCU_GROUP_RA6W1
 
 uint32_t bsp_clock_measurement(bsp_clock_msr_sel_t target, bsp_clock_msr_sel_t ref, uint32_t cycles);
 void     bsp_clock_measurement_configure(bsp_clock_msr_sel_t target, bsp_clock_msr_sel_t ref, uint32_t cycles);

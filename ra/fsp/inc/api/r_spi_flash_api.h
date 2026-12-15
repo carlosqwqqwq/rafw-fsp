@@ -153,10 +153,10 @@ typedef enum e_spi_flash_dummy_clocks
 } spi_flash_dummy_clocks_t;
 
 /** Direct Read and Write direction */
-typedef enum e_spi_flash_direct_transfer_dir_option
+typedef enum e_spi_flash_direct_transfer_dir
 {
-    SPI_FLASH_DIRECT_TRANSFER_DIR_READ  = 0x0,
-    SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE = 0x1
+    SPI_FLASH_DIRECT_TRANSFER_DIR_READ  = 0x0, ///< Direct read
+    SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE = 0x1  ///< Direct write
 } spi_flash_direct_transfer_dir_t;
 
 /** Structure to define an erase command and associated erase size. */
@@ -253,7 +253,7 @@ typedef struct st_spi_flash_api
     /** Direct Read/Write raw data to the SPI flash.
      *
      * @param[in] p_ctrl               Pointer to a driver handle
-     * @param[in] p_data               Pointer to command, address and data values and lengths
+     * @param[in] p_transfer           Pointer to command, address and data values and lengths
      * @param[in] direction            Direct Read/Write
      **/
     fsp_err_t (* directTransfer)(spi_flash_ctrl_t * const p_ctrl, spi_flash_direct_transfer_t * const p_transfer,

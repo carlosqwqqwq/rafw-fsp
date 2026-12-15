@@ -11,10 +11,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include "limits.h"
-#if __SUPPORT_WIFI_USER_GPIO__
- #include "r_gpio_w.h"
-#endif /* __SUPPORT_WIFI_USER_GPIO__ */
 #include "rm_wifi.h"
 #include "lwip/timeouts.h"
 #include "stream_buffer.h"
@@ -26,10 +24,14 @@
 #include "rm_wifi_event.h"
 #include "common_def.h"
 #include "supp_config.h"
+#include "supp_common.h"
 #include "rm_wifi_api.h"
 #include "fsp_common_api.h"
 #include "rm_cert.h"
 #include "rm_wifi_dpm.h"
+#if CFG_RTC_W
+#include "r_rtc_w.h"
+#endif /* CFG_RTC_W */
 
 #if CFG_PMGR
 #include "rm_pmgr_api.h"
@@ -38,13 +40,15 @@
 #ifdef RM_MAP_PERSISTANT_W
 #include "rm_map_persistant_w.h"
 #endif
+#if defined (dg_configADNVPARAM_PROJ_FILE)
+#include dg_configADNVPARAM_PROJ_FILE
+#endif
 
 /***********************************************************************************************************************
  * Externs
  **********************************************************************************************************************/
 extern void phy_rf_enable(void);
 extern void phy_rf_disable(void);
-extern const ioport_instance_t g_gpio_w;
 extern unsigned int wait_supplicant_done(unsigned int timeout);
 extern unsigned int wait_supplicant_deinit(unsigned int timeout);
 extern int request_stop_supplicant(void);
@@ -94,13 +98,19 @@ extern UINT chk_network_ready(UCHAR iface);
 #define RM_WIFI_STA_STATUS_VALUE_MAX_LEN 160
 #define RM_WIFI_COUNTRY_CODE_LEN 2
 #define RM_WIFI_SET_COUNTRY_CMD_LEN 11
-#define RM_WIFI_SCAN_BUF_SIZE 6144
+/* Must be >= CLI_SCAN_RSP_BUF_SIZE (common_def.h / supp_eloop.h): this buffer receives the full SCAN_RESULTS */
+#define RM_WIFI_SCAN_BUF_SIZE CLI_SCAN_RSP_BUF_SIZE
 #define RM_WIFI_STATUS_BUF_SIZE 1024
 #define RM_WIFI_SET_COUNTRY_BUFF_SIZE 18
 #define RM_WIFI_GET_COUNTRY_BUFF_SIZE 6
 #define RM_WIFI_CHAR_MAC_LEN 13
 #define RM_WIFI_BSSID_PARAMS_MAX_LEN 17
-#define RM_WIFI_SECURITY_PARAMS_MAX_LEN 64
+#define RM_WIFI_SECURITY_PARAMS_MAX_LEN 128
+/* Max length of the content inside the PHY/standard tag bracket, e.g. the
+ * "N+AC+AX+BE" in "[11N+AC+AX+BE]" (excludes the leading "[11" and the
+ * trailing "]"). Worst case is "N+AC+AX+BE" = 10 chars (+1 for the null
+ * terminator = 11); sized to 16 for a small margin. */
+#define RM_WIFI_PHY_TAG_MAX_LEN 16
 #define RM_WIFI_STATION_LIST_BUFF_SIZE 180
 
 #define RM_WIFI_PS_LWIP_TIMEOUTS_ADDITION_MSEC 60000
@@ -124,6 +134,7 @@ extern UINT chk_network_ready(UCHAR iface);
 /***********************************************************************************************************************
  * Global variables
  **********************************************************************************************************************/
+bool g_p2p_go_auto_channel = true;
 
 /***********************************************************************************************************************
  * Private Function Definitions
@@ -392,6 +403,22 @@ static fsp_err_t rm_wifi_parse_status_and_match_ap_conf(const WIFINetworkParams_
                         if (pxNetworkParams->xSecurity != eWiFiSecurityWPA2)
                             return FSP_ERR_WIFI_FAILED;
                     }
+                    else if (strcmp(value, "WPA2-PSK+WPA-PSK") == 0)
+                    {
+                        /* Supplicant's wpa_key_mgmt_txt() prints combined PSK AKMs in this exact PSK-first order. */
+                        /* A WPA+WPA2 request maps to the extended type; a plain WPA2 request is also allowed. */
+                        WIFISecurityExt_t xSecExt = (WIFISecurityExt_t) pxNetworkParams->xSecurity;
+                        if ((xSecExt != eWiFiSecurityWPA_WPA2_ext) && (pxNetworkParams->xSecurity != eWiFiSecurityWPA2))
+                            return FSP_ERR_WIFI_FAILED;
+                    }
+                    else if (strcmp(value, "WPA2-PSK+SAE") == 0)
+                    {
+                        /* WPA2/WPA3 transition AP reports key_mgmt as "WPA2-PSK+SAE" (PSK before SAE). */
+                        /* A WPA2+WPA3 request maps to the extended type; a plain WPA2 request is also allowed. */
+                        WIFISecurityExt_t xSecExt = (WIFISecurityExt_t) pxNetworkParams->xSecurity;
+                        if ((xSecExt != eWiFiSecurityWPA2_WPA3_ext) && (pxNetworkParams->xSecurity != eWiFiSecurityWPA2))
+                            return FSP_ERR_WIFI_FAILED;
+                    }
                     else if (strcmp(value, "WEP") == 0)
                     {
                         if (pxNetworkParams->xSecurity != eWiFiSecurityWEP)
@@ -407,9 +434,17 @@ static fsp_err_t rm_wifi_parse_status_and_match_ap_conf(const WIFINetworkParams_
                         if (pxNetworkParams->xSecurity != eWiFiSecurityWPA2_ent)
                             return FSP_ERR_WIFI_FAILED;
                     }
-                    else if (strcmp(value, "WPA3") == 0)
+                    else if ((strcmp(value, "SAE") == 0) || (strcmp(value, "WPA3") == 0))
                     {
+                        /* Supplicant emits "SAE" for WPA3; "WPA3" is kept for backward compatibility. */
                         if (pxNetworkParams->xSecurity != eWiFiSecurityWPA3)
+                            return FSP_ERR_WIFI_FAILED;
+                    }
+                    else if (strcmp(value, "OWE") == 0)
+                    {
+                        /* Enhanced Open (OWE) is only representable by the extended WPA3-OWE type. */
+                        WIFISecurityExt_t xSecExt = (WIFISecurityExt_t) pxNetworkParams->xSecurity;
+                        if (xSecExt != eWiFiSecurityWPA3_OWE_ext)
                             return FSP_ERR_WIFI_FAILED;
                     }
                     else
@@ -446,6 +481,77 @@ static fsp_err_t rm_wifi_parse_status_and_match_ap_conf(const WIFINetworkParams_
         return FSP_ERR_WIFI_FAILED;
 }
 
+static fsp_err_t rm_wifi_parse_status_ssid(WIFIConnectionInfo_t *info, const char *value)
+{
+    uint8_t decoded[wificonfigMAX_SSID_LEN + 1];
+    size_t value_len = strlen(value);
+    size_t expected_len = 0;
+    size_t decoded_len;
+
+    if (value_len >= RM_WIFI_SSID_TEXT_SIZE)
+    {
+        return FSP_ERR_WIFI_FAILED;
+    }
+
+    /* printf_decode() silently truncates and accepts incomplete escapes. */
+    for (size_t i = 0; i < value_len; i++)
+    {
+        if (value[i] == '\\')
+        {
+            if (++i == value_len)
+            {
+                return FSP_ERR_WIFI_FAILED;
+            }
+
+            if (value[i] == 'x')
+            {
+                if ((value_len - i < 3) ||
+                    !isxdigit((unsigned char) value[i + 1]) ||
+                    !isxdigit((unsigned char) value[i + 2]))
+                {
+                    return FSP_ERR_WIFI_FAILED;
+                }
+
+                i += 2;
+            }
+            else if (strchr("\\\"nret", value[i]) == NULL)
+            {
+                return FSP_ERR_WIFI_FAILED;
+            }
+        }
+
+        if (++expected_len > sizeof(info->ucSSID))
+        {
+            return FSP_ERR_WIFI_FAILED;
+        }
+    }
+
+    decoded_len = printf_decode(decoded, sizeof(decoded), value);
+    if ((decoded_len != expected_len) || (decoded_len > sizeof(info->ucSSID)))
+    {
+        return FSP_ERR_WIFI_FAILED;
+    }
+
+    memset(info->ucSSID, 0, sizeof(info->ucSSID));
+    memcpy(info->ucSSID, decoded, decoded_len);
+    info->ucSSIDLength = (uint8_t) decoded_len;
+
+    return FSP_SUCCESS;
+}
+
+fsp_err_t rm_wifi_ssid_encode(const uint8_t *ssid, size_t ssid_len, char *text, size_t text_size)
+{
+    if ((ssid == NULL) || (text == NULL) || (ssid_len > wificonfigMAX_SSID_LEN) ||
+        (text_size < 4 * ssid_len + 1))
+    {
+        return FSP_ERR_WIFI_FAILED;
+    }
+
+    printf_encode(text, text_size, ssid, ssid_len);
+
+    return FSP_SUCCESS;
+}
+
 static fsp_err_t rm_wifi_parse_connection_info(WIFIConnectionInfoExt_t *pxConnectionInfoExt, char *buff, int iface_num)
 {
     fsp_err_t ret = FSP_SUCCESS;
@@ -474,16 +580,25 @@ static fsp_err_t rm_wifi_parse_connection_info(WIFIConnectionInfoExt_t *pxConnec
                 {
                     break;
                 }
+
+                if (strncmp(line, "ssid=", 5) == 0)
+                {
+                    ret = rm_wifi_parse_status_ssid(&pxConnectionInfoExt[iface_index].connection_info, line + 5);
+                    if (ret != FSP_SUCCESS)
+                    {
+                        printf("%s: invalid SSID in status response\n", __func__);
+                        memset(pxConnectionInfoExt, 0, sizeof(*pxConnectionInfoExt) * iface_num);
+                        vPortFree(p_value);
+                        return ret;
+                    }
+
+                    continue;
+                }
+
                 if (sscanf(line, "%" STRINGIFY(RM_WIFI_STATUS_PARAMS_MAX_LEN) "[^=]=%"
                           STRINGIFY(RM_WIFI_STA_STATUS_VALUE_MAX_LEN) "[^\n]", key, p_value) == 2)
                 {
-                    if (strcmp(key, "ssid") == 0)
-                    {
-                        pxConnectionInfoExt[iface_index].connection_info.ucSSIDLength = (uint8_t) strlen(p_value);
-                        strncpy((char*)pxConnectionInfoExt[iface_index].connection_info.ucSSID, p_value,
-                                pxConnectionInfoExt[iface_index].connection_info.ucSSIDLength);
-                    }
-                    else if (strcmp(key, "bssid") == 0)
+                    if (strcmp(key, "bssid") == 0)
                     {
                         sscanf(p_value, "%x:%x:%x:%x:%x:%x", &bssid2[0], &bssid2[1], &bssid2[2],
                                                              &bssid2[3], &bssid2[4], &bssid2[5]);
@@ -614,6 +729,13 @@ static fsp_err_t rm_wifi_parse_connection_info(WIFIConnectionInfoExt_t *pxConnec
     return ret;
 }
 
+#if defined(TEST_WIFI) && (TEST_WIFI == 1)
+fsp_err_t rm_wifi_test_parse_connection_info(WIFIConnectionInfoExt_t *info, char *status, int iface_num)
+{
+    return rm_wifi_parse_connection_info(info, status, iface_num);
+}
+#endif
+
 static bool rm_wifi_network_params_get(char * network_str, WIFIScanResult_t * network)
 {
     char security_str[RM_WIFI_SECURITY_PARAMS_MAX_LEN + 1];
@@ -662,6 +784,74 @@ static bool rm_wifi_network_params_get(char * network_str, WIFIScanResult_t * ne
         }
 
         memcpy(param.ucSSID, p_ssid, param.ucSSIDLength);
+    }
+
+    /* Parse the 802.11 PHY/standard generation tag out of the raw flags
+     * token before it gets mutated by rm_wifi_helper_security_str_to_type()
+     * below (that function tokenizes security_str in place using ']' as
+     * delimiter). The tag is emitted by supp_ctrl_iface.c as a single
+     * bracketed, '+'-joined group in ascending (oldest-to-newest)
+     * generation order, e.g. "[11N+AC+AX+BE]", or, when no HT/VHT/HE/EHT
+     * IE is present, a legacy tag: "[11B+G]" (2.4 GHz, both b and g rates
+     * supported), "[11B]" (2.4 GHz, b rates only), or "[11A]" (5 GHz). */
+    param.ucPhyStandard = WIFI_PHY_STANDARD_UNKNOWN;
+    {
+        const char *phy_tag_start = strstr(security_str, "[11");
+
+        if (phy_tag_start != NULL)
+        {
+            const char *phy_tag_end = strchr(phy_tag_start, ']');
+
+            if (phy_tag_end != NULL)
+            {
+                size_t phy_tag_len = (size_t) (phy_tag_end - (phy_tag_start + 3));
+
+                if (phy_tag_len < RM_WIFI_PHY_TAG_MAX_LEN)
+                {
+                    char phy_tag_buf[RM_WIFI_PHY_TAG_MAX_LEN];
+                    char * save_ptr;
+                    char * token;
+
+                    memcpy(phy_tag_buf, phy_tag_start + 3, phy_tag_len);
+                    phy_tag_buf[phy_tag_len] = '\0';
+
+                    token = strtok_r(phy_tag_buf, "+", &save_ptr);
+                    while (token != NULL)
+                    {
+                        if (strcmp(token, "N") == 0)
+                        {
+                            param.ucPhyStandard |= WIFI_PHY_STANDARD_80211N;
+                        }
+                        else if (strcmp(token, "AC") == 0)
+                        {
+                            param.ucPhyStandard |= WIFI_PHY_STANDARD_80211AC;
+                        }
+                        else if (strcmp(token, "AX") == 0)
+                        {
+                            param.ucPhyStandard |= WIFI_PHY_STANDARD_80211AX;
+                        }
+                        else if (strcmp(token, "BE") == 0)
+                        {
+                            param.ucPhyStandard |= WIFI_PHY_STANDARD_80211BE;
+                        }
+                        else if (strcmp(token, "G") == 0)
+                        {
+                            param.ucPhyStandard |= WIFI_PHY_STANDARD_80211G;
+                        }
+                        else if (strcmp(token, "B") == 0)
+                        {
+                            param.ucPhyStandard |= WIFI_PHY_STANDARD_80211B;
+                        }
+                        else if (strcmp(token, "A") == 0)
+                        {
+                            param.ucPhyStandard |= WIFI_PHY_STANDARD_80211A;
+                        }
+
+                        token = strtok_r(NULL, "+", &save_ptr);
+                    }
+                }
+            }
+        }
     }
 
     param.xSecurity = (WIFISecurity_t) rm_wifi_helper_security_str_to_type(security_str);
@@ -730,6 +920,25 @@ static fsp_err_t rm_wifi_is_softap_state(char * softap_state)
         if (++counter >= COUNTER_MAX) // Timeout
                return FSP_ERR_WIFI_FAILED;
     }
+
+    return FSP_SUCCESS;
+}
+
+/* Inspect the initialized interface, not NVRAM that may not have been loaded yet. */
+fsp_err_t rm_wifi_softap_configured_get(bool * p_configured)
+{
+    if (!wait_supplicant_done(100))
+    {
+        return FSP_ERR_TIMEOUT;
+    }
+
+    struct wpa_supplicant * wpa_s = get_wpa_supplicant();
+    if (!wpa_s)
+    {
+        return FSP_ERR_NOT_OPEN;
+    }
+
+    *p_configured = (ap_get_state(wpa_s)[0] != '\0');
 
     return FSP_SUCCESS;
 }
@@ -1100,6 +1309,17 @@ fsp_err_t rm_wifi_open(wifi_cfg_t const * const p_cfg)
     FSP_ASSERT(NULL != p_cfg->p_watchdog_service);
 #endif
 
+#if CFG_RTC_W
+    long       rtc_timezone = 0;
+    rtc_ctrl_t * p_rtc_ctrl = R_RTC_W_GetCtrl();
+
+    if ((NULL == p_rtc_ctrl) || (FSP_SUCCESS != R_RTC_W_CalendarTimeZoneGet(p_rtc_ctrl, &rtc_timezone)))
+    {
+        printf("[rm_wifi_open] RTC is not open/ready. Open RTC and set timezone before WIFI_On().\n");
+        return FSP_ERR_NOT_OPEN;
+    }
+#endif /* CFG_RTC_W */
+
 #if CFG_PMGR
     RM_PMGR_W_add_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
     RM_PMGR_W_add_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_POWER_RETENTION);
@@ -1433,6 +1653,12 @@ fsp_err_t rm_wifi_connect(const WIFINetworkParams_t * const pxNetworkParams,
         }
         CLI_REPLY_AND_CHECK(cli_cmd);
 
+        /* With mixed "WPA-PSK SAE", psk authenticates the WPA2 half and sae_password the WPA3 half; */
+        /* omitting sae_password leaves the SAE AKM without a credential and the join to WPA3 APs fails. */
+        sprintf(cli_cmd, "set_network 0 sae_password %s", quote(pxNetworkParams->xPassword.xWPA.ucLength,
+                str_psk, pxNetworkParams->xPassword.xWPA.cPassphrase));
+        CLI_REPLY_AND_CHECK(cli_cmd);
+
         /* If SAE groups configured by the user */
         if (sae_groups != NULL && strlen(sae_groups) != 0)
         {
@@ -1709,19 +1935,22 @@ fsp_err_t rm_wifi_p2p(unsigned char oper_chan, unsigned char listen_chan, unsign
         printf("\n%d \n",p2p_mode);
         return FSP_ERR_WIFI_FAILED;
     }
-
-    cli_reply_generic("config_default", __func__, __LINE__, rep); // for WPS
-
     if (p2p_mode != WIFI_DEVICE_MODE_EXT_P2P_STATION)
     {
-        sprintf(ssid_postfix_cmd, "p2p_set ssid_postfix -%s", ssid_postfix);
+        cli_reply_generic("config_default", __func__, __LINE__, rep); // for WPS
+        sprintf(ssid_postfix_cmd, "p2p_set ssid_postfix -%s", ssid_postfix ? ssid_postfix : "");
         CLI_REPLY_AND_CHECK(ssid_postfix_cmd);
 
-        sprintf(oper_chan_cmd, "p2p_set oper_channel %d", oper_chan);
-        CLI_REPLY_AND_CHECK(oper_chan_cmd);
+        /* Channel 0 = Auto: the supplicant rejects "p2p_set oper_channel 0", so skip it and let it choose. */
+        if (oper_chan != 0)
+        {
+            sprintf(oper_chan_cmd, "p2p_set oper_channel %d", oper_chan);
+            CLI_REPLY_AND_CHECK(oper_chan_cmd);
+        }
     }
 
-    if (p2p_mode != WIFI_DEVICE_MODE_EXT_P2P_GO)
+    if ((p2p_mode != WIFI_DEVICE_MODE_EXT_P2P_GO) &&
+        (p2p_mode != WIFI_DEVICE_MODE_EXT_P2P_STATION))
     {
         sprintf(listen_chan_cmd, "p2p_set listen_channel %d", listen_chan);
         CLI_REPLY_AND_CHECK(listen_chan_cmd);
@@ -1811,6 +2040,41 @@ fsp_err_t rm_wifi_p2p_group_add(void)
     int ret;
     
     ret = CLI_REPLY_AND_CHECK("p2p_group_add");
+
+    if (ret)
+        return FSP_ERR_WIFI_FAILED;
+
+    return FSP_SUCCESS;
+}
+
+/*******************************************************************************************************************//**
+ *  WIFI P2P group add on a specific operating channel.
+ *
+ *  Creates the GO group on the requested channel so the configured operating channel is honored instead of
+ *  being chosen by ACS. oper_chan 0 means Auto (let the supplicant/ACS select).
+ *
+ *  @param[in]  oper_chan           Operating channel (0 = Auto, 1..13 = 2.4 GHz, 36..48 = 5 GHz).
+ *
+ *  @retval FSP_SUCCESS             Added P2P group successfully.
+ *  @retval FSP_ERR_WIFI_FAILED     Error occurred with command to Wifi module.
+ **********************************************************************************************************************/
+fsp_err_t rm_wifi_p2p_group_add_on_channel(unsigned char oper_chan)
+{
+    char cmd[64] = {0};
+    int  ret;
+
+    if (oper_chan == 0)
+    {
+        /* Auto: let the supplicant/ACS select the operating channel. */
+        ret = CLI_REPLY_AND_CHECK("p2p_group_add");
+    }
+    else
+    {
+        int freq = (oper_chan <= 13) ? (2407 + (5 * oper_chan)) : (5000 + (5 * oper_chan));
+
+        sprintf(cmd, "p2p_group_add freq=%d", freq);
+        ret = CLI_REPLY_AND_CHECK(cmd);
+    }
 
     if (ret)
         return FSP_ERR_WIFI_FAILED;
@@ -1970,6 +2234,44 @@ fsp_err_t rm_wifi_p2p_get(char *p2pconfig)
     }
 
     return FSP_SUCCESS;
+}
+
+/**
+ * Reinitialize P2P to clear previously set operating channel.
+ *
+ * @retval FSP_SUCCESS         P2P reinitialized.
+ * @retval FSP_ERR_WIFI_FAILED Reinitialization failed.
+ */
+fsp_err_t rm_wifi_read_p2p_settings_and_reinit(void)
+{
+    unsigned char listen_chan = DEFAULT_P2P_LISTEN_CHANNEL;
+    unsigned char go_intent   = DEFAULT_P2P_GO_INTENT;
+    char *ssid_postfix        = NULL;
+
+ #ifdef RM_MAP_PERSISTANT_W
+    /* Read_INT writes a 4-byte int, so read into int locals (not the 1-byte vars) to avoid stack corruption. */
+    int listen_chan_val = DEFAULT_P2P_LISTEN_CHANNEL;
+    int go_intent_val   = DEFAULT_P2P_GO_INTENT;
+
+    /* Listen channel and GO intent live in WIFICFG (matches AT+WFDMODE and values already saved in the field). */
+    RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG, ENV_P2P_LISTEN_CHANNEL, &listen_chan_val);
+    RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG, ENV_P2P_GO_INTENT, &go_intent_val);
+    /* Only the SSID postfix lives in WIFIPROFILE (Easy Setup / AT+WFDMODE key). */
+    RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_P2P_SSID_POSTFIX, &ssid_postfix);
+
+    if ((listen_chan_val == 0) || (listen_chan_val == 1) || (listen_chan_val == 6) || (listen_chan_val == 11))
+    {
+        listen_chan = (unsigned char) listen_chan_val;
+    }
+
+    if ((go_intent_val >= 0) && (go_intent_val <= 15))
+    {
+        go_intent = (unsigned char) go_intent_val;
+    }
+ #endif
+
+    /* Reinitialize P2P with oper_chan=0 to clear old channel setting. */
+    return rm_wifi_p2p(0, listen_chan, go_intent, ssid_postfix);
 }
 
 /*******************************************************************************************************************//**
@@ -2341,6 +2643,13 @@ fsp_err_t rm_wifi_scan_extended(WIFIScanResult_t *p_results, uint32_t maxNetwork
     int status;
     fsp_err_t ret = FSP_SUCCESS;
     char ssid_cmd[64] = {0};
+    /* Optional trailing "phy" keyword requests the 802.11 PHY/standard
+     * generation tag (see WIFIScanResult_t.ucPhyStandard) in the scan
+     * results; see the "wpa_cli scan phy" support in _wpa_ctrl_command()
+     * and the PHY tag generation in wpa_supplicant_ctrl_iface_scan_result().
+     * Omitted (empty string) by default, preserving existing behavior. */
+    const char *phy_suffix = (pxScanConfigExtended && pxScanConfigExtended->ucIncludePhyInfo) ? " phy" : "";
+
     if (!buff)
         return FSP_ERR_OUT_OF_MEMORY;
 
@@ -2351,22 +2660,25 @@ fsp_err_t rm_wifi_scan_extended(WIFIScanResult_t *p_results, uint32_t maxNetwork
         if (pxScanConfigExtended->pxScanConfig.ucChannel)
         {
             int freq = ra6w1_regdb_ch_to_freq((int) pxScanConfigExtended->pxScanConfig.ucChannel);
-            sprintf(ssid_cmd, "scan freq=%d", freq);
+            snprintf(ssid_cmd, sizeof(ssid_cmd), "scan freq=%d%s", freq, phy_suffix);
             status = ra6w1_cli_reply(ssid_cmd, NULL, buff);
         }
         else
         {
             if (pxScanConfigExtended->ucBand == eWiFiBand5G)
 	    {
-                status = ra6w1_cli_reply("scan band=5", NULL, buff);
+                snprintf(ssid_cmd, sizeof(ssid_cmd), "scan band=5%s", phy_suffix);
+                status = ra6w1_cli_reply(ssid_cmd, NULL, buff);
             }
             else if (pxScanConfigExtended->ucBand == eWiFiBand2G)
             {
-                status = ra6w1_cli_reply("scan band=2", NULL, buff);
+                snprintf(ssid_cmd, sizeof(ssid_cmd), "scan band=2%s", phy_suffix);
+                status = ra6w1_cli_reply(ssid_cmd, NULL, buff);
             }
             else
             {
-                status = ra6w1_cli_reply("scan", NULL, buff);
+                snprintf(ssid_cmd, sizeof(ssid_cmd), "scan%s", phy_suffix);
+                status = ra6w1_cli_reply(ssid_cmd, NULL, buff);
             }
         }
     }
@@ -2747,6 +3059,15 @@ fsp_err_t rm_wifi_configure_ap(WIFINetworkParamsExt_t *pxNetworkParamsExt)
                 return FSP_ERR_WIFI_CONFIG_FAILED;
             }
 
+            /* With mixed "WPA-PSK SAE", psk authenticates the WPA2 half and sae_password the WPA3 half; */
+            /* omitting sae_password leaves the SAE AKM without a credential and WPA3 clients cannot join. */
+            sprintf(cli_cmd, "set_network 1 sae_password %s", quote(len_pass, str_psk, p_passphrase));
+            ret = CLI_REPLY_AND_CHECK(cli_cmd);
+            if (ret)
+            {
+                return FSP_ERR_WIFI_CONFIG_FAILED;
+            }
+
             /* If SAE groups configured by the user */
             if (strlen(pxNetworkParamsExt->sae_groups) != 0)
             {
@@ -2922,6 +3243,12 @@ fsp_err_t rm_wifi_get_connection_info(WIFIConnectionInfo_t *pxConnectionInfo, in
     fsp_err_t ret = FSP_SUCCESS;
     WIFIConnectionInfoExt_t * conn_info_ext;
 
+    if ((pxConnectionInfo == NULL) || (iface_num <= 0) || (iface_num > 2))
+    {
+        printf("%s: invalid connection info destination\n", __func__);
+        return FSP_ERR_WIFI_FAILED;
+    }
+
     conn_info_ext = pvPortMalloc(sizeof(*conn_info_ext) * iface_num);
 
     if (!conn_info_ext)
@@ -2931,7 +3258,10 @@ fsp_err_t rm_wifi_get_connection_info(WIFIConnectionInfo_t *pxConnectionInfo, in
     }
 
     ret = rm_wifi_get_connection_info_ext(conn_info_ext, iface_num);
-    *pxConnectionInfo = conn_info_ext->connection_info;
+    if (ret == FSP_SUCCESS)
+    {
+        *pxConnectionInfo = conn_info_ext->connection_info;
+    }
 
 failure:
     vPortFree(conn_info_ext);
@@ -3132,9 +3462,8 @@ WIFIReturnCode_t WIFI_SetModeExt(e_wifi_device_mode_ext_t xDeviceModeExt)
 {
     fsp_err_t ret = FSP_ERR_WIFI_FAILED;
 
-    if (xDeviceModeExt > WIFI_DEVICE_MODE_EXT_AP_STATION)
+    if (xDeviceModeExt > WIFI_DEVICE_MODE_EXT_P2P_STATION)
         return eWiFiFailure;
-
     ret = rm_wifi_set_mode(xDeviceModeExt);
     if (ret)
     {
@@ -3293,6 +3622,83 @@ fsp_err_t rm_wifi_set_listen_interval(const int listen_interval)
     }
 
     return FSP_SUCCESS;
+}
+
+#if WIFI_CFG_802_11D_ENABLE
+static int skip_dot11;
+fsp_err_t rm_wifi_set_skip_dot11d(bool * pSkip11d)
+{    
+    if (pSkip11d == NULL)
+    {
+        return FSP_ERR_INVALID_ARGUMENT;
+    }
+
+    taskENTER_CRITICAL();
+    skip_dot11 = *pSkip11d;
+    taskEXIT_CRITICAL();
+
+    return FSP_SUCCESS;
+}
+
+fsp_err_t rm_wifi_get_skip_dot11d(bool * pSkip11d)
+{
+    if (pSkip11d == NULL)
+    {
+        return FSP_ERR_INVALID_ARGUMENT;
+    }
+
+    taskENTER_CRITICAL();
+    *pSkip11d = (bool) skip_dot11;
+    taskEXIT_CRITICAL();
+
+    return FSP_SUCCESS;
+}
+
+WIFIReturnCode_t WIFI_SetSkipDot11d(bool * pSkip11d)
+{
+    if (rm_wifi_set_skip_dot11d(pSkip11d))
+    {
+        return eWiFiFailure;
+    }
+
+    return eWiFiSuccess;    
+}
+
+WIFIReturnCode_t WIFI_GetSkipDot11d(bool * pSkip11d)
+{
+    if (rm_wifi_get_skip_dot11d(pSkip11d))
+    {
+        return eWiFiFailure;
+    }
+
+    return eWiFiSuccess;    
+}
+#endif
+
+/**
+ * @brief Get registered Wi-Fi xEventExt Handler.
+ *
+ * @param[in] xEventExtType - Wi-Fi xEventExt type.
+ * @param[out] pxHandler - Wi-Fi xEventExt handler.
+ *
+ * @return eWiFiSuccess if successful, failure code otherwise.
+ */
+WIFIReturnCode_t WIFI_GetRegisteredEventExtHandler(WIFIEventExtType_t xEventExtType, WIFIEventExtHandler_t * pxHandler)
+{
+    fsp_err_t ret = rm_wifi_event_get_registered_handler(xEventExtType, (rm_wifi_event_handler_t *)pxHandler);
+
+    if (ret == FSP_ERR_INVALID_ARGUMENT)
+    {
+        return eWiFiFailure;
+    }
+    else if (ret == FSP_ERR_UNSUPPORTED)
+    {
+        return eWiFiNotSupported;
+    }
+    else 
+    {
+        return eWiFiSuccess;
+    }
 }
 
 /*******************************************************************************************************************//**

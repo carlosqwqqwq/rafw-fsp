@@ -29,9 +29,6 @@
 #include <app/reporting/reporting.h>
 #include <app/util/MatterCallbacks.h>
 #include <app/util/ember-compatibility-functions.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 #include <lib/core/DataModelTypes.h>
 #include <protocols/interaction_model/StatusCode.h>
 
@@ -628,31 +625,6 @@ CHIP_ERROR Engine::BuildAndSendSingleReportData(ReadHandler * apReadHandler)
     SuccessOrExit(err);
 
     ChipLogDetail(DataManagement, "<RE> Sending report (payload has %" PRIu32 " bytes)...", reportDataWriter.GetLengthWritten());
-#if defined(__USE_MATTER_DPM_APP__)
-    if (RM_PMGR_W_dpm_is_enabled()) {
-		static uint8_t bypassCnt = 0;
-        if (gMatRtmPtr) {
-            if (RM_PMGR_W_dpm_is_wakeup()) {
-                if (gMatRtmPtr->uc_cmd_done) {
-                    RENES_LOG("[%s:%d][dpmwork][wakeup] hasMoreChunks(%d)...(gMatRtmPtr->uc_cmd_done = %d)", __func__, __LINE__, hasMoreChunks, gMatRtmPtr->uc_cmd_done);
-                }
-                else {
-                    err = CHIP_NO_ERROR;
-					bypassCnt++;
-					RENES_LOG("[%s:%d][dpmwork][wakeup] report bypassed...(bypassCnt = %d)", __func__, __LINE__, bypassCnt);
-					constexpr uint16_t kMaxFailedReceivedMessage = 7;
-					DeviceLayer::SystemLayer().StartTimer(
-						std::chrono::duration_cast<System::Clock::Timeout>(System::Clock::Seconds32(kMaxFailedReceivedMessage)),
-						RunForceToReport, this);
-                    goto exit;
-                }
-            }
-        }
-        else {
-            RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-        }
-    }
-#endif
     err = SendReport(apReadHandler, std::move(bufHandle), hasMoreChunks);
     VerifyOrExit(err == CHIP_NO_ERROR,
                  ChipLogError(DataManagement, "<RE> Error sending out report data with %" CHIP_ERROR_FORMAT "!", err.Format()));
@@ -682,27 +654,6 @@ void Engine::Run(System::Layer * aSystemLayer, void * apAppState)
     pEngine->Run();
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-void Engine::RunForceToReport(System::Layer * aSystemLayer, void * apAppState)
-{
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		if (gMatRtmPtr) {
-			if (RM_PMGR_W_dpm_is_wakeup()) {
-				if (!gMatRtmPtr->uc_cmd_done) {
-					gMatRtmPtr->uc_cmd_done = 1;
-					RENES_LOG("[%s:%d][dpmwork][wakeup] gMatRtmPtr->uc_cmd_done set to 1", __func__, __LINE__);
-					Engine * const pEngine = reinterpret_cast<Engine *>(apAppState);
-					pEngine->mRunScheduled = false;
-					pEngine->Run();
-				}
-			}
-		}
-		else {
-			RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-		}
-	}
-}
-#endif
 
 
 CHIP_ERROR Engine::ScheduleRun()

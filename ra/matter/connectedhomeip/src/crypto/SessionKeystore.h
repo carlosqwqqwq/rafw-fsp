@@ -125,11 +125,6 @@ public:
     virtual CHIP_ERROR DeriveSessionKeys(const ByteSpan & secret, const ByteSpan & salt, const ByteSpan & info,
                                          Aes128KeyHandle & i2rKey, Aes128KeyHandle & r2iKey,
                                          AttestationChallenge & attestationChallenge) = 0;
-#if defined(__USE_MATTER_DPM_APP__)
-	virtual CHIP_ERROR DeriveSessionKeysAlt(const ByteSpan & secret, const ByteSpan & salt, const ByteSpan & info,
-										 Aes128KeyHandle & i2rKey, Aes128KeyHandle & r2iKey,
-										 AttestationChallenge & attestationChallenge) = 0;
-#endif
 
     /**
      * @brief Derive session keys from a session establishment's `SharedSecret`.

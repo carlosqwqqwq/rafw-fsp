@@ -10,11 +10,11 @@
 /***********************************************************************************************************************
  * Includes   <System Includes> , "Project Includes"
  **********************************************************************************************************************/
-#include "rm_wifi.h"
 
 #include "FreeRTOS.h"
 #include "iface_defs.h"
 #if CFG_WIFI
+ #include "rm_wifi.h"
  #include "rm_https_api.h"
  #include "rm_https_w.h"
 #endif                                 /* CFG_WIFI */

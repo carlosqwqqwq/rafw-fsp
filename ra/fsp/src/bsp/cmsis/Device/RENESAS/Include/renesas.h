@@ -46,6 +46,8 @@ extern "C" {
   #include "R7FA0E107.h"
  #elif BSP_MCU_GROUP_RA0E2
   #include "R7FA0E209.h"
+ #elif BSP_MCU_GROUP_RA0E3
+  #include "R7FA0E303.h"
  #elif BSP_MCU_GROUP_RA0L1
   #include "R7FA0L107.h"
  #elif BSP_MCU_GROUP_RA2A1
@@ -128,6 +130,22 @@ extern "C" {
   #else
    #warning "Unsupported CPU number"
   #endif
+ #elif BSP_MCU_GROUP_RA8M2
+  #if 0U == BSP_CFG_CPU_CORE
+   #include "R7KA8M2JF_core0.h"
+  #elif 1U == BSP_CFG_CPU_CORE
+   #include "R7KA8M2JF_core1.h"
+  #else
+   #warning "Unsupported CPU number"
+  #endif
+ #elif BSP_MCU_GROUP_RA8D2
+  #if 0U == BSP_CFG_CPU_CORE
+   #include "R7KA8D2KF_core0.h"
+  #elif 1U == BSP_CFG_CPU_CORE
+   #include "R7KA8D2KF_core1.h"
+  #else
+   #warning "Unsupported CPU number"
+  #endif
  #elif BSP_MCU_GROUP_RA6B1
   #if defined(BOARD_RA6B1_PRODK)
    #if defined(FULL_REGISTER_FILE)
@@ -144,18 +162,6 @@ extern "C" {
   #endif
  #elif BSP_MCU_GROUP_RA6W1
   #include "../../../../../bsp_w/cmsis/Device/RENESAS/Include/R7SA6W1CE.h"
- #elif BSP_MCU_GROUP_RA6W3
-  #include "../../../../../bsp_w/cmsis/Device/RENESAS/Include/R7SA6W3xx.h"
- #elif BSP_MCU_GROUP_RA6B2
-  #include "../../../../../bsp_w/cmsis/Device/RENESAS/Include/D3333.h"
- #elif BSP_MCU_GROUP_RA6U1
-  #if defined(BOARD_RA6U1_EK)
-   #if defined(FULL_REGISTER_FILE)
-    #include "../../../../../bsp_w/cmsis/Device/RENESAS/Include/D3108BA.h"
-   #else
-    #include "../../../../../bsp_w/cmsis/Device/RENESAS/Include/R7KA6U1BG.h"
-   #endif
-  #endif
  #else
   #if __has_include("renesas_internal.h")
    #include "renesas_internal.h"

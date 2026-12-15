@@ -8,6 +8,7 @@
  * @ingroup BSP_MCU
  * @defgroup BSP_MCU_RA6W1 RA6W1
  * @includedoc config_bsp_ra6w1_fsp.html
+ * @includedoc device_ra6w1_fsp_modules_list.html
  * @{
  **********************************************************************************************************************/
 

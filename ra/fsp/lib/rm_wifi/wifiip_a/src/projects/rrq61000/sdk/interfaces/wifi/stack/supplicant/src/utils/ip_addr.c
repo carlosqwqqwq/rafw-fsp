@@ -29,7 +29,9 @@ static unsigned int ra6wx_number_convert(unsigned int number,
 //MODIFY_SUPPLICANT_FOR_FREERTOS - end add
 
 bool isIPv4Address(char* str, struct sockaddr_in *valid_ip);
+#if defined ( __SUPPORT_IPV6__ )
 bool isIPv6Address(char* str, struct sockaddr_in6 *valid_ip);
+#endif /* __SUPPORT_IPV6__ */
 
 int select_ipaddr_type_from_str(char* str, struct sockaddr_storage *ipaddr);
 
@@ -90,9 +92,8 @@ bool isIPv4Address(char* str, struct sockaddr_in *valid_ip) {
 #endif // __SUPPORT_IPV4__
 
 }
-
-bool isIPv6Address(char* str, struct sockaddr_in6 *valid_ip) {
 #if defined ( __SUPPORT_IPV6__ )
+bool isIPv6Address(char* str, struct sockaddr_in6 *valid_ip) {
     struct sockaddr_in6 sa;
     if(inet_pton(AF_INET6, str, &(sa.sin6_addr))) {
         if (valid_ip) {
@@ -102,17 +103,19 @@ bool isIPv6Address(char* str, struct sockaddr_in6 *valid_ip) {
     } else {
         return 0; // fail
     }
-#else
-    return 0;
-#endif // __SUPPORT_IPV6__
 }
+#endif // __SUPPORT_IPV6__
 
 int select_ipaddr_type_from_str(char* str, struct sockaddr_storage *ipaddr) {
     if(isIPv4Address(str, (struct sockaddr_in *)ipaddr)) {
         return IPADDR_TYPE_V4;
-    } else if (isIPv6Address(str, (struct sockaddr_in6 *)ipaddr)) {
+    }
+#if defined ( __SUPPORT_IPV6__ )
+	else if (isIPv6Address(str, (struct sockaddr_in6 *)ipaddr)) {
         return IPADDR_TYPE_V6;
-    } else {
+    }
+#endif // __SUPPORT_IPV6__
+	else {
         return -1;
     }
 }

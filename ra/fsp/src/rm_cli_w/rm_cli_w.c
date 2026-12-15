@@ -32,7 +32,9 @@
  */
 
 #include "FreeRTOS.h"
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif                                 /* CFG_WIFI */
 
 #include <string.h>
 #include <stdio.h>

@@ -823,11 +823,11 @@ static void atcmd_tcpc_task_entry(void * param)
 #endif /* CFG_PMGR */
     ATCMD_TCPC_INFO("Start\r\n");
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                       g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                       &task_wdog_id);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->registerTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                             gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                             &task_wdog_id);
 #endif
 
     ctx->state = ATCMD_TCPC_STATE_DISCONNECTED;
@@ -977,16 +977,16 @@ static void atcmd_tcpc_task_entry(void * param)
         conn_timeout.tv_sec = ATCMD_TCPC_RECONNECT_TIMEOUT;
         conn_timeout.tv_usec = 0;
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->suspend(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->suspend(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, task_wdog_id);
 #endif
 
         ret = select(ctx->socket + 1, NULL, &writablefds, NULL, &conn_timeout);
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->resumeAndNotify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                              g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                              task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->resumeAndNotify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                                    gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                                    task_wdog_id);
 #endif
 
         if (ret == -1)
@@ -1046,13 +1046,13 @@ static void atcmd_tcpc_task_entry(void * param)
 
     while (ctx->state == ATCMD_TCPC_STATE_CONNECTED)
     {
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                     g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                     task_wdog_id);
-        g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                         task_wdog_id,
-                                                         ATCMD_TCPC_WDOG_LATENCY);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->notify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                           task_wdog_id);
+        gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                               task_wdog_id,
+                                                               ATCMD_TCPC_WDOG_LATENCY);
 #endif
 
         tot_len = 0;
@@ -1316,8 +1316,8 @@ atcmd_tcpc_term:
 
     ATCMD_TCPC_INFO("End of task(state:%d)\r\n", ctx->state);
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->unregisterTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, task_wdog_id);
 #endif
 
     if (ctx->event)

@@ -49,6 +49,74 @@
 #define TCP_RETRANSMISSION_TIMEOUT  1000
 #define TCP_MSL                     6000UL
 #endif
+
+/* --- RTO quantisation and clamp ------------------------------------
+ *
+ * Measured on this link: median RTT 6.2 ms, but observed TCP Tx stalls have a
+ * p50 length of 1.12 s. That is not congestion and not exponential backoff --
+ * it is the retransmission timeout being enormously over-estimated.
+ *
+ * Two independent causes, and BOTH must be fixed for either to help:
+ *
+ * 1. Tick quantisation. pcb->rto is an integer count of TCP_SLOW_INTERVAL
+ *    ticks. TCP_TMR_INTERVAL used to be set to 100 ms here, but only inside
+ *    the FIXED_RETRANSMIT_TIMEOUT block above, which is disabled -- so the
+ *    lwIP default of 250 ms was in force and TCP_SLOW_INTERVAL was 500 ms.
+ *    The smallest representable RTO was therefore 500 ms and the observed
+ *    1.0-1.5 s stalls are simply rto = 2..3 ticks. Moving the override out of
+ *    the dead #ifdef gives a 200 ms slow tick, so 400/600 ms are expressible.
+ *
+ * 2. No upper bound. lwIP applies the RFC 6298 estimator with no ceiling, and
+ *    pcb->sv is seeded to 3000/TCP_SLOW_INTERVAL and decays only slowly, so
+ *    rto stays far above the true RTT for a long time.
+ *
+ * The clamp below bounds the estimator to 400-600 ms. Unlike
+ * FIXED_RETRANSMIT_TIMEOUT it does not pin the RTO to a constant -- the
+ * estimator still runs, it is just not allowed to run away.
+ *
+ * Units are TCP_SLOW_INTERVAL ticks (= 200 ms with the override below).
+ * Enable "TCP RTO Clamp" in the rm_lwip_w properties (or define
+ * TCP_RTO_CLAMP_ENABLE to 1) to use it; disabled is stock lwIP behaviour.
+ */
+
+/* Enable and bounds come from the rm_lwip_w "TCP RTO Clamp" properties
+ * (rm_lwip_w_cfg.h, included via lwipopts.h); the values below are fallbacks. */
+#ifndef LWIP_W_CFG_TCP_RTO_CLAMP_ENABLE
+#define LWIP_W_CFG_TCP_RTO_CLAMP_ENABLE     (0)
+#endif
+#ifndef LWIP_W_CFG_TCP_RTO_MIN_MS
+#define LWIP_W_CFG_TCP_RTO_MIN_MS           (400)
+#endif
+#ifndef LWIP_W_CFG_TCP_RTO_MAX_MS
+#define LWIP_W_CFG_TCP_RTO_MAX_MS           (600)
+#endif
+
+#ifndef TCP_RTO_CLAMP_ENABLE
+#define TCP_RTO_CLAMP_ENABLE        LWIP_W_CFG_TCP_RTO_CLAMP_ENABLE
+#endif
+
+#if TCP_RTO_CLAMP_ENABLE
+#define TCP_TMR_INTERVAL            100    /* slow tick becomes 200 ms */
+#define TCP_RTO_SLOW_TICK_MS        (2 * TCP_TMR_INTERVAL)
+/* Milliseconds rounded to the nearest slow-timer tick, at least one tick. */
+#define TCP_RTO_MS_TO_TICKS(ms)     LWIP_MAX(1, (((ms) + (TCP_RTO_SLOW_TICK_MS / 2)) / TCP_RTO_SLOW_TICK_MS))
+#define TCP_RTO_MIN_TICKS           TCP_RTO_MS_TO_TICKS(LWIP_W_CFG_TCP_RTO_MIN_MS)   /* 400 ms floor   */
+#define TCP_RTO_MAX_TICKS           LWIP_MAX(TCP_RTO_MIN_TICKS, TCP_RTO_MS_TO_TICKS(LWIP_W_CFG_TCP_RTO_MAX_MS)) /* 600 ms ceiling */
+/* Backed-off RTO ceiling. Exponential backoff is retained but bounded, so a
+ * genuinely dead link still gives up via TCP_MAXRTX rather than retrying at
+ * the ceiling forever. 4 x 600 ms = 2.4 s by default. */
+#define TCP_RTO_BACKOFF_MAX_TICKS   (4 * TCP_RTO_MAX_TICKS)
+
+/* Applied where the RFC 6298 estimator writes pcb->rto. */
+#define TCP_RTO_CLAMP(rto) \
+  ((s16_t)LWIP_MAX((s16_t)(TCP_RTO_MIN_TICKS), LWIP_MIN((rto), (s16_t)(TCP_RTO_MAX_TICKS))))
+/* Applied where tcp_slowtmr() writes the backed-off pcb->rto. */
+#define TCP_RTO_BACKOFF_CLAMP(rto) \
+  ((s16_t)LWIP_MAX((s16_t)(TCP_RTO_MIN_TICKS), LWIP_MIN((rto), (s16_t)(TCP_RTO_BACKOFF_MAX_TICKS))))
+#else
+#define TCP_RTO_CLAMP(rto)          (rto)
+#define TCP_RTO_BACKOFF_CLAMP(rto)  (rto)
+#endif
 /*******************************************/
 
 #define TCPIP_MBOX_SIZE              128 // 16
@@ -172,12 +240,37 @@
  * To achieve good performance, this should be at least 2 * TCP_MSS
  * For maximum throughput, set this to the same value as TCP_WND
  */
-#define TCP_SND_BUF    (16 * TCP_MSS )        /*(12 * 1024) */
+/* TCP_SND_BUF is the compile-time ceiling: it sizes TCP_SND_QUEUELEN and the
+ * sanity checks only (no static RAM). The value given to each new pcb is the
+ * runtime tcp_snd_buf_bytes (CLI "net tcpsndbuf"). Queued segments live in the
+ * RTOS heap, ~2 KB each (MSS + PBUF_LINK_ENCAPSULATION_HLEN + headers).
+ * 16 MSS (23 KB) caps TCP Tx at 16 * 1460 * 8 / RTT, i.e. ~40 Mbps at 4.7 ms. */
+#define TCP_SND_BUF                 (40 * TCP_MSS)
+#if (RM_WIFI_CFG_RAMCODE_FASTPATH == 1)
+#define TCP_SND_BUF_DEFAULT         (32 * TCP_MSS)
+#else
+#define TCP_SND_BUF_DEFAULT         (16 * TCP_MSS)
+#endif
+#define TCP_SND_BUF_MIN             (2 * TCP_MSS)
+
+extern volatile uint32_t tcp_snd_buf_bytes;
+
+/* Per-pcb send buffer and socket-writable threshold derived from it. */
+#define TCP_SND_BUF_RT              ((tcpwnd_size_t)tcp_snd_buf_bytes)
+#define TCP_SNDLOWAT_RT             ((tcpwnd_size_t)(tcp_snd_buf_bytes / 2))
 
 /** The size of a TCP window , 
  * If TCP_RCV_SCALE is defined, it's TCP Max window size in the TCP header.
  */
-#define TCP_WND        (16 * TCP_MSS)	//( 24 * 1024 )
+/* 16 MSS (24 with fast path, LWIP_W_FASTPATH_BUFFERS in lwipopts.h). TCP Rx throughput <= TCP_WND / RTT (23360 B / 5 ms = 37 Mbps).
+ * Keep <= PBUF_POOL_SIZE - ~10 MSS (lwipopts.h). */
+#ifndef TCP_WND
+ #if LWIP_W_FASTPATH_BUFFERS
+  #define TCP_WND        (24 * TCP_MSS)
+ #else
+  #define TCP_WND        (16 * TCP_MSS)	//( 24 * 1024 )
+ #endif
+#endif
 
 #if LWIP_IPV4    ///////////////////////////////////////
 
@@ -203,8 +296,6 @@
  * ---------- DHCP options ---------
  * ---------------------------------
  */
-
-#ifndef RM_LWIP_W
 #if (CFG_WIFI == 1)
 /* Define LWIP_DHCP to 1 if you want DHCP configuration of
  * interfaces. */
@@ -231,7 +322,6 @@
 #define LWIP_DHCPS    1
 
 #endif /* CFG_WIFI */
-#endif /* RM_LWIP_W */
 
 /*
  * ----------------------------------
@@ -306,14 +396,14 @@
  * LWIP_NETIF_LOOPBACK==1: Support sending packets with a destination IP
  * address equal to the netif IP address, looping them back up the stack.
  */
-//efine LWIP_NETIF_LOOPBACK    1
+//#define LWIP_NETIF_LOOPBACK    1
 
 
 /**
  * LWIP_LOOPBACK_MAX_PBUFS: Maximum number of pbufs on queue for loopback
  * sending for each netif (0 = disabled)
  */
-//efine LWIP_LOOPBACK_MAX_PBUFS    12
+//#define LWIP_LOOPBACK_MAX_PBUFS    12
 
 #endif // LWIP_IPV6        //////////////////////////
 
@@ -394,7 +484,7 @@
     #define HTTPS_DEBUG_PRINTF(...) (void)0
 #endif
 
-#ifdef LWIP_TESTCASE
+#if 0   //lwip test case
  #if LWIP_IPV4 && LWIP_IPV6
   #define PING_RESULT(ping_ok)    do {                                                 \
         static char ip_str[64] = {0};                                                  \
@@ -452,7 +542,7 @@
             sys_untimeout(ping_timeout, NULL);                                         \
 } while (0)
  #endif
-#endif
+#endif /* 0 */
 
 /*
  * Use the errno.h mechanism from FreeRTOS.

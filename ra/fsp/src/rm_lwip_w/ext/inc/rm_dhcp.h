@@ -19,13 +19,40 @@
 #endif /* CFG_PMGR */
 
 #include <string.h>
+#include "lwip/sys.h"
 
-#include "user_dpm.h"
+/*
+ * Trace of the DPM DHCP decisions: station reconfiguration path, RENEW / DISCOVER / REQUEST attempts,
+ * fallbacks and the result. Debug aid only: build with RM_DHCP_DPM_TRACE=1 to enable it.
+ */
+#if CFG_PMGR
+ #ifndef RM_DHCP_DPM_TRACE
+  #define RM_DHCP_DPM_TRACE    (0)
+ #endif
+#else
+ #undef RM_DHCP_DPM_TRACE
+ #define RM_DHCP_DPM_TRACE     (0)
+#endif /* CFG_PMGR */
+
+#if RM_DHCP_DPM_TRACE
+ #define DPM_DHCP_TRACE(...)                                \
+    do {                                                    \
+        printf("[DPM_DHCP %lu] ", (unsigned long) sys_now()); \
+        printf(__VA_ARGS__);                                \
+    } while (0)
+
+const char * dhcp_state_name(u8_t state);
+#else
+ #define DPM_DHCP_TRACE(...)    do { } while (0)
+#endif /* RM_DHCP_DPM_TRACE */
 
 #if CFG_PMGR
 extern int dpm_clr_dhcpc_info(void);
 extern int dpm_save_dhcpc_info(void);
 extern int dpm_restore_dhcpc_info(void);
+#if CFG_WIFI
+extern void dpm_discard_dhcpc_lease(struct netif *netif);
+#endif /* CFG_WIFI */
 #endif /* CFG_PMGR */
 
 /* DHCP time value type */
@@ -45,6 +72,9 @@ typedef enum {
 
 /* To get current DHCP state */
 u8_t dhcp_get_state(const struct netif *netif);
+
+/* Report the connection to the AT host when DHCP reaches BOUND, also after a RENEW */
+void dhcp_set_report_on_bound(u8_t enable);
 
 void set_debug_dhcpc(u8_t flag);
 u8_t get_debug_dhcpc(void);

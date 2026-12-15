@@ -25,7 +25,7 @@
 #pragma once
 
 #ifndef _CHIP_BLE_BLE_H
-#include <ble/Ble.h>
+#error "Please include <ble/Ble.h> instead!"
 #endif
 
 #include <lib/core/CHIPError.h>

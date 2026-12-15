@@ -17,7 +17,6 @@
 
 #pragma once
 
-#include "rm_matter_wifi_cfg.h"
 #if CHIP_HAVE_CONFIG_H
 #include <app/AppBuildConfig.h>
 #endif

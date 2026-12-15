@@ -136,6 +136,17 @@ static inline int wpa_drv_get_bssid(struct wpa_supplicant *wpa_s, u8 *bssid)
 	return -1;
 }
 
+#if CFG_PMGR
+static inline int wpa_drv_dpm_restore_bssid_ssid(struct wpa_supplicant *wpa_s,
+						   const u8 *bssid,
+						   const u8 *ssid, size_t ssid_len)
+{
+	if (wpa_s->driver->dpm_restore_bssid_ssid)
+		return wpa_s->driver->dpm_restore_bssid_ssid(wpa_s->drv_priv, bssid, ssid, ssid_len);	// wpa_driver_fc80211_dpm_restore_bssid_ssid
+	return -1;
+}
+#endif /* CFG_PMGR */
+
 static inline int wpa_drv_get_ssid(struct wpa_supplicant *wpa_s, u8 *ssid)
 {
 	if (wpa_s->driver->get_ssid) {

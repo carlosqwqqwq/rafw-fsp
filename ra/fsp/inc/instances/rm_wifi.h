@@ -28,10 +28,9 @@
 #include "stream_buffer.h"
 #include "sdk_defs.h"
 #include "rm_wifi_api.h"
+#include "rm_wifi_config.h"
 #include "rm_watchdog_service_w.h"
 #include "rm_vee_flash_w.h"
-#include "rm_wifi_config.h"
-#include "r_rtc_api.h"
 #ifdef RM_STDIO_W
 #include "rm_stdio_w_cfg.h"
 #endif
@@ -49,6 +48,11 @@ FSP_HEADER
 #define GAP_USER_CONFIGURE_WIFI_MODE 1
 #define GAP_USER_CONFIGURE_SECURITY 1
 #define RM_WIFI_PIN_BUFF_SIZE 9
+#define RM_WIFI_SSID_TEXT_SIZE (4 * wificonfigMAX_SSID_LEN + 1)
+
+#ifndef wificonfigCOUNTRY_CODE_LEN
+#define wificonfigCOUNTRY_CODE_LEN (3)
+#endif
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -62,6 +66,8 @@ typedef struct st_wifi_coex_cfg
     uint32_t coex_bt_act_pin;
     uint32_t coex_asc1_reset_val;
     uint32_t coex_asc2_reset_val;
+    uint32_t coex_asc1_used;      ///< Set to 0 for BT_ACT-only coexistence with no RF switch present.
+    uint32_t coex_asc2_used;      ///< Set to 0 for BT_ACT-only coexistence with no RF switch present.
 } wifi_coex_cfg_t;
 
 typedef struct st_wifi_cfg
@@ -70,10 +76,10 @@ typedef struct st_wifi_cfg
     const uint32_t num_sockets;         ///< Number of sockets to initialize
 
     const bsp_io_port_pin_t reset_pin;  ///< Reset pin used for module
-
+#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
     watchdog_service_instance_t const * p_watchdog_service; ///< Pointer to Watchdog Service instance.
-    rm_vee_instance_t           const * p_vee_service;      ///< Pointer to Watchdog Service instance.
-    rtc_instance_t              const * p_rtc_w_service;    ///< Pointer to RTC Service instance. 
+#endif
+    rm_vee_instance_t           const * p_vee_service;      ///< Pointer to vee service instance.
     spi_flash_instance_t        const * p_spi_flash;        ///< Pointer to SPI Flash instance structure.
 
     void const *    p_context;        ///< User defined context passed into callback function.
@@ -158,7 +164,9 @@ typedef enum
     PMF_DEFAULT,
 } WIFIPmf_t;
 
-/** Wi-Fi Security extended types, backwards compatible with WIFISecurity_t */
+/** Wi-Fi Security extended types, backwards compatible with WIFISecurity_t.
+ * Scan results (WIFIScanResult_t::xSecurity) are typed WIFISecurity_t for AWS Wi-Fi API compatibility
+ * but may carry these extended values; read them as WIFISecurityExt_t rather than only the 7 base constants. */
 typedef enum
 {
     eWiFiSecurityOpen_ext         = eWiFiSecurityOpen,         ///< Open - No Security
@@ -200,15 +208,32 @@ typedef enum
     WIFI_TWT_EVENT_MAX,
 } WIFI_TWTEvent_t;
 
+/** Wi-Fi extended event types for 802.11D */
+typedef enum
+{
+    WIFI_11D_EVENT_COUNTRY_CHANGE_SUCCESSFUL,  ///< Country Change successful
+    WIFI_11D_EVENT_ERR_NO_COUNTRY_IE,          ///< Country IE absent or invalid
+    WIFI_11D_EVENT_ERR_COUNTRY_CODE_INVALID,   ///< Country IE is valid, but the country code in it is not valid
+    WIFI_11D_EVENT_ERR_COUNTRY_CHANGE_FAIL,    ///< Country Change fails
+    WIFI_11D_EVENT_MAX
+} WIFI_11DEvent_t;
+
 typedef struct
 {
     WIFI_TWTEvent_t xEvent;
 } WiFiEventExtInfoTWT_t;
 
+typedef struct
+{
+    WIFI_11DEvent_t xEvent;
+    char country_code[wificonfigCOUNTRY_CODE_LEN];
+} WiFiEventExtInfo11D_t;
+
 typedef enum
 {
     eWiFiEventExtMin = eWiFiEventMax,
-    eWiFiEventExtTWT = eWiFiEventExtMin,   ///< TWT Event
+    eWiFiEventExtTWT = eWiFiEventExtMin,       ///< TWT Event
+    eWiFiEventExt11D,                          ///< 11D Event
     eWiFiEventExtMax
 } WIFIEventExtType_t;
 
@@ -218,6 +243,7 @@ typedef struct
     union
     {
         WiFiEventExtInfoTWT_t xTWT;
+        WiFiEventExtInfo11D_t x11D;
     } xInfo;
 } WIFIEventExt_t;
 
@@ -231,8 +257,13 @@ typedef struct
 
 typedef struct
 {
-    WIFIScanConfig_t pxScanConfig; ///< Wi-Fi scan configuration
-    WIFIBand_t       ucBand;       ///< Band to scan
+    WIFIScanConfig_t pxScanConfig;    ///< Wi-Fi scan configuration
+    WIFIBand_t       ucBand;          ///< Band to scan
+    uint8_t          ucIncludePhyInfo; ///< When non-zero, request the 802.11 PHY/standard generation
+                                       ///< tag (see WIFIScanResult_t.ucPhyStandard) for each scan result.
+                                       ///< Defaults to 0 (disabled) for callers that zero-initialize this
+                                       ///< struct, preserving existing behavior. Appended at the end of
+                                       ///< the struct to preserve binary compatibility with existing fields.
 } WIFIScanExtendedConfig_t;
 
 typedef struct
@@ -341,6 +372,7 @@ typedef void (* WIFIEventExtHandler_t)(WIFIEventExt_t * xEventExt);
  * Exported global variables
  **********************************************************************************************************************/
 extern const wifi_cfg_t g_wifi_cfg;
+extern bool g_p2p_go_auto_channel;
 /**********************************************************************************************************************
  * Public Function Prototypes
  **********************************************************************************************************************/
@@ -360,6 +392,7 @@ fsp_err_t rm_wifi_p2p_find(void);
 fsp_err_t rm_wifi_p2p_connect(const char *p2p_addr, const char *wps_method);
 fsp_err_t rm_wifi_p2p_group_remove(void);
 fsp_err_t rm_wifi_p2p_group_add(void);
+fsp_err_t rm_wifi_p2p_group_add_on_channel(unsigned char oper_chan);
 fsp_err_t rm_wifi_p2p_peers(char * reply);
 fsp_err_t rm_wifi_p2p_accept(void);
 fsp_err_t rm_wifi_p2p_set_oper_chan(unsigned char channel);
@@ -368,6 +401,7 @@ fsp_err_t rm_wifi_p2p_set_go_intent(unsigned char intent);
 fsp_err_t rm_wifi_p2p_set_find_timeout(unsigned char timeout);
 fsp_err_t rm_wifi_p2p_set_ssid_postfix(const char * ssid_postfix);
 fsp_err_t rm_wifi_p2p_get(char *p2pconfig);
+fsp_err_t rm_wifi_read_p2p_settings_and_reinit(void);
 fsp_err_t rm_wifi_isolate(bool enable_isolation);
 fsp_err_t rm_wifi_acl_mac(const char *mac_addr);
 fsp_err_t rm_wifi_acl(const char *filter_func);
@@ -395,6 +429,13 @@ fsp_err_t rm_wifi_configure_ap(WIFINetworkParamsExt_t *pxNetworkParamsExt);
 fsp_err_t rm_wifi_is_connected(const WIFINetworkParams_t *pxNetworkParams);
 fsp_err_t rm_wifi_get_connection_info(WIFIConnectionInfo_t *pxConnectionInfo, int iface_num);
 fsp_err_t rm_wifi_get_connection_info_ext(WIFIConnectionInfoExt_t *pxConnectionInfoExt, int iface_num);
+/** Encode up to 32 binary SSID bytes; text_size must be at least 4 * ssid_len + 1.
+ * Returns FSP_ERR_WIFI_FAILED for invalid arguments rather than truncating.
+ * CLI/AT SSID_LENGTH retains the encoded text length for backward compatibility. */
+fsp_err_t rm_wifi_ssid_encode(const uint8_t *ssid, size_t ssid_len, char *text, size_t text_size);
+#if defined(TEST_WIFI) && (TEST_WIFI == 1)
+fsp_err_t rm_wifi_test_parse_connection_info(WIFIConnectionInfoExt_t *info, char *status, int iface_num);
+#endif
 fsp_err_t rm_wifi_get_rssi(int8_t *pcRSSI);
 fsp_err_t rm_wifi_start_disconnect_station(uint8_t * pucMac);
 fsp_err_t rm_wifi_mac_addr_set(uint8_t *pucMac);
@@ -677,6 +718,8 @@ WIFIReturnCode_t WIFI_GetModeExt(e_wifi_device_mode_ext_t *xDeviceModeExt);
  * @brief Get extended Wi-Fi info of the interfaces.
  *
  * This is a synchronous call.
+ * SSIDs are binary arrays with original byte lengths.
+ * Use ucSSIDLength rather than strlen(); a 32-byte SSID has no NULL terminator.
  *
  * @param[out] pxConnectionInfoExt - pointer to array of info for the interfaces.
  * @param[in] iface_num - number of interfaces.
@@ -684,6 +727,40 @@ WIFIReturnCode_t WIFI_GetModeExt(e_wifi_device_mode_ext_t *xDeviceModeExt);
  * @return eWiFiSuccess if connection info was got successfully, failure code otherwise.
  */
 WIFIReturnCode_t WIFI_GetConnectionInfoExt(WIFIConnectionInfoExt_t *pxConnectionInfoExt, int iface_num);
+
+#if WIFI_CFG_802_11D_ENABLE
+/*******************************************************************************************************************//**
+ * Control whether or not 802.11D Country IE check is skipped at connection time. 
+ * 
+ * There are APs that have no Country IE included in Beacon or Probe Response frames, which causes the Wi-Fi module 
+ * to fail to connect. This function allows the user to skip the 802.11D Country IE check if the user wants to 
+ * connect to such an AP.
+ *
+ * @param[in] pSkip11d         true (802.11D Country IE check is skipped), false (802.11D Country IE check is done)
+ *
+ * @return eWiFiSuccess if set operation is done successfully, failure code otherwise.
+ **********************************************************************************************************************/
+WIFIReturnCode_t WIFI_SetSkipDot11d(bool * pSkip11d);
+
+/*******************************************************************************************************************//**
+ * Query whether or not 802.11D Country IE check is skipped.
+ *
+ * @param[out] pSkip11d         true (802.11D Country IE check is skipped), false (802.11D Country IE check is done)
+ *
+ * @return eWiFiSuccess if set operation is done successfully, failure code otherwise.
+ **********************************************************************************************************************/
+WIFIReturnCode_t WIFI_GetSkipDot11d(bool * pSkip11d);
+#endif
+
+/*******************************************************************************************************************//**
+ * Get registered EventExt handler
+ *
+ * @param[in] xEventExtType     Event type
+ * @param[out] pxHandler        Event handler 
+ *
+ * @return eWiFiSuccess if operaiton is successfully done, failure code otherwise.
+ **********************************************************************************************************************/
+WIFIReturnCode_t WIFI_GetRegisteredEventExtHandler(WIFIEventExtType_t xEventExtType, WIFIEventExtHandler_t * pxHandler);
 
 void rm_wifi_init(void);
 unsigned int rm_wifi_get_fault_pc(void);

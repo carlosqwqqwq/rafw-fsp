@@ -79,6 +79,7 @@ void sntp_stop(void);
 u8_t sntp_enabled(void);
 void sntp_run(void * arg);
 void sntp_finsh(void);
+void sntp_start(void);
 
 int sntp_get_period(void);
 u8_t sntp_set_period(u32_t period);	/*sec*/
@@ -89,6 +90,7 @@ u8_t sntp_set_server(char *svraddr, sntp_svr_t svr_idx);
 void sntp_sync(void);
 void sntp_thread(void * arg);
 void sntp_sync_now(void);
+unsigned int sntp_is_sync(void);
 
 void sntp_setserver(u8_t idx, const ip_addr_t *addr);
 const ip_addr_t* sntp_getserver(u8_t idx);

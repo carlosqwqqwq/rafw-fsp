@@ -31,7 +31,7 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 #include <platform/renesas/NetworkCommissioningWiFiDriver.h>
 #include <platform/renesas/RnConfig.h>
 //]]matterwork
@@ -59,7 +59,7 @@ RnWiFiDriver::Init(NetworkStatusChangeCallback * networkStatusChangeCallback)
     mpScanCallback        = nullptr;
     mpConnectCallback     = nullptr;
 
-#ifdef CHIP_ONNETWORK_PAIRING
+#if RN_MATTER_ONNETWORK_PAIRING
     char * result_ptr = NULL;
 #ifdef RM_MAP_PERSISTANT_W
     RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
@@ -116,9 +116,10 @@ RnWiFiDriver::Init(NetworkStatusChangeCallback * networkStatusChangeCallback)
 #else
     // If reading fails, wifi is not provisioned, no need to go further.
     char * result_ptr = NULL;
+    fsp_err_t status = FSP_SUCCESS;
 #ifdef RM_MAP_PERSISTANT_W
-    fsp_err_t status = RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
-                                                       WIFI_PROFILE_SSID_0, &result_ptr);
+    status = RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
+                                             WIFI_PROFILE_SSID_0, &result_ptr);
 #endif
     if (result_ptr)
     {
@@ -153,9 +154,14 @@ RnWiFiDriver::Init(NetworkStatusChangeCallback * networkStatusChangeCallback)
     mSavedNetwork.credentialsLen = credentialsLen;
     mSavedNetwork.ssidLen        = ssidLen;
     mStagingNetwork              = mSavedNetwork;
-#endif
+#endif /* RN_MATTER_ONNETWORK_PAIRING */
     result_ptr = NULL;
-    ConnectWiFiNetwork(mSavedNetwork.ssid, ssidLen, mSavedNetwork.credentials, credentialsLen);
+    // After a soft reboot the station is still associated. Reconnecting here would drop the link
+    // while restored subscriptions are already establishing CASE.
+    if (!wifi_is_sta_connected())
+    {
+        ConnectWiFiNetwork(mSavedNetwork.ssid, ssidLen, mSavedNetwork.credentials, credentialsLen);
+    }
     return err;
 }
 
@@ -164,7 +170,7 @@ CHIP_ERROR RnWiFiDriver::CommitConfiguration()
     uint8_t securityType = eWiFiSecurityWPA2;
 
 #ifdef RM_MAP_PERSISTANT_W
-    uint16_t data_length;
+
     RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
                                     WIFI_PROFILE_SSID_0, mStagingNetwork.ssid);
     RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,

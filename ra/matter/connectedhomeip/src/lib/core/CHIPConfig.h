@@ -35,7 +35,6 @@
 
 #pragma once
 
-#include "rm_matter_wifi_cfg.h"
 #if CHIP_HAVE_CONFIG_H
 #include <core/CHIPBuildConfig.h>
 #endif
@@ -1636,23 +1635,9 @@ extern const char CHIP_NON_PRODUCTION_MARKER[];
  * @def CHIP_CONFIG_ICD_IDLE_MODE_DURATION_SEC
  *
  * @brief Default value for the ICD Management cluster IdleModeDuration attribute, in seconds
- *
- * NOTE (DPM build): IdleModeDuration is used by ReadHandler::GetPublisherSelectedIntervalLimit()
- * as the upper bound the device (publisher) will accept for the subscription MaxInterval.
- * The controller's subscription liveness timeout is roughly (MaxInterval + MRP-ack-timeout),
- * so raising IdleModeDuration directly extends how long the controller will wait for an
- * incoming unicast report/keep-alive from this device before declaring the subscription dead.
- *
- * We set it to 3600 s (= 60 minutes), which is also the Matter spec maximum
- * (kSubscriptionMaxIntervalPublisherLimit).  This gives the device the longest legitimate
- * window to respond to unicast packets after a DPM warm wake.
  */
 #ifndef CHIP_CONFIG_ICD_IDLE_MODE_DURATION_SEC
-#if !defined(__USE_MATTER_DPM_APP__)
-#define CHIP_CONFIG_ICD_IDLE_MODE_DURATION_SEC 2
-#else
-#define CHIP_CONFIG_ICD_IDLE_MODE_DURATION_SEC 3600  // 60 minutes — Matter-spec maximum (kSubscriptionMaxIntervalPublisherLimit); caps publisher MaxInterval at the longest legitimate window for a DPM-sleeping device
-#endif
+#define CHIP_CONFIG_ICD_IDLE_MODE_DURATION_SEC 300
 #endif
 
 /**
@@ -1661,11 +1646,7 @@ extern const char CHIP_NON_PRODUCTION_MARKER[];
  * @brief Default value for the ICD Management cluster ActiveModeDuration attribute, in milliseconds
  */
 #ifndef CHIP_CONFIG_ICD_ACTIVE_MODE_DURATION_MS
-#if !defined(__USE_MATTER_DPM_APP__)
 #define CHIP_CONFIG_ICD_ACTIVE_MODE_DURATION_MS 300
-#else
-#define CHIP_CONFIG_ICD_ACTIVE_MODE_DURATION_MS 20000  // 20s — allows mDNS rediscovery + CASE session re-establishment + report exchange after DPM wake
-#endif
 #endif
 
 /**

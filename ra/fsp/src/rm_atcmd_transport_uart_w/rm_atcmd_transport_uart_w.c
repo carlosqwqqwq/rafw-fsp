@@ -89,14 +89,20 @@ void rm_atcmd_transport_uart_w_cb (uart_callback_args_t * p_args)
         {
             if (xPortIsInsideInterrupt())
             {
-                if (pdTRUE == xSemaphoreGiveFromISR(p_instance_ctrl->tx_sem,  &wake_up_task))
+                if (p_instance_ctrl->tx_pending &&
+                    (pdTRUE == xSemaphoreGiveFromISR(p_instance_ctrl->tx_sem, &wake_up_task)))
                 {
                     portYIELD_FROM_ISR(wake_up_task);
                 }
             }
             else
             {
-                xSemaphoreGive(p_instance_ctrl->tx_sem);
+                taskENTER_CRITICAL();
+                if (p_instance_ctrl->tx_pending)
+                {
+                    xSemaphoreGive(p_instance_ctrl->tx_sem);
+                }
+                taskEXIT_CRITICAL();
             }
 
             break;
@@ -130,6 +136,7 @@ fsp_err_t RM_ATCMD_TRANSPORT_UART_W_Open (atcmd_transport_w_ctrl_t            * 
     p_instance_ctrl->curr_cmd_port = 0;
 
     p_instance_ctrl->tx_sem           = xSemaphoreCreateBinaryStatic(&p_instance_ctrl->tx_sem_data);
+    p_instance_ctrl->tx_pending       = 0U;
     p_instance_ctrl->tx_mutex         = xSemaphoreCreateMutexStatic(&p_instance_ctrl->tx_mutex_data);
     p_instance_ctrl->rx_mutex         = xSemaphoreCreateMutexStatic(&p_instance_ctrl->rx_mutex_data);
     p_instance_ctrl->socket_byteq_hdl = xStreamBufferCreateStatic(sizeof(p_instance_ctrl->cmd_rx_queue_buf),
@@ -169,6 +176,10 @@ fsp_err_t RM_ATCMD_TRANSPORT_UART_W_Close (atcmd_transport_w_ctrl_t * const p_ct
         /* Sending task is waiting for host to pick up data. */
         return FSP_ERR_IN_USE;
     }
+
+    taskENTER_CRITICAL();
+    p_instance_ctrl->tx_pending = 0U;
+    taskEXIT_CRITICAL();
 
     err = p_uart->p_api->close(p_uart->p_ctrl);
 
@@ -285,15 +296,35 @@ fsp_err_t rm_atcmd_transport_uart_w_write (atcmd_transport_w_ctrl_t * p_ctrl, co
     /* Lock UART until the transmission is complete */
     xSemaphoreTake(p_instance_ctrl->tx_mutex, portMAX_DELAY);
 
+    xSemaphoreTake(p_instance_ctrl->tx_sem, 0);
+    taskENTER_CRITICAL();
+    p_instance_ctrl->tx_pending = 1U;
+    taskEXIT_CRITICAL();
+
     ret = p_uart->p_api->write(p_uart->p_ctrl, buff, buff_size);
 
     if (ret != FSP_SUCCESS)
     {
+        taskENTER_CRITICAL();
+        p_instance_ctrl->tx_pending = 0U;
+        taskEXIT_CRITICAL();
+        xSemaphoreTake(p_instance_ctrl->tx_sem, 0);
         goto rm_atcmd_transport_uart_w_write_exit;
     }
 
     /* Wait until we finish transmitting data */
-    ret = xSemaphoreTake(p_instance_ctrl->tx_sem, pdMS_TO_TICKS(5000));
+    BaseType_t tx_complete = xSemaphoreTake(p_instance_ctrl->tx_sem, pdMS_TO_TICKS(5000));
+
+    taskENTER_CRITICAL();
+    p_instance_ctrl->tx_pending = 0U;
+    taskEXIT_CRITICAL();
+
+    if (pdTRUE != tx_complete)
+    {
+        ret = FSP_ERR_TIMEOUT;
+        p_uart->p_api->communicationAbort(p_uart->p_ctrl, UART_DIR_TX);
+    }
+    xSemaphoreTake(p_instance_ctrl->tx_sem, 0);
 
 rm_atcmd_transport_uart_w_write_exit:
 

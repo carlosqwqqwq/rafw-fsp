@@ -168,7 +168,6 @@ void ProcessShellLine(intptr_t args)
 {
     int argc;
     char * argv[CHIP_SHELL_MAX_TOKENS];
-    extern int shell_enable;
 
     char * line = reinterpret_cast<char *>(args);
     argc        = TokenizeLine(line, argv, CHIP_SHELL_MAX_TOKENS);

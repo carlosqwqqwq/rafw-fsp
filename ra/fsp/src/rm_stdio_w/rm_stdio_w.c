@@ -11,8 +11,6 @@
 #include <errno.h>
 #include <stdatomic.h>
 #include "rm_comms_api.h"
-#include "rm_comms_uart_w.h"
-#include "../rm_comms_lock/rm_comms_lock.h"
 
 /***********************************************************************************************************************
  * Private global variables
@@ -31,7 +29,6 @@ extern rm_comms_instance_t g_comms_stdio_w;
  **********************************************************************************************************************/
 int _write (int fd, char *ptr, int len);
 int _read (int fd, char *ptr, int len);
-fsp_err_t rm_stdio_w_locked_write(const char * p_str);
 
 int _write (int fd, char *ptr, int len)
 {
@@ -82,35 +79,5 @@ int _read (int fd, char *ptr, int len)
         return -1;
     }
     return 1;
-}
-
-fsp_err_t rm_stdio_w_locked_write(const char * p_str)
-{
-
-    rm_comms_uart_w_instance_ctrl_t  * p_ctrl = (rm_comms_uart_w_instance_ctrl_t *) g_comms_stdio_w.p_ctrl;
-    rm_comms_uart_w_extended_cfg_t const * p_extend = p_ctrl->p_extend;
-
-    if (p_extend->p_tx_mutex)
-    {
-        fsp_err_t err = rm_comms_recursive_mutex_acquire(p_extend->p_tx_mutex, p_extend->mutex_timeout);
-        if (FSP_SUCCESS != err)
-        {
-            return err;
-        }
-    }
-
-    printf("\n%s\n", p_str);
-    fflush(stdout);
-
-    if (p_extend->p_tx_mutex)
-    {
-        fsp_err_t err = rm_comms_recursive_mutex_release(p_extend->p_tx_mutex);
-        if (FSP_SUCCESS != err)
-        {
-            return err;
-        }  
-    }
-
-    return FSP_SUCCESS;
 }
 

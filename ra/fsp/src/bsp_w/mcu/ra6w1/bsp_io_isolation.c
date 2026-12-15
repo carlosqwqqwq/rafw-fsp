@@ -197,7 +197,7 @@ void R_BSP_RetainedIoRecovery (uint16_t clear)
         }
     }
 
-    RTC->RTM_CONTROL_REG_b.RTM_CTRL_IO_RETEN_CTRL = 0;
+    R_BSP_RetainedIoReleaseAll();
 }
 
 /*******************************************************************************************************************//**

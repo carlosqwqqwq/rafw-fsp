@@ -1361,6 +1361,29 @@ void wpa_supplicant_set_state(struct wpa_supplicant *wpa_s,
 				ra6wx_notice_prt(GRN_COL "\nWiFi Direct GO Fixed is Ready ("
 					MACSTR ")" CLR_COL "\n", MAC2STR(wpa_s->bssid));
 
+#if (ATCMD_IF_SUPPORT == 1)
+				/* Forward the P2P Group Owner "ready" event to the AT command
+				 * console as an asynchronous URC
+				 * ("+P2PGOREADY:<mac> <channel> <freq>"). The AT layer owns the
+				 * final wire format; here we only pass the raw GO MAC address,
+				 * operating channel and frequency. */
+				if (gp_wifi_atcmd_ctrl && gp_wifi_atcmd_event_cb) {
+					char at_buf[56];
+					int  at_len;
+					u8   go_chan = 0;
+
+					ieee80211_freq_to_chan(wpa_s->assoc_freq, &go_chan);
+
+					at_len = os_snprintf(at_buf, sizeof(at_buf), MACSTR " %d %d",
+							     MAC2STR(wpa_s->bssid), go_chan, wpa_s->assoc_freq);
+					if (at_len > 0 && at_len < (int) sizeof(at_buf)) {
+						gp_wifi_atcmd_event_cb(gp_wifi_atcmd_ctrl, 5 /* P2P_GO_READY */,
+								       (unsigned char *) at_buf,
+								       (unsigned int) at_len);
+					}
+				}
+#endif /* ATCMD_IF_SUPPORT */
+
 #ifdef CONFIG_AP
 				ap_ctrl_iface_sta_disassociate(wpa_s, "FF:FF:FF:FF:FF:FF reason=3");
 #endif /* CONFIG_AP */
@@ -1378,6 +1401,18 @@ void wpa_supplicant_set_state(struct wpa_supplicant *wpa_s,
 #endif			
 				ra6wx_notice_prt(GRN_COL "\nConnection COMPLETE to "
 					MACSTR CLR_COL "\n", MAC2STR(wpa_s->bssid));
+
+#if (ATCMD_IF_SUPPORT == 1)
+				/* If this is a WiFi Direct P2P Group Client (GC) connection,
+				 * forward a "connected" event to the AT command console as an
+				 * asynchronous URC ("+WFCP2P:CONNECTED"). The AT layer owns the
+				 * final wire format; this event carries no payload. */
+				if (wpa_s->current_ssid && wpa_s->current_ssid->p2p_group &&
+				    gp_wifi_atcmd_ctrl && gp_wifi_atcmd_event_cb) {
+					gp_wifi_atcmd_event_cb(gp_wifi_atcmd_ctrl, 6 /* P2P_CONNECTED */,
+							       NULL, 0);
+				}
+#endif /* ATCMD_IF_SUPPORT */
 
 #ifdef CONFIG_RECONNECT_OPTIMIZE
                 wpa_s->reassoc_freq = wpa_s->assoc_freq;
@@ -3139,9 +3174,10 @@ void wpa_supplicant_associate(struct wpa_supplicant *wpa_s,
 		int chan = bss->freq == 2484 ? 14 : (bss->freq - 2407) / 5;
 		int changed = 0;
 
-		if ((p2p_wpa_s->ap_iface && /* P2P GO */
+		/* Only compare frequencies when P2P group is actually active */
+		if ((p2p_wpa_s->ap_iface && p2p_wpa_s->current_ssid && /* active GO */
 			(bss->freq != p2p_wpa_s->current_ssid->frequency)) ||
-			(!p2p_wpa_s->ap_iface &&    /* P2P GC */
+			(!p2p_wpa_s->ap_iface && p2p_wpa_s->current_bss && /* active GC */
 			bss->freq != p2p_wpa_s->current_bss->freq)) {
 			wpas_p2p_disconnect(wpa_s->global->ifaces);
 			changed = 1;
@@ -8979,6 +9015,39 @@ int wpa_supplicant_run(struct wpa_global *global, struct wpa_supplicant *wpa_s)
 	if (RM_PMGR_W_dpm_is_wakeup() == pdTRUE && dpm_supp_conn_info->id == wpa_s->conf->ssid->id) {
 		wpa_supp_dpm_restore_conn_info(wpa_s);
 		wpa_supp_dpm_restore_key_info(wpa_s);	// Delete on wakeup upon request from mac
+
+		/* wpa_supp_dpm_restore_conn_info() only restores the
+		 * wpa_supplicant core state (wpa_s->bssid). The driver
+		 * wrapper's own cached BSSID (drv->bssid) is never touched
+		 * on DPM fast-wakeup because the normal connect-result event
+		 * path is skipped, so it stays all-zero unless restored here.
+		 * Without this, later driver queries such as get_station for
+		 * signal poll receive an empty BSSID. SSID is restored from
+		 * the current network profile (wpa_s->current_ssid, set by
+		 * wpa_supp_dpm_restore_conn_info() above) since drv->ssid
+		 * would otherwise stay empty as well.
+		 *
+		 * The restore hook is always called, even if current_ssid is
+		 * NULL, so that the BSSID is still restored (it does not
+		 * depend on current_ssid) and any failure is still logged
+		 * instead of being silently skipped by a short-circuited
+		 * condition. */
+		{
+			const u8 *ssid = wpa_s->current_ssid ?
+				wpa_s->current_ssid->ssid : NULL;
+			size_t ssid_len = wpa_s->current_ssid ?
+				wpa_s->current_ssid->ssid_len : 0;
+
+			if (!wpa_s->current_ssid)
+				wpa_printf(MSG_WARNING,
+					   "DPM: current_ssid is NULL after wakeup; restoring BSSID only");
+
+			if (wpa_drv_dpm_restore_bssid_ssid(wpa_s, wpa_s->bssid,
+							    ssid, ssid_len) < 0) {
+				wpa_printf(MSG_ERROR,
+					   "DPM: Failed to restore driver bssid/ssid after wakeup");
+			}
+		}
 	}
 
 	if (RM_PMGR_W_dpm_is_wakeup() == pdTRUE) {

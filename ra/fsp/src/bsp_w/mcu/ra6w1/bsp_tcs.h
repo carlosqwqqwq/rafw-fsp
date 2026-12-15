@@ -163,6 +163,7 @@ typedef struct
     uint32_t is_retained  : 2;
     uint32_t start        : 8;         /* < TCS entry start position  */
     uint32_t size         : 8;         /* < TCS entry type size in words */
+    uint32_t mask;                     /* < Mask used for register pair application */
 } bsp_tcs_attr_t;
 
 /**

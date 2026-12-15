@@ -53,8 +53,7 @@ typedef enum e_bsp_led
  * Public Functions
  **********************************************************************************************************************/
 
-/** Common macro for FSP header files. There is also a corresponding FSP_HEADER macro at the top of t
- * his file. */
+/** Common macro for FSP header files. There is also a corresponding FSP_HEADER macro at the top of this file. */
 FSP_FOOTER
 
 #endif

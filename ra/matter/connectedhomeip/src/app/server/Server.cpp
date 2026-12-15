@@ -64,10 +64,6 @@
 #include <lib/support/PersistentStorageAudit.h>
 #endif // defined(CHIP_SUPPORT_ENABLE_STORAGE_API_AUDIT) || defined(CHIP_SUPPORT_ENABLE_STORAGE_LOAD_TEST_AUDIT)
 
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#include "Globals.h"
-#endif
 
 using namespace chip::DeviceLayer;
 
@@ -178,22 +174,6 @@ CHIP_ERROR Server::Init(const ServerInitParams & initParams)
         err = mFabrics.Init(fabricTableInitParams);
         SuccessOrExit(err);
     }
-#if defined(__USE_MATTER_DPM_APP__)
-    if(gMatRtmPtr){
-        char buf[256];
-        char temp[sizeof(buf)];
-        for(uint8_t i = 0; i < gMatRtmPtr->caseTagIndex; i++) {
-            NodeId nodeId = gMatRtmPtr->caseTagInfo[i].nodeId;
-            CATValues catValues = kUndefinedCATs;
-
-            for(uint8_t j = 0; j < 3; j++) {
-                snprintf(buf, sizeof(buf), "%s %lu", temp, gMatRtmPtr->caseTagInfo[i].caseTagInInt[j]);
-                catValues.AddTag(gMatRtmPtr->caseTagInfo[i].caseTagInInt[j]);
-            }
-            gCATsTable.insert({nodeId, catValues});
-        }
-    }
-#endif
 
     SuccessOrExit(err = mAccessControl.Init(initParams.accessDelegate, sDeviceTypeResolver));
     Access::SetAccessControl(mAccessControl);
@@ -479,23 +459,7 @@ CHIP_ERROR Server::Init(const ServerInitParams & initParams)
     PlatformMgr().HandleServerStarted();
 
     mIsDnssdReady = Dnssd::Resolver::Instance().IsInitialized();
-#if !defined(__USE_MATTER_DPM_APP__)
     CheckServerReadyEvent();
-#else
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        static bool flagFirst = false;
-        if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-            RENES_LOG("[%s:%d] skip !! CheckServerReadyEvent() ===============", __func__, __LINE__);
-            flagFirst = true;
-        }
-        else {
-            CheckServerReadyEvent();
-        }
-    }
-    else {
-        CheckServerReadyEvent();
-    }
-#endif
 
 exit:
     if (err != CHIP_NO_ERROR)
@@ -567,20 +531,6 @@ void Server::CheckServerReadyEvent()
     }
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-void Server::CheckServerReadyEventAlt()
-{
-    /*Check if all asynchronously initialized server components (currently, only DNS-SD)
-      are ready, and emit the 'server ready' event if so.*/
-    if (mIsDnssdReady)
-    {
-        ChipLogProgress(AppServer, "Server initialization complete");
-
-        ChipDeviceEvent event = { .Type = DeviceEventType::kServerReady };
-        PlatformMgr().PostEventOrDie(&event);
-    }
-}
-#endif
 
 void Server::OnPlatformEventWrapper(const DeviceLayer::ChipDeviceEvent * event, intptr_t server)
 {

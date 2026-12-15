@@ -18,6 +18,7 @@
  */
 
 #include <stdio.h>
+#include <stdarg.h>
 #include "lwipopts.h"
 #include "websocket_client.h"
 //#include "rm_atcmd_w_core_websocket_client.h"
@@ -29,7 +30,56 @@
 #include "rm_pmgr_w_instance.h"
 #endif /* CFG_PMGR */
 
-extern int ra6w1_asprintf (char **buf, const char *fmt, ...);
+/*
+ * Allocate-and-format helper.
+ *
+ * This previously called ra6w1_asprintf() from the Wi-Fi library's retarget
+ * module. That module's whole body is wrapped in #ifdef CONFIG_RA6W1_PRINTF,
+ * which is defined by the Standard I/O module (rm_stdio_w) - so removing
+ * rm_stdio_w from a project left this file with undefined references to
+ * ra6w1_asprintf. The websocket client does not otherwise depend on the printf
+ * retarget, so the helper is provided locally instead.
+ *
+ * Memory comes from _ws_malloc() (pvPortMalloc), matching the _ws_free()
+ * (vPortFree) used to release these buffers.
+ */
+static int ws_asprintf (char ** buf, const char * fmt, ...)
+{
+    va_list args;
+    int     len;
+
+    va_start(args, fmt);
+    len = vsnprintf(NULL, 0, fmt, args);
+    va_end(args);
+
+    if (len < 0)
+    {
+        *buf = NULL;
+
+        return -1;
+    }
+
+    *buf = _ws_malloc((size_t) (len + 1));
+
+    if (NULL == *buf)
+    {
+        return -1;
+    }
+
+    va_start(args, fmt);
+    len = vsnprintf(*buf, (size_t) (len + 1), fmt, args);
+    va_end(args);
+
+    if (len < 0)
+    {
+        _ws_free(*buf);
+        *buf = NULL;
+
+        return -1;
+    }
+
+    return len;
+}
 
 websocket_client_event_callback ws_cli_event_cb;
 
@@ -387,7 +437,7 @@ websocket_client_handle_t websocket_client_init(const websocket_client_config_t 
     ws_transport_set_default_port(ws, WEBSOCKET_TCP_DEFAULT_PORT);
     ws_transport_list_add(client->transport_list, ws, "ws");
     if (config->transport == WEBSOCKET_CLIENT_TRANSPORT_OVER_TCP) {
-        ra6w1_asprintf(&client->config->scheme, "ws");
+        ws_asprintf(&client->config->scheme, "ws");
         WS_CLIENT_MEM_CHECK("WEBSOCKET_CLIENT", client->config->scheme, {
         		client->err = WS_ERR_NO_MEM;
         		goto _websocket_init_fail;
@@ -417,7 +467,7 @@ websocket_client_handle_t websocket_client_init(const websocket_client_config_t 
 
     ws_transport_list_add(client->transport_list, wss, "wss");
     if (config->transport == WEBSOCKET_CLIENT_TRANSPORT_OVER_SSL) {
-        ra6w1_asprintf(&client->config->scheme, "wss");
+        ws_asprintf(&client->config->scheme, "wss");
         WS_CLIENT_MEM_CHECK("WEBSOCKET_CLIENT", client->config->scheme, {
                 client->err = WS_ERR_NO_MEM;
                 goto _websocket_init_fail;
@@ -439,7 +489,7 @@ websocket_client_handle_t websocket_client_init(const websocket_client_config_t 
     }
 
     if (client->config->scheme == NULL) {
-        ra6w1_asprintf(&client->config->scheme, "ws");
+        ws_asprintf(&client->config->scheme, "ws");
         WS_CLIENT_MEM_CHECK("WEBSOCKET_CLIENT", client->config->scheme, {
                 client->err = WS_ERR_NO_MEM;
                 goto _websocket_init_fail;
@@ -531,13 +581,13 @@ ws_err_t websocket_client_set_uri(websocket_client_handle_t client, const char *
     }
     if (puri.field_data[UF_SCHEMA].len) {
         _ws_free(client->config->scheme);
-        ra6w1_asprintf(&client->config->scheme, "%.*s", puri.field_data[UF_SCHEMA].len, uri + puri.field_data[UF_SCHEMA].off);
+        ws_asprintf(&client->config->scheme, "%.*s", puri.field_data[UF_SCHEMA].len, uri + puri.field_data[UF_SCHEMA].off);
         WS_CLIENT_MEM_CHECK("WEBSOCKET_CLIENT", client->config->scheme, return WS_ERR_NO_MEM);
     }
 
     if (puri.field_data[UF_HOST].len) {
         _ws_free(client->config->host);
-        ra6w1_asprintf(&client->config->host, "%.*s", puri.field_data[UF_HOST].len, uri + puri.field_data[UF_HOST].off);
+        ws_asprintf(&client->config->host, "%.*s", puri.field_data[UF_HOST].len, uri + puri.field_data[UF_HOST].off);
         WS_CLIENT_MEM_CHECK("WEBSOCKET_CLIENT", client->config->host, return WS_ERR_NO_MEM);
     }
 
@@ -545,11 +595,11 @@ ws_err_t websocket_client_set_uri(websocket_client_handle_t client, const char *
     if (puri.field_data[UF_PATH].len || puri.field_data[UF_QUERY].len) {
         _ws_free(client->config->path);
         if (puri.field_data[UF_QUERY].len == 0) {
-            ra6w1_asprintf(&client->config->path, "%.*s", puri.field_data[UF_PATH].len, uri + puri.field_data[UF_PATH].off);
+            ws_asprintf(&client->config->path, "%.*s", puri.field_data[UF_PATH].len, uri + puri.field_data[UF_PATH].off);
         } else if (puri.field_data[UF_PATH].len == 0)  {
-            ra6w1_asprintf(&client->config->path, "/?%.*s", puri.field_data[UF_QUERY].len, uri + puri.field_data[UF_QUERY].off);
+            ws_asprintf(&client->config->path, "/?%.*s", puri.field_data[UF_QUERY].len, uri + puri.field_data[UF_QUERY].off);
         } else {
-            ra6w1_asprintf(&client->config->path, "%.*s?%.*s", puri.field_data[UF_PATH].len, uri + puri.field_data[UF_PATH].off,
+            ws_asprintf(&client->config->path, "%.*s?%.*s", puri.field_data[UF_PATH].len, uri + puri.field_data[UF_PATH].off,
                     puri.field_data[UF_QUERY].len, uri + puri.field_data[UF_QUERY].off);
         }
         WS_CLIENT_MEM_CHECK("WEBSOCKET_CLIENT", client->config->path, return WS_ERR_NO_MEM);
@@ -560,7 +610,7 @@ ws_err_t websocket_client_set_uri(websocket_client_handle_t client, const char *
 
     if (puri.field_data[UF_USERINFO].len) {
         char *user_info = NULL;
-        ra6w1_asprintf(&user_info, "%.*s", puri.field_data[UF_USERINFO].len, uri + puri.field_data[UF_USERINFO].off);
+        ws_asprintf(&user_info, "%.*s", puri.field_data[UF_USERINFO].len, uri + puri.field_data[UF_USERINFO].off);
         if (user_info) {
             char *pass = strchr(user_info, ':');
             if (pass) {

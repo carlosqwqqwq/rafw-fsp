@@ -31,9 +31,17 @@
  */
 
 #include "FreeRTOS.h"
-#include "rm_wifi.h"
+#include "sdk_defs.h"
 
-#if defined(__SUPPORT_EASY_SETUP__) && defined(__SUPPORT_APP_CONSOLE_INPUT__) && defined(CFG_WIFI)
+#if CFG_WIFI
+#include "rm_wifi.h"
+#include "rm_cli_w_config.h"          /* For __SUPPORT_APP_CONSOLE_INPUT__ */
+
+/* Without the console setup, create_easy_setup_task(true) only restores the profile stored in NVRAM. */
+#if defined(__SUPPORT_EASY_SETUP__) && defined(__SUPPORT_APP_CONSOLE_INPUT__)
+ #define EASY_SETUP_INTERACTIVE
+#endif
+
  #include "sys_feature.h"
  #include <string.h>
  #include <stdio.h>
@@ -51,7 +59,7 @@
  #include "supp_config.h"              /* For wpa_config_delete_nvram, os_calloc */
  #include "net_common.h"
  #ifdef __SUPPORT_SNTP_CLIENT__
-  #include "net_sntp_client.h"
+  #include "rm_sntp.h"
  #endif /* __SUPPORT_SNTP_CLIENT__ */
  #include "net_dns_client.h"
 
@@ -97,7 +105,9 @@ extern err_t ethernet_input(struct pbuf * p, struct netif * netif);
 extern int RM_PMGR_W_dpm_is_enabled(void);
 
  #endif                                /* CFG_PMGR */
+ #ifdef EASY_SETUP_INTERACTIVE
 static unsigned char parse_ssid_input(char * p_ssid, bool gen_default);
+ #endif
 
 static TaskHandle_t ra6w1_setup_task;
 
@@ -181,7 +191,8 @@ static const char * wep_key[] =
  *      Internal Functions
  *---------------------------------------------------------------------------*/
 
- #define GETNUM_LENGTH    9
+ #ifdef EASY_SETUP_INTERACTIVE
+  #define GETNUM_LENGTH    9
 static int getNum (void)
 {
     char get_data[GETNUM_LENGTH];
@@ -305,9 +316,24 @@ static int get_yes_no (char * prompt, bool allow_default)
     } while (1);
 }
 
+ #ifdef __SUPPORT_SNTP_CLIENT__
 static int isvalid_domain (char * str)
 {
     unsigned char count = 0;
+
+#ifdef __SUPPORT_IPV6__
+    if (strchr(str, ':') != NULL)
+    {
+        /* apply_sntp() writes this buffer directly to NVRAM. */
+        return normalizeip6(str, str, strlen(str) + 1) ? 3 : pdFALSE;
+    }
+#endif
+
+    /* apply_sntp() cannot report a failed NVRAM save, so reject what cannot be stored */
+    if (strlen(str) >= SNTP_SERVER_ADDR_MAX_LEN)
+    {
+        return pdFALSE;
+    }
 
     for (unsigned int i = 0; i < strlen(str); i++)
     {
@@ -337,7 +363,6 @@ static int isvalid_domain (char * str)
     return pdFALSE;
 }
 
- #ifdef __SUPPORT_SNTP_CLIENT__
 static inline bool is_sntp_supported_sysmode (e_wifi_device_mode_ext_t mode)
 {
     if (mode == WIFI_DEVICE_MODE_EXT_AP)
@@ -1024,7 +1049,11 @@ static unsigned char parse_sysmode (unsigned char * p_sysmode)
  #elif defined(__SUPPORT_MESH_POINT_ONLY__)
              || (input_num - GAP_USER_CONFIGURE_MODE) > WIFI_DEVICE_MODE_EXT_MESH_POINT
  #elif defined(__SUPPORT_WIFI_CONCURRENT__)
+#ifdef CONFIG_P2P_CONCURRENT
+             || (input_num - GAP_USER_CONFIGURE_MODE) > WIFI_DEVICE_MODE_EXT_P2P_STATION
+#else
              || (input_num - GAP_USER_CONFIGURE_MODE) > WIFI_DEVICE_MODE_EXT_AP_STATION
+#endif                               /* CONFIG_P2P_CONCURRENT */
  #else
   #if defined(__SUPPORT_P2P__)
              || (input_num - GAP_USER_CONFIGURE_MODE) > WIFI_DEVICE_MODE_EXT_P2P_GO
@@ -1833,6 +1862,9 @@ static unsigned char parse_pmgr_input (unsigned char   sysmode,
     if ((cur_iface == WLAN0_IFACE) && (sysmode == WIFI_DEVICE_MODE_EXT_STATION))
     {
 INPUT_PMGR_MODE:
+
+        printf("\n\nNote: Sleep4 and DPM are mutually exclusive,"
+               " answer \"No\" here if the application uses Sleep4\n");
 
         switch (get_yes_no(ANSI_REVERSE " Enable DPM (Dynamic Power Management) ?" ANSI_NORMAL " [" ANSI_BOLD
                            "Y" ANSI_NORMAL "es/" ANSI_BOLD "N" ANSI_NORMAL "o/" ANSI_BOLD "M" ANSI_NORMAL "annual/"
@@ -3587,7 +3619,9 @@ static unsigned char setup_wifimode (unsigned char   cur_iface,
     return E_CONTINUE;
 }
 
- #if CFG_PMGR
+ #endif                                /* EASY_SETUP_INTERACTIVE */
+
+ #if CFG_PMGR && CFG_WIFI
 static void apply_pmgr (struct setup_params * params)
 {
     unsigned char              enable_dpm           = params->enable_dpm;
@@ -3595,8 +3629,8 @@ static void apply_pmgr (struct setup_params * params)
     int                        dpm_user_wakeup_time = params->dpm_user_wakeup_time;
     int                        dpm_TIM_wakeup_count = params->dpm_TIM_wakeup_count;
     int                        prev_user_wu_time    = 0;
-    user_dpm_supp_ip_info_t  * dpm_ip_info;
-    user_dpm_supp_net_info_t * dpm_netinfo;
+    pmgr_w_dpm_supp_ip_info_t  * dpm_ip_info;
+    pmgr_w_dpm_supp_net_info_t * dpm_netinfo;
 
     if (enable_dpm)
     {
@@ -3694,8 +3728,9 @@ static void apply_pmgr (struct setup_params * params)
     }
 }
 
- #endif                                /* CFG_PMGR */
+ #endif                                /* CFG_PMGR && CFG_WIFI */
 
+ #ifdef EASY_SETUP_INTERACTIVE
 static int parse_params (struct setup_params * params,
  #ifdef __SUPPORT_SNTP_CLIENT__
                          struct sntp_params * sntp,
@@ -3715,7 +3750,7 @@ static int parse_params (struct setup_params * params,
 
         if (!ra6w1_network_main_is_wlaninit())
         {
-            ra6w1_network_main_init_wlan();
+            rm_wifi_start_wlan();
         }
     }
 
@@ -3750,6 +3785,9 @@ static int parse_params (struct setup_params * params,
            CHIPSET_NAME,
            EASYSETUP_VERSION);
 
+#if WIFI_CFG_802_11D_ENABLE
+COUNTRY_PICK:
+#endif
     ret = parse_country_code(params->country_code);
 
     if (ret == E_QUIT)
@@ -3764,6 +3802,14 @@ WLAN_SETUP:
     {
         goto CMD_QUIT;
     }
+
+#if WIFI_CFG_802_11D_ENABLE
+    if (params->sysmode != WIFI_DEVICE_MODE_EXT_STATION && strncmp(params->country_code, COUNTRY_CODE_DEFAULT, 2) == 0)
+    {
+        printf(ANSI_COLOR_LIGHT_RED "\nUse country WW only for Station mode. \n" ANSI_NORMAL);
+        goto COUNTRY_PICK;
+    }
+#endif
 
  #if defined(__SUPPORT_SETBAND_5GHZ__)
     ret = parse_band(params->sysmode, &params->band);
@@ -4174,6 +4220,8 @@ CMD_QUIT:
     return ret;
 }
 
+ #endif                                /* EASY_SETUP_INTERACTIVE */
+
 static bool apply_static_ip (char * p_ipaddr_str,
                              char * p_netmask_str,
                              char * p_gateway_str,
@@ -4182,6 +4230,7 @@ static bool apply_static_ip (char * p_ipaddr_str,
 {
     struct netif * iface = WIFI_GetNetIf(iface_index);
     ip4_addr_t     ipaddr, netmask, gateway, dns;
+    ip_addr_t      dnsaddr;
     extern int     netmode[];
  #if CFG_PMGR
     RM_PMGR_W_dpm_job_name_clear(NET_IFCONFIG);
@@ -4197,9 +4246,9 @@ static bool apply_static_ip (char * p_ipaddr_str,
         return false;
     }
 
-    if (!ipaddr_aton(p_ipaddr_str, (ip_addr_t *) &ipaddr) ||
-        !ipaddr_aton(p_netmask_str, (ip_addr_t *) &netmask) ||
-        !ipaddr_aton(p_gateway_str, (ip_addr_t *) &gateway))
+    if (!ip4addr_aton(p_ipaddr_str, &ipaddr) ||
+        !ip4addr_aton(p_netmask_str, &netmask) ||
+        !ip4addr_aton(p_gateway_str, &gateway))
     {
         return false;
     }
@@ -4212,9 +4261,10 @@ static bool apply_static_ip (char * p_ipaddr_str,
         p_dns_str = DEFAULT_DNS_WLAN0;
     }
 
-    if (p_dns_str && ipaddr_aton(p_dns_str, (ip_addr_t *) &dns))
+    if (p_dns_str && ip4addr_aton(p_dns_str, &dns))
     {
-        dns_setserver(0, (ip_addr_t *) &dns);
+        ip_addr_copy_from_ip4(dnsaddr, dns);
+        dns_setserver(0, &dnsaddr);
     }
     else
     {
@@ -4228,6 +4278,7 @@ static bool apply_dhcp_client (int iface_index)
 {
     struct netif * iface = WIFI_GetNetIf(iface_index);
     ip4_addr_t     ipaddr, netmask, gateway, dns;
+    ip_addr_t      dnsaddr;
     extern int     netmode[];
  #if CFG_PMGR
     RM_PMGR_W_dpm_job_name_clear(NET_IFCONFIG);
@@ -4243,9 +4294,9 @@ static bool apply_dhcp_client (int iface_index)
         return false;
     }
 
-    if (!ipaddr_aton("0.0.0.0", (ip_addr_t *) &ipaddr) ||
-        !ipaddr_aton("0.0.0.0", (ip_addr_t *) &netmask) ||
-        !ipaddr_aton("0.0.0.0", (ip_addr_t *) &gateway))
+    if (!ip4addr_aton("0.0.0.0", &ipaddr) ||
+        !ip4addr_aton("0.0.0.0", &netmask) ||
+        !ip4addr_aton("0.0.0.0", &gateway))
     {
         return false;
     }
@@ -4253,10 +4304,11 @@ static bool apply_dhcp_client (int iface_index)
     netif_set_addr(iface, &ipaddr, &netmask, &gateway);
     netif_set_up(iface);
 
-    if (ipaddr_aton("0.0.0.0", (ip_addr_t *) &dns))
+    if (ip4addr_aton("0.0.0.0", &dns))
     {
-        dns_setserver(0, (ip_addr_t *) &dns);
-        dns_setserver(1, (ip_addr_t *) &dns);
+        ip_addr_copy_from_ip4(dnsaddr, dns);
+        dns_setserver(0, &dnsaddr);
+        dns_setserver(2, &dnsaddr);
     }
     else
     {
@@ -4435,7 +4487,7 @@ static void apply_sta (struct setup_params * params)
         net_params->pucChannelList = NULL;
     }
 
-    /* Connect to the Access Point */
+    /* Connect to the Access Point.*/
     wifi_err = WIFI_ConnectAPExt(net_params);
 
     if (wifi_err)
@@ -4647,19 +4699,19 @@ static void apply_sntp (unsigned char sntp_client,
   #endif
         }
 
-        /* Set run flag */
-        set_sntp_use(1);
-        start_sntp();
+        /* Set run flag and start SNTP */
+        sntp_set_use(1);
     }
     else
     {
         /* Clear run flag and disable */
-        set_sntp_use(0);
+        sntp_set_use(0);
     }
 }
 
  #endif                                /* __SUPPORT_SNTP_CLIENT__ */
 
+ #ifdef __SUPPORT_DHCP_SVR__
 static void apply_dhcp (char        * p_dns,
                         unsigned char use_dhcps,
                         char        * p_dhcp_lease_start,
@@ -4745,6 +4797,8 @@ static void apply_dhcp (char        * p_dns,
     }
 }
 
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
+
 /* Helper for Station: parse IP addresses according to netmode */
 static bool configure_sta_netparams (struct setup_params * params,
                                      int                   iface_index,
@@ -4754,6 +4808,7 @@ static bool configure_sta_netparams (struct setup_params * params,
                                      ip4_addr_t          * dns_out)
 {
     const char * p_dns_str = params->dns[iface_index];
+    ip_addr_t dnsaddr;
 
     if (!params || !ipaddr_out || !netmask_out || !gateway_out || !dns_out)
     {
@@ -4765,16 +4820,16 @@ static bool configure_sta_netparams (struct setup_params * params,
     if (params->netmode[iface_index] == E_NETMODE_DYNAMIC_IP)
     {
         /* For DHCP, leave addresses zero */
-        ip_addr_set_zero((ip_addr_t *) ipaddr_out);
-        ip_addr_set_zero((ip_addr_t *) netmask_out);
-        ip_addr_set_zero((ip_addr_t *) gateway_out);
-        ip_addr_set_zero((ip_addr_t *) dns_out);
+        ip4_addr_set_zero(ipaddr_out);
+        ip4_addr_set_zero(netmask_out);
+        ip4_addr_set_zero(gateway_out);
+        ip4_addr_set_zero(dns_out);
     }
     else if (params->netmode[iface_index] == STATIC_IP)
     {
-        if (!ipaddr_aton(params->ipaddress[iface_index], (ip_addr_t *) ipaddr_out) ||
-            !ipaddr_aton(params->subnetmask[iface_index], (ip_addr_t *) netmask_out) ||
-            !ipaddr_aton(params->gateway[iface_index], (ip_addr_t *) gateway_out))
+        if (!ip4addr_aton(params->ipaddress[iface_index], ipaddr_out) ||
+            !ip4addr_aton(params->subnetmask[iface_index], netmask_out) ||
+            !ip4addr_aton(params->gateway[iface_index], gateway_out))
         {
             printf("[%s]: Invalid static IP configuration\n", __func__);
 
@@ -4786,18 +4841,20 @@ static bool configure_sta_netparams (struct setup_params * params,
             p_dns_str = DEFAULT_DNS_WLAN0;
         }
 
-        if (!ipaddr_aton(p_dns_str, (ip_addr_t *) dns_out))
+        if (!ip4addr_aton(p_dns_str, dns_out))
         {
             printf("[%s]: Invalid DNS string: %s\n", __func__, p_dns_str);
 
             return false;
         }
 
-        dns_setserver(0, (ip_addr_t *) dns_out);
+        ip_addr_copy_from_ip4(dnsaddr, *dns_out);
+        dns_setserver(0, &dnsaddr);
 
         /* If you want to set a second DNS, you can do so similarly: */
-        ip_addr_set_zero((ip_addr_t *) dns_out);
-        dns_setserver(2, (ip_addr_t *) dns_out);
+        ip4_addr_set_zero(dns_out);
+        ip_addr_copy_from_ip4(dnsaddr, *dns_out);
+        dns_setserver(2, &dnsaddr);
     }
 
     return true;
@@ -4812,6 +4869,7 @@ static bool configure_ap_netparams (struct setup_params * params,
                                     ip4_addr_t          * dns_out)
 {
     const char * p_dns_str = params->dns[iface_index];
+    ip_addr_t dnsaddr;
 
     if (!params || !ipaddr_out || !netmask_out || !gateway_out || !dns_out)
     {
@@ -4820,9 +4878,9 @@ static bool configure_ap_netparams (struct setup_params * params,
         return false;
     }
 
-    if (!ipaddr_aton(params->ipaddress[iface_index], (ip_addr_t *) ipaddr_out) ||
-        !ipaddr_aton(params->subnetmask[iface_index], (ip_addr_t *) netmask_out) ||
-        !ipaddr_aton(params->gateway[iface_index], (ip_addr_t *) gateway_out))
+    if (!ip4addr_aton(params->ipaddress[iface_index], ipaddr_out) ||
+        !ip4addr_aton(params->subnetmask[iface_index], netmask_out) ||
+        !ip4addr_aton(params->gateway[iface_index], gateway_out))
     {
         printf("[%s]: Invalid IP settings for AP mode\n", __func__);
 
@@ -4834,9 +4892,10 @@ static bool configure_ap_netparams (struct setup_params * params,
         p_dns_str = DEFAULT_DNS_WLAN1;
     }
 
-    if (ipaddr_aton(p_dns_str, (ip_addr_t *) dns_out))
+    if (ip4addr_aton(p_dns_str, dns_out))
     {
-        dns_setserver(0, (ip_addr_t *) dns_out);
+        ip_addr_copy_from_ip4(dnsaddr, *dns_out);
+        dns_setserver(0, &dnsaddr);
     }
 
     return true;
@@ -4851,19 +4910,21 @@ static bool configure_p2p_netparams (ip4_addr_t * ipaddr_out,
     const char * p_netmask_str = IPADDR_ANY_STR;
     const char * p_gateway_str = IPADDR_ANY_STR;
     const char * p_dns_str     = DEFAULT_DNS_WLAN1;
+    ip_addr_t dnsaddr;
 
-    if (!ipaddr_aton(p_ipaddr_str, (ip_addr_t *) ipaddr_out) ||
-        !ipaddr_aton(p_netmask_str, (ip_addr_t *) netmask_out) ||
-        !ipaddr_aton(p_gateway_str, (ip_addr_t *) gateway_out))
+    if (!ip4addr_aton(p_ipaddr_str, ipaddr_out) ||
+        !ip4addr_aton(p_netmask_str, netmask_out) ||
+        !ip4addr_aton(p_gateway_str, gateway_out))
     {
         printf("[%s]: Invalid IP settings for P2P mode\n", __func__);
 
         return false;
     }
 
-    if (ipaddr_aton(p_dns_str, (ip_addr_t *) dns_out))
+    if (ip4addr_aton(p_dns_str, dns_out))
     {
-        dns_setserver(0, (ip_addr_t *) dns_out);
+        ip_addr_copy_from_ip4(dnsaddr, *dns_out);
+        dns_setserver(0, &dnsaddr);
     }
 
     return true;
@@ -4929,11 +4990,11 @@ static bool init_net_ifaces (struct setup_params * params)
 
         case WIFI_DEVICE_MODE_EXT_P2P_STATION:
         {
-            printf("[%s]: Setting up P2P STATION (wlan0)\n", __func__);
+            printf("[%s]: Setting up concurrent STA (wlan0) and P2P (wlan1)\n", __func__);
 
-            if (!configure_p2p_netparams(&ipaddr_wlan0, &netmask_wlan0, &gateway_wlan0, &dns_wlan0))
+            if (!configure_sta_netparams(params, WLAN0_IFACE, &ipaddr_wlan0, &netmask_wlan0, &gateway_wlan0, &dns_wlan0))
             {
-                printf("[%s]: P2P STATION netparam config failed\n", __func__);
+                printf("[%s]: STA netparam config failed\n", __func__);
 
                 return false;
             }
@@ -4941,6 +5002,30 @@ static bool init_net_ifaces (struct setup_params * params)
             netif_set_addr(wlan0_iface, &ipaddr_wlan0, &netmask_wlan0, &gateway_wlan0);
             set_netInit_flag(WLAN0_IFACE);
             netif_set_default(wlan0_iface);
+
+            if (!configure_p2p_netparams(&ipaddr_wlan1, &netmask_wlan1, &gateway_wlan1, &dns_wlan1))
+            {
+                printf("[%s]: P2P netparam config failed\n", __func__);
+
+                return false;
+            }
+
+            if (!is_netif_in_list(wlan1_iface))
+            {
+                if (netif_add(wlan1_iface, &ipaddr_wlan1, &netmask_wlan1, &gateway_wlan1, NULL, ethernetif_init,
+                              ethernet_input) == NULL)
+                {
+                    printf("[%s]: Failed to initialize P2P interface\n", __func__);
+
+                    return false;
+                }
+            }
+            else
+            {
+                netif_set_addr(wlan1_iface, &ipaddr_wlan1, &netmask_wlan1, &gateway_wlan1);
+            }
+
+            set_netInit_flag(WLAN1_IFACE);
 
             break;
         }
@@ -5163,6 +5248,11 @@ static void apply_params (struct setup_params * params,
             printf("%s: WIFI_GetMode failed with wifi_err=%d\n", __func__, wifi_err);
         }
 
+        if (params->sysmode == WIFI_DEVICE_MODE_EXT_P2P_GO)
+        {
+            g_p2p_go_auto_channel = (params->channel == CHANNEL_AUTO);
+        }
+
         wifi_err = WIFI_SetModeExt(params->sysmode);
         if (wifi_err)
         {
@@ -5184,14 +5274,20 @@ static void apply_params (struct setup_params * params,
         printf("%s: WIFI_SetCountryCode failed with wifi_err=%d\n", __func__, wifi_err);
     }
 
- #if CFG_PMGR
+    /* Set P2P oper channel before IP/DHCP setup so it lands before the GO group is created. */
+    if ((params->sysmode == WIFI_DEVICE_MODE_EXT_P2P) || (params->sysmode == WIFI_DEVICE_MODE_EXT_P2P_GO))
+    {
+        apply_p2p(params->channel, params->p2p_listen_chan, params->p2p_go_intent, params->p2p_ssid_postfix);
+    }
+
+ #if CFG_PMGR && CFG_WIFI
 
     /* DPM MODE */
     if (params->sysmode == WIFI_DEVICE_MODE_EXT_STATION)
     {
         apply_pmgr(params);
     }
- #endif                                /* CFG_PMGR */
+ #endif                                /* CFG_PMGR && CFG_WIFI */
 
     for (unsigned char e_cur_iface = 0; e_cur_iface < 2; e_cur_iface++)
     {
@@ -5257,10 +5353,17 @@ static void apply_params (struct setup_params * params,
  #endif                                /* __SUPPORT_SNTP_CLIENT__ */
         apply_sta(params);
     }
-    else if ((params->sysmode == WIFI_DEVICE_MODE_EXT_P2P) || (params->sysmode == WIFI_DEVICE_MODE_EXT_P2P_GO) ||
-             (params->sysmode == WIFI_DEVICE_MODE_EXT_P2P_STATION))
+    else if (params->sysmode == WIFI_DEVICE_MODE_EXT_P2P_STATION)
     {
-        apply_p2p(params->channel, params->p2p_listen_chan, params->p2p_go_intent, params->p2p_ssid_postfix);
+        WIFIReturnCode_t wifi_err;
+
+        apply_sta(params);
+
+        wifi_err = WIFI_P2PGroupAdd();
+        if (wifi_err)
+        {
+            printf("%s: WIFI_P2PGroupAdd failed with wifi_err=%d\n", __func__, wifi_err);
+        }
     }
 
  #ifdef RM_MAP_PERSISTANT_W
@@ -5654,6 +5757,7 @@ static fsp_err_t load_params (struct setup_params * params) {
     return FSP_SUCCESS;
 }
 
+ #ifdef __SUPPORT_DHCP_SVR__
 /**
  * Load dhcp_params struct from persistant memory into params 1 by 1
  * returns FSP_SUCCESS if successful
@@ -5700,6 +5804,10 @@ static fsp_err_t load_dhcp_params (struct setup_params * params, struct dhcp_par
     return FSP_SUCCESS;
 }
 
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
+
+ #ifdef EASY_SETUP_INTERACTIVE
+
 /**
  * Store given setup_params into persistant memory 1 by 1
  * returns 0 if successful
@@ -5709,6 +5817,20 @@ static fsp_err_t store_params (struct setup_params * params) {
     FSP_ERROR_RETURN(MAP_PERSISTANT_W_OPEN == p_ctrl->map_persistant_w_open, FSP_ERR_NOT_OPEN);
 
     /* Write params struct */
+
+#if WIFI_CFG_802_11D_ENABLE
+    if (params->sysmode == WIFI_DEVICE_MODE_EXT_STATION && strncmp(params->country_code, COUNTRY_CODE_DEFAULT, 2) == 0)
+    {
+        char country_code[3] = {0};
+        if (WIFI_GetCountryCode(country_code) == eWiFiSuccess)
+        {
+            params->country_code[0] = country_code[0];
+            params->country_code[1] = country_code[1];
+            params->country_code[2] = '\0';
+        }
+    }
+#endif
+
     RM_MAP_PERSISTANT_W_Write_STRING(p_ctrl, ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_COUNTRY_CODE, params->country_code);
 
     RM_MAP_PERSISTANT_W_Write_INT(p_ctrl, ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_SYS_MODE, params->sysmode);
@@ -5830,12 +5952,16 @@ static fsp_err_t store_params (struct setup_params * params) {
     return FSP_SUCCESS;
 }
 
+ #endif                                /* EASY_SETUP_INTERACTIVE */
+
 static void easy_setup_task (void * pvPraram)
 {
     bool load_from_nvram       = (bool) pvPraram;
     bool loaded_basic          = false;
     bool loaded_dhcp           = false;
+ #ifdef EASY_SETUP_INTERACTIVE
     bool parsed                = false;
+ #endif
     char reply[16]             = {0};
     int  wifi_profile_complete = false;
 
@@ -5846,13 +5972,19 @@ static void easy_setup_task (void * pvPraram)
  #ifdef __SUPPORT_SNTP_CLIENT__
     struct sntp_params * p_sntp = pvPortMalloc(sizeof(struct sntp_params));
  #endif                                /* __SUPPORT_SNTP_CLIENT__ */
-    struct dhcp_params * p_dhcp = pvPortMalloc(sizeof(struct dhcp_params));
+    struct dhcp_params * p_dhcp = NULL;
+ #ifdef __SUPPORT_DHCP_SVR__
+    p_dhcp = pvPortMalloc(sizeof(struct dhcp_params));
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
 
     if (!params
  #ifdef __SUPPORT_SNTP_CLIENT__
         || !p_sntp
  #endif                                /* __SUPPORT_SNTP_CLIENT__ */
-        || !p_dhcp)
+ #ifdef __SUPPORT_DHCP_SVR__
+        || !p_dhcp
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
+        )
     {
         printf("[%s] Failed to allocate one or more parameter structures\n", __func__);
         goto CLEANUP;
@@ -5864,7 +5996,9 @@ static void easy_setup_task (void * pvPraram)
  #ifdef __SUPPORT_SNTP_CLIENT__
     memset(p_sntp, 0, sizeof(struct sntp_params));
  #endif                                /* __SUPPORT_SNTP_CLIENT__ */
+ #ifdef __SUPPORT_DHCP_SVR__
     memset(p_dhcp, 0, sizeof(struct dhcp_params));
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
 
  #if CFG_PMGR
     RM_PMGR_W_add_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
@@ -5880,7 +6014,9 @@ static void easy_setup_task (void * pvPraram)
         if (true == wifi_profile_complete)
         {
             loaded_basic = (FSP_SUCCESS == load_params(params));
+ #ifdef __SUPPORT_DHCP_SVR__
             loaded_dhcp  = (FSP_SUCCESS == load_dhcp_params(params, p_dhcp));
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
         }
         else
         {
@@ -5888,6 +6024,7 @@ static void easy_setup_task (void * pvPraram)
         }
     }
 
+ #ifdef EASY_SETUP_INTERACTIVE
     if (!loaded_basic)
     {
         /* get params from user via CLI */
@@ -5907,10 +6044,12 @@ static void easy_setup_task (void * pvPraram)
     configASSERT(cli_handle_task);
     xTaskNotify(cli_handle_task, EASY_SETUP_TASK_EVENT_FINISH, eSetBits);
     vTaskResume(cli_handle_task);
+ #endif                                /* EASY_SETUP_INTERACTIVE */
 
     /* Apply supplicant log prints to default after it was disabled before */
     ra6w1_cli_reply("set_log default 0", NULL, reply);
 
+ #ifdef EASY_SETUP_INTERACTIVE
     if (parsed)
     {
         /* we have valid params struct - apply it */
@@ -5927,7 +6066,9 @@ static void easy_setup_task (void * pvPraram)
             printf("[%s] Failed to store params\n", __func__);
         }
     }
-    else if (loaded_basic)
+    else
+ #endif                                /* EASY_SETUP_INTERACTIVE */
+    if (loaded_basic)
     {
         void * p_loaded_dhcp = loaded_dhcp ? p_dhcp : NULL;
 
@@ -5938,16 +6079,20 @@ static void easy_setup_task (void * pvPraram)
                      (struct dhcp_params *) p_loaded_dhcp,
                      mode_changed);
     }
+ #ifdef EASY_SETUP_INTERACTIVE
     else
     {
         printf("[%s] No valid params available\n", __func__);
     }
+ #endif                                /* EASY_SETUP_INTERACTIVE */
 
 CLEANUP:
+ #ifdef __SUPPORT_DHCP_SVR__
     if (p_dhcp)
     {
         vPortFree(p_dhcp);
     }
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
 
  #ifdef __SUPPORT_SNTP_CLIENT__
     if (p_sntp)
@@ -5965,7 +6110,9 @@ CLEANUP:
     RM_PMGR_W_remove_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
  #endif                                /* CFG_PMGR */
 
+ #ifdef EASY_SETUP_INTERACTIVE
     vTaskResume(cli_handle_task);
+ #endif
     ra6w1_setup_task = NULL;
     vTaskDelete(NULL);
 }
@@ -5995,9 +6142,13 @@ void create_easy_setup_task (bool load_from_nvram)
 
 notify_cli:
 
+ #ifdef EASY_SETUP_INTERACTIVE
     configASSERT(cli_handle_task);
     xTaskNotify(cli_handle_task, EASY_SETUP_TASK_EVENT_FINISH, eSetBits);
     vTaskResume(cli_handle_task);
+ #else
+    return;
+ #endif
 }
 
 void easy_setup_suspend (void)
@@ -6008,13 +6159,6 @@ void easy_setup_suspend (void)
     }
 }
 
-#else
-
-void create_easy_setup_task (bool load_from_nvram)
-{
-    RA6W1_UNUSED_ARG(load_from_nvram);
-}
-
-#endif                                 /* __SUPPORT_EASY_SETUP__ && __SUPPORT_APP_CONSOLE_INPUT__ */
+#endif /* CFG_WIFI */
 
 /* EOF */

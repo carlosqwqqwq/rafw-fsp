@@ -66,6 +66,8 @@ typedef struct st_atcmd_transport_uart_w_instance_ctrl
     StaticStreamBuffer_t socket_byteq_struct;
     /*  Transmit binary semaphore handle */
     SemaphoreHandle_t tx_sem;
+    /*  Indicates that a UART TX completion is expected for the current write */
+    volatile uint32_t tx_pending;
     /*  Transmit binary semaphore data */
     StaticSemaphore_t tx_sem_data;
     /*  Transmit mutex handle */

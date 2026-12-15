@@ -81,7 +81,6 @@ static int ping_arg_alloc(void)
     return pdTRUE;
 }
 
-extern void dns_req_resolved(const char* domain, const ip_addr_t *ipaddr, void *arg);
 void ping_dns_found(const char* domain, const ip_addr_t *ipaddr, void *arg)
 {
     LWIP_UNUSED_ARG(arg);
@@ -105,10 +104,10 @@ void ping_dns_found(const char* domain, const ip_addr_t *ipaddr, void *arg)
 #endif /* __SUPPORT_IPV4__ */
 }
 
-extern int isvalidIPsubnetInterface(long ip, int iface);
 bool cmd_ping_client(int argc, char *argv[])
 {
     bool is_domain_addr = pdFALSE;
+    bool has_destination = pdFALSE;
     char * domain_url = NULL;
     int n = 0;
     unsigned char is_v6_flag = pdFALSE;
@@ -116,9 +115,10 @@ bool cmd_ping_client(int argc, char *argv[])
 #ifdef    __SUPPORT_IPV6__
     unsigned long    ipv6_dst[4];
     unsigned long    ipv6_src[4];
+    bool has_ipv6_source = pdFALSE;
 #endif    /* __SUPPORT_IPV6__ */
-#if (defined ( __SUPPORT_IPV4__ ) && defined ( __SUPPORT_IPV6__ ))
-    uint8_t zero_addr[16] = {0};
+#if defined(__SUPPORT_IPV6__) && !defined(__SUPPORT_IPV4__)
+    is_v6_flag = pdTRUE;
 #endif
 
     RA6W1_UNUSED_ARG(domain_url);
@@ -133,104 +133,167 @@ bool cmd_ping_client(int argc, char *argv[])
 #endif // __SUPPORT_APP_CONSOLE_INPUT__ && CFG_CLI
 
     if (ping_arg_alloc() == pdFALSE) {
+#if defined ( __SUPPORT_APP_CONSOLE_INPUT__ ) && CFG_CLI
+        app_release_console_input_access();
+#endif
         return pdTRUE;
     }
-  
-    /* IP version check */
-    for (int m = 0; m < argc; m++) {
+
+    /* Parsing */
+    for (n = 1; n < argc; n++) {
+        char * p_arg = argv[n];
+
         /* -6 */
-        if (*argv[m] == '-' && *(argv[m]+1) == '6') {
-            is_v6_flag = 1;
+        if (strcmp(p_arg, "-6") == 0) {
+#if defined(__SUPPORT_IPV6__)
+            is_v6_flag = pdTRUE;
+            continue;
+#else
+            goto ping_help;
+#endif
         }
-    }
 
-    /* parsing */
-    for (n = 0; n < argc; n++) {
-        /* IPv4 Address / Domain */
-        if ((strlen(argv[n]) > 4) && (strchr(argv[n], '.') != NULL)) {
-#if defined (__SUPPORT_IPV4__)        
-            if (is_in_valid_ip_class(argv[n])) {    /* check ip */
-                ip4addr_aton(argv[n], (ip4_addr_t *)&(ping_arg->ipaddr));
-            } else
-#elif defined (__SUPPORT_IPV6__)
-            ip6addr_aton(argv[n], &(ping_arg->ipaddr));
-#endif // __SUPPORT_IPV6__
-            {
-                is_domain_addr = pdTRUE;
-                domain_url = argv[n];
+        /* -S */
+        if (strcmp(p_arg, "-S") == 0) {
+#if defined(__SUPPORT_IPV6__)
+            if (++n >= argc) {
+                goto ping_help;
             }
+
+            if (parse_IPv6_to_long(argv[n], ipv6_src, NULL) == 0) {
+                goto ping_help;
+            }
+            has_ipv6_source = pdTRUE;
+#else
+            goto ping_help;
+#endif
+            continue;
         }
 
-#if defined ( __SUPPORT_IPV6__ )
-       /* IPv6 Address */
-       if ((strlen(argv[n]) > 2) && (strchr(argv[n], ':') != NULL)) {
-           if (parse_IPv6_to_long(argv[n], ipv6_dst, NULL) == 0) {
-               printf("Invalid IPv6 Address\n");
-               ping_arg_free();
-               return pdTRUE;
-           } else {
-               is_v6_flag = 1; // ping -6
-#if defined ( __SUPPORT_IPV4__ ) // (__SUPPORT_IPV4__) && (__SUPPORT_IPV6__)
-               ping_arg->ipaddr.type = IPADDR_TYPE_V6;
-#endif                    
-           }
+        /* -n / -c */
+        if ((strcmp(p_arg, "-n") == 0) || (strcmp(p_arg, "-c") == 0)) {
+            if ((n + 1) >= argc) {
+                goto ping_help;
+            }
 
-           ip6addr_aton(argv[n], (ip6_addr_t *)&(ping_arg->ipaddr));
-       }
-
-       /* -S */
-       if (*argv[n] == '-' && *(argv[n]+1) == 'S') {
-           if (!is_v6_flag) {
-               printf("Not used in IPv4!");
-               ping_arg_free();
-               return pdTRUE;
-           }
-
-           if (parse_IPv6_to_long(argv[++n], ipv6_src, NULL) == 0) {
-               printf("Invalid IPv6 Address (Source)\n");
-               ping_arg_free();
-               return pdTRUE;
-           }
-       }
-#endif    /* __SUPPORT_IPV6__ */
-
-        /* -n */
-        if (*argv[n] == '-' && (*(argv[n]+1) == 'n' || *(argv[n]+1) == 'c')) {
-            ping_arg->max_count = (uint64_t)atoll(argv[n + 1]);
-
+            ping_arg->max_count = (uint64_t)atoll(argv[++n]);
+            continue;
         }
 
         /* -t */
-        if (*argv[n] == '-' && *(argv[n]+1) == 't') {
-            ping_arg->max_count = 0xFFFFFFFFFFFFFFFF;
+        if (strcmp(p_arg, "-t") == 0) {
+            ping_arg->max_count = UINT64_MAX;
+            continue;
         }
 
         /* -l */
-        if (*argv[n] == '-' && *(argv[n]+1) == 'l') {
-            ping_arg->len = ctoi(argv[n + 1]);
+        if (strcmp(p_arg, "-l") == 0) {
+            if ((n + 1) >= argc) {
+                goto ping_help;
+            }
+
+            ping_arg->len = ctoi(argv[++n]);
+            continue;
         }
 
         /* -w */
-        if (*argv[n] == '-' && *(argv[n]+1) == 'w') {
-            ping_arg->wait = ctoi(argv[n + 1]);
+        if (strcmp(p_arg, "-w") == 0) {
+            if ((n + 1) >= argc) {
+                goto ping_help;
+            }
+
+            ping_arg->wait = ctoi(argv[++n]);
+            continue;
         }
 
         /* -i */
-        if (*argv[n] == '-' && *(argv[n]+1) == 'i') {
-            ping_arg->interval = ctoi(argv[n + 1]);
+        if (strcmp(p_arg, "-i") == 0) {
+            if ((n + 1) >= argc) {
+                goto ping_help;
+            }
+
+            ping_arg->interval = ctoi(argv[++n]);
+            continue;
         }
 
-        /* -I Interface */
-        if (*argv[n] == '-' && *(argv[n]+1) == 'I') {
-            if (strcasecmp(argv[n + 1], "WLAN0") == 0) {
+        /* -I */
+        if (strcmp(p_arg, "-I") == 0) {
+            if (++n >= argc) {
+                goto ping_help;
+            }
+
+            if (strcasecmp(argv[n], "WLAN0") == 0) {
                 ping_arg->ping_interface = WLAN0_IFACE;
-            } else if (strcasecmp(argv[n + 1], "WLAN1") == 0) {
+            } else if (strcasecmp(argv[n], "WLAN1") == 0) {
                 ping_arg->ping_interface = WLAN1_IFACE;
             } else {
                 goto ping_help;
             }
+
+            continue;
         }
+
+        if (has_destination) {
+            goto ping_help;
+        }
+
+#if defined(__SUPPORT_IPV4__)
+        ip4_addr_t ipv4_addr;
+        if (ip4addr_aton(p_arg, &ipv4_addr)) {
+            if (!is_in_valid_ip_class(p_arg)) {
+                printf("Invalid IPv4 Address\n");
+                goto ping_help;
+            }
+            ip4_addr_copy(*ip_2_ip4(&ping_arg->ipaddr), ipv4_addr);
+#if defined(__SUPPORT_IPV6__)
+            ping_arg->ipaddr.type = IPADDR_TYPE_V4;
+#endif
+            has_destination = pdTRUE;
+            continue;
+        }
+#endif
+
+#if defined(__SUPPORT_IPV6__)
+        if (strchr(p_arg, ':') != NULL) {
+            if ((parse_IPv6_to_long(p_arg, ipv6_dst, NULL) == 0)
+                || !ip6addr_aton(p_arg, ip_2_ip6(&ping_arg->ipaddr))) {
+                goto ping_help;
+            }
+
+            is_v6_flag = pdTRUE;
+
+#if defined(__SUPPORT_IPV4__)
+            ping_arg->ipaddr.type = IPADDR_TYPE_V6;
+#endif
+
+            has_destination = pdTRUE;
+            continue;
+        }
+#endif
+
+        /* Domain / Hostname */
+        if ((p_arg[0] != '-') && (p_arg[0] != '\0') && (strchr(p_arg, ':') == NULL)) {
+            is_domain_addr = pdTRUE;
+            domain_url = p_arg;
+            has_destination = pdTRUE;
+            continue;
+        }
+
+        /* Unknown option */
+        goto ping_help;
     }
+
+#if defined(__SUPPORT_IPV6__)
+    if (has_ipv6_source && !is_v6_flag) {
+        goto ping_help;
+    }
+#if defined(__SUPPORT_IPV4__)
+    if (has_destination && !is_domain_addr && is_v6_flag
+        && IP_IS_V4_VAL(ping_arg->ipaddr)) {
+        goto ping_help;
+    }
+#endif
+#endif
 
     if (ping_arg->ping_interface == NONE_IFACE)
     {
@@ -266,15 +329,9 @@ bool cmd_ping_client(int argc, char *argv[])
 
     if (   (argc < 2)
         || (strcmp(argv[1], "help") == 0)
+        || !has_destination
         || (ping_arg->len > MAX_PING_SIZE)
-#if (defined ( __SUPPORT_IPV4__ ) && defined ( __SUPPORT_IPV6__ ))
-        || (   ((!memcmp(ping_arg->ipaddr.u_addr.ip6.addr, zero_addr, 16) && is_v6_flag == 0) || (!is_v6_flag))
-            && (is_domain_addr == pdFALSE && (ping_arg->ipaddr.u_addr.ip4.addr == 0)))
-#elif defined ( __SUPPORT_IPV6__ )
-        || (ping_arg->ipaddr.addr == 0 && is_v6_flag == 0)
-        || (!is_v6_flag)
-#elif defined (__SUPPORT_IPV4__)
-        || (is_domain_addr == pdFALSE && (ping_arg->ipaddr.addr == 0))
+#if !defined(__SUPPORT_IPV6__)
         || (is_v6_flag == pdTRUE)
 #endif    // __SUPPORT_IPV6__
         ) {
@@ -407,7 +464,6 @@ unsigned int ra6w1_ping_client(int iface,
     RA6W1_UNUSED_ARG(ipv6src);
 
     char    ip_str[40] = { 0x00, };
-    char    my_ip_str[40] = { 0x00, };
 
 #ifdef __SUPPORT_IPV6__
     int  ip_version = IP_VERSION_V6;
@@ -445,7 +501,6 @@ unsigned int ra6w1_ping_client(int iface,
 #endif    /* __SUPPORT_IPV6__ */
 
     memset(ip_str, 0, sizeof(ip_str));
-    memset(my_ip_str, 0, sizeof(my_ip_str));
 
     atcmd_ping_arg = pvPortMalloc(sizeof(struct cmd_ping_param));
 

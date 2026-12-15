@@ -27,7 +27,10 @@ void rm_wifi_event_handler_init(void);
 void rm_wifi_event_handler_deinit(void);
 void rm_wifi_event_signal_connected(u8 *ssid, u8 ssid_len, u8 *bssid, int security, u8 chan_info);
 void rm_wifi_event_signal_disconnected(u16 reason);
+void rm_wifi_event_signal_connection_failed(u16 reason);
 void rm_wifi_event_signal_ap_sta_disconnected(u16 reason, u8 *ucMac);
 void rm_wifi_event_signal_twt(WIFI_TWTEvent_t twt_event);
+void rm_wifi_event_signal_11d(WIFI_11DEvent_t dot11d_event, char * country_code);
+fsp_err_t rm_wifi_event_get_registered_handler(int event_type, rm_wifi_event_handler_t * pHandler);
 
 #endif // RM_WIFI_EVENT_H

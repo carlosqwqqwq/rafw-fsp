@@ -125,7 +125,7 @@ static void rm_atcmd_transport_spi_w_gpio_interrupt_reset (atcmd_transport_w_ctr
     atcmd_transport_spi_w_instance_ctrl_t * p_instance_ctrl = (atcmd_transport_spi_w_instance_ctrl_t *) p_ctrl;
     atcmd_transport_spi_w_extended_cfg_t * p_transport_extended_cfg;
     p_transport_extended_cfg = (atcmd_transport_spi_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
-
+    R_BSP_SoftwareDelay(p_transport_extended_cfg->gpio_int_reset_delay_us, BSP_DELAY_UNITS_MICROSECONDS);
     /* Reset GPIO interrupt line to low (default value) */
     R_GPIO_W_PinWrite(&g_gpio_w_ctrl, p_transport_extended_cfg->reset_pin, BSP_IO_LEVEL_LOW);
 }
@@ -246,9 +246,6 @@ static void rm_atcmd_transport_spi_w_transaction_process (atcmd_transport_spi_w_
                             p_ctrl->cmd_rx_buf[p_ctrl->cmd_rx_buf_head] + op_offset,
                             (p_ctrl->cmd_spi_length - op_offset) / ATCMD_SPI_BYTES_PER_TRANSACTION,
                             SPI_BIT_WIDTH_32_BITS);
-
-    /* We are ready to accept data from host */
-    rm_atcmd_transport_spi_w_gpio_interrupt_reset(p_ctrl);
 }
 
 static void rm_atcmd_transport_spi_w_fsm_reset (atcmd_transport_spi_w_instance_ctrl_t * p_ctrl)

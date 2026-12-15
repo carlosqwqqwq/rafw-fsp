@@ -84,12 +84,14 @@
 #include <string.h>
 #include "includes.h"
 #include "FreeRTOS.h"
+
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "net_common.h"
 #if CFG_PMGR
 #include "rm_pmgr_w_instance.h"
-#include "user_dpm.h"
 #endif /* CFG_PMGR */
 #include "rm_dhcp.h"
 
@@ -147,6 +149,8 @@ unsigned int (* gp_dhcpc_atcmd_event_cb)(void * const p_ctrl,
 #ifdef __SUPPORT_DHCP_CLIENT_AGGRESSIVE_MODE__
 #define REBOOT_TRIES                9
 #define MAX_TRIES	                9
+/* RENEWs that verify a retained lease after a DPM-wakeup reconnect before falling back to DISCOVER (~2 s) */
+#define DPM_RENEW_VERIFY_TRIES      5
 #else
 #define REBOOT_TRIES                2
 #endif // __SUPPORT_DHCP_CLIENT_AGGRESSIVE_MODE__
@@ -225,12 +229,16 @@ static u8_t xid_initialised;
 
 static struct udp_pcb *dhcp_pcb;
 static u8_t dhcp_pcb_refcount;
+static u8_t dhcp_report_on_bound;
 #if CFG_PMGR
 u32_t last_dhcp_coarse_update_time;
 u32_t last_dhcp_fine_update_time;
 extern int dpm_clr_dhcpc_info(void);
 extern int dpm_save_dhcpc_info(void);
 extern int dpm_restore_dhcpc_info(void);
+#if CFG_WIFI
+extern void RM_WIFI_dpm_ip_condition_get(unsigned char * p_ip_condition);
+#endif /* CFG_WIFI */
 #endif /* CFG_PMGR */
 
 #if !defined (__LIGHT_SUPPLICANT__)
@@ -251,6 +259,7 @@ static err_t dhcp_decline(struct netif *netif);
 static err_t dhcp_rebind(struct netif *netif);
 static err_t dhcp_reboot(struct netif *netif);
 static void dhcp_set_state(struct dhcp *dhcp, u8_t new_state);
+static void dhcp_release_and_stop_client(struct netif *netif);
 
 /* receive, unfold, parse and free incoming messages */
 static void dhcp_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, u16_t port);
@@ -274,6 +283,73 @@ static u16_t dhcp_option_hostname(u16_t options_out_len, u8_t *options, struct n
 #endif /* LWIP_NETIF_HOSTNAME */
 /* always add the DHCP options trailer to end and pad */
 static void dhcp_option_trailer(u16_t options_out_len, u8_t *options, struct pbuf *p_out);
+
+#if RM_DHCP_DPM_TRACE
+const char *
+dhcp_state_name(u8_t state)
+{
+  static const char * const names[] = {
+    "OFF", "REQUESTING", "INIT", "REBOOTING", "REBINDING", "RENEWING", "SELECTING",
+    "INFORMING", "CHECKING", "PERMANENT", "BOUND", "RELEASING", "BACKING_OFF"
+  };
+
+  return (state < LWIP_ARRAYSIZE(names)) ? names[state] : "?";
+}
+#endif /* RM_DHCP_DPM_TRACE */
+
+#if CFG_PMGR && CFG_WIFI
+/* NET_IFCONFIG is owned by the DHCP client of the station interface: held while acquiring, released otherwise */
+static void
+dhcp_dpm_ifconfig_set(struct netif *netif, u8_t ready)
+{
+  int retry_cnt = 0;
+
+  if ((RM_PMGR_W_dpm_is_enabled() != pdTRUE) || (netif == NULL) ||
+      (netif != netif_get_by_index(WLAN0_IFACE + 2))) {
+    return;
+  }
+
+  do {
+    int dpm_sts = ready ? RM_PMGR_W_dpm_sleep_ready_set(NET_IFCONFIG) : RM_PMGR_W_dpm_sleep_ready_clear(NET_IFCONFIG);
+
+    if (dpm_sts != DPM_SET_ERR) {
+      break;
+    }
+    vTaskDelay(1);
+  } while (retry_cnt++ < 5);
+}
+#endif /* CFG_PMGR && CFG_WIFI */
+
+#ifdef __SUPPORT_DHCP_CLIENT_AGGRESSIVE_MODE__
+/*
+ * After an acquisition round without an answer, the supplicant reconnects with the stored profile
+ * and DHCP starts over on the new association. The only exception is a usable global IPv6 address
+ * when IPv4 is not needed: in DPM mode the DPM IP condition decides, otherwise any global IPv6
+ * address is enough.
+ */
+static u8_t
+dhcp_reconnect_on_failure(void)
+{
+#if defined (__SUPPORT_IPV4__) && defined (__SUPPORT_IPV6__)
+  if (ra6w1_network_main_check_global_unicast_ip6_addr(0) != pdTRUE) {
+    return 1;
+  }
+#if CFG_PMGR && CFG_WIFI
+  if (RM_PMGR_W_dpm_is_enabled() == pdTRUE) {
+    unsigned char ip_condition = PMGR_CONDITION_IPV4_MANDATORY;
+
+    RM_WIFI_dpm_ip_condition_get(&ip_condition);
+    return (ip_condition & PMGR_CONDITION_IPV4_MANDATORY) ? 1 : 0;
+  }
+#endif /* CFG_PMGR && CFG_WIFI */
+  return 0;
+#elif defined (__SUPPORT_IPV4__)
+  return 1;
+#else
+  return 0;
+#endif /* __SUPPORT_IPV4__ && __SUPPORT_IPV6__ */
+}
+#endif /* __SUPPORT_DHCP_CLIENT_AGGRESSIVE_MODE__ */
 
 
 #if CFG_PMGR
@@ -445,11 +521,18 @@ dhcp_handle_nak(struct netif *netif)
 
   LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE, ("dhcp_handle_nak(netif=%p) %c%c%"U16_F"\n",
               (void *)netif, netif->name[0], netif->name[1], (u16_t)netif->num));
+  DPM_DHCP_TRACE("NAK in %s -> drop IPv4, DISCOVER\n", dhcp_state_name(dhcp->state));
   /* Change to a defined state - set this before assigning the address
      to ensure the callback can use dhcp_supplied_address() */
   dhcp_set_state(dhcp, DHCP_STATE_BACKING_OFF);
   /* remove IP address from interface (must no longer be used, as per RFC2131) */
   netif_set_addr(netif, IP4_ADDR_ANY4, IP4_ADDR_ANY4, IP4_ADDR_ANY4);
+#if CFG_PMGR && CFG_WIFI
+  /* Never keep a rejected lease in DPM retention */
+  if ((RM_PMGR_W_dpm_is_enabled() == pdTRUE) && (netif == netif_get_by_index(WLAN0_IFACE + 2))) {
+    dpm_discard_dhcpc_lease(netif);
+  }
+#endif /* CFG_PMGR && CFG_WIFI */
   /* We can immediately restart discovery */
   dhcp_discover(netif);
 }
@@ -583,6 +666,7 @@ dhcp_select(struct netif *netif)
   if (dhcp->tries < 255) {
     dhcp->tries++;
   }
+  DPM_DHCP_TRACE("REQUEST try %u for offered %s\n", (unsigned int) dhcp->tries, ip4addr_ntoa(&dhcp->offered_ip_addr));
 #ifdef __SUPPORT_DHCP_CLIENT_AGGRESSIVE_MODE__
   dhcp->request_timeout = (u16_t)(10 * dhcp->tries + 10);
 #else
@@ -709,21 +793,29 @@ dhcp_timeout(struct netif *netif)
   {
      if (dhcp->tries == MAX_TRIES+1)
      {
-       dhcp_stop(netif);
+       const u8_t reconnect = dhcp_reconnect_on_failure();
+
+       DPM_DHCP_TRACE("%s: no answer after %u tries -> stop DHCP, %s\n",
+                      dhcp_state_name(dhcp->state), (unsigned int) dhcp->tries,
+                      reconnect ? "IP not assigned event (supplicant reconnects, then DISCOVER)"
+                                : "keep IPv6 only (IPv4 not required), allow sleep");
+       /* The DHCP client stops either way; NET_IFCONFIG is decided below */
+       dhcp_release_and_stop_client(netif);
 #if CFG_PMGR
        dpm_clr_dhcpc_info();
 #endif /* CFG_PMGR */
        /* remove IP address from interface (prevents routing from selecting this interface) */
        netif_set_addr(netif, IP4_ADDR_ANY4, IP4_ADDR_ANY4, IP4_ADDR_ANY4);
-#if defined (__SUPPORT_IPV4__) && defined (__SUPPORT_IPV6__)
-       if (ra6w1_network_main_check_global_unicast_ip6_addr(0) != pdTRUE) {
+       if (reconnect) {
+         /* A new connection trial follows: keep holding sleep */
          dhcp_event_send(1); /* IP not assigned */
        }
-#elif defined (__SUPPORT_IPV4__)
-       dhcp_event_send(1); /* IP not assigned */
-#elif  defined (__SUPPORT_IPV6__)
-       // Currently, Nothing to do.
-#endif // __SUPPORT_IPV4__ && __SUPPORT_IPV6__
+#if CFG_PMGR && CFG_WIFI
+       else {
+         /* IPv4 abandoned: DHCP no longer holds sleep */
+         dhcp_dpm_ifconfig_set(netif, 1);
+       }
+#endif /* CFG_PMGR && CFG_WIFI */
      }
      return;
   }
@@ -753,6 +845,17 @@ dhcp_timeout(struct netif *netif)
 #ifdef __SUPPORT_DHCP_CLIENT_AGGRESSIVE_MODE__
   } else if (dhcp->state == DHCP_STATE_RENEWING && RM_PMGR_W_dpm_is_wakeup()) {
     LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("dhcp_timeout(): RENEWING, DHCP request timed out\n"));
+#if CFG_WIFI
+    if ((dhcp->tries >= DPM_RENEW_VERIFY_TRIES) && (netif == netif_get_by_index(WLAN0_IFACE + 2)))
+    {
+      /* The server did not confirm the retained lease: acquire a new one */
+      DPM_DHCP_TRACE("RENEW: no answer after %u tries -> discard lease, fall back to DISCOVER\n",
+                     (unsigned int) dhcp->tries);
+      dpm_discard_dhcpc_lease(netif);
+      dhcp_discover(netif);
+    }
+    else
+#endif /* CFG_WIFI */
     if (dhcp->tries <= MAX_TRIES)
     {
       dhcp_renew(netif);
@@ -1051,16 +1154,16 @@ dhcp_start(struct netif *netif)
     return ERR_MEM;
   }
   dhcp->pcb_allocated = 1;
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
   if (   RM_PMGR_W_dpm_is_wakeup()
-#if !defined ( __DISABLE_DPM_ABNORM__ )
-      && chk_abnormal_wakeup() == pdFALSE
-#endif // !__DISABLE_DPM_ABNORM__
       && netif_is_link_up(netif)) {
     if (dpm_restore_dhcpc_info() == pdTRUE) {
+      DPM_DHCP_TRACE("dhcp_start (DPM wakeup): retained lease %s -> RENEW (verify)\n",
+                     ip4addr_ntoa(&dhcp->offered_ip_addr));
       dhcp_set_state(dhcp, DHCP_STATE_REQUESTING);
       result = dhcp_renew(netif); // DHCP Request(Unicast)
     } else {
+      DPM_DHCP_TRACE("dhcp_start (DPM wakeup): no retained lease -> DISCOVER\n");
       /* (re)start the DHCP negotiation */
       result = dhcp_discover(netif);
       if (result != ERR_OK) {
@@ -1071,14 +1174,16 @@ dhcp_start(struct netif *netif)
 	}
  } 
  else 
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
  {
   if (!netif_is_link_up(netif)) {
+    DPM_DHCP_TRACE("dhcp_start: link down -> INIT (DISCOVER when the link comes up)\n");
     /* set state INIT and wait for dhcp_network_changed() to call dhcp_discover() */
     dhcp_set_state(dhcp, DHCP_STATE_INIT);
     return ERR_OK;
   }
 
+  DPM_DHCP_TRACE("dhcp_start: -> DISCOVER\n");
   /* (re)start the DHCP negotiation */
   result = dhcp_discover(netif);
   if (result != ERR_OK) {
@@ -1247,9 +1352,6 @@ dhcp_decline(struct netif *netif)
   u16_t options_out_len;
 
   LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE, ("dhcp_decline()\n"));
-#if CFG_PMGR
-  RM_PMGR_W_dpm_sleep_ready_clear(NET_IFCONFIG);
-#endif /* CFG_PMGR */
   dhcp_set_state(dhcp, DHCP_STATE_BACKING_OFF);
   /* create and initialize the DHCP message header */
   p_out = dhcp_create_msg(netif, dhcp, DHCP_DECLINE, &options_out_len);
@@ -1339,6 +1441,7 @@ dhcp_discover(struct netif *netif)
   if (dhcp->tries < 255) {
     dhcp->tries++;
   }
+  DPM_DHCP_TRACE("DISCOVER try %u\n", (unsigned int) dhcp->tries);
 #if LWIP_DHCP_AUTOIP_COOP
   if (dhcp->tries >= LWIP_DHCP_AUTOIP_COOP_TRIES && dhcp->autoip_coop_state == DHCP_AUTOIP_COOP_STATE_OFF) {
     dhcp->autoip_coop_state = DHCP_AUTOIP_COOP_STATE_ON;
@@ -1518,6 +1621,7 @@ dhcp_renew(struct netif *netif)
   if (dhcp->tries < 255) {
     dhcp->tries++;
   }
+  DPM_DHCP_TRACE("RENEW try %u -> server %s\n", (unsigned int) dhcp->tries, ipaddr_ntoa(&dhcp->server_ip_addr));
 
 #ifdef __SUPPORT_DHCP_CLIENT_AGGRESSIVE_MODE__
   dhcp->request_timeout = (u16_t)(10 * dhcp->tries + 10);
@@ -1664,11 +1768,25 @@ dhcp_reboot(struct netif *netif)
 void
 dhcp_release_and_stop(struct netif *netif)
 {
+  dhcp_release_and_stop_client(netif);
+#if CFG_PMGR && CFG_WIFI
+  /* Explicit stop: DHCP no longer holds sleep */
+  dhcp_dpm_ifconfig_set(netif, 1);
+#endif /* CFG_PMGR && CFG_WIFI */
+}
+
+/* Release the lease and stop the state machine; NET_IFCONFIG is left as it is */
+static void
+dhcp_release_and_stop_client(struct netif *netif)
+{
   struct dhcp *dhcp = netif_dhcp_data(netif);
   ip_addr_t server_ip_addr;
 
   LWIP_ASSERT_CORE_LOCKED();
   LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE, ("dhcp_release_and_stop()\n"));
+
+  dhcp_report_on_bound = 0;
+
   if (dhcp == NULL) {
     return;
   }
@@ -1759,9 +1877,6 @@ dhcp_stop(struct netif *netif)
 void dhcp_state_change(struct dhcp *dhcp, u8_t new_state)
 {
 #if CFG_PMGR
-	int	dpm_sts, dpm_retry_cnt;
-	int ret_id = -1;
-
 //
 // DPM for RRQ61X
 //
@@ -1772,6 +1887,18 @@ extern int RM_PMGR_W_dpm_sleep_is_started(void);
 		vTaskDelay(1);
 	}
 #endif /* CFG_PMGR */
+#if CFG_PMGR && CFG_WIFI
+	struct netif *sta_netif = netif_get_by_index(WLAN0_IFACE + 2);
+
+	if ((sta_netif == NULL) || (netif_dhcp_data(sta_netif) != dhcp)) {
+		sta_netif = NULL;
+	}
+
+	/* Hold sleep while the station acquires or renews a lease */
+	if ((new_state != DHCP_STATE_OFF) && (new_state != DHCP_STATE_BOUND)) {
+		dhcp_dpm_ifconfig_set(sta_netif, 0);
+	}
+#endif /* CFG_PMGR && CFG_WIFI */
 	if (new_state == DHCP_STATE_REBOOTING) {
 		;
 	} else if (new_state == DHCP_STATE_INIT) {
@@ -1787,14 +1914,14 @@ extern int RM_PMGR_W_dpm_sleep_is_started(void);
 			/** print lease IP info */
 
 			printf("\t Assigned addr   : %s\n",
-					ipaddr_ntoa((ip_addr_t *)(&dhcp->offered_ip_addr)));
+					ip4addr_ntoa(&dhcp->offered_ip_addr));
 
 			if (ra6w1_network_common_get_discovery_ip_state() == 1) {
 				printf("\t       netmask   : %s\n",
-					   ipaddr_ntoa((ip_addr_t *)(&dhcp->offered_sn_mask)));
+					   ip4addr_ntoa(&dhcp->offered_sn_mask));
 
 				printf("\t       gateway   : %s\n",
-					   ipaddr_ntoa((ip_addr_t *)(&dhcp->offered_gw_addr)));
+					   ip4addr_ntoa(&dhcp->offered_gw_addr));
 
 				printf("\t DHCP Server IP  : %s\n",
 					   ipaddr_ntoa(&dhcp->server_ip_addr));
@@ -1814,7 +1941,7 @@ extern int RM_PMGR_W_dpm_sleep_is_started(void);
         printf("\t Lease Time	 : Forever\n\n");
       }
 #if (ATCMD_IF_SUPPORT == 1)
-			if (ra6w1_network_common_get_discovery_ip_state() == 1) {
+			if ((ra6w1_network_common_get_discovery_ip_state() == 1) || dhcp_report_on_bound) {
 				if (gp_dhcpc_atcmd_ctrl && gp_dhcpc_atcmd_event_cb) {
 					char check_dhcp[2] = "0";
 					gp_dhcpc_atcmd_event_cb(gp_dhcpc_atcmd_ctrl, 0,
@@ -1824,39 +1951,27 @@ extern int RM_PMGR_W_dpm_sleep_is_started(void);
 #endif
 		}
 
+		dhcp_report_on_bound = 0;
 
 		/** Clear flags */
 		ra6w1_network_common_set_discovery_ip_state(0);
 		ra6w1_network_common_set_gateway_ip_addr(0);
 
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
 		// For DPM handling for RRQ61X
 		if (RM_PMGR_W_dpm_is_enabled() == pdTRUE) {
 			// Save DHCP Client information in RTM.
-			ret_id = dpm_save_dhcpc_info();
-			if (ret_id == TID_U_DHCP_CLIENT) {
-				dpm_retry_cnt = 0;
+			int ret_id = dpm_save_dhcpc_info();
 
-dpm_renew_set_r :
-				if (dpm_retry_cnt++ < 5) {
-					dpm_sts = RM_PMGR_W_dpm_sleep_ready_set(NET_IFCONFIG);
-          switch (dpm_sts) {
-						case DPM_SET_ERR :
-							vTaskDelay(1);
-							goto dpm_renew_set_r;
-							break;
-
-						case DPM_SET_ERR_BLOCK :
-							/* Don't need try continues */
-							break;
-
-						case DPM_SET_OK :
-							break;
-					}
-				}
+			DPM_DHCP_TRACE("BOUND %s -> lease saved, NET_IFCONFIG ready (sleep allowed)\n",
+			               ip4addr_ntoa(&dhcp->offered_ip_addr));
+			if ((sta_netif != NULL) && (ret_id != TID_DHCP_CLIENT)) {
+				/* Sleeping without a renew timer is better than never sleeping */
+				printf("[%s] DHCP renew timer not set (%d)\n", __func__, ret_id);
 			}
+			dhcp_dpm_ifconfig_set(sta_netif, 1);
 		}
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
 	} else if (new_state == DHCP_STATE_RENEWING) {
 		;
 	} else if (new_state == DHCP_STATE_REBINDING) {
@@ -1872,7 +1987,7 @@ dpm_renew_set_r :
          *  These variables will be used rather than get_ip_info()
          *  in supplicant module. (for SIGMA P2P part)
          */
-        set_supp_ip_str(ipaddr_ntoa((ip_addr_t *)(&dhcp->offered_ip_addr)));
+        set_supp_ip_str(ip4addr_ntoa(&dhcp->offered_ip_addr));
     }
 #endif  // __SUPPORT_P2P__
 #endif // !(__LIGHT_SUPPLICANT__)
@@ -2295,6 +2410,7 @@ dhcp_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr,
   /* message type is DHCP ACK? */
   if (msg_type == DHCP_ACK) {
     LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE, ("DHCP_ACK received\n"));
+    DPM_DHCP_TRACE("ACK in %s\n", dhcp_state_name(dhcp->state));
     /* in requesting state? */
     if (dhcp->state == DHCP_STATE_REQUESTING) {
       dhcp_handle_ack(netif, msg_in);
@@ -2350,9 +2466,9 @@ dhcp_create_msg(struct netif *netif, struct dhcp *dhcp, u8_t message_type, u16_t
   struct pbuf *p_out;
   struct dhcp_msg *msg_out;
   u16_t options_out_len_loc;
-#if CFG_PMGR
-  user_dpm_supp_ip_info_t *user_dpm_supp_ip_info;
-#endif /* CFG_PMGR */
+#if CFG_PMGR && CFG_WIFI
+  pmgr_w_dpm_supp_ip_info_t *user_dpm_supp_ip_info;
+#endif /* CFG_PMGR && CFG_WIFI */
 
 #ifndef DHCP_GLOBAL_XID
   /** default global transaction identifier starting value (easy to match
@@ -2380,9 +2496,9 @@ dhcp_create_msg(struct netif *netif, struct dhcp *dhcp, u8_t message_type, u16_t
   }
   LWIP_ASSERT("dhcp_create_msg: check that first pbuf can hold struct dhcp_msg",
               (p_out->len >= sizeof(struct dhcp_msg)));
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
   RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_SUPPL_IP_INFO_PTR, NULL, NULL, (void**)(&user_dpm_supp_ip_info));
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
 
   /* DHCP_REQUEST should reuse 'xid' from DHCPOFFER */
 
@@ -2396,28 +2512,25 @@ dhcp_create_msg(struct netif *netif, struct dhcp *dhcp, u8_t message_type, u16_t
 #else /* DHCP_CREATE_RAND_XID && defined(LWIP_RAND) */
       xid++;
 #endif /* DHCP_CREATE_RAND_XID && defined(LWIP_RAND) */
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
       /* Save Transaction ID */
       if (RM_PMGR_W_dpm_is_enabled())
       {
         user_dpm_supp_ip_info->dpm_dhcp_xid = (long)xid;
       }
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
     }
     dhcp->xid = xid;
   }
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
   /* Restore Transaction ID */
   if (   (message_type == DHCP_REQUEST || message_type == DHCP_DECLINE)
       && RM_PMGR_W_dpm_is_wakeup()
-#if !defined ( __DISABLE_DPM_ABNORM__ )
-      && chk_abnormal_wakeup() == pdFALSE
-#endif // !__DISABLE_DPM_ABNORM__
      )
   {
     dhcp->xid = xid = (u32_t)(user_dpm_supp_ip_info->dpm_dhcp_xid);
   }
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
   LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE,
               ("transaction id xid(%"X32_F")\n", xid));
 
@@ -2480,22 +2593,8 @@ dhcp_option_trailer(u16_t options_out_len, u8_t *options, struct pbuf *p_out)
 u8_t
 dhcp_supplied_address(const struct netif *netif)
 {
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
  if (RM_PMGR_W_dpm_is_wakeup() == pdTRUE) {
-#if !defined ( __DISABLE_DPM_ABNORM__ )
-	if (get_last_abnormal_act() == 2 /*DPM_ABNORM_ACT_2*/) {
-		if ((netif != NULL) && (netif_dhcp_data(netif) != NULL)) {
-		  struct dhcp *dhcp = netif_dhcp_data(netif);
-		  
-		  if (dhcp->state == DHCP_STATE_BOUND) {
-		  	return 1;
-		  } else {
-		  	return 0;
-		  }
-		}	
-	} else
-#endif // !__DISABLE_DPM_ABNORM__
-  {
 	    dpm_supp_ip_info_t	*dpm_ip_info;
         RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_SUPPL_IP_INFO_PTR, NULL, NULL, (void**)(&dpm_ip_info));
 		if (dpm_ip_info->dpm_ip_addr) {
@@ -2503,10 +2602,9 @@ dhcp_supplied_address(const struct netif *netif)
 		} else {
 			return 0;
 		}
-	}
  } 
  else 
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI*/
  {
   if ((netif != NULL) && (netif_dhcp_data(netif) != NULL)) {
     struct dhcp *dhcp = netif_dhcp_data(netif);
@@ -2531,6 +2629,12 @@ dhcp_get_state(const struct netif *netif)
         return DHCP_STATE_OFF;
     }
     return dhcp->state;
+}
+
+void
+dhcp_set_report_on_bound(u8_t enable)
+{
+    dhcp_report_on_bound = enable;
 }
 
 #if (ATCMD_IF_SUPPORT == 1)

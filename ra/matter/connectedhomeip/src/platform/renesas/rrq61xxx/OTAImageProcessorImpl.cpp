@@ -21,7 +21,7 @@
 #include <app/clusters/ota-requestor/OTADownloader.h>
 #include <app/clusters/ota-requestor/OTARequestorInterface.h>
 
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 #include <app/EventLogging.h>
 #include <app/InteractionModelEngine.h>
 #include <app/reporting/reporting.h>
@@ -37,7 +37,6 @@ extern "C" {
 // Renesas OTA ///
 #include <app/clusters/ota-requestor/DefaultOTARequestorDriver.h>
 #include "matter_ota.h"
-#include "rnDeviceWrapAPIs.h"
 ////
 
 /// No error, operation OK
@@ -180,7 +179,7 @@ void OTAImageProcessorImpl::HandleFinalize(intptr_t context)
              */
        //matterwork[[::
 	        // Renesas OTA //  64byte under in case
-#if (CHIP_DEVICE_CONFIG_ENABLE_OTA)
+#if (RN_MATTER_ENABLE_OTA)
             app_matter_ota_download(static_cast<unsigned char *>(writeBuffer), static_cast<uint16_t>(writeBufOffset));
 #endif
             return;
@@ -202,7 +201,7 @@ void OTAImageProcessorImpl::HandleFinalize(intptr_t context)
 
 void OTAImageProcessorImpl::OnSystemReboot(System::Layer * systemLayer, void * appState)
 {
-#if (CHIP_DEVICE_CONFIG_ENABLE_OTA)
+#if (RN_MATTER_ENABLE_OTA)
     app_matter_ota_renew();
 #endif
 
@@ -219,8 +218,6 @@ void OTAImageProcessorImpl::OnSystemReboot(System::Layer * systemLayer, void * a
 
 void OTAImageProcessorImpl::HandleApply(intptr_t context)
 {
-    uint32_t err = RN_BOOTLOADER_OK;
-
     ChipLogProgress(SoftwareUpdate, "OTAImageProcessorImpl::HandleApply()");
 
     RENES_LOG("[%s:%s:%d]", __FILENAME__, __func__, __LINE__);
@@ -293,7 +290,7 @@ void OTAImageProcessorImpl::HandleProcessBlock(intptr_t context)
             writeBufOffset = 0;
 //matterwork[[::
             // Renesas OTA //
-#if (CHIP_DEVICE_CONFIG_ENABLE_OTA)
+#if (RN_MATTER_ENABLE_OTA)
             err = app_matter_ota_download(static_cast<unsigned char *>(writeBuffer), static_cast<unsigned int>(kAlignmentBytes));
 #endif
 //]]matterwork
@@ -332,16 +329,16 @@ CHIP_ERROR OTAImageProcessorImpl::ProcessHeader(ByteSpan & block)
         // Renesas OTA //
         if (strncasecmp(static_cast<const char *>(header.mSoftwareVersionString.data()), "MCU", 3) == 0) {
             app_ext_status_set(_Status_MCUOTA);
-#if (CHIP_DEVICE_CONFIG_ENABLE_OTA)
+#if (RN_MATTER_ENABLE_OTA)
             app_matter_ota_init(static_cast<unsigned int>(MATTER_OTA_MCU_FW_STREAM), static_cast<unsigned long long>(header.mPayloadSize));
 #endif
             OTA_MCU_FW = 1;
 	    } else if (strncasecmp(static_cast<const char *>(header.mSoftwareVersionString.data()), "BLE", 3) == 0) {
-#if (CHIP_DEVICE_CONFIG_ENABLE_OTA)
+#if (RN_MATTER_ENABLE_OTA)
             app_matter_ota_init(static_cast<unsigned int>(MATTER_OTA_BLE_FW), static_cast<unsigned long long>(header.mPayloadSize));
 #endif
         } else if (strncasecmp(static_cast<const char *>(header.mSoftwareVersionString.data()), "RTOS", 4) == 0) {
-#if (CHIP_DEVICE_CONFIG_ENABLE_OTA)
+#if (RN_MATTER_ENABLE_OTA)
 	        app_matter_ota_init(static_cast<unsigned int>(MATTER_OTA_RTOS), static_cast<unsigned long long>(header.mPayloadSize));
 #endif
 	    } else {

@@ -18,9 +18,6 @@
 
 #include <lib/dnssd/minimal_mdns/AddressPolicy.h>
 
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 #ifndef CHIP_MINMDNS_DEFAULT_POLICY
 #define CHIP_MINMDNS_DEFAULT_POLICY 0
@@ -69,13 +66,6 @@ CHIP_ERROR GlobalMinimalMdnsServer::StartServer(chip::Inet::EndPointManager<chip
     GlobalMinimalMdnsServer::Server().ShutdownEndpoints();
 
     UniquePtr<ListenIterator> endpoints = GetAddressPolicy()->GetListenEndpoints();
-#if defined(__USE_MATTER_DPM_APP__)
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        if (RM_PMGR_W_dpm_is_wakeup()) {
-            return GlobalMinimalMdnsServer::Server().ListenAlt(udpEndPointManager, endpoints.get(), port);
-        }
-    }
-#endif
     return GlobalMinimalMdnsServer::Server().Listen(udpEndPointManager, endpoints.get(), port);
 }
 

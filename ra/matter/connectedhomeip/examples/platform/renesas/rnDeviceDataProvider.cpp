@@ -530,19 +530,21 @@ CHIP_ERROR rnDeviceDataProvider::GetPartNumber(char * buf, size_t bufSize)
 {
     size_t partNumberLen = 0; // without counting null-terminator
     CHIP_ERROR err = RnConfig::ReadConfigValueStr(RnConfig::kConfigKey_PartNumber, buf, bufSize, partNumberLen);
+#ifdef RN_MATTER_DEFAULT_PART_NUMBER
     if (err == CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND) {
         memset(buf, 0, bufSize);
-        partNumberLen = strlen(CHIP_DEVICE_CONFIG_TEST_PART_NUMBER);
+        partNumberLen = strlen(RN_MATTER_DEFAULT_PART_NUMBER);
         if (bufSize < partNumberLen) {
             err = CHIP_ERROR_INVALID_ARGUMENT;
             ChipLogError(DeviceLayer, "[%s:%s:%d] err=0x%lx", __FILENAME__, __func__, __LINE__, err.Format());
             return err;
         }
-        memcpy(buf, CHIP_DEVICE_CONFIG_TEST_PART_NUMBER, partNumberLen);
+        memcpy(buf, RN_MATTER_DEFAULT_PART_NUMBER, partNumberLen);
         err = CHIP_NO_ERROR;
         //in case of first time, write it on NVRAM
         //RnConfig::WriteConfigValueStr(RnConfig::kConfigKey_PartNumber, buf, partNumberLen);
     }
+#endif // RN_MATTER_DEFAULT_PART_NUMBER
     return err;
 }
 
@@ -550,19 +552,21 @@ CHIP_ERROR rnDeviceDataProvider::GetProductURL(char * buf, size_t bufSize)
 {
     size_t productUrlLen = 0; // without counting null-terminator
     CHIP_ERROR err = RnConfig::ReadConfigValueStr(RnConfig::kConfigKey_ProductURL, buf, bufSize, productUrlLen);
+#ifdef RN_MATTER_DEFAULT_PRODUCT_URL
     if (err == CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND) {
         memset(buf, 0, bufSize);
-        productUrlLen = strlen(CHIP_DEVICE_CONFIG_TEST_PRODUCT_URL);
+        productUrlLen = strlen(RN_MATTER_DEFAULT_PRODUCT_URL);
         if (bufSize < productUrlLen) {
             err = CHIP_ERROR_INVALID_ARGUMENT;
             ChipLogError(DeviceLayer, "[%s:%s:%d] err=0x%lx", __FILENAME__, __func__, __LINE__, err.Format());
             return err;
         }
-        memcpy(buf, CHIP_DEVICE_CONFIG_TEST_PRODUCT_URL, productUrlLen);
+        memcpy(buf, RN_MATTER_DEFAULT_PRODUCT_URL, productUrlLen);
         err = CHIP_NO_ERROR;
         //in case of first time, write it on NVRAM
         //RnConfig::WriteConfigValueStr(RnConfig::kConfigKey_ProductURL, buf, productUrlLen);
     }
+#endif // RN_MATTER_DEFAULT_PRODUCT_URL
     return err;
 }
 
@@ -570,19 +574,21 @@ CHIP_ERROR rnDeviceDataProvider::GetProductLabel(char * buf, size_t bufSize)
 {
     size_t productLabelLen = 0; // without counting null-terminator
     CHIP_ERROR err = RnConfig::ReadConfigValueStr(RnConfig::KConfigKey_ProductLabel, buf, bufSize, productLabelLen);
+#ifdef RN_MATTER_DEFAULT_PRODUCT_LABEL
     if (err == CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND) {
         memset(buf, 0, bufSize);
-        productLabelLen = strlen(CHIP_DEVICE_CONFIG_TEST_PRODUCT_LABLE);
+        productLabelLen = strlen(RN_MATTER_DEFAULT_PRODUCT_LABEL);
         if (bufSize < productLabelLen) {
             err = CHIP_ERROR_INVALID_ARGUMENT;
             ChipLogError(DeviceLayer, "[%s:%s:%d] err=0x%lx", __FILENAME__, __func__, __LINE__, err.Format());
             return err;
         }
-        memcpy(buf, CHIP_DEVICE_CONFIG_TEST_PRODUCT_LABLE, productLabelLen);
+        memcpy(buf, RN_MATTER_DEFAULT_PRODUCT_LABEL, productLabelLen);
         err = CHIP_NO_ERROR;
         //in case of first time, write it on NVRAM
         //RnConfig::WriteConfigValueStr(RnConfig::KConfigKey_ProductLabel, buf, productLabelLen);
     }
+#endif // RN_MATTER_DEFAULT_PRODUCT_LABEL
     return err;
 }
 

@@ -20,9 +20,6 @@
 #include <platform/LockTracker.h>
 #include <transport/TransportMgr.h>
 #include <transport/raw/Base.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 
 namespace chip {
@@ -60,14 +57,6 @@ CHIP_ERROR TransportMgrBase::Init(Transport::Base * transport)
     mTransport->SetDelegate(this);
 
     ChipLogDetail(Inet, "TransportMgr initialized");
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		if (RM_PMGR_W_dpm_is_wakeup()) {
-			RM_PMGR_W_dpm_wakeup_done(const_cast<char*>(MATTER_JOB_NAME));
-			RENES_LOG("[%s:%d][dpmwork] call RM_PMGR_W_dpm_wakeup_done", __func__, __LINE__);
-		}
-	}
-#endif
     return CHIP_NO_ERROR;
 }
 

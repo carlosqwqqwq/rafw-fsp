@@ -738,6 +738,9 @@ static int sbrom_cli_trng_test(int argc, const char **argv)
 {
         uint32_t icnt;
         uint8_t *RndBuff;
+        /* icnt can no longer be passed directly as sampleCount (it is below R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT),
+         * so cycle through a few allowed values instead to still vary the TRNG configuration across iterations */
+        static const uint32_t sample_counts[] = { R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT, 1000, 5000 };
 
         RA6W1_UNUSED_ARG(argc);
         RA6W1_UNUSED_ARG(argv);
@@ -745,9 +748,19 @@ static int sbrom_cli_trng_test(int argc, const char **argv)
         RndBuff = (uint8_t *)APP_MALLOC(128);
 
         for( icnt = 0; icnt < 20; icnt ++ ){
+                int trng_ret;
+
                 PTEST_PRINTF("xTaskGetTickCount:%ld\n", xTaskGetTickCount());
 
-                R_CC312_Crypto_TRNG(icnt, 128, RndBuff);
+                /* sampleCount must be >= R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT */
+                trng_ret = R_CC312_Crypto_TRNG(sample_counts[icnt % (sizeof(sample_counts) / sizeof(sample_counts[0]))],
+                                                128, RndBuff);
+                PTEST_PRINTF("R_CC312_Crypto_TRNG: return=%d\n", trng_ret);
+
+                if( trng_ret != 0 ){
+                        PTEST_PRINTF("R_CC312_Crypto_TRNG: Error, skipping dump\n");
+                        continue;
+                }
 
                 peritest_dump_print(0, RndBuff, 128, 0);
         }

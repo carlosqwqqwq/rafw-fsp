@@ -13,11 +13,7 @@
   #define BASE_NS_OFFSET     (0)
  #endif
 
-#if BSP_MCU_GROUP_RA6W3
-#define SYS_CTRL_REG                            (0x40400024 + (BASE_NS_OFFSET))
-#else
 #define SYS_CTRL_REG                            (0x40100024 + (BASE_NS_OFFSET))
-#endif
 #define SYS_CTRL_REG_DEBUGGER_ENABLE_MSK        0x80
 
 #define WATCHDOG_CTRL_REG                       (0x40100304 + (BASE_NS_OFFSET))
@@ -161,25 +157,5 @@ SecureFault_stacking_using_MSP:
             .pool
             .size   SecureFault_Handler, . - SecureFault_Handler
 
-#if BSP_MCU_GROUP_RA6W3
-            .thumb_func
-            .type   BusFault_Handler, %function
-            .globl  BusFault_Handler
-            .weak   BusFault_HandlerC
-BusFault_Handler:
-            ldr     r1, =BusFault_HandlerC
-            movs    r0, #4
-            mov     r2, lr
-            tst     r0, r2
-            beq     BusFault_stacking_using_MSP
-            mrs     r0, psp
-            b       stack_check
-BusFault_stacking_using_MSP:
-            mrs     r0, msp
-            b       stack_check
-
-            .pool
-            .size   BusFault_Handler, . - BusFault_Handler
-#endif /* BSP_MCU_GROUP_RA6W3 */
 
             .end

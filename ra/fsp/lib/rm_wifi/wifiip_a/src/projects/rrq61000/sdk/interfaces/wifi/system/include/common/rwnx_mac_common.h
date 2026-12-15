@@ -410,7 +410,7 @@ struct mac_addr
     /// Array of 16-bit words that make up the MAC address.
     uint16_t array[MAC_ADDR_LEN / 2];
 };
-#define TX_MAX_DATA_LENG    200
+#define TX_MAX_DATA_LENG    1024
 struct RFTX {
     uint32_t freq; ///< freq channel frequency, if 0 then current setting frequency used.
     uint32_t numFrames; ///
@@ -670,7 +670,6 @@ void lmac_cmd_clear_ps_stats(void);
 
 extern bool _wiphy_ext_feature_isset(int ifindex);
 extern struct wireless_dev *fc80211_wdev_from_if_idx(int ifidx);
-
 
 #endif /* __RWNX_MAC_COMMON_H__ */
 

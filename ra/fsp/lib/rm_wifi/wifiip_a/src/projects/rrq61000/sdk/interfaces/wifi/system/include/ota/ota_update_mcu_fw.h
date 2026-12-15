@@ -38,7 +38,6 @@
 #include "rm_wifi.h"
 
 #include <stdio.h>
-#include "sys_app_defs.h"
 
 #if defined (__OTA_UPDATE_MCU_FW__)
 #define OTA_BY_MCU			        "tx_size="

@@ -25,6 +25,8 @@
 #include "event_groups.h"
 #include "task.h"
 
+#include "rnDeviceWrapAPIs.h"
+
 #if 1 //[rrq61000 matter work]
 #include "rm_wifi_api.h"
 #else
@@ -37,6 +39,7 @@
 #include "command_net.h"
 #endif
 
+#include <inet/InetConfig.h>
 #include "wifi_rn_events.h"
 #include "wifi_rn_rsi.h"
 
@@ -254,7 +257,7 @@ rn_status_t wifi_sta_discon(void)
     return status;
 }
 
-#if CHIP_DEVICE_CONFIG_ENABLE_IPV4
+#if INET_CONFIG_ENABLE_IPV4
 /*----------------------------------------------------------------------------------------
  * @brief called fuction when driver have ipv4 address
  * @param[in]  which_if
@@ -275,7 +278,7 @@ bool wifi_have_ipv4_addr(wifi_interface_t which_if)
 
     return status;
 }
-#endif /* CHIP_DEVICE_CONFIG_ENABLE_IPV4 */
+#endif /* INET_CONFIG_ENABLE_IPV4 */
 
 /*----------------------------------------------------------------------------------------
  * @brief called fuction when driver have ipv6 address
@@ -358,7 +361,6 @@ int32_t wifi_reset_counts()
  ---------------------------------------------------------------------------------------*/
 bool wifi_start_scan(char * ssid, void (*callback)(wifi_scan_result_t *))
 {
-    int sz;
     // scan test
     char *scan_res_text, *p;
     int scan_res_num    = -1;
@@ -378,7 +380,7 @@ bool wifi_start_scan(char * ssid, void (*callback)(wifi_scan_result_t *))
 #if 0 // org
     if (ssid)
     {
-        sz = strlen(ssid);
+        int sz = strlen(ssid);
         if ((wifi_rsi.scan_ssid = (char *) pvPortMalloc(sz + 1)) == (char *) 0)
         {
             return false;
@@ -398,7 +400,7 @@ bool wifi_start_scan(char * ssid, void (*callback)(wifi_scan_result_t *))
     }
     memset(scan_res_array, 0, sizeof(wifi_scan_result_t) * scan_max_num);
 
-    scan_res_text = (char *) pvPortMalloc(4096);
+    scan_res_text = (char *) pvPortMalloc(CLI_SCAN_RSP_BUF_SIZE);
     if (scan_res_text == NULL)
     {
         WIFI_RSI_LOG("[%s] malloc failed. \n", __func__);

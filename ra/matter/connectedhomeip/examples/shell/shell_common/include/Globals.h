@@ -28,9 +28,3 @@
 #include <transport/raw/TCP.h>
 #endif // INET_CONFIG_ENABLE_TCP_ENDPOINT
 #include <transport/raw/UDP.h>
-#include <unordered_map>
-
-#if defined(__USE_MATTER_DPM_APP__)
-extern std::unordered_map<chip::NodeId, chip::CATValues> gCATsTable;
-const uint8_t MAX_CATS_INDEX = 4;
-#endif

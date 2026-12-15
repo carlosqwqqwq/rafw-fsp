@@ -41,7 +41,7 @@
 #define CS_SDK_VAL_SETID_MASK           0x00FF0000
 
 #define OTP_CS_ADDRESS                  0x00000100
-#define CS_MAX_SIZE                     (TCS_DATA_SIZE * 4) // 256 entries of 4 bytes
+#define CS_MAX_SIZE                     (TCS_DATA_SIZE * 4)
 
 /* 0x50060F9C value used in booter code */
 #define MAX_REG_ADDR                    0x5100155C
@@ -54,11 +54,14 @@
 #define MAX_DATA_SIZE                   100
 #define HEADER_SIZE                     0x60
 #define HEADER_STRUCT_SIZE              0x10
-#define SIZE_RETAINED_TCS_ATTRIBUTES    (0xFF - HEADER_SIZE)
+#define SIZE_RETAINED_TCS_ATTRIBUTES    (dg_configTCS_RTM_SIZE - HEADER_SIZE)
 
 #define CS_VALID_PATTERN                0xA5A5
 
 #define XTAL_REG                        0x400C0204
+#define XTAL_MSK                        ((uint32_t) CRG_COM_XTAL40M_CTRL_REG_XTAL40M_CCTRL_Msk | \
+                                         (uint32_t) CRG_COM_XTAL40M_CTRL_REG_XTAL40_GAIN_Msk)
+
 #define TCS_TAG_MAC_ADDR                0xe9000221
 #define RENESAS_MAC_UAP_LOWER_MASK      0xff000000
 
@@ -115,15 +118,15 @@ typedef struct
 /***********************************************************************************************************************
  * Exported global variables (to be accessed by other files)
  **********************************************************************************************************************/
-static const uint32_t renesas_oui_list[] = {0x749050, 0x7c152d};
 
 /***********************************************************************************************************************
  * Private global variables
  **********************************************************************************************************************/
-tcs_t          * current_tcs;
-tcs_t          * retained_tcs            = (tcs_t *) dg_configTCS_RTM_ADDR;
-bsp_tcs_attr_t * retained_tcs_attributes = (bsp_tcs_attr_t *) (dg_configTCS_RTM_ADDR + HEADER_STRUCT_SIZE);
-uint32_t       * retained_tcs_buffer     = (uint32_t *) (dg_configTCS_RTM_ADDR + HEADER_SIZE);
+tcs_t               * current_tcs;
+tcs_t               * retained_tcs            = (tcs_t *) dg_configTCS_RTM_ADDR;
+bsp_tcs_attr_t      * retained_tcs_attributes = (bsp_tcs_attr_t *) (dg_configTCS_RTM_ADDR + HEADER_STRUCT_SIZE);
+uint32_t            * retained_tcs_buffer     = (uint32_t *) (dg_configTCS_RTM_ADDR + HEADER_SIZE);
+static const uint32_t renesas_oui_list[]      = {0x749050, 0x7c152d};
 
 /**
  * Pointer to the TCS data as parser by the TCS parser
@@ -131,7 +134,6 @@ uint32_t       * retained_tcs_buffer     = (uint32_t *) (dg_configTCS_RTM_ADDR +
  *       so to be placed in the .data section
  */
 uint32_t       * tcs_data   = (uint32_t *) 0xFFFFFFFF;
-bsp_tcs_source_t tcs_source = EMPTY;
 
 #if BSP_FEATURE_TCS_SYS_RAM
 tcs_t          shared_tcs;
@@ -142,50 +144,49 @@ static const uint32_t default_section[] = {0};
 static const uint32_t otp_sections[]    = {0, 0x300};
 #endif
 
-/* Max of array is 52 bytes, current it's 52 bytes (row is 4 bytes, current 13) */
 static const bsp_tcs_attr_t based_on_tcs_attributes[MAX_ATTRIBUTE] =
 {
     {BSP_TCS_GROUP_MAC_ADDR,            BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_NA,
-     NOT_RETAINED, EMPTY, 0},
+     NOT_RETAINED, EMPTY, 0, 0},
     {BSP_TCS_GROUP_SKIP,                BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_PD_SYS,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_PD_SYS,              BSP_TCS_TYPE_REG_PAIR,                                 BSP_TCS_DOMAIN_PD_SYS,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_PD_ADC,              BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_PD_COM,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
 
     {BSP_TCS_GROUP_PD_WIFI_TRIM_RF_HPI, BSP_TCS_TYPE_REG_PAIR,                                 BSP_TCS_DOMAIN_PD_RAD,
      RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_PD_WIFI_TRIM_LUT,    BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_PD_RAD,
      RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_PD_WIFI_TRIM_XTAL,   BSP_TCS_TYPE_REG_PAIR,                                 BSP_TCS_DOMAIN_PD_RAD,
      RETAINED, EMPTY,
-     0},
+     0, XTAL_MSK},
 
     /* Production Test Section */
     {BSP_TCS_GROUP_CHIP_ID,             BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_NA,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_PROD_INFO,           BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_NA,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_PROD_WAFER,          BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_NA,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_TESTPROGRAM_VERSION, BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_NA,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
     {BSP_TCS_GROUP_PROD_SW_IP,          BSP_TCS_TYPE_TRIM_VAL,                                 BSP_TCS_DOMAIN_NA,
      NOT_RETAINED, EMPTY,
-     0},
+     0, 0},
     {0,                                 BSP_TCS_TYPE_RESERVED,                                 0,
      0, 0,
-     0}
+     0, 0}
 };                                     /* GID 18 */
 
 #if BSP_FEATURE_TCS_SYS_RAM
@@ -333,7 +334,7 @@ static bool bsp_tcs_set_tcs (bsp_tcs_gid_t gid, uint32_t is_set)
  #endif
     }
 
-    if (SYS_TCS.cs_valid != CS_VALID_PATTERN)
+    if (SYS_TCS_SHARED.cs_valid != CS_VALID_PATTERN || SYS_TCS_RETAINED.cs_valid != CS_VALID_PATTERN)
     {
         return false;
     }
@@ -348,6 +349,7 @@ static void init_tcs_attributes_array (void)
     memcpy(tcs_attributes, based_on_tcs_attributes, sizeof(based_on_tcs_attributes));
     SYS_TCS_SHARED.tcs_data       = tcs_buffer;
     SYS_TCS_SHARED.tcs_attributes = tcs_attributes;
+    SYS_TCS_SHARED.cs_valid       = 0;
 
     memset(retained_tcs_buffer, 0, SIZE_RETAINED_TCS_ATTRIBUTES);
 
@@ -1289,8 +1291,6 @@ void bsp_tcs_get_trim_values_from_cs (void)
         {
             break;
         }
-
-        tcs_source = source;
     }
 
     if (value != CS_START_CMD)
@@ -1333,10 +1333,16 @@ void bsp_tcs_get_trim_values_from_cs (void)
 
     for (i = 0; i < SYS_TCS_SHARED.tcs_attributes_size; i++)
     {
-        if (SYS_TCS_SHARED.tcs_attributes[i].is_retained == RETAINED)
+        if ((SYS_TCS_SHARED.tcs_attributes[i].is_retained == RETAINED) &&
+            (count < (((HEADER_SIZE - HEADER_STRUCT_SIZE) / sizeof(bsp_tcs_attr_t)) - 1)))
         {
             memcpy(&SYS_TCS_RETAINED.tcs_attributes[count], &SYS_TCS_SHARED.tcs_attributes[i], sizeof(bsp_tcs_attr_t));
             count++;
+        }
+        else
+        {
+            /* If we are here, we may run out of free space in retention memory. */
+            assert(SYS_TCS_SHARED.tcs_attributes[i].is_retained != RETAINED);
         }
     }
 
@@ -1418,10 +1424,11 @@ bool bsp_tcs_apply_custom_values (bsp_tcs_gid_t gid, bsp_tcs_custom_values_cb cb
 {
     uint32_t * values = NULL;
     uint8_t    size   = 0;
+    bool       ret    = false;
 
     if (bsp_based_gid_to_idx(gid) == (bsp_based_attributes_size() - 1))
     {
-        return false;
+        goto bsp_tcs_apply_custom_values_exit;
     }
 
     if (based_on_tcs_attributes[bsp_based_gid_to_idx(gid)].is_retained == false)
@@ -1433,14 +1440,14 @@ bool bsp_tcs_apply_custom_values (bsp_tcs_gid_t gid, bsp_tcs_custom_values_cb cb
         current_tcs = retained_tcs;
     }
 
-    if (SYS_TCS.cs_valid != CS_VALID_PATTERN)
+    if (SYS_TCS_SHARED.cs_valid != CS_VALID_PATTERN || SYS_TCS_RETAINED.cs_valid != CS_VALID_PATTERN)
     {
-        return false;
+        goto bsp_tcs_apply_custom_values_exit;
     }
 
     if (SYS_TCS.tcs_data == NULL)
     {
-        return false;
+        goto bsp_tcs_apply_custom_values_exit;
     }
 
     if (cb)
@@ -1452,24 +1459,30 @@ bool bsp_tcs_apply_custom_values (bsp_tcs_gid_t gid, bsp_tcs_custom_values_cb cb
         }
         else
         {
-            return false;
+            goto bsp_tcs_apply_custom_values_exit;
         }
     }
 
+    ret         = true;
+
+bsp_tcs_apply_custom_values_exit:
     current_tcs = &shared_tcs;
     tcs_data    = SYS_TCS_SHARED.tcs_data;
 
-    return true;
+    return ret;
 }
 
 bool bsp_tcs_apply_reg_pairs (bsp_tcs_gid_t gid)
 {
-    if (bsp_based_gid_to_idx(gid) == bsp_based_attributes_size() - 1)
+    uint16_t idx = bsp_based_gid_to_idx(gid);
+    bool     ret = false;
+
+    if (idx == bsp_based_attributes_size() - 1)
     {
-        return false;
+        goto bsp_tcs_apply_reg_pairs_exit;
     }
 
-    if (based_on_tcs_attributes[bsp_based_gid_to_idx(gid)].is_retained == false)
+    if (based_on_tcs_attributes[idx].is_retained == false)
     {
         current_tcs = &shared_tcs;
     }
@@ -1478,33 +1491,47 @@ bool bsp_tcs_apply_reg_pairs (bsp_tcs_gid_t gid)
         current_tcs = retained_tcs;
     }
 
-    if (SYS_TCS.cs_valid != CS_VALID_PATTERN)
+    if (SYS_TCS_SHARED.cs_valid != CS_VALID_PATTERN || SYS_TCS_RETAINED.cs_valid != CS_VALID_PATTERN)
     {
-        return false;
+        goto bsp_tcs_apply_reg_pairs_exit;
     }
 
     if (SYS_TCS.tcs_data == NULL)
     {
-        return false;
+        goto bsp_tcs_apply_reg_pairs_exit;
     }
 
     BSP_CHECK_DEBUG(gid < BSP_TCS_GROUP_MAX);
-    BSP_CHECK_DEBUG(SYS_TCS.tcs_attributes[bsp_tcs_gid_to_idx(gid)].value_type == BSP_TCS_TYPE_REG_PAIR ||
-                    SYS_TCS.tcs_attributes[bsp_tcs_gid_to_idx(gid)].value_type == BSP_TCS_TYPE_HPI_REG_PAIR);
 
-    uint8_t start = SYS_TCS.tcs_attributes[bsp_tcs_gid_to_idx(gid)].start;
-    int     size  = (int) SYS_TCS.tcs_attributes[bsp_tcs_gid_to_idx(gid)].size;
+    uint16_t tcs_idx = bsp_tcs_gid_to_idx(gid);
+
+    BSP_CHECK_DEBUG(SYS_TCS.tcs_attributes[tcs_idx].value_type == BSP_TCS_TYPE_REG_PAIR ||
+                    SYS_TCS.tcs_attributes[tcs_idx].value_type == BSP_TCS_TYPE_HPI_REG_PAIR);
+
+    uint8_t start = SYS_TCS.tcs_attributes[tcs_idx].start;
+    int     size  = (int) SYS_TCS.tcs_attributes[tcs_idx].size;
 
     if (size == 0)
     {
-        return false;
+        goto bsp_tcs_apply_reg_pairs_exit;
     }
 
-    if (SYS_TCS.tcs_attributes[bsp_tcs_gid_to_idx(gid)].value_type == BSP_TCS_TYPE_REG_PAIR)
+    if (SYS_TCS.tcs_attributes[tcs_idx].value_type == BSP_TCS_TYPE_REG_PAIR)
     {
         while (size > 0)
         {
-            if ((SYS_TCS.tcs_data[start]) != 0)
+            if ((0 != SYS_TCS.tcs_data[start]) && (0 != SYS_TCS.tcs_attributes[tcs_idx].mask))
+            {
+                volatile uint32_t * p_reg = (volatile uint32_t *) SYS_TCS.tcs_data[start];
+                FSP_CRITICAL_SECTION_DEFINE;
+
+                FSP_CRITICAL_SECTION_ENTER;
+                *p_reg = (*p_reg & (~SYS_TCS.tcs_attributes[tcs_idx].mask)) | (SYS_TCS.tcs_data[start + 1] &
+                                                                               SYS_TCS.tcs_attributes[tcs_idx].mask);
+                FSP_CRITICAL_SECTION_EXIT;
+            }
+
+            if ((0 != SYS_TCS.tcs_data[start]) && (0 == SYS_TCS.tcs_attributes[tcs_idx].mask))
             {
                 *(volatile uint32_t *) SYS_TCS.tcs_data[start] = SYS_TCS.tcs_data[start + 1];
             }
@@ -1514,10 +1541,13 @@ bool bsp_tcs_apply_reg_pairs (bsp_tcs_gid_t gid)
         }
     }
 
+    ret         = true;
+
+bsp_tcs_apply_reg_pairs_exit:
     current_tcs = &shared_tcs;
     tcs_data    = SYS_TCS_SHARED.tcs_data;
 
-    return true;
+    return ret;
 }
 
 #if TCS_INFO
@@ -1562,13 +1592,40 @@ void bsp_tcs_info_printf (bool match)
             {
                 for (e = 0; e < SYS_TCS.tcs_attributes[i].size; e += 2)
                 {
-                    INFO_PRINTF("%08lx - %08lx",
-                                SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e],
-                                SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e + 1]);
-                    INFO_PRINTF(" : matched %d(%lx)\r\n",
-                                *(volatile uint32_t *) SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e] ==
-                                SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e + 1],
-                                *(volatile uint32_t *) SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e]);
+                    if (0 != SYS_TCS.tcs_attributes[i].mask)
+                    {
+                        INFO_PRINTF("%08lx - %08lx (mask %08lx)",
+                                    SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e],
+                                    SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e + 1] &
+                                    SYS_TCS.tcs_attributes[i].mask,
+                                    SYS_TCS.tcs_attributes[i].mask);
+                    }
+                    else
+                    {
+                        INFO_PRINTF("%08lx - %08lx",
+                                    SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e],
+                                    SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e + 1]);
+                    }
+
+                    if (0 != SYS_TCS.tcs_attributes[i].mask)
+                    {
+                        uint32_t stored_value = SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e + 1] &
+                            SYS_TCS.tcs_attributes[i].mask;
+                        uint32_t actual_value =
+                            ((*(volatile uint32_t *) SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e]) &
+                             SYS_TCS.tcs_attributes[i].mask);
+
+                        INFO_PRINTF(" : matched %d(%08lx)\r\n",
+                                    actual_value == stored_value,
+                                    actual_value);
+                    }
+                    else
+                    {
+                        INFO_PRINTF(" : matched %d(%08lx)\r\n",
+                                    *(volatile uint32_t *) SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e] ==
+                                    SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e + 1],
+                                    *(volatile uint32_t *) SYS_TCS.tcs_data[SYS_TCS.tcs_attributes[i].start + e]);
+                    }
                 }
             }
             else
@@ -1583,6 +1640,7 @@ void bsp_tcs_info_printf (bool match)
 
     INFO_PRINTF("\r\n - INFO \r\n");
     bsp_tcs_get_item_in_otp_cs(XTAL_REG, &dest, &word_size);
+    dest = (dest & XTAL_MSK);
     INFO_PRINTF("XTAL40M_CTRL_REG(0x400c0204) = %lx\r\n", dest);
     bsp_tcs_get_otp_size(&size, XTAL_REG, &item_count);
     INFO_PRINTF("OTP Start Address: 0x400f2100, top =%x(%d), otp size = %x(%d), \r\n", (OTP_CS_ADDRESS + size) / 4,
@@ -1605,12 +1663,21 @@ void bsp_tcs_info_printf (bool match)
 
 bool bsp_tcs_otp_read_xtal (uint32_t * dest)
 {
-    return bsp_tcs_read_item(XTAL_REG, dest);
+    if (bsp_tcs_read_item(XTAL_REG, dest))
+    {
+        *dest &= XTAL_MSK;
+
+        return true;
+    }
+    else
+    {
+        return false;
+    }
 }
 
 bool bsp_tcs_otp_write_xtal (uint32_t * dest, check_option_t check_option)
 {
-    *dest = ((*dest & 0xff0000) | 0x76f);
+    *dest = (*dest & XTAL_MSK) | (uint32_t) 0x76f;
 
     return bsp_tcs_write_item(XTAL_REG, dest, 1, check_option);
 }

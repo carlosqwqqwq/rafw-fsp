@@ -309,7 +309,9 @@ nd6_process_autoconfig_prefix(struct netif *netif,
   memcpy(ipv6l, netif_ip_addr6(netif, 0), sizeof(ipv6l));
   memcpy(ipv6g, ip6addr.addr, sizeof(ipv6g));
   memcpy(prefix, prefix_addr, sizeof(prefix));
+#if CFG_WIFI  
   romac4rtos_set_ipv6(ipv6l, ipv6g, prefix);
+#endif /* CFG_WIFI */
 #endif /* CFG_PMGR */
 }
 #endif /* LWIP_IPV6_AUTOCONFIG */
@@ -667,7 +669,9 @@ nd6_input(struct pbuf *p, struct netif *inp)
       i = nd6_new_router(ip6_current_src_addr(), inp);
     }
 #if CFG_PMGR
+#if CFG_WIFI
     romac4rtos_set_na4host_tip((uint8_t *)ip6_current_src_addr()->addr);
+#endif /* CFG_WIFI */
     memcpy(dpm_ipv6_info->dpm_gateway, ip6_current_src_addr(), sizeof(dpm_ipv6_info->dpm_gateway)); // svae gateway address to RTM
 #endif /* CFG_PMGR */
 
@@ -753,9 +757,9 @@ nd6_input(struct pbuf *p, struct netif *inp)
           goto lenerr_drop_free_return;
         }
         lladdr_opt = (struct lladdr_option *)buffer;
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
         romac4rtos_set_na4host_ta((uint8_t *)lladdr_opt->addr);
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
         if ((default_router_list[i].neighbor_entry != NULL) &&
             (default_router_list[i].neighbor_entry->state == ND6_INCOMPLETE)) {
           SMEMCPY(default_router_list[i].neighbor_entry->lladdr, lladdr_opt->addr, inp->hwaddr_len);

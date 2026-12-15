@@ -46,6 +46,9 @@
 #pragma GCC diagnostic ignored "-Wconversion"
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 
+#if CFG_PMGR
+static void rtc_dhcp_renew_timeout(char *timer_name);
+#endif /* CFG_PMGR */
 
 extern u32_t dhcp_get_timeout_value(const struct netif *netif, int time_type);
 #if CFG_PMGR
@@ -57,7 +60,7 @@ extern void dns_setserver(u8_t numdns, const ip_addr_t *dnsserver);
 extern const ip_addr_t * dns_getserver(u8_t numdns);
 extern int set_dns_addr(int iface, char *ip_addr);
 
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
 int dpm_clr_dhcpc_info(void)
 {
 #ifdef __SUPPORT_IPV4__
@@ -73,9 +76,23 @@ int dpm_clr_dhcpc_info(void)
 #endif // __SUPPORT_IPV4__
     return pdPASS;
 }
-#endif /* CFG_PMGR */
 
-#if CFG_PMGR
+/* The retained lease is not valid on the current network: forget it everywhere. */
+void dpm_discard_dhcpc_lease(struct netif *netif)
+{
+    dpm_clr_dhcpc_info();
+
+    if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_DHCP_CLIENT) > 0) {
+        RM_PMGR_W_dpm_timer_delete_by_tid(TID_DHCP_CLIENT);
+    }
+
+    if (netif != NULL) {
+        netif_set_addr(netif, IP4_ADDR_ANY4, IP4_ADDR_ANY4, IP4_ADDR_ANY4);
+    }
+}
+#endif /* CFG_PMGR && CFG_WIFI*/
+
+#if CFG_PMGR && CFG_WIFI
 int dpm_save_dhcpc_info(void)
 {
 #if	defined (__SUPPORT_IPV4__)
@@ -161,19 +178,19 @@ int dpm_save_dhcpc_info(void)
 
     /* It is judged whether it is infinite lease time.  */
     if (dpm_ip_info->dpm_lease < DHCP_INFINITE_LEASE) {
-        if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_U_DHCP_CLIENT) > 0) {
+        if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_DHCP_CLIENT) > 0) {
             printf("[%s] Cancel DHCP renew timer. Manual renew...\n", __func__);
-            RM_PMGR_W_dpm_timer_delete_by_tid(TID_U_DHCP_CLIENT);
+            RM_PMGR_W_dpm_timer_delete_by_tid(TID_DHCP_CLIENT);
         }
 
         get_tid = RM_PMGR_W_dpm_timer_create_by_tid((unsigned int)dpm_ip_info->dpm_renewal*1000,
                                      NET_IFCONFIG,
-                                     TID_U_DHCP_CLIENT,
+                                     TID_DHCP_CLIENT,
                                      0,
                                      rtc_dhcp_renew_timeout);
 
     } else if (dpm_ip_info->dpm_lease == DHCP_INFINITE_LEASE) {
-        get_tid = TID_U_DHCP_CLIENT;
+        get_tid = TID_DHCP_CLIENT;
     }
 
     if (dpm_ip_info->dpm_ip_addr == IPADDR_ANY || dpm_ip_info->dpm_ip_addr == IPADDR_NONE) {
@@ -240,7 +257,7 @@ int dpm_restore_dhcpc_info(void)
     return pdTRUE;
 }
 
-void rtc_dhcp_renew_timeout(char *timer_name)
+static void rtc_dhcp_renew_timeout(char *timer_name)
 {
     RA6W1_UNUSED_ARG(timer_name);
 
@@ -254,13 +271,19 @@ void rtc_dhcp_renew_timeout(char *timer_name)
     if (   (DHCPCLIENT != get_netmode(iface))
         || (RM_WIFI_dpm_supp_is_connected() != 1)
         || (RM_PMGR_W_dpm_is_wakeup() != 1)) {
+        DPM_DHCP_TRACE("renew timer fired -> skipped (DHCP client %d, connected %d, DPM wakeup %d)\n",
+                       DHCPCLIENT == get_netmode(iface), RM_WIFI_dpm_supp_is_connected() == 1,
+                       RM_PMGR_W_dpm_is_wakeup() == 1);
         return;
     }
 
     if (dhcp_get_state(netif) > DHCP_STATE_OFF) {
+        DPM_DHCP_TRACE("renew timer fired -> skipped (DHCP already in %s)\n",
+                       dhcp_state_name(dhcp_get_state(netif)));
         return;
     }
 
+    DPM_DHCP_TRACE("renew timer fired -> dhcp_start\n");
 dpm_dhcp_clr_retry :
     if (dpm_retry_cnt++ < 5) {
         dpm_sts = RM_PMGR_W_dpm_sleep_ready_clear(timer_name);
@@ -315,7 +338,7 @@ int dpm_get_dhcpc_ipinfo(void)
 
     return 1;
 }
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
 
 #ifdef __SUPPORT_DHCPC_IP_TO_STATIC_IP__
 extern int ra6w1_get_temp_staticip_mode(int iface_flag);
@@ -347,9 +370,9 @@ int set_dhcpCientIP_to_staticIP(void)
             
             while (pdTRUE) {
                 if (dhcp_client->state == DHCP_STATE_BOUND && dhcp_client->offered_gw_addr.addr > 0) {
-                    bsp_safe_strcpy(ipaddr_str, ipaddr_ntoa((ip_addr_t *)(&dhcp_client->offered_ip_addr)), sizeof(ipaddr_str));
-                    bsp_safe_strcpy(subnet_str, ipaddr_ntoa((ip_addr_t *)(&dhcp_client->offered_sn_mask)), sizeof(subnet_str));
-                    bsp_safe_strcpy(gateway_str, ipaddr_ntoa((ip_addr_t *)(&dhcp_client->offered_gw_addr)), sizeof(gateway_str));
+                    bsp_safe_strcpy(ipaddr_str, ip4addr_ntoa(&dhcp_client->offered_ip_addr), sizeof(ipaddr_str));
+                    bsp_safe_strcpy(subnet_str, ip4addr_ntoa(&dhcp_client->offered_sn_mask), sizeof(subnet_str));
+                    bsp_safe_strcpy(gateway_str, ip4addr_ntoa(&dhcp_client->offered_gw_addr), sizeof(gateway_str));
                     break;
                 } else {
 #if CFG_WIFI
@@ -389,11 +412,14 @@ int set_dhcpCientIP_to_staticIP(void)
                 }
 
 #ifdef RM_LWIP_W_CLEANED
-                bsp_safe_strcpy(ipaddr_str, ipaddr_ntoa(dns_getserver(0)), sizeof(ipaddr_str));
+                const ip_addr_t *dns_addr = dns_getserver(0);
 #else
-                bsp_safe_strcpy(ipaddr_str, ipaddr_ntoa(&dhcp_client->dns_ip_addr), sizeof(ipaddr_str));
+                const ip_addr_t *dns_addr = &dhcp_client->dns_ip_addr;
 #endif
-                set_dns_addr(WLAN0_IFACE, ipaddr_str);
+                if (IP_IS_V4(dns_addr)) {
+                    bsp_safe_strcpy(ipaddr_str, ipaddr_ntoa(dns_addr), sizeof(ipaddr_str));
+                    set_dns_addr(WLAN0_IFACE, ipaddr_str);
+                }
 
                 printf(">>> Change to Static-IP mode with assigned IP address from DHCP mode.\n");
             } else {

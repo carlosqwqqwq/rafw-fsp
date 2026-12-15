@@ -37,8 +37,7 @@ FSP_HEADER
  **********************************************************************************************************************/
 void bsp_init(void * p_args);
 
-/** Common macro for FSP header files. There is also a corresponding FSP_HEADER macro at the top of t
- * his file. */
+/** Common macro for FSP header files. There is also a corresponding FSP_HEADER macro at the top of this file. */
 FSP_FOOTER
 
 #endif

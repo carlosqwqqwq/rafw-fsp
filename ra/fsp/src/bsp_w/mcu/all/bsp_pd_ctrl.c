@@ -17,7 +17,7 @@
 #define BSP_PRV_DMA_CTRL_REG_OFFSET               (8)
 #define BSP_PRV_SENSE_REACT_TIMEOUT_ITERATIONS    (1000)
 
-#if defined(BSP_MCU_GROUP_RA6B1) || defined(BSP_MCU_GROUP_RA6U1) || defined(BSP_MCU_GROUP_RA6W3)
+#if defined(BSP_MCU_GROUP_RA6B1) || defined(BSP_MCU_GROUP_RA6U1) || defined(BSP_MCU_GROUP_RA6B2)
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -237,10 +237,12 @@ static uint32_t bsp_pd_ctrl_prv_entry_translate (bsp_pd_ctrl_entry_t entry)
 {
     uint32_t reg_value;
 
-    reg_value = (((entry.trig_select) << PDC_PDC_CTRL_REG_TRIG_SELECT_Pos) & PDC_PDC_CTRL_REG_TRIG_SELECT_Msk) | \
-                (((entry.trig_id) << PDC_PDC_CTRL_REG_TRIG_ID_Pos) & PDC_PDC_CTRL_REG_TRIG_ID_Msk) |             \
-                entry.wakeup_options |                                                                           \
-                (((entry.wakeup_master) << PDC_PDC_CTRL_REG_PDC_MASTER_Pos) & PDC_PDC_CTRL_REG_PDC_MASTER_Msk);
+    reg_value =
+        ((((uint32_t) entry.trig_select) << PDC_PDC_CTRL_REG_TRIG_SELECT_Pos) & PDC_PDC_CTRL_REG_TRIG_SELECT_Msk) | \
+        ((((uint32_t) entry.trig_id) << PDC_PDC_CTRL_REG_TRIG_ID_Pos) & PDC_PDC_CTRL_REG_TRIG_ID_Msk) |             \
+        entry.wakeup_options |                                                                                      \
+        ((((uint32_t) entry.wakeup_master) << PDC_PDC_CTRL_REG_PDC_MASTER_Pos) &
+         PDC_PDC_CTRL_REG_PDC_MASTER_Msk);
 
     return reg_value;
 }

@@ -34,7 +34,7 @@
 #include "rn_status.h"
 //]]matterwork
 #include "timers.h"
-#include <ble/CHIPBleServiceData.h>
+#include <ble/Ble.h>
 #include <lib/support/CodeUtils.h>
 #include <lib/support/logging/CHIPLogging.h>
 #include <platform/CommissionableDataProvider.h>
@@ -43,7 +43,7 @@
 #if CHIP_ENABLE_ADDITIONAL_DATA_ADVERTISING
 #include <setup_payload/AdditionalDataPayloadGenerator.h>
 #endif
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 
 using namespace ::chip;
 using namespace ::chip::Ble;
@@ -791,6 +791,16 @@ uint8_t BLEManagerImpl::GetTimerHandle(uint8_t connectionHandle, bool allocate)
 
 void BLEManagerImpl::BleAdvTimeoutHandler(TimerHandle_t xTimer)
 {
+    // This callback executes in the FreeRTOS Timer Service task context, whose
+    // stack depth (configTIMER_TASK_STACK_DEPTH) is fixed by the rm_wifi module
+    // and must not be changed. Avoid doing any real work (state changes,
+    // logging, BLE stack calls) here - just defer it to the CHIP task, which
+    // has an adequately sized stack, via ScheduleWork().
+    PlatformMgr().ScheduleWork(HandleBleAdvTimeout, 0);
+}
+
+void BLEManagerImpl::HandleBleAdvTimeout(intptr_t arg)
+{
     if (BLEMgrImpl().mFlags.Has(Flags::kFastAdvertisingEnabled))
     {
         ChipLogDetail(DeviceLayer, "bleAdv Timeout : Start slow advertisement");
@@ -881,5 +891,4 @@ extern "C" void ble_comm_event(struct ble_msg_context * evt)
 
     chip::DeviceLayer::PlatformMgr().UnlockChipStack();
 }
-
 #endif // CHIP_DEVICE_CONFIG_ENABLE_CHIPOBLE

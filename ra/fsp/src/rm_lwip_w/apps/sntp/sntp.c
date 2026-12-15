@@ -67,6 +67,8 @@
  #include "iface_defs.h"
  #include "common_def.h"
 
+ #include <stdarg.h>
+ #include <stdio.h>
  #include <string.h>
  #include <time.h>
 
@@ -76,11 +78,13 @@
   #include "rm_pmgr_w_instance.h"
  #endif                                /* CFG_PMGR */
 
- #include "supp_def.h"                 // For feature __LIGHT_SUPPLICANT__
  #include "rm_lwip_w_helper.h"
  #include "rm_vee_flash_w_rrq_nvram.h"
  #ifdef RM_MAP_PERSISTANT_W
   #include "rm_map_persistant_w.h"
+ #endif
+ #if CFG_WIFI
+  #include "rm_wifi_helper.h"
  #endif
 
  #if CFG_RTC_W
@@ -259,6 +263,7 @@ PACK_STRUCT_END
 /* function prototypes */
 static void sntp_request(void * arg);
 static void sntp_retry(void * arg);
+static void sntp_send_request(const ip_addr_t * server_addr);
 
 /** The operating mode */
 static u8_t sntp_opmode;
@@ -281,13 +286,19 @@ struct sntp_server
 };
 static struct sntp_server sntp_servers[SNTP_MAX_SERVERS];
 
-char sntp_names[3][32] = {0, };
+char sntp_names[3][SNTP_SERVER_ADDR_MAX_LEN] = {0, };
 int  sntp_name_idx;
 
 #define SNTP_REQ_COUNT_MAX        6
-#define SNTP_MAX_SVR_ADDRSTRLEN   128
-char    sntp_addr_str[32] = {0, };
+char    sntp_addr_str[SNTP_SERVER_ADDR_MAX_LEN] = {0, };
 uint8_t sntp_req_count;
+
+static const char * const sntp_slot_name[MAX_SNTP_SERVER] =
+{
+    "SNTP Server addr", "SNTP Server addr1", "SNTP Server addr2"
+};
+static u8_t sntp_cur_slot;
+static u8_t sntp_await_response;
 
   #if SNTP_GET_SERVERS_FROM_DHCP
 static u8_t sntp_set_servers_from_dhcp;
@@ -323,18 +334,115 @@ static ip_addr_t sntp_last_server_address;
 static struct sntp_time sntp_last_timestamp_sent;
   #endif                               /* SNTP_CHECK_RESPONSE >= 2 */
 
-static sntp_cmd_param * sntp_param         = NULL;
 static TaskHandle_t     sntpTaskHandle     = NULL;
 static u32_t            sntp_update_period = 0;
 
   #define SNTP_CLIENT_MIN_UNICAST_POLL_INTERVAL    60          /*sec*/
   #define SNTP_CLIENT_MAX_UNICAST_POLL_INTERVAL    (36 * 3600) /*sec*/
 
-extern int get_run_mode(void);
-
 /* 2208988800 1970 - 1900 in seconds */
   #define JAN_1970                                 0x83aa7e80
 unsigned int sntp_sync_flag = pdFALSE;
+
+/* NULL when the server is configured as an IP address */
+static const char * sntp_server_hostname (void)
+{
+  #if SNTP_SERVER_DNS
+    ip_addr_t    tmp;
+    const char * name = sntp_servers[sntp_current_server].name;
+
+    if ((name != NULL) && !ipaddr_aton(name, &tmp))
+    {
+        return name;
+    }
+  #endif                               /* SNTP_SERVER_DNS */
+
+    return NULL;
+}
+
+static void sntp_log_request (const ip_addr_t * server_addr)
+{
+    const char * host = sntp_server_hostname();
+
+    if (host != NULL)
+    {
+        printf(">>> SNTP Request %u/%u : %s %s (%s)\n",
+               (unsigned int) (sntp_req_count + 1), (unsigned int) SNTP_REQ_COUNT_MAX,
+               sntp_slot_name[sntp_cur_slot], host, ipaddr_ntoa(server_addr));
+    }
+    else
+    {
+        printf(">>> SNTP Request %u/%u : %s %s\n",
+               (unsigned int) (sntp_req_count + 1), (unsigned int) SNTP_REQ_COUNT_MAX,
+               sntp_slot_name[sntp_cur_slot], ipaddr_ntoa(server_addr));
+    }
+}
+
+static void sntp_log_failure (const char * fmt, ...)
+{
+    char    reason[80];
+    va_list ap;
+
+    va_start(ap, fmt);
+    vsnprintf(reason, sizeof(reason), fmt, ap);
+    va_end(ap);
+
+    sntp_await_response = 0;
+
+    printf(">>> SNTP Request %u/%u failed : %s - %s\n",
+           (unsigned int) (sntp_req_count + 1), (unsigned int) SNTP_REQ_COUNT_MAX,
+           sntp_slot_name[sntp_cur_slot], reason);
+}
+
+  #if LWIP_IPV6
+static u32_t sntp_ipv6_wait_ms;
+static u8_t sntp_ipv6_wait_pending;
+
+static void sntp_ipv6_wait_tmr(void * arg);
+
+static void sntp_ipv6_cancel_wait (void)
+{
+    sys_untimeout(sntp_ipv6_wait_tmr, NULL);
+    sntp_ipv6_wait_pending = 0;
+    sntp_ipv6_wait_ms = 0;
+}
+
+static int sntp_ipv6_ready(const ip_addr_t * server_addr)
+{
+    struct netif * netif;
+    const ip_addr_t * source;
+    const ip6_addr_t * destination = ip_2_ip6(server_addr);
+
+    if (sntp_pcb->netif_idx != NETIF_NO_INDEX)
+    {
+        netif = netif_get_by_index(sntp_pcb->netif_idx);
+    }
+    else
+    {
+        netif = ip6_route(IP6_ADDR_ANY6, destination);
+    }
+
+    if ((netif == NULL) || !netif_is_up(netif) ||
+            !netif_is_link_up(netif))
+    {
+        return 0;
+    }
+
+    source = ip6_select_source_address(netif, destination);
+    if ((source == NULL) || ip6_addr_isany(ip_2_ip6(source)))
+    {
+        return 0;
+    }
+
+    if (!ip6_addr_islinklocal(destination) &&
+        ip6_addr_islinklocal(ip_2_ip6(source)))
+    {
+        return 0;
+    }
+
+    return 1;
+}
+  #endif
 
 static void print_time_stamp (void)
 {
@@ -352,7 +460,9 @@ static void print_time_stamp (void)
     {
         snprintf(buf, sizeof(buf), "RTC-NA");
     }
-    printf(CYAN_COLOR "\n>>> SNTP Time sync : %s\n" CLEAR_COLOR, buf);
+    printf(CYAN_COLOR "\n>>> SNTP Time sync : %s (%s, request %u/%u)\n" CLEAR_COLOR, buf,
+           sntp_slot_name[sntp_cur_slot], (unsigned int) (sntp_req_count + 1),
+           (unsigned int) SNTP_REQ_COUNT_MAX);
   #endif                               /* CFG_RTC_W */
 }
 
@@ -530,6 +640,11 @@ static void sntp_try_next_server (void * arg)
 
     LWIP_UNUSED_ARG(arg);
 
+    if (sntp_await_response)
+    {
+        sntp_log_failure("no response in %u s", (unsigned int) (SNTP_RECV_TIMEOUT / 1000));
+    }
+
     old_server = sntp_current_server;
    #if SNTP_MAX_SERVERS > 1
     for (i = 0; i < SNTP_MAX_SERVERS - 1; i++)
@@ -655,6 +770,12 @@ static void sntp_recv (void * arg, struct udp_pcb * pcb, struct pbuf * p, const 
 
     if (err == ERR_OK)
     {
+        sntp_await_response = 0;
+
+  #if LWIP_IPV6
+        sntp_ipv6_cancel_wait();
+  #endif
+
         /* correct packet received: process it it */
         sntp_process(&timestamps);
 
@@ -698,6 +819,7 @@ static void sntp_recv (void * arg, struct udp_pcb * pcb, struct pbuf * p, const 
         if (sntp_opmode == SNTP_OPMODE_POLL)
         {
             /* Kiss-of-death packet. Use another server or increase UPDATE_DELAY. */
+            sntp_log_failure("rejected by server (KoD)");
             sntp_try_next_server(NULL);
         }
     }
@@ -728,13 +850,15 @@ static void sntp_retry (void * arg)
                 ("sntp_retry: Next request will be sent in %"U32_F " ms\n",
                  (u32_t) sntp_retry_timeout));
 
+  #if LWIP_IPV6
+    sntp_ipv6_cancel_wait();
+  #endif
+
     sntp_req_count++;
 
     if (sntp_req_count >= SNTP_REQ_COUNT_MAX)
     {
         u32_t sntp_update_delay;
-
-        printf(CYAN_COLOR "Failed to sync SNTP\n" CLEAR_COLOR);
 
         sys_untimeout(sntp_try_next_server, NULL);
         sys_untimeout(sntp_request, NULL);
@@ -750,6 +874,9 @@ static void sntp_retry (void * arg)
         {
             sntp_update_delay = (u32_t) SNTP_UPDATE_DELAY;
         }
+
+        printf(CYAN_COLOR "Failed to sync SNTP : all %u requests failed, next sync in %lu s\n" CLEAR_COLOR,
+               (unsigned int) SNTP_REQ_COUNT_MAX, (unsigned long) (sntp_update_delay / 1000));
 
         sntp_req_count = 0;
         sys_timeout(sntp_update_delay, sntp_request, arg);
@@ -778,7 +905,8 @@ static void sntp_retry (void * arg)
     {
         char * addr = NULL;
 
-        memset(sntp_addr_str, 0, 32);
+        memset(sntp_addr_str, 0, sizeof(sntp_addr_str));
+        sntp_cur_slot = (u8_t) (sntp_req_count % MAX_SNTP_SERVER);
 
         if (sntp_req_count % MAX_SNTP_SERVER == 1)
         {
@@ -836,6 +964,48 @@ static void sntp_retry (void * arg)
   #endif                               /* SNTP_RETRY_TIMEOUT_EXP */
 }
 
+  #if LWIP_IPV6
+   #define SNTP_IPV6_READY_POLL_MS       250
+
+/* link-local DAD + RS interval + global DAD with LWIP_IPV6_DUP_DETECT_ATTEMPTS=3 */
+   #define SNTP_IPV6_READY_TIMEOUT_MS    15000
+
+static ip_addr_t sntp_ipv6_pending_addr;
+
+static void sntp_ipv6_wait_tmr (void * arg)
+{
+    LWIP_UNUSED_ARG(arg);
+
+    sntp_ipv6_wait_pending = 0;
+    sntp_send_request(&sntp_ipv6_pending_addr);
+}
+
+/* Returns 0 once the readiness wait budget is exhausted. */
+static int sntp_ipv6_defer (const ip_addr_t * server_addr)
+{
+    sys_untimeout(sntp_ipv6_wait_tmr, NULL);
+    sntp_ipv6_wait_pending = 0;
+    sys_untimeout(sntp_request, NULL);
+    sys_untimeout(sntp_try_next_server, NULL);
+
+    if (sntp_ipv6_wait_ms >= SNTP_IPV6_READY_TIMEOUT_MS)
+    {
+        /* IPv6 readiness timeout */
+        sntp_ipv6_cancel_wait();
+        return 0;
+    }
+
+    sntp_ipv6_wait_ms += SNTP_IPV6_READY_POLL_MS;
+
+    /* IPv6 not ready */
+    ip_addr_copy(sntp_ipv6_pending_addr, *server_addr);
+    sntp_ipv6_wait_pending = 1;
+    sys_timeout(SNTP_IPV6_READY_POLL_MS, sntp_ipv6_wait_tmr, NULL);
+
+    return 1;
+}
+  #endif
+
 /** Actually send an sntp request to a server.
  *
  * @param server_addr resolved IP address of the SNTP server
@@ -846,15 +1016,33 @@ static void sntp_send_request (const ip_addr_t * server_addr)
 
     LWIP_ASSERT("server_addr != NULL", server_addr != NULL);
 
+    if (sntp_pcb == NULL)
+    {
+        return;
+    }
+
+  #if LWIP_IPV6
+    if (IP_IS_V6(server_addr) && !sntp_ipv6_ready(server_addr))
+    {
+        if (!sntp_ipv6_defer(server_addr))
+        {
+            sntp_log_failure("IPv6 address not ready in %u s", (unsigned int) (SNTP_IPV6_READY_TIMEOUT_MS / 1000));
+            sys_timeout(0, sntp_try_next_server, NULL);
+        }
+
+        return;
+    }
+  #endif
+
     p = pbuf_alloc(PBUF_TRANSPORT, SNTP_MSG_LEN, PBUF_RAM);
     if (p != NULL)
     {
-  #if !defined(__LIGHT_SUPPLICANT__)
+  #if CFG_WIFI
         if (get_run_mode() == WIFI_DEVICE_MODE_EXT_AP_STATION)
         {
             p->if_idx = WLAN0_IFACE + 2;
         }
-  #endif                               // __LIGHT_SUPPLICANT__
+  #endif
 
         struct sntp_msg * sntpmsg = (struct sntp_msg *) p->payload;
         LWIP_DEBUGF(SNTP_DEBUG_STATE, ("sntp_send_request: Sending request to server\n"));
@@ -863,10 +1051,33 @@ static void sntp_send_request (const ip_addr_t * server_addr)
         sntp_initialize_request(sntpmsg);
 
         /* send request */
-        udp_sendto(sntp_pcb, p, server_addr, SNTP_PORT);
+        err_t send_err = udp_sendto(sntp_pcb, p, server_addr, SNTP_PORT);
 
         /* free the pbuf after sending it */
         pbuf_free(p);
+
+        if (send_err != ERR_OK)
+        {
+  #if LWIP_IPV6
+            /* No IPv6 default router yet: keep waiting rather than consuming a retry */
+            if (IP_IS_V6(server_addr) && (send_err == ERR_RTE) && sntp_ipv6_defer(server_addr))
+            {
+                return;
+            }
+  #endif
+            sntp_log_failure("send error (err=%d)", (int) send_err);
+            sys_untimeout(sntp_request, NULL);
+            sys_untimeout(sntp_try_next_server, NULL);
+            sys_timeout((u32_t) SNTP_RETRY_TIMEOUT, sntp_try_next_server, NULL);
+            return;
+        }
+
+  #if LWIP_IPV6
+        sntp_ipv6_cancel_wait();
+  #endif
+        sntp_log_request(server_addr);
+        sntp_await_response = 1;
+
   #if SNTP_MONITOR_SERVER_REACHABILITY
 
         /* indicate new packet has been sent */
@@ -900,7 +1111,6 @@ static void sntp_send_request (const ip_addr_t * server_addr)
  */
 static void sntp_dns_found (const char * hostname, const ip_addr_t * ipaddr, void * arg)
 {
-    LWIP_UNUSED_ARG(hostname);
     LWIP_UNUSED_ARG(arg);
 
     if (ipaddr != NULL)
@@ -908,9 +1118,6 @@ static void sntp_dns_found (const char * hostname, const ip_addr_t * ipaddr, voi
         /* Address resolved, send request */
         LWIP_DEBUGF(SNTP_DEBUG_STATE, ("sntp_dns_found: Server address resolved, sending request\n"));
         sntp_servers[sntp_current_server].addr = *ipaddr;
-
-        printf(">>> SNTP Server: %s (%s)\r\n", sntp_servers[sntp_current_server].name,
-               ipaddr_ntoa(&(sntp_servers[sntp_current_server].addr)));
 
         sntp_send_request(ipaddr);
     }
@@ -922,8 +1129,7 @@ static void sntp_dns_found (const char * hostname, const ip_addr_t * ipaddr, voi
             LWIP_DEBUGF(SNTP_DEBUG_WARN_STATE,
                         ("sntp_dns_found: Failed to resolve server address resolved, trying next server\n"));
 
-            printf("\n>>> DNS query error.\n");
-            printf(">>> SNTP Server: %s ()\n", sntp_servers[sntp_current_server].name);
+            sntp_log_failure("DNS lookup failed (%s)", hostname);
 
             sntp_try_next_server((void *) DNS_QUERY_ERROR);
         }
@@ -944,6 +1150,11 @@ static void sntp_request (void * arg)
 
     LWIP_UNUSED_ARG(arg);
 
+  #if LWIP_IPV6
+    sys_untimeout(sntp_ipv6_wait_tmr, NULL);
+    sntp_ipv6_wait_pending = 0;
+  #endif
+
     /* initialize SNTP server address */
   #if SNTP_SERVER_DNS
     if (sntp_servers[sntp_current_server].name)
@@ -963,9 +1174,6 @@ static void sntp_request (void * arg)
         else if (err == ERR_OK)
         {
             sntp_servers[sntp_current_server].addr = sntp_server_address;
-
-            printf("\n>>> SNTP Server: %s (%s)\n", sntp_servers[sntp_current_server].name,
-                   ipaddr_ntoa(&(sntp_server_address)));
         }
     }
     else
@@ -973,12 +1181,8 @@ static void sntp_request (void * arg)
     {
         sntp_server_address = sntp_servers[sntp_current_server].addr;
 
-        printf("\n>>> SNTP Server: (%s)\n", ipaddr_ntoa(&(sntp_servers[sntp_current_server].addr)));
-
         err = (ip_addr_isany_val(sntp_server_address)) ? ERR_ARG : ERR_OK;
     }
-
-    printf("Retry: SNTP Client - %d\n", sntp_req_count + 1);
 
     // DNS Query OK or IP Address OK
 
@@ -994,6 +1198,17 @@ static void sntp_request (void * arg)
     {
         /* address conversion failed, try another server */
         LWIP_DEBUGF(SNTP_DEBUG_WARN_STATE, ("sntp_request: Invalid server address, trying next server.\n"));
+  #if SNTP_SERVER_DNS
+        if (sntp_servers[sntp_current_server].name != NULL)
+        {
+            sntp_log_failure("DNS lookup failed (%s)", sntp_servers[sntp_current_server].name);
+        }
+        else
+  #endif                               /* SNTP_SERVER_DNS */
+        {
+            sntp_log_failure("invalid server address");
+        }
+
         sys_untimeout(sntp_try_next_server, NULL);
         sys_timeout((u32_t) SNTP_RETRY_TIMEOUT, sntp_try_next_server, NULL);
     }
@@ -1045,6 +1260,7 @@ void sntp_init (void)
         }
     }
 
+    sntp_cur_slot = ((sntp_name_idx > 0) && (sntp_name_idx < MAX_SNTP_SERVER)) ? (u8_t) sntp_name_idx : 0;
     sntp_name_idx = 0;
 
   #ifdef SNTP_SERVER_ADDRESS
@@ -1054,22 +1270,31 @@ void sntp_init (void)
     #error SNTP_SERVER_ADDRESS string not supported SNTP_SERVER_DNS==0
    #endif
   #else
-    ip4_addr_t sntp_server_ipaddr;
+    ip4_addr_t sntp_server_ipaddr = {0};
+    ip_addr_t sntp_server_addr;
     ip4addr_aton(sntp_server, &sntp_server_ipaddr);
-    sntp_setserver(0, &sntp_server_ipaddr);
+    ip_addr_copy_from_ip4(sntp_server_addr, sntp_server_ipaddr);
+    sntp_setserver(0, &sntp_server_addr);
   #endif                               /* SNTP_SERVER_ADDRESS */
 
     if (sntp_pcb == NULL)
     {
+        sntp_req_count = 0;
+  #if LWIP_IPV6
+        sntp_ipv6_cancel_wait();
+  #endif
+
         sntp_pcb = udp_new_ip_type(IPADDR_TYPE_ANY);
         LWIP_ASSERT("Failed to allocate udp pcb for sntp client", sntp_pcb != NULL);
 
         if (sntp_pcb != NULL)
         {
+  #if CFG_WIFI
             if (get_run_mode() == WIFI_DEVICE_MODE_EXT_AP_STATION)
             {
                 sntp_pcb->netif_idx = WLAN0_IFACE + 2;
             }
+  #endif
 
             udp_recv(sntp_pcb, sntp_recv, NULL);
 
@@ -1094,6 +1319,13 @@ void sntp_init (void)
 void sntp_stop (void)
 {
     LWIP_ASSERT_CORE_LOCKED();
+
+  #if LWIP_IPV6
+    sntp_ipv6_cancel_wait();
+  #endif
+
+    sntp_await_response = 0;
+
     if (sntp_pcb != NULL)
     {
   #if SNTP_MONITOR_SERVER_REACHABILITY
@@ -1179,6 +1411,18 @@ void sntp_servermode_dhcp (int set_servers_from_dhcp)
 
   #endif                               /* SNTP_GET_SERVERS_FROM_DHCP */
 
+  #if LWIP_IPV6
+static void sntp_ipv6_server_changed (u8_t idx)
+{
+    if ((idx == sntp_current_server) && sntp_ipv6_wait_pending)
+    {
+        sntp_ipv6_cancel_wait();
+        sys_untimeout(sntp_request, NULL);
+        sys_timeout(0, sntp_request, NULL);
+    }
+}
+  #endif
+
 /**
  * @ingroup sntp
  * Initialize one of the NTP servers by IP address
@@ -1189,6 +1433,7 @@ void sntp_servermode_dhcp (int set_servers_from_dhcp)
 void sntp_setserver (u8_t idx, const ip_addr_t * server)
 {
     LWIP_ASSERT_CORE_LOCKED();
+
     if (idx < SNTP_MAX_SERVERS)
     {
         if (server != NULL)
@@ -1202,6 +1447,10 @@ void sntp_setserver (u8_t idx, const ip_addr_t * server)
 
   #if SNTP_SERVER_DNS
         sntp_servers[idx].name = NULL;
+  #endif
+
+  #if LWIP_IPV6
+        sntp_ipv6_server_changed(idx);
   #endif
     }
 }
@@ -1268,9 +1517,14 @@ const ip_addr_t * sntp_getserver (u8_t idx)
 void sntp_setservername (u8_t idx, const char * server)
 {
     LWIP_ASSERT_CORE_LOCKED();
+
     if (idx < SNTP_MAX_SERVERS)
     {
         sntp_servers[idx].name = server;
+
+  #if LWIP_IPV6
+        sntp_ipv6_server_changed(idx);
+  #endif
     }
 }
 
@@ -1293,13 +1547,12 @@ const char * sntp_getservername (u8_t idx)
 
   #endif                               /* SNTP_SERVER_DNS */
 
-extern int netmode[2];
-
 void sntp_thread (void * arg)
 {
     LWIP_UNUSED_ARG(arg);
 
-    if (netmode[WLAN0_IFACE] == DHCPCLIENT)
+  #if CFG_WIFI
+    if (ra6w1_network_main_get_netmode(WLAN0_IFACE) == DHCPCLIENT)
     {
         // wait until network is available
   #if CFG_PMGR
@@ -1332,6 +1585,7 @@ void sntp_thread (void * arg)
         }
   #endif                               // LWIP_IPV4
     }
+  #endif
 
     sntp_init();
 
@@ -1340,9 +1594,16 @@ void sntp_thread (void * arg)
 
 void sntp_finsh (void)
 {
-    sntp_cmd_param * param = pvPortMalloc(sizeof(sntp_cmd_param));
-    param->cmd = SNTP_STOP;
-    sntp_run(param);
+    sntp_cmd_param param = {0x00,};
+    param.cmd = SNTP_STOP;
+    sntp_run(&param);
+}
+
+void sntp_start (void)
+{
+    sntp_cmd_param param = {0x00,};
+    param.cmd = SNTP_START;
+    sntp_run(&param);
 }
 
 void sntp_run (void * arg)
@@ -1351,38 +1612,32 @@ void sntp_run (void * arg)
     int status = 0;
   #endif                               /* CFG_PMGR */
     UINT use = 0;
+    sntp_cmd_param * p_sntp_param = (sntp_cmd_param *) arg;
 
-    sntp_param = arg;
-
-    extern int get_run_mode(void);
-
-    if (sntp_param == NULL)
+    if (p_sntp_param == NULL)
     {
         printf("SNTP Parameter is NULL\n");
 
         return;
     }
 
+  #if CFG_WIFI
     switch (get_run_mode())
     {
         case WIFI_DEVICE_MODE_EXT_STATION:
         case WIFI_DEVICE_MODE_EXT_AP_STATION:
-  #if defined(__SUPPORT_P2P__)
         case WIFI_DEVICE_MODE_EXT_P2P_STATION:
-  #endif                               // __SUPPORT_P2P__
-  #ifdef __SUPPORT_MESH__
         case WIFI_DEVICE_MODE_EXT_MESH_POINT:
         case WIFI_DEVICE_MODE_EXT_MESH_PORTAL:
-  #endif                               /* __SUPPORT_MESH__ */
-            {
-                break;
-            }
-
+        {
+            break;
+        }
         default:
-            vPortFree(sntp_param);
+            return;
     }
+  #endif
 
-    switch (sntp_param->cmd)
+    switch (p_sntp_param->cmd)
     {
         case SNTP_START:
         {
@@ -1397,6 +1652,7 @@ void sntp_run (void * arg)
                 {
                     use = sntp_get_use();
                     RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SNTP_USE, 0, use); /* set rtm */
+                    RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SNTP_PERIOD, sntp_get_period(), 0);
                 }
 
                 if ((RM_PMGR_W_dpm_job_name_is_set(NET_SNTP) == DPM_NOT_REGISTERED) && use)
@@ -1414,6 +1670,7 @@ void sntp_run (void * arg)
                 use = sntp_get_use();
   #if CFG_PMGR
                 RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SNTP_USE, 0, use); /* set rtm */
+                RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SNTP_PERIOD, sntp_get_period(), 0);
   #endif                                                                   /* CFG_PMGR */
             }
 
@@ -1442,11 +1699,6 @@ void sntp_run (void * arg)
                     if ((sntp_timeout > (R_BSP_SystemRtcCountGet() >> 15)) && (systime_offset != 0))
                     {
                         RM_PMGR_W_dpm_job_name_clear(NET_SNTP);
-                        if (sntp_param != NULL)
-                        {
-                            vPortFree(sntp_param);
-                        }
-
                         return;
                     }
                     else
@@ -1513,16 +1765,28 @@ void sntp_run (void * arg)
             {
                 char * addr;
                 addr = sntp_get_server(SNTP_SVR_0);
-                printf("     Server: %s\n", addr);
-                OS_FREE(addr);
+                if (addr)
+                {
+                    printf("     Server: %s\n", addr);
+                    OS_FREE(addr);
+                    addr = NULL;
+                }
 
                 addr = sntp_get_server(SNTP_SVR_1);
-                printf("     Server_1: %s\n", addr);
-                OS_FREE(addr);
+                if (addr)
+                {
+                    printf("     Server_1: %s\n", addr);
+                    OS_FREE(addr);
+                    addr = NULL;
+                }
 
                 addr = sntp_get_server(SNTP_SVR_2);
-                printf("     Server_2: %s\n", addr);
-                OS_FREE(addr);
+                if (addr)
+                {
+                    printf("     Server_2: %s\n", addr);
+                    OS_FREE(addr);
+                    addr = NULL;
+                }
 
                 printf("     Period: %d sec\n", sntp_get_period());
             }
@@ -1531,25 +1795,25 @@ void sntp_run (void * arg)
 
         case SNTP_SERVER_ADDR:
         {
-            sntp_set_server(sntp_param->sntp_svr_addr, SNTP_SVR_0);
+            sntp_set_server(p_sntp_param->sntp_svr_addr, SNTP_SVR_0);
             break;
         }
 
         case SNTP_SERVER_ADDR_1:
         {
-            sntp_set_server(sntp_param->sntp_svr_addr, SNTP_SVR_1);
+            sntp_set_server(p_sntp_param->sntp_svr_addr, SNTP_SVR_1);
             break;
         }
 
         case SNTP_SERVER_ADDR_2:
         {
-            sntp_set_server(sntp_param->sntp_svr_addr, SNTP_SVR_2);
+            sntp_set_server(p_sntp_param->sntp_svr_addr, SNTP_SVR_2);
             break;
         }
 
         case SNTP_PERIOD:
         {
-            sntp_set_period(sntp_param->period);
+            sntp_set_period(p_sntp_param->period);
             break;
         }
 
@@ -1558,16 +1822,11 @@ void sntp_run (void * arg)
             break;
         }
     }
-
-    if (sntp_param != NULL)
-    {
-        vPortFree(sntp_param);
-    }
 }
 
 int sntp_get_period (void)
 {
-    int value;
+    int value = -1;
 
   #ifdef RM_MAP_PERSISTANT_W
     RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_SYSCFG, NVR_KEY_SNTP_SYNC_PERIOD, &value);
@@ -1604,8 +1863,19 @@ u8_t sntp_set_period (u32_t period)    /*sec*/
 
     sntp_update_period = period * 1000; /*milliseconds*/
 
+  #if CFG_PMGR
+    /* Keep the DPM wakeup sync period in RTM in step with the new setting */
+    RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SNTP_PERIOD, (long) period, 0);
+  #endif                               /* CFG_PMGR */
+
     if (sntpTaskHandle != NULL)
     {
+  #if LWIP_IPV6
+        if (sntp_ipv6_wait_pending)
+        {
+            return pdPASS;
+        }
+  #endif
         sys_untimeout(sntp_request, NULL);
         sys_timeout(sntp_update_period, sntp_request, NULL);
     }
@@ -1615,7 +1885,7 @@ u8_t sntp_set_period (u32_t period)    /*sec*/
 
 u8_t sntp_get_use (void)
 {
-    int use = 0;
+    int use = -1;
 
   #ifdef RM_MAP_PERSISTANT_W
     RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_SYSCFG, NVR_KEY_SNTP_C, &use);
@@ -1652,9 +1922,7 @@ u8_t sntp_set_use (u8_t use)
         }
   #endif
 
-        sntp_cmd_param * param = pvPortMalloc(sizeof(sntp_cmd_param));
-        param->cmd = SNTP_START;
-        sntp_run(param);
+        sntp_start();
     }
 
     return pdPASS;
@@ -1662,16 +1930,16 @@ u8_t sntp_set_use (u8_t use)
 
 void sntp_sync_now (void)
 {
-    sntp_cmd_param * param = pvPortMalloc(sizeof(sntp_cmd_param));
-    param->cmd = SNTP_SYNC;
-    sntp_run(param);
+    sntp_cmd_param param = {0x00,};
+    param.cmd = SNTP_SYNC;
+    sntp_run(&param);
 }
 
 /* Returned str pointer should be freed by caller */
 char * sntp_get_server (sntp_svr_t svr_idx)
 {
     char * svr_addr = NULL;
-    svr_addr = (char *) OS_MALLOC(SNTP_MAX_SVR_ADDRSTRLEN);
+    svr_addr = (char *) OS_MALLOC(SNTP_SERVER_ADDR_MAX_LEN);
 
   #ifdef RM_MAP_PERSISTANT_W
     char * tmp_svr = NULL;
@@ -1684,7 +1952,7 @@ char * sntp_get_server (sntp_svr_t svr_idx)
         return NULL;
     }
 
-    memset(svr_addr, 0, SNTP_MAX_SVR_ADDRSTRLEN);
+    memset(svr_addr, 0, SNTP_SERVER_ADDR_MAX_LEN);
 
     switch (svr_idx)
     {
@@ -1727,7 +1995,7 @@ char * sntp_get_server (sntp_svr_t svr_idx)
   #ifdef RM_MAP_PERSISTANT_W
     if (tmp_svr != NULL)
     {
-        bsp_safe_strcpy(svr_addr, tmp_svr, SNTP_MAX_SVR_ADDRSTRLEN);
+        bsp_safe_strcpy(svr_addr, tmp_svr, SNTP_SERVER_ADDR_MAX_LEN);
     }
     else
   #endif
@@ -1736,20 +2004,20 @@ char * sntp_get_server (sntp_svr_t svr_idx)
         {
             case SNTP_SVR_1:
             {
-                bsp_safe_strcpy(svr_addr, SNTP_SERVER_ADDRESS_1, SNTP_MAX_SVR_ADDRSTRLEN);
+                bsp_safe_strcpy(svr_addr, SNTP_SERVER_ADDRESS_1, SNTP_SERVER_ADDR_MAX_LEN);
                 break;
             }
 
             case SNTP_SVR_2:
             {
-                bsp_safe_strcpy(svr_addr, SNTP_SERVER_ADDRESS_2, SNTP_MAX_SVR_ADDRSTRLEN);
+                bsp_safe_strcpy(svr_addr, SNTP_SERVER_ADDRESS_2, SNTP_SERVER_ADDR_MAX_LEN);
                 break;
             }
 
             case SNTP_SVR_0:
             default:
             {
-                bsp_safe_strcpy(svr_addr, SNTP_SERVER_ADDRESS, SNTP_MAX_SVR_ADDRSTRLEN);
+                bsp_safe_strcpy(svr_addr, SNTP_SERVER_ADDRESS, SNTP_SERVER_ADDR_MAX_LEN);
                 break;
             }
         }
@@ -1761,18 +2029,46 @@ char * sntp_get_server (sntp_svr_t svr_idx)
 u8_t sntp_set_server (char * svraddr, sntp_svr_t svr_idx)
 {
     ip_addr_t sntp_svr_ipaddr;
+    bool      is_ipv6 = false;
+    fsp_err_t err     = FSP_SUCCESS;
+#if LWIP_IPV6
+    char      ipv6_hex[SNTP_SERVER_ADDR_MAX_LEN];
+#endif
 
-    if (strchr(svraddr, '.') != NULL)  /* IPv4 */
+    if (svraddr == NULL)
+    {
+        return pdFAIL;
+    }
+
+#if LWIP_IPV6
+    if (strchr(svraddr, ':') != NULL)
+    {
+        if (!normalizeip6(svraddr, ipv6_hex, sizeof(ipv6_hex)))
+        {
+            return pdFAIL;
+        }
+
+        svraddr = ipv6_hex;
+        is_ipv6 = true;
+    }
+#endif
+
+    if (strlen(svraddr) >= SNTP_SERVER_ADDR_MAX_LEN)
+    {
+        return pdFAIL;
+    }
+
+    if ((strchr(svraddr, '.') != NULL) || is_ipv6)
     {
         switch (svr_idx)
         {
             case SNTP_SVR_1:
             {
   #ifdef RM_MAP_PERSISTANT_W
-                RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                                 ENV_GROUP_SYSCFG,
-                                                 NVR_KEY_SNTP_SERVER_DOMAIN_1,
-                                                 svraddr);
+                err = RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                                       ENV_GROUP_SYSCFG,
+                                                       NVR_KEY_SNTP_SERVER_DOMAIN_1,
+                                                       svraddr);
   #endif
                 break;
             }
@@ -1780,10 +2076,10 @@ u8_t sntp_set_server (char * svraddr, sntp_svr_t svr_idx)
             case SNTP_SVR_2:
             {
   #ifdef RM_MAP_PERSISTANT_W
-                RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                                 ENV_GROUP_SYSCFG,
-                                                 NVR_KEY_SNTP_SERVER_DOMAIN_2,
-                                                 svraddr);
+                err = RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                                       ENV_GROUP_SYSCFG,
+                                                       NVR_KEY_SNTP_SERVER_DOMAIN_2,
+                                                       svraddr);
   #endif
                 break;
             }
@@ -1791,34 +2087,49 @@ u8_t sntp_set_server (char * svraddr, sntp_svr_t svr_idx)
             case SNTP_SVR_0:
             default:
   #ifdef RM_MAP_PERSISTANT_W
-                RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                                 ENV_GROUP_SYSCFG,
-                                                 NVR_KEY_SNTP_SERVER_DOMAIN,
-                                                 svraddr);
+                err = RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                                       ENV_GROUP_SYSCFG,
+                                                       NVR_KEY_SNTP_SERVER_DOMAIN,
+                                                       svraddr);
   #endif
+        }
+
+        if (err != FSP_SUCCESS)
+        {
+            return pdFAIL;
         }
 
         bsp_safe_strcpy(sntp_names[svr_idx], svraddr, sizeof(sntp_names[svr_idx]));
 
         if (svr_idx == 0)
         {
-  #if LWIP_IPV4
-            if (is_in_valid_ip_class(svraddr)) /* check ip */
+            sntp_cur_slot = 0;
+
+            if (is_ipv6)
             {
                 ipaddr_aton(svraddr, &sntp_svr_ipaddr);
                 sntp_setserver(0, &sntp_svr_ipaddr);
             }
-
-   #if SNTP_SERVER_DNS
             else
             {
-                sntp_setservername(0, svraddr);
-            }
+  #if LWIP_IPV4
+                if (is_in_valid_ip_class(svraddr)) /* check ip */
+                {
+                    ipaddr_aton(svraddr, &sntp_svr_ipaddr);
+                    sntp_setserver(0, &sntp_svr_ipaddr);
+                }
+
+   #if SNTP_SERVER_DNS
+                else
+                {
+                    sntp_setservername(0, svraddr);
+                }
    #endif                              /*SNTP_SERVER_DNS*/
   #else // LWIP_IPV6
-            ipaddr_aton(svraddr, &sntp_svr_ipaddr);
-            sntp_setserver(0, &sntp_svr_ipaddr);
+                ipaddr_aton(svraddr, &sntp_svr_ipaddr);
+                sntp_setserver(0, &sntp_svr_ipaddr);
   #endif                               // LWIP_IPV4
+            }
         }
 
         return pdPASS;
@@ -1827,6 +2138,11 @@ u8_t sntp_set_server (char * svraddr, sntp_svr_t svr_idx)
     {
         return pdFAIL;
     }
+}
+
+unsigned int sntp_is_sync(void)
+{
+    return sntp_sync_flag;
 }
 
  #endif                                /* LWIP_UDP */

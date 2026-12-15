@@ -1,5 +1,6 @@
 /**
- * \addtogroup PLA_BSP_CONFIG
+ * \defgroup PLA_BSP_CONFIG Platform BSP Configuration
+ * \ingroup RENESAS_COMMON
  * \{
  * \addtogroup BSP_CONFIG_DEFAULTS
  * \{
@@ -208,55 +209,55 @@
  #endif
 
  #ifndef dg_configUSE_HW_GPIO
-  #define dg_configUSE_HW_GPIO       (1)
+  #define dg_configUSE_HW_GPIO        (1)
  #endif
 
  #ifndef dg_configUSE_HW_I2C
-  #define dg_configUSE_HW_I2C        (0)
+  #define dg_configUSE_HW_I2C         (0)
  #endif
 
  #ifndef dg_configUSE_HW_ISO7816
-  #define dg_configUSE_HW_ISO7816    (0)
+  #define dg_configUSE_HW_ISO7816     (0)
  #endif
 
  #ifndef dg_configUSE_HW_LCDC
-  #define dg_configUSE_HW_LCDC       (0)
+  #define dg_configUSE_HW_LCDC        (0)
  #endif
 
  #ifndef dg_configUSE_HW_LRA
-  #define dg_configUSE_HW_LRA        (0)
+  #define dg_configUSE_HW_LRA         (0)
  #endif
 
  #ifndef dg_configUSE_HW_MPU
-  #define dg_configUSE_HW_MPU        (0)
+  #define dg_configUSE_HW_MPU         (0)
  #endif
 
  #ifndef dg_configUSE_HW_OQSPI
-  #define dg_configUSE_HW_OQSPI      (1)
+  #define dg_configUSE_HW_OQSPI       (1)
  #endif
 
  #ifndef dg_configUSE_HW_OTPC
-  #define dg_configUSE_HW_OTPC       (1)
+  #define dg_configUSE_HW_OTPC        (1)
  #endif
 
  #ifndef dg_configUSE_HW_PD
-  #define dg_configUSE_HW_PD         (0)
+  #define dg_configUSE_HW_PD          (0)
  #endif
 
  #ifndef dg_configUSE_HW_PDC
-  #define dg_configUSE_HW_PDC        (0)
+  #define dg_configUSE_HW_PDC         (0)
  #endif
 
  #ifndef dg_configUSE_HW_PMU
-  #define dg_configUSE_HW_PMU        (0)
+  #define dg_configUSE_HW_PMU         (0)
  #endif
 
  #ifndef dg_configUSE_HW_QSPI
-  #define dg_configUSE_HW_QSPI       (0)
+  #define dg_configUSE_HW_QSPI        (0)
  #endif
 
  #ifndef dg_configUSE_HW_QSPI2
-  #define dg_configUSE_HW_QSPI2      (0)
+  #define dg_configUSE_HW_QSPI2       (0)
  #elif (dg_configUSE_HW_QSPI2 == 1)
   #error "DA1640X has no QSPI2"
  #endif
@@ -366,7 +367,7 @@
  #endif
 
 /**
- * \brief Value of the RC32K oscilator frequency in Hz
+ * \brief Value of the RC32K oscillator frequency in Hz
  */
  #ifndef dg_configRC32K_FREQ
   #define dg_configRC32K_FREQ          (32000)
@@ -508,15 +509,6 @@
   #define dg_configDEFAULT_XTAL32M_CTRL0_REG__XTAL32M_CXCOMP_ENABLE__VALUE    (0x0)
  #endif
  
-
- #ifndef BSP_CFG_RADIO_CLOCK_MGR_ENABLE
-  #ifdef OS_BAREMETAL
-   #define BSP_CFG_RADIO_CLOCK_MGR_ENABLE                                             (0)
-  #elif defined(OS_FREERTOS)
-   #define BSP_CFG_RADIO_CLOCK_MGR_ENABLE                                             (0)
-  #endif
- #endif
-
 /**
  * \}
  */

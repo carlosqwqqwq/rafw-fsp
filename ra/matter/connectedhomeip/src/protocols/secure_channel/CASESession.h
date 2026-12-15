@@ -147,9 +147,6 @@ public:
      * @return CHIP_ERROR The result of session derivation
      */
     CHIP_ERROR DeriveSecureSession(CryptoContext & session) override;
-#if defined(__USE_MATTER_DPM_APP__)
-	CHIP_ERROR DeriveSecureSessionAlt(CryptoContext & session) override;
-#endif
 
 
     //// UnsolicitedMessageHandler Implementation ////
@@ -247,9 +244,6 @@ private:
     CHIP_ERROR HandleSigma2_and_SendSigma3(System::PacketBufferHandle && msg);
     CHIP_ERROR HandleSigma2(System::PacketBufferHandle && msg);
     CHIP_ERROR HandleSigma2Resume(System::PacketBufferHandle && msg);
-#if defined(__USE_MATTER_DPM_APP__)
-	CHIP_ERROR HandleSigma2ResumeAlt();
-#endif
 
 
     struct SendSigma3Data;

@@ -13,8 +13,6 @@
 #include "bsp_api.h"
 #if BSP_MCU_GROUP_RA6W1
  #include "../ra6w1/bsp_otp.h"
-#elif BSP_MCU_GROUP_RA6W3
- #include "../ra6w3/bsp_otp.h"
 #endif
 
 /** Common macro for FSP header files. There is also a corresponding FSP_FOOTER macro at the end of this file. */

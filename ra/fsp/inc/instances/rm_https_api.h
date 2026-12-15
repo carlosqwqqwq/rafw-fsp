@@ -25,6 +25,10 @@
 /* Register definitions, common services and error codes. */
 #include "bsp_api.h"
 #include "rm_http_client.h"
+#include "rm_https_w_cfg.h"
+#if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+ #include "rm_watchdog_service_api.h"
+#endif
 
 /* Common macro for FSP header files. There is also a corresponding FSP_FOOTER macro at the end of this file. */
 FSP_HEADER
@@ -147,9 +151,12 @@ typedef struct st_https_callback_args
 /** Configuration parameters. */
 typedef struct st_https_cfg
 {
-    void (* p_callback)(https_callback_args_t *);   ///< Pointer to callback
-    void const * p_context;                         ///< Placeholder for user data.
-    void const * p_extend;                          ///< Placeholder for user extension.
+#if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+    watchdog_service_instance_t const * p_watchdog_service; ///< Pointer to Watchdog Service instance.
+#endif
+    void (* p_callback)(https_callback_args_t *);           ///< Pointer to callback
+    void const * p_context;                                 ///< Placeholder for user data.
+    void const * p_extend;                                  ///< Placeholder for user extension.
 } https_cfg_t;
 
 /** Functions implemented at the HAL layer will follow this API. */

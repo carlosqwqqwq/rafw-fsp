@@ -1,0 +1,44 @@
+/*
+* Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+*
+* SPDX-License-Identifier: BSD-3-Clause
+*/
+
+#include "hw_sce_ra_private.h"
+
+void HW_SCE_p_func044 (void)
+{
+    WR1_PROG(REG_94H, 0x00008cc0U);
+    WR1_PROG(REG_94H, 0x00ffffffU);
+    WR1_PROG(REG_94H, 0x000090c0U);
+    WR1_PROG(REG_94H, 0x01000000U);
+
+    WR1_PROG(REG_D4H, 0x40000000U);
+    WR1_PROG(REG_D0H, 0x30009104U);
+    WR1_PROG(REG_9CH, 0x810100c0U);
+    WR1_PROG(REG_00H, 0x00490005U);
+    WAIT_STS(REG_04H, 30, 0);
+    WR1_PROG(REG_40H, 0x00001800U);
+
+    HW_SCE_p_func100(0x6a80bf77U, 0xc536afceU, 0xbd9eec7eU, 0xe58180faU);
+    WR1_PROG(REG_94H, 0x00008cc0U);
+    WR1_PROG(REG_94H, 0x00ffffffU);
+    WR1_PROG(REG_94H, 0x000090c0U);
+    WR1_PROG(REG_94H, 0x02000000U);
+
+    WR1_PROG(REG_D4H, 0x40000000U);
+    WR1_PROG(REG_D0H, 0x30009094U);
+    WR1_PROG(REG_9CH, 0x810100c0U);
+    WR1_PROG(REG_00H, 0x00490005U);
+    WAIT_STS(REG_04H, 30, 0);
+    WR1_PROG(REG_40H, 0x00001800U);
+
+    HW_SCE_p_func100(0xce903c31U, 0x6c8378a6U, 0xfecaf963U, 0x29088073U);
+    WR1_PROG(REG_D0H, 0x08000085U);
+    WR1_PROG(REG_00H, 0x00410011U);
+    WAIT_STS(REG_04H, 30, 0);
+    WR1_PROG(REG_40H, 0x00001800U);
+
+    WR1_PROG(REG_94H, 0x00007c07U);
+    WR1_PROG(REG_40H, 0x00602000U);
+}

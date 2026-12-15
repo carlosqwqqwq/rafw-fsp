@@ -19,6 +19,9 @@
 #include "task.h"
 #include "mbedtls/ssl.h"
 #include "altcp_tls.h"
+#if CFG_WIFI
+#include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "lwip/priv/tcpip_priv.h"
 #include "rm_https_w.h"
@@ -31,8 +34,6 @@
 #include "rm_pmgr_w_rtm_internal.h"
 #include "rm_pmgr_w_instance.h"
 #endif /* CFG_PMGR */
-
-#include "rm_wifi.h"
 
 /***********************************************************************************************************************
  * Macro definitions
@@ -283,6 +284,9 @@ fsp_err_t RM_HTTPS_W_Open (https_ctrl_t * const p_api_ctrl, https_cfg_t const * 
 #if HTTPS_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_ctrl);
     FSP_ASSERT(NULL != p_cfg);
+ #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+    FSP_ASSERT(NULL != p_cfg->p_watchdog_service);
+ #endif
     FSP_ERROR_RETURN(HTTPS_OPEN != p_ctrl->open, FSP_ERR_ALREADY_OPEN);
 #endif
     p_ctrl->p_cfg   = p_cfg;
@@ -291,6 +295,9 @@ fsp_err_t RM_HTTPS_W_Open (https_ctrl_t * const p_api_ctrl, https_cfg_t const * 
     p_ctrl->p_callback        = p_cfg->p_callback;
     p_ctrl->p_context         = p_cfg->p_context;
     p_ctrl->p_callback_memory = NULL;
+#if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+    p_ctrl->p_watchdog_service = p_cfg->p_watchdog_service;
+#endif
 
     p_ctrl->open    = HTTPS_OPEN;
 
@@ -834,9 +841,10 @@ static void http_server_register(void)
     RM_PMGR_W_dpm_job_name_set(HTTP_SERVER_DPM_REG_NAME, HTTP_SVR_PORT);
     RM_PMGR_W_dpm_job_name_set(HTTPS_SERVER_DPM_REG_NAME, HTTPS_SVR_PORT);
 
+#if CFG_WIFI
     RM_WIFI_dpm_tcp_port_filter_set(HTTP_SVR_PORT);
     RM_WIFI_dpm_tcp_port_filter_set(HTTPS_SVR_PORT);
-
+#endif /* CFG_WIFI */
 }
 
 static void http_server_unregister(void)
@@ -844,8 +852,10 @@ static void http_server_unregister(void)
     RM_PMGR_W_dpm_job_name_clear(HTTP_SERVER_DPM_REG_NAME);
     RM_PMGR_W_dpm_job_name_clear(HTTPS_SERVER_DPM_REG_NAME);
 
+#if CFG_WIFI
     RM_WIFI_dpm_tcp_port_delete(HTTP_SVR_PORT);
     RM_WIFI_dpm_tcp_port_delete(HTTPS_SVR_PORT);
+#endif /* CFG_WIFI */
 }
 
 static void http_server_sleep_clear(void)
@@ -1270,7 +1280,8 @@ static void http_client_process_request(void *arg)
     const int32_t timeout       = HTTPC_DEF_TIMEOUT;
     int32_t       cur_timeout   = 0;
 
-    http_client_conf_t *    conf    = (http_client_conf_t *)arg;
+    https_w_instance_ctrl_t * p_ctrl = (https_w_instance_ctrl_t *)arg;
+    http_client_conf_t *    conf    = &(p_ctrl->http_client_conf);
     http_client_request_t * request = &(conf->request);
 
     ULONG        events;
@@ -1285,7 +1296,7 @@ static void http_client_process_request(void *arg)
     HTTP_DEBUG_INFO("Start of Task\r\n");
 
 #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl, g_wifi_cfg.p_watchdog_service->p_cfg, &task_wdog_id);
+    p_ctrl->p_watchdog_service->p_api->registerTask(p_ctrl->p_watchdog_service->p_ctrl, p_ctrl->p_watchdog_service->p_cfg, &task_wdog_id);
     if (task_wdog_id == 0xFFU)
     {
         HTTP_DEBUG_ERR("Failed to register watchdog service\n");
@@ -1441,7 +1452,7 @@ static void http_client_process_request(void *arg)
     HTTP_DEBUG_INFO("HTTP-Client request to %s\n", request->path);
 
 #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->suspend(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+    p_ctrl->p_watchdog_service->p_api->suspend(p_ctrl->p_watchdog_service->p_ctrl, task_wdog_id);
 #endif
 
     /* Marshal httpc_get_file_dns() onto the tcpip_thread so that all raw TCP
@@ -1464,7 +1475,7 @@ static void http_client_process_request(void *arg)
     HTTP_DEBUG_INFO("[httpc_get_file_dns] error:%d\n", error);
 
 #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->resumeAndNotify(g_wifi_cfg.p_watchdog_service->p_ctrl, g_wifi_cfg.p_watchdog_service->p_cfg, task_wdog_id);
+    p_ctrl->p_watchdog_service->p_api->resumeAndNotify(p_ctrl->p_watchdog_service->p_ctrl, p_ctrl->p_watchdog_service->p_cfg, task_wdog_id);
 #endif
 
     if (error != ERR_OK)
@@ -1483,7 +1494,7 @@ static void http_client_process_request(void *arg)
                                     timeout);
 
 #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl, g_wifi_cfg.p_watchdog_service->p_cfg, task_wdog_id);
+        p_ctrl->p_watchdog_service->p_api->notify(p_ctrl->p_watchdog_service->p_ctrl, p_ctrl->p_watchdog_service->p_cfg, task_wdog_id);
 #endif
 
         if (events)
@@ -1526,7 +1537,7 @@ finish:
     }
 
 #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+    p_ctrl->p_watchdog_service->p_api->unregisterTask(p_ctrl->p_watchdog_service->p_ctrl, task_wdog_id);
     task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
 #endif
 
@@ -1566,7 +1577,7 @@ static fsp_err_t run_user_http_client(https_w_instance_ctrl_t * p_ctrl)
     xReturned = xTaskCreate(http_client_process_request,
                             HTTPC_XTASK_NAME,
                             HTTPC_STACK_SZ,
-                            &p_ctrl->http_client_conf,
+                            (void *) p_ctrl,
                             HTTPC_TASK_PRI,
                             &client_task_handle);
     if (pdPASS != xReturned)

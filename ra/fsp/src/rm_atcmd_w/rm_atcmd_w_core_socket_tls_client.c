@@ -1427,11 +1427,11 @@ void atcmd_tlsc_entry_func(void * pvParameters)
 
     ATCMD_TLSC_INFO("Start\n");
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                       g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                       &task_wdog_id);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->registerTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                             gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                             &task_wdog_id);
 #endif
 
     ctx->state = ATCMD_TLSC_STATE_DISCONNECTED;
@@ -1498,9 +1498,9 @@ void atcmd_tlsc_entry_func(void * pvParameters)
 
 connect:
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->suspend(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                  task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->suspend(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                        task_wdog_id);
 #endif
 
     ATCMD_TLSC_INFO("#%d. Connecting & waiting for %d\n",
@@ -1532,14 +1532,14 @@ connect:
         }
     }
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->resumeAndNotify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                          g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                          task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->resumeAndNotify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                                gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                                task_wdog_id);
 
-    g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                     task_wdog_id,
-                                                     ATCMD_TLSC_WDOG_LATENCY);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           task_wdog_id,
+                                                           ATCMD_TLSC_WDOG_LATENCY);
 #endif
 
     ATCMD_TLSC_INFO("#%d. TLS Handshake\n", handshake_retry + 1);
@@ -1585,13 +1585,13 @@ connect:
 
     while (ctx->state == ATCMD_TLSC_STATE_CONNECTED)
     {
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                     g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                     task_wdog_id);
-        g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                         task_wdog_id,
-                                                         ATCMD_TLSC_WDOG_LATENCY);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->notify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                           task_wdog_id);
+        gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                               task_wdog_id,
+                                                               ATCMD_TLSC_WDOG_LATENCY);
 #endif
 
         memset(p_recv_msg_buf, 0x00, recv_msg_buflen);
@@ -1695,8 +1695,8 @@ terminate:
     }
 #endif /* CFG_PMGR */
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->unregisterTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, task_wdog_id);
 #endif
 
     ATCMD_TLSC_INFO("End\n");

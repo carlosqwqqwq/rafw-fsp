@@ -427,6 +427,7 @@ fsp_err_t R_SPI_W_WriteRead (spi_ctrl_t * const    p_api_ctrl,
  *
  * @retval     FSP_SUCCESS                  Callback updated successfully.
  * @retval     FSP_ERR_ASSERTION            A required pointer is NULL.
+ * @retval     FSP_ERR_INVALID_POINTER      p_context is not in non-secure memory when p_callback is non-secure.
  * @retval     FSP_ERR_NOT_OPEN             The control block has not been opened.
  **********************************************************************************************************************/
 fsp_err_t R_SPI_W_CallbackSet (spi_ctrl_t * const          p_api_ctrl,
@@ -442,8 +443,30 @@ fsp_err_t R_SPI_W_CallbackSet (spi_ctrl_t * const          p_api_ctrl,
     FSP_ERROR_RETURN(SPI_W_OPEN == p_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
 
-    /* Store callback and context */
-    p_ctrl->p_callback        = p_callback;
+    /* Store callback and context. */
+#if BSP_TZ_SECURE_BUILD
+
+    /* Get security state of p_callback. */
+    bool callback_is_secure =
+        (NULL == cmse_check_address_range((void *) p_callback, sizeof(void *), CMSE_AU_NONSECURE));
+
+    if ((!callback_is_secure) && (NULL != p_context))
+    {
+        FSP_ERROR_RETURN(NULL != cmse_check_address_range(p_context, 1U, CMSE_AU_NONSECURE), FSP_ERR_INVALID_POINTER);
+    }
+
+    /* A non-secure callback must use callback memory in non-secure memory. */
+    spi_callback_args_t * const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,
+                                                                                      CMSE_AU_NONSECURE);
+    FSP_ERROR_RETURN(callback_is_secure || (NULL != p_callback_memory_checked), FSP_ERR_NO_CALLBACK_MEMORY);
+#endif
+
+#if BSP_TZ_SECURE_BUILD
+    p_ctrl->p_callback = callback_is_secure ? p_callback :
+                         (void (*)(spi_callback_args_t *))cmse_nsfptr_create(p_callback);
+#else
+    p_ctrl->p_callback = p_callback;
+#endif
     p_ctrl->p_context         = p_context;
     p_ctrl->p_callback_memory = p_callback_memory;
 
@@ -566,16 +589,11 @@ fsp_err_t R_SPI_W_Close (spi_ctrl_t * const p_api_ctrl)
  **********************************************************************************************************************/
 fsp_err_t R_SPI_W_CalculateBitrate (uint32_t bitrate, uint8_t * spck_div, uint8_t channel)
 {
-#if !BSP_MCU_GROUP_RA6W3
     FSP_PARAMETER_NOT_USED(channel);
-#endif
     fsp_err_t err = FSP_SUCCESS;
 
 #if SPI_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != spck_div);
- #if BSP_MCU_GROUP_RA6W3
-    FSP_ASSERT(BSP_FEATURE_SPI_MAX_CHANNEL > channel);
- #endif
 #endif
 
     /* Checking for division by zero. */
@@ -586,15 +604,7 @@ fsp_err_t R_SPI_W_CalculateBitrate (uint32_t bitrate, uint8_t * spck_div, uint8_
         return err;
     }
 
-#if BSP_MCU_GROUP_RA6W3
-
-    /* desired_divider = Smallest integer greater than or equal to DIV1 / (SPIx_CORE_CLK_DIV + (1 or 2)) / bitrate. */
-    uint32_t sys_clk            = R_FSP_SystemClockHzGet(FSP_PRIV_CLOCK_SYS_CLK);
-    uint32_t spi_core_clock_div = (CRG_TOP->SPI_CLK_CTRL_REG >> (channel * 4)) & 0x7;
-    spi_core_clock_div = (spi_core_clock_div <= 1) ? (spi_core_clock_div + 1) : (spi_core_clock_div + 2);
-    uint32_t divider_input   = bitrate * spi_core_clock_div;
-    uint32_t desired_divider = (sys_clk + divider_input - 1U) / divider_input;
-#elif BSP_MCU_GROUP_RA6W1
+#if   BSP_MCU_GROUP_RA6W1
 
     /* desired_divider = Smallest integer greater than or equal to SPI_CLK / bitrate. */
     uint32_t spi_clk         = R_FSP_SystemClockHzGet(FSP_PRIV_CLOCK_SPI);
@@ -1384,25 +1394,9 @@ static void r_spi_w_transmit (spi_w_instance_ctrl_t * p_ctrl)
         return;
     }
 
-#if BSP_MCU_GROUP_RA6W3
-    if (0U == p_ctrl->p_cfg->channel)
-    {
-        fifo_lvl_rem = ((uint32_t) SPI_W_TX_FIFO_MAX_SIZE_BYTE_SPI1 -
-                        p_ctrl->p_regs->SPI_FIFO_STATUS_REG_b.SPI_TX_FIFO_LEVEL) /
-                       p_ctrl->wordsize;
-    }
-    else
-    {
-        fifo_lvl_rem = ((uint32_t) SPI_W_TX_FIFO_MAX_SIZE_BYTE -
-                        p_ctrl->p_regs->SPI_FIFO_STATUS_REG_b.SPI_TX_FIFO_LEVEL) /
-                       p_ctrl->wordsize;
-    }
-
-#else
     fifo_lvl_rem = ((uint32_t) SPI_W_RX_FIFO_MAX_SIZE_BYTE -
                     p_ctrl->p_regs->SPI_FIFO_STATUS_REG_b.SPI_TX_FIFO_LEVEL) /
                    p_ctrl->wordsize;
-#endif
 
     remaining_words = p_ctrl->count - p_ctrl->tx_count;
     words_send      = (remaining_words < fifo_lvl_rem) ? remaining_words : fifo_lvl_rem;
@@ -1460,7 +1454,23 @@ static void r_spi_w_call_callback (spi_w_instance_ctrl_t * p_ctrl, spi_event_t e
     p_args->event     = event;
     p_args->p_context = p_ctrl->p_context;
 
+#if BSP_TZ_SECURE_BUILD
+
+    /* p_callback can point to a secure function or a non-secure function. */
+    if (!cmse_is_nsfptr(p_ctrl->p_callback))
+    {
+        p_ctrl->p_callback(p_args);
+    }
+    else
+    {
+        /* A non-secure callback must be called after changing to the non-secure state. */
+        spi_w_prv_ns_callback p_callback = (spi_w_prv_ns_callback) p_ctrl->p_callback;
+        p_callback(p_args);
+    }
+
+#else
     p_ctrl->p_callback(p_args);
+#endif
 
     if (NULL != p_ctrl->p_callback_memory)
     {

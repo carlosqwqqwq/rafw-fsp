@@ -33,22 +33,15 @@
 
  #define ATCMD_TRANSPORT_SDIO_W_OPEN     (0x41545344U)
  #define ATCMD_TRANSPORT_SDIO_W_CLOSE    (0x00U)
- #define AT_WAIT_TRANS_COMP_COUNT        (3000)
- #define AT_WAIT_TRANS_COMP_DELAY_US     (10)
- #define AT_WAIT_HOST_INIT_DELAY_MS      (300)
+ #define AT_WAIT_TRANS_COMP_TIMEOUT_MS   (400)
+ #define AT_WAIT_HOST_INIT_TIMEOUT_MS    (40)
 
  #define ESC_RESP_OK                     (0x20)
  #define ESC_RESP_ERR                    (0xFF)
  #define ESC_BUFF_OK                     (0x00000000)
  #define ESC_BUFF_ERR                    (0xFFFFFFFF)
- #define SDIO_SUSPEND_ALL
 
- #define STR_LEN(x)    (sizeof(x) - 1)
-
- #define ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER_COMPLETE    (1 << 0)
- #define ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER_ERROR       (1 << 1)
- #define ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER             (ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER_COMPLETE | \
-                                                            ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER_ERROR)
+ #define STR_LEN(x)                      (sizeof(x) - 1)
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -66,8 +59,8 @@ sdmmc_device_t g_sdmmc_sdio_device;
 
 atcmd_transport_w_api_t const g_atcmd_transport_on_sdio =
 {
-    .open  = RM_ATCMD_TRANSPORT_SDIO_W_Open,
-    .close = RM_ATCMD_TRANSPORT_SDIO_W_Close,
+    .open                    = RM_ATCMD_TRANSPORT_SDIO_W_Open,
+    .close                   = RM_ATCMD_TRANSPORT_SDIO_W_Close,
     .atCommandSendThreadSafe = RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSendThreadSafe,
     .atCommandSend           = RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSend,
     .giveMutex               = RM_ATCMD_TRANSPORT_SDIO_W_GiveMutex,
@@ -76,17 +69,20 @@ atcmd_transport_w_api_t const g_atcmd_transport_on_sdio =
     .statusGet               = RM_ATCMD_TRANSPORT_SDIO_W_StatusGet,
 };
 
-static volatile uint32_t wr_transfer_complete = 0;
-static volatile uint32_t transfer_error       = 0;
-static uint32_t          wr_data_status       = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
-static bsp_io_port_pin_t gs_trigger_gpio      = BSP_IO_PORT_00_PIN_00; /* Updated when Open() */
-static uint8_t           gs_response_header[ATCMD_SDIO_TRANSFER_HEADER_SIZE] = {0};
-static uint32_t          gs_prev_send_len = 0;
-static volatile uint16_t gs_rx_buffer_head = 0; /*  Receive buffer head */
-static volatile uint16_t gs_rx_buffer_tail = 0; /*  Receive buffer tail */
-static uint8_t           gs_rx_buffer[ATCMD_SDIO_INPUT_BUFFER_COUNT][ATCMD_SDIO_TRANSFER_SIZE] = {0};
-static uint16_t          gs_rx_buffer_len[ATCMD_SDIO_INPUT_BUFFER_COUNT] = { };
-static uint8_t           gs_tx_buffer[ATCMD_W_RESP_LEN_MAX] = {0};
+static volatile uint32_t  wr_data_status          = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
+static bsp_io_port_pin_t  gs_trigger_gpio         = BSP_IO_PORT_00_PIN_00; /* Updated when Open() */
+static uint32_t           gs_prev_send_len        = 0;
+static volatile uint16_t  gs_rx_buffer_head       = 0; /*  Receive buffer head */
+static volatile uint16_t  gs_rx_buffer_tail       = 0; /*  Receive buffer tail */
+static volatile bool      gs_rx_paused            = false;
+static volatile bool      gs_host_func1_enabled   = false;
+static volatile fsp_err_t gs_tx_completion_result = FSP_SUCCESS;
+static uint8_t            gs_response_header[ATCMD_SDIO_TRANSFER_HEADER_SIZE] = {0};
+static uint8_t            gs_rx_buffer[ATCMD_SDIO_INPUT_BUFFER_COUNT][ATCMD_SDIO_TRANSFER_SIZE]
+                          __attribute__((aligned(4)))                         = {0};
+static uint8_t            gs_tx_buffer[ATCMD_W_RESP_LEN_MAX]
+                          __attribute__((aligned(4)))                         = {0};
+static uint16_t           gs_rx_buffer_len[ATCMD_SDIO_INPUT_BUFFER_COUNT]     = { };
 
 void rm_atcmd_transport_sdio_w_cb(sdmmc_callback_args_t * p_args);
 
@@ -95,7 +91,7 @@ void rm_atcmd_transport_sdio_w_cb(sdmmc_callback_args_t * p_args);
  **********************************************************************************************************************/
 void rm_atcmd_transport_sdio_w_cb (sdmmc_callback_args_t * p_args)
 {
-    atcmd_transport_sdio_w_instance_ctrl_t * p_instance_ctrl   = &g_atcmd_transport_ctrl;
+    atcmd_transport_sdio_w_instance_ctrl_t * p_instance_ctrl = &g_atcmd_transport_ctrl;
     sdemmc_w_transfer_result_t result;
 
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
@@ -103,6 +99,18 @@ void rm_atcmd_transport_sdio_w_cb (sdmmc_callback_args_t * p_args)
 
     if (p_args->event & SDMMC_EVENT_SDIO)
     {
+        if (p_args->event & SDEMMC_W_PRIV_EVENT_SDIO_FN1_ENABLED)
+        {
+            gs_host_func1_enabled = true;
+
+            xResult = xSemaphoreGiveFromISR(p_instance_ctrl->sdio_func1_en_sem,
+                                            &xHigherPriorityTaskWoken);
+            if (xResult == pdPASS)
+            {
+                portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+            }
+        }
+
         if (p_args->event & SDEMMC_W_PRIV_EVENT_SDIO_FN1_WR_OVR)
         {
             sdmmc_instance_t * p_sdio = p_instance_ctrl->sdio_instance_objects[0];
@@ -115,125 +123,123 @@ void rm_atcmd_transport_sdio_w_cb (sdmmc_callback_args_t * p_args)
 
             R_SDEMMC_W_ResultGet(p_sdio->p_ctrl, &result);
             gs_rx_buffer_len[gs_rx_buffer_head] = result.sdio_blk_size * result.sdio_blk_count;
-            gs_rx_buffer_head                   = (gs_rx_buffer_head + 1) % ATCMD_SDIO_INPUT_BUFFER_COUNT;
 
             /* Wake up the processing task */
             xResult = xSemaphoreGiveFromISR(p_instance_ctrl->rx_sem, &xHigherPriorityTaskWoken);
+
+            if (xResult != pdPASS)
+            {
+                gs_rx_paused = true; /* Unexpectedly full. Won't make a reservation next time. */
+            }
+            else
+            {
+                gs_rx_buffer_head = (gs_rx_buffer_head + 1U) % ATCMD_SDIO_INPUT_BUFFER_COUNT;
+
+                if (ATCMD_SDIO_INPUT_BUFFER_COUNT == uxSemaphoreGetCountFromISR(p_instance_ctrl->rx_sem))
+                {
+                    gs_rx_paused = true;
+                }
+                else if (FSP_SUCCESS != p_sdio->p_api->readIoExt(p_sdio->p_ctrl,
+                                                                 gs_rx_buffer[gs_rx_buffer_head],
+                                                                 1,
+                                                                 0,
+                                                                 &block,
+                                                                 SDMMC_IO_MODE_TRANSFER_BLOCK,
+                                                                 SDMMC_IO_ADDRESS_MODE_FIXED))
+                {
+                    gs_rx_paused = true;
+                }
+            }
 
             if (xResult != pdFAIL)
             {
                 portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
             }
-
-            g_sdmmc_on_sdemmc_w.readIoExt(p_sdio->p_ctrl,
-                                          gs_rx_buffer[gs_rx_buffer_head],
-                                          1,
-                                          0,
-                                          &block,
-                                          SDMMC_IO_MODE_TRANSFER_BLOCK,
-                                          SDMMC_IO_ADDRESS_MODE_FIXED);
         }
 
         if (p_args->event & SDEMMC_W_PRIV_EVENT_SDIO_FN1_RD_OVR)
         {
-            wr_transfer_complete = 1;
+            sdmmc_instance_t * p_sdio = p_instance_ctrl->sdio_instance_objects[0];
 
-            if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA == wr_data_status)
+            if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_HDR == wr_data_status)
             {
-                xResult = xEventGroupSetBitsFromISR(p_instance_ctrl->sdio_write_event_group,
-                                                    ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER_COMPLETE,
-                                                    &xHigherPriorityTaskWoken);
-                if (xResult != pdFAIL)
+                /* Send data via writeIoExt in callback after header transfer complete */
+                bool      use_block     = (gs_prev_send_len > SDEMMC_W_MAX_BLOCK_SIZE);
+                uint32_t  count         = use_block ?
+                                            (gs_prev_send_len + SDEMMC_W_MAX_BLOCK_SIZE - 1) / SDEMMC_W_MAX_BLOCK_SIZE
+                                            : gs_prev_send_len;
+                uint32_t  transfer_mode = use_block ? SDMMC_IO_MODE_TRANSFER_BLOCK : SDMMC_IO_MODE_TRANSFER_BYTE;
+                fsp_err_t err;
+
+                wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA;
+
+                err = p_sdio->p_api->writeIoExt(p_sdio->p_ctrl,
+                                                (uint8_t *) gs_tx_buffer,
+                                                1,
+                                                0,
+                                                count,
+                                                transfer_mode,
+                                                SDMMC_IO_ADDRESS_MODE_FIXED);
+                if (FSP_SUCCESS != err)
+                {
+                    wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
+                }
+                gs_tx_completion_result = err;
+
+                xResult = xSemaphoreGiveFromISR(p_instance_ctrl->sdio_write_sem, &xHigherPriorityTaskWoken);
+
+                if (xResult == pdPASS)
                 {
                     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
                 }
             }
-        }
-
-        if (p_args->event & SDEMMC_W_PRIV_EVENT_TRANSFER_ERROR)
-        {
-            transfer_error = 1;
-
-            if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA == wr_data_status)
+            else if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA == wr_data_status)
             {
-                xResult = xEventGroupSetBitsFromISR(p_instance_ctrl->sdio_write_event_group,
-                                                    ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER_ERROR,
-                                                    &xHigherPriorityTaskWoken);
-                if (xResult != pdFAIL)
+                wr_data_status          = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
+                gs_tx_completion_result = FSP_SUCCESS;
+
+                xResult = xSemaphoreGiveFromISR(p_instance_ctrl->sdio_write_sem, &xHigherPriorityTaskWoken);
+
+                if (xResult == pdPASS)
                 {
                     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
                 }
             }
         }
     }
-    else if (p_args->event & SDEMMC_W_PRIV_EVENT_TRANSFER_ERROR)
+
+    if (p_args->event & SDEMMC_W_PRIV_EVENT_TRANSFER_ERROR)
     {
-        transfer_error = 1;
+        if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE != wr_data_status)
+        {
+            wr_data_status          = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
+            gs_tx_completion_result = FSP_ERR_ABORTED;
+
+            xResult = xSemaphoreGiveFromISR(p_instance_ctrl->sdio_write_sem, &xHigherPriorityTaskWoken);
+            if (xResult == pdPASS)
+            {
+                portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+            }
+        }
     }
 }
 
-static fsp_err_t wait_for_sdio_wr_transfer_complete (atcmd_transport_w_ctrl_t * p_ctrl, bool allow_error)
+static fsp_err_t wait_for_sdio_wr_transfer_complete (atcmd_transport_w_ctrl_t * p_ctrl)
 {
-    (void) allow_error;
-    fsp_err_t err     = FSP_SUCCESS;
-    uint32_t  timeout = AT_WAIT_TRANS_COMP_COUNT;
     atcmd_transport_sdio_w_instance_ctrl_t * p_instance_ctrl = (atcmd_transport_sdio_w_instance_ctrl_t *) p_ctrl;
 
-    if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_HDR == wr_data_status)
-    {
-        while (timeout > 0)
-        {
-            R_BSP_SoftwareDelay(AT_WAIT_TRANS_COMP_DELAY_US, BSP_DELAY_UNITS_MICROSECONDS);
-            timeout--;
-
-            if (wr_transfer_complete)
-            {
-                break;
-            }
-            else if (transfer_error)
-            {
-                wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
-                err            = FSP_ERR_ABORTED;
-                break;
-            }
-        }
-    }
-    else if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA == wr_data_status)
-    {
-        EventBits_t uxBits = xEventGroupWaitBits(p_instance_ctrl->sdio_write_event_group,
-                                                 ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER,
-                                                 pdTRUE,
-                                                 pdFALSE,
-                                                 pdMS_TO_TICKS(AT_WAIT_TRANS_COMP_COUNT * AT_WAIT_TRANS_COMP_DELAY_US /
-                                                               1000));
-
-        wr_transfer_complete = 0U;
-        transfer_error       = 0U;
-
-        wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
-
-        if (uxBits & ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER_ERROR)
-        {
-            return FSP_ERR_ABORTED;
-        }
-
-        if ((uxBits & ATCMD_TRANSPORT_SDIO_W_EVENT_TRANSFER) == 0)
-        {
-            return FSP_ERR_TIMEOUT;
-        }
-    }
-
-    wr_transfer_complete = 0U;
-    transfer_error       = 0U;
-
-    if (timeout == 0U)
+    if (pdTRUE != xSemaphoreTake(p_instance_ctrl->sdio_write_sem, pdMS_TO_TICKS(AT_WAIT_TRANS_COMP_TIMEOUT_MS)))
     {
         wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
-
         return FSP_ERR_TIMEOUT;
     }
 
-    return err;
+    if (FSP_SUCCESS != gs_tx_completion_result)
+    {
+        wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
+    }
+
+    return gs_tx_completion_result;
 }
 
 fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_Open (atcmd_transport_w_ctrl_t            * p_ctrl,
@@ -242,26 +248,35 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_Open (atcmd_transport_w_ctrl_t            * 
     atcmd_transport_sdio_w_instance_ctrl_t * p_instance_ctrl = (atcmd_transport_sdio_w_instance_ctrl_t *) p_ctrl;
     fsp_err_t          err    = FSP_SUCCESS;
     sdmmc_instance_t * p_sdio = NULL;
-    atcmd_sdio_transport_w_extended_cfg_t * p_transport_extended_cfg = NULL;
-    uint32_t                 i;
-    uint32_t                 block = ATCMD_SDIO_TRANSFER_SIZE / SDEMMC_W_MAX_BLOCK_SIZE;
+    atcmd_sdio_transport_w_extended_cfg_t const * p_transport_extended_cfg = NULL;
+    uint32_t i;
+    uint32_t block = ATCMD_SDIO_TRANSFER_SIZE / SDEMMC_W_MAX_BLOCK_SIZE;
 
     if (0 != (ATCMD_SDIO_TRANSFER_SIZE % SDEMMC_W_MAX_BLOCK_SIZE))
     {
         block = block + 1;
     }
 
- #if (ATCMD_TRANSPORT_W_CFG_PARAM_CHECKING_ENABLED == 1)
+#if (ATCMD_TRANSPORT_W_CFG_PARAM_CHECKING_ENABLED == 1)
     FSP_ASSERT(NULL != p_cfg);
     FSP_ASSERT(NULL != p_instance_ctrl);
     FSP_ERROR_RETURN(ATCMD_TRANSPORT_SDIO_W_OPEN != p_instance_ctrl->open, FSP_ERR_ALREADY_OPEN);
- #endif
+    FSP_ERROR_RETURN(NULL != p_cfg->p_extend, FSP_ERR_INVALID_ARGUMENT);
+#endif
+
+    p_transport_extended_cfg = (atcmd_sdio_transport_w_extended_cfg_t const *) p_cfg->p_extend;
+    gs_host_func1_enabled    = false;
+    
+#if (ATCMD_TRANSPORT_W_CFG_PARAM_CHECKING_ENABLED == 1)
+    FSP_ERROR_RETURN(1U == p_transport_extended_cfg->num_sdios, FSP_ERR_INVALID_ARGUMENT);
+    FSP_ERROR_RETURN(NULL != p_transport_extended_cfg->sdio_instances[0], FSP_ERR_INVALID_ARGUMENT);
+#endif
 
     /* Update control structure from configuration values */
     p_instance_ctrl->p_cfg   = p_cfg;
-    p_transport_extended_cfg = (atcmd_sdio_transport_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
     gs_rx_buffer_head        = 0;
     gs_rx_buffer_tail        = 0;
+    gs_rx_paused             = false;
 
     for (i = 0; i < p_transport_extended_cfg->num_sdios; i++)
     {
@@ -277,43 +292,50 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_Open (atcmd_transport_w_ctrl_t            * 
                                                                0,
                                                                &p_instance_ctrl->rx_sem_data);
 
-    p_instance_ctrl->sdio_write_event_group = xEventGroupCreateStatic(&p_instance_ctrl->sdio_write_event_group_data);
+    p_instance_ctrl->sdio_write_sem    = xSemaphoreCreateBinaryStatic(&p_instance_ctrl->sdio_write_sem_data);
+    p_instance_ctrl->sdio_func1_en_sem = xSemaphoreCreateBinaryStatic(&p_instance_ctrl->sdio_func1_en_sem_data);
 
     /* The GPIO register configuration in rm_atcmd_transport_sdio_w_iomux_setup has been moved to r_sdemmc_w. */
     p_sdio = p_instance_ctrl->sdio_instance_objects[0];
 
-    err = g_sdmmc_on_sdemmc_w.open(p_sdio->p_ctrl, p_sdio->p_cfg);
+    err = p_sdio->p_api->open(p_sdio->p_ctrl, p_sdio->p_cfg);
     if (err != FSP_SUCCESS)
     {
         goto RM_ATCMD_TRANSPORT_SDIO_W_Open_error;
     }
 
-    err = g_sdmmc_on_sdemmc_w.mediaInit(p_sdio->p_ctrl, &g_sdmmc_sdio_device);
+    err = p_sdio->p_api->mediaInit(p_sdio->p_ctrl, &g_sdmmc_sdio_device);
     if (err != FSP_SUCCESS)
     {
         goto RM_ATCMD_TRANSPORT_SDIO_W_Open_error;
     }
 
-    err = g_sdmmc_on_sdemmc_w.readIoExt(p_sdio->p_ctrl,
-                                        gs_rx_buffer[gs_rx_buffer_head],
-                                        1,
-                                        0,
-                                        &block,
-                                        SDMMC_IO_MODE_TRANSFER_BLOCK,
-                                        SDMMC_IO_ADDRESS_MODE_FIXED);
+    err = p_sdio->p_api->readIoExt(p_sdio->p_ctrl,
+                                   gs_rx_buffer[gs_rx_buffer_head],
+                                   1,
+                                   0,
+                                   &block,
+                                   SDMMC_IO_MODE_TRANSFER_BLOCK,
+                                   SDMMC_IO_ADDRESS_MODE_FIXED);
     if (err != FSP_SUCCESS)
     {
         goto RM_ATCMD_TRANSPORT_SDIO_W_Open_error;
+    }
+
+    R_BSP_PinWrite(gs_trigger_gpio, BSP_IO_LEVEL_HIGH);
+    if (!gs_host_func1_enabled)
+    {
+        (void) xSemaphoreTake(p_instance_ctrl->sdio_func1_en_sem, pdMS_TO_TICKS(AT_WAIT_HOST_INIT_TIMEOUT_MS));
+    }
+
+    R_BSP_PinWrite(gs_trigger_gpio, BSP_IO_LEVEL_LOW);
+
+    if (!gs_host_func1_enabled)
+    {
+        printf("SDIO Open: Function 1 enable not detected\r\n");
     }
 
     p_instance_ctrl->open = ATCMD_TRANSPORT_SDIO_W_OPEN;
-
-    /* Since host initialization takes time, it is executed in advance via a GPIO trigger. */
-    /* Task processing is delayed (including a margin) until host initialization (about 240 msec) is complete. */
-    /* Ideally, initialization via a handshake is preferable. */
-    R_BSP_PinWrite(gs_trigger_gpio, BSP_IO_LEVEL_HIGH);
-    vTaskDelay(portCONVERT_MS_2_TICKS(AT_WAIT_HOST_INIT_DELAY_MS));
-    R_BSP_PinWrite(gs_trigger_gpio, BSP_IO_LEVEL_LOW);
 
     return FSP_SUCCESS;
 
@@ -321,8 +343,8 @@ RM_ATCMD_TRANSPORT_SDIO_W_Open_error:
 
     p_sdio->p_api->close(p_sdio->p_ctrl);
 
-    vEventGroupDelete(p_instance_ctrl->sdio_write_event_group);
-    xSemaphoreGive(p_instance_ctrl->rx_sem);
+    vSemaphoreDelete(p_instance_ctrl->sdio_write_sem);
+    vSemaphoreDelete(p_instance_ctrl->sdio_func1_en_sem);
     vSemaphoreDelete(p_instance_ctrl->rx_sem);
     vSemaphoreDelete(p_instance_ctrl->tx_mutex);
     vSemaphoreDelete(p_instance_ctrl->rx_mutex);
@@ -334,6 +356,7 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_Close (atcmd_transport_w_ctrl_t * const p_ct
 {
     atcmd_transport_sdio_w_instance_ctrl_t * p_instance_ctrl = (atcmd_transport_sdio_w_instance_ctrl_t *) p_ctrl;
     sdmmc_instance_t * p_sdio = NULL;
+    fsp_err_t err;
 
 #if ATCMD_TRANSPORT_W_CFG_PARAM_CHECKING_ENABLED
     FSP_ASSERT(p_instance_ctrl != NULL);
@@ -343,19 +366,43 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_Close (atcmd_transport_w_ctrl_t * const p_ct
 
     p_sdio = p_instance_ctrl->sdio_instance_objects[0];
 
+    /* Serialize shutdown with AtCmdSend before changing its lifecycle state. */
+    xSemaphoreTake(p_instance_ctrl->tx_mutex, portMAX_DELAY);
+
+    /* Reject new transfers before waking tasks that are blocked in the transport. */
     p_instance_ctrl->open = ATCMD_TRANSPORT_SDIO_W_CLOSE;
 
-    g_sdmmc_on_sdemmc_w.close(p_sdio->p_ctrl);
+    /* tx_mutex excludes the header phase. Wait at most 300 ms for an active
+     * DATA transfer, then continue shutdown even if its callback is absent. */
+    if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA == wr_data_status)
+    {
+        (void) xSemaphoreTake(p_instance_ctrl->sdio_write_sem, pdMS_TO_TICKS(AT_WAIT_TRANS_COMP_TIMEOUT_MS));
+    }
 
-    vEventGroupDelete(p_instance_ctrl->sdio_write_event_group);
+    wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
+    while (pdTRUE == xSemaphoreTake(p_instance_ctrl->sdio_write_sem, 0))
+    {
+        /* Discard completion notifications before a later Open(). */
+    }
 
+    /* Wake the BufferRecv call that owns rx_mutex and waits for input. */
     xSemaphoreGive(p_instance_ctrl->rx_sem);
 
+    /* Keep both mutexes locked until SDIO is stopped. */
+    xSemaphoreTake(p_instance_ctrl->rx_mutex, portMAX_DELAY);
+
+    err = p_sdio->p_api->close(p_sdio->p_ctrl);
+
+    xSemaphoreGive(p_instance_ctrl->rx_mutex);
+    xSemaphoreGive(p_instance_ctrl->tx_mutex);
+
+    vSemaphoreDelete(p_instance_ctrl->sdio_write_sem);
+    vSemaphoreDelete(p_instance_ctrl->sdio_func1_en_sem);
     vSemaphoreDelete(p_instance_ctrl->rx_sem);
     vSemaphoreDelete(p_instance_ctrl->tx_mutex);
     vSemaphoreDelete(p_instance_ctrl->rx_mutex);
 
-    return FSP_SUCCESS;
+    return err;
 }
 
 fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSendThreadSafe (atcmd_transport_w_ctrl_t * const p_ctrl,
@@ -380,11 +427,11 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSend (atcmd_transport_w_ctrl_t * const 
                                                atcmd_transport_w_data_t       * p_at_cmd)
 {
     atcmd_transport_sdio_w_instance_ctrl_t * p_instance_ctrl = (atcmd_transport_sdio_w_instance_ctrl_t *) p_ctrl;
-    fsp_err_t err = FSP_SUCCESS;
+    fsp_err_t          err    = FSP_SUCCESS;
     sdmmc_instance_t * p_sdio = NULL;
-    uint32_t buff_address;
-    uint16_t buff_len;
-    uint8_t resp_id;
+    uint32_t           buff_address;
+    uint16_t           buff_len;
+    uint8_t            resp_id;
 
 #if ATCMD_TRANSPORT_W_CFG_PARAM_CHECKING_ENABLED
     FSP_ASSERT(p_instance_ctrl != NULL);
@@ -399,18 +446,28 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSend (atcmd_transport_w_ctrl_t * const 
 
     xSemaphoreTake(p_instance_ctrl->tx_mutex, portMAX_DELAY);
 
-    if(ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA == wr_data_status)
+    if (ATCMD_TRANSPORT_SDIO_W_OPEN != p_instance_ctrl->open)
     {
-        /* blocking */
-        err = wait_for_sdio_wr_transfer_complete(p_ctrl, false);
+        xSemaphoreGive(p_instance_ctrl->tx_mutex);
+        return FSP_ERR_NOT_OPEN;
     }
 
-    if(p_at_cmd->at_cmd_string_length > ATCMD_W_RESP_LEN_MAX)
+    if (ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA == wr_data_status)
+    {
+        err = wait_for_sdio_wr_transfer_complete(p_ctrl);
+        if (FSP_SUCCESS != err)
+        {
+            xSemaphoreGive(p_instance_ctrl->tx_mutex);
+            return err;
+        }
+    }
+
+    if (p_at_cmd->at_cmd_string_length > ATCMD_W_RESP_LEN_MAX)
     {
         p_at_cmd->at_cmd_string_length = ATCMD_W_RESP_LEN_MAX;
     }
 
-    if((gs_prev_send_len > p_at_cmd->at_cmd_string_length) && (gs_prev_send_len <= ATCMD_W_RESP_LEN_MAX))
+    if ((gs_prev_send_len > p_at_cmd->at_cmd_string_length) && (gs_prev_send_len <= ATCMD_W_RESP_LEN_MAX))
     {
         memset(&gs_tx_buffer[p_at_cmd->at_cmd_string_length], 0x00, gs_prev_send_len - p_at_cmd->at_cmd_string_length);
     }
@@ -444,7 +501,7 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSend (atcmd_transport_w_ctrl_t * const 
         else
         {
             buff_address = 0;
-            resp_id = ATCMD_SDIO_DEVICE_READ_RES;
+            resp_id      = ATCMD_SDIO_DEVICE_READ_RES;
         }
 
         buff_len = (uint16_t) p_at_cmd->at_cmd_string_length;
@@ -476,12 +533,20 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSend (atcmd_transport_w_ctrl_t * const 
         gs_response_header[7] = ATCMD_SDIO_DEVICE_PADDING;
     }
 
-    gs_prev_send_len = p_at_cmd->at_cmd_string_length;
-    wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_HDR;
-    err = g_sdmmc_on_sdemmc_w.writeIoExt(p_sdio->p_ctrl, (uint8_t *)gs_response_header, 1, 0,
-                                         ATCMD_SDIO_TRANSFER_HEADER_SIZE,
-                                         SDMMC_IO_MODE_TRANSFER_BYTE,
-                                         SDMMC_IO_ADDRESS_MODE_FIXED);
+    while (pdTRUE == xSemaphoreTake(p_instance_ctrl->sdio_write_sem, 0))
+    {
+        /* To eliminate the possibility that interruption notifications from `Close()` or */
+        /* completion notifications from the previous operation might remain. */
+    }
+
+    gs_prev_send_len        = p_at_cmd->at_cmd_string_length;
+    gs_tx_completion_result = FSP_SUCCESS;
+    wr_data_status          = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_HDR;
+
+    err = p_sdio->p_api->writeIoExt(p_sdio->p_ctrl, (uint8_t *) gs_response_header, 1, 0,
+                                    ATCMD_SDIO_TRANSFER_HEADER_SIZE,
+                                    SDMMC_IO_MODE_TRANSFER_BYTE,
+                                    SDMMC_IO_ADDRESS_MODE_FIXED);
 
     if (FSP_SUCCESS != err)
     {
@@ -490,64 +555,16 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_AtCmdSend (atcmd_transport_w_ctrl_t * const 
 
         return err;
     }
-
- #ifdef SDIO_SUSPEND_ALL
-    vTaskSuspendAll();
- #endif
 
     /* Trigger GPIO interrupt line to high */
     R_BSP_PinWrite(gs_trigger_gpio, BSP_IO_LEVEL_HIGH);
 
-    /* blocking */
-    err = wait_for_sdio_wr_transfer_complete(p_ctrl, false);
-    if (FSP_SUCCESS != err)
-    {
-        wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
-        g_gpio_w.p_api->pinWrite(&g_gpio_w_ctrl, gs_trigger_gpio, BSP_IO_LEVEL_LOW);
- #ifdef SDIO_SUSPEND_ALL
-        if (!xTaskResumeAll())
-        {
-            taskYIELD();
-        }
- #endif
-        xSemaphoreGive(p_instance_ctrl->tx_mutex);
-
-        return err;
-    }
-
-    /* send data */
-    uint32_t count         = p_at_cmd->at_cmd_string_length;
-    uint32_t transfer_mode = SDMMC_IO_MODE_TRANSFER_BYTE;
-
-    if (SDEMMC_W_MAX_BLOCK_SIZE < p_at_cmd->at_cmd_string_length)
-    {
-        count = p_at_cmd->at_cmd_string_length / SDEMMC_W_MAX_BLOCK_SIZE;
-        if (0 != p_at_cmd->at_cmd_string_length % SDEMMC_W_MAX_BLOCK_SIZE)
-        {
-            count++;
-        }
-
-        transfer_mode = SDMMC_IO_MODE_TRANSFER_BLOCK;
-    }
-
-    wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_DATA;
-    err            = g_sdmmc_on_sdemmc_w.writeIoExt(p_sdio->p_ctrl,
-                                                    (uint8_t *) gs_tx_buffer,
-                                                    1,
-                                                    0,
-                                                    count,
-                                                    transfer_mode,
-                                                    SDMMC_IO_ADDRESS_MODE_FIXED);
+    /* Wait only until the callback has started the data transfer. */
+    err = wait_for_sdio_wr_transfer_complete(p_ctrl);
 
     /* Reset GPIO interrupt line to low (default value) */
     R_BSP_PinWrite(gs_trigger_gpio, BSP_IO_LEVEL_LOW);
 
- #ifdef SDIO_SUSPEND_ALL
-    if (!xTaskResumeAll())
-    {
-        taskYIELD();
-    }
- #endif
     if (FSP_SUCCESS != err)
     {
         wr_data_status = ATCMD_TRANSPORT_SDIO_W_SEND_STAT_IDLE;
@@ -602,10 +619,10 @@ fsp_err_t RM_ATCMD_TRANSPORT_SDIO_W_StatusGet (atcmd_transport_w_ctrl_t * const 
 {
     atcmd_transport_sdio_w_instance_ctrl_t * p_instance_ctrl = (atcmd_transport_sdio_w_instance_ctrl_t *) p_ctrl;
 
- #if ATCMD_TRANSPORT_W_CFG_PARAM_CHECKING_ENABLED
+#if ATCMD_TRANSPORT_W_CFG_PARAM_CHECKING_ENABLED
     FSP_ASSERT(p_instance_ctrl != NULL);
     FSP_ASSERT(p_status != NULL);
- #endif
+#endif
 
     p_status->open = (ATCMD_TRANSPORT_SDIO_W_OPEN == p_instance_ctrl->open);
 
@@ -630,6 +647,13 @@ size_t RM_ATCMD_TRANSPORT_SDIO_W_BufferRecv (atcmd_transport_w_ctrl_t * const p_
     /* Lock SDIO until the reception is complete */
     xSemaphoreTake(p_instance_ctrl->rx_mutex, portMAX_DELAY);
 
+    if (ATCMD_TRANSPORT_SDIO_W_OPEN != p_instance_ctrl->open)
+    {
+        xSemaphoreGive(p_instance_ctrl->rx_mutex);
+
+        return 0;
+    }
+
     /* There is no buffered messages available. Wait for the external event */
     if (pdFALSE == xSemaphoreTake(p_instance_ctrl->rx_sem, rx_timeout))
     {
@@ -642,6 +666,8 @@ size_t RM_ATCMD_TRANSPORT_SDIO_W_BufferRecv (atcmd_transport_w_ctrl_t * const p_
     if (ATCMD_TRANSPORT_SDIO_W_OPEN != p_instance_ctrl->open)
     {
         /* We've closed the transport from another thread - perform graceful exit. */
+        xSemaphoreGive(p_instance_ctrl->rx_mutex);
+
         return 0;
     }
 
@@ -650,6 +676,28 @@ size_t RM_ATCMD_TRANSPORT_SDIO_W_BufferRecv (atcmd_transport_w_ctrl_t * const p_
 
     /* Update read index */
     gs_rx_buffer_tail = (gs_rx_buffer_tail + 1) % ATCMD_SDIO_INPUT_BUFFER_COUNT;
+
+    if (gs_rx_paused)
+    {
+        sdmmc_instance_t * p_sdio = p_instance_ctrl->sdio_instance_objects[0];
+        uint32_t block = ATCMD_SDIO_TRANSFER_SIZE / SDEMMC_W_MAX_BLOCK_SIZE;
+
+        if (0U != (ATCMD_SDIO_TRANSFER_SIZE % SDEMMC_W_MAX_BLOCK_SIZE))
+        {
+            block++;
+        }
+
+        if (FSP_SUCCESS == p_sdio->p_api->readIoExt(p_sdio->p_ctrl,
+                                                    gs_rx_buffer[gs_rx_buffer_head],
+                                                    1,
+                                                    0,
+                                                    &block,
+                                                    SDMMC_IO_MODE_TRANSFER_BLOCK,
+                                                    SDMMC_IO_ADDRESS_MODE_FIXED))
+        {
+            gs_rx_paused = false;
+        }
+    }
 
     /* SDIO is now available for other read requests */
     xSemaphoreGive(p_instance_ctrl->rx_mutex);

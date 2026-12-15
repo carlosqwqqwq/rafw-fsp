@@ -18,8 +18,8 @@
  * before an ATE TX command is started. The result is clamped to the valid
  * unsigned 7-bit range [0, 127].
  *
- * The table is consulted using nearest-neighbour lookup, with out-of-range
- * temperature codes clamped to the nearest endpoint.
+ * The table is consulted using linear interpolation between bracketing rows,
+ * with out-of-range temperature codes clamped to the nearest endpoint.
  *
  * --- Customer re-characterisation ---
  * The trim table is defined in bsp_ppm_trim_table.c with BSP_WEAK_REFERENCE

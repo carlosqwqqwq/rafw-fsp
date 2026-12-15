@@ -346,7 +346,7 @@ typedef struct st_ota_instance_ctrl
     uint32_t                timeout_write_config;
     uint32_t                timeout_erase_cf_large_block;
     uint32_t                timeout_erase_df_block;
-    uint32_t                source_start_offset;        ///< Offset for continous download update
+    uint32_t                source_start_offset;        ///< Offset for continuous download update
     uint32_t                dest_end_address;
     uint32_t                operations_remaining;
     rm_ota_w_bgo_operation_t current_operation;          ///< Operation in progress, for example, FLASH_OPERATION_CF_ERASE

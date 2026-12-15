@@ -47,13 +47,9 @@
 
 #if CFG_PMGR
 #include "sleep_mgmt_regs.h"
-#include "user_dpm.h"
 #endif /* CFG_PMGR */
 
-#include "net_common.h"
-
 #define DHCP_INFINITE_LEASE  0xFFFFFFFFUL
-void rtc_dhcp_renew_timeout(char *timer_name);
 
 int dpm_get_dhcpc_ipinfo(void);
 

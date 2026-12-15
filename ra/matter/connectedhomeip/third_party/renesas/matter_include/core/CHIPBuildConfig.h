@@ -1,7 +1,7 @@
 #ifndef CORE_CHIPBUILDCONFIG_H_
 #define CORE_CHIPBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #define CHIP_CONFIG_ENABLE_ARG_PARSER 1
 #define CHIP_TARGET_STYLE_UNIX 0

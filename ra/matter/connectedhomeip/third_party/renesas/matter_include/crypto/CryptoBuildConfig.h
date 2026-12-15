@@ -1,7 +1,7 @@
 #ifndef CRYPTO_CRYPTOBUILDCONFIG_H_
 #define CRYPTO_CRYPTOBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #define CHIP_CRYPTO_PSA 0
 #define CHIP_CRYPTO_PSA_SPAKE2P 0

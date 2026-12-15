@@ -50,10 +50,7 @@ uint32_t SystemCoreClock BSP_SECTION_EARLY_INIT;
 uint32_t g_bsp_reset_stat_reg BSP_PLACE_IN_SECTION(BSP_SECTION_NOINIT);
 
 /* Initialize static constructors */
-#if defined(__ARMCC_VERSION)
-extern void (* Image$$INIT_ARRAY$$Base[])(void);
-extern void (* Image$$INIT_ARRAY$$Limit[])(void);
-#elif defined(__GNUC__)
+#if defined(__GNUC__)
 
 extern void (* __init_array_start[])(void);
 
@@ -96,8 +93,11 @@ static void bsp_init_uninitialized_vars(void);
 
 #endif
 
+#if !BSP_TZ_NONSECURE_BUILD
 __STATIC_FORCEINLINE void bsp_debugger_enable(void);
 __STATIC_FORCEINLINE void bsp_clock_div_early_init(void);
+
+#endif
 __STATIC_FORCEINLINE void bsp_etm_trace_setup(void);
 static void               SystemRuntimeInit(const uint32_t external);
 
@@ -172,7 +172,9 @@ void SystemInit (void)
     BSP_CHECK_DEBUG(bsp_device_info_init());
 #endif
 
+#if !BSP_TZ_NONSECURE_BUILD
     bsp_debugger_enable();
+#endif
 
     /* Call pre clock initialization hook. */
     R_BSP_WarmStart(BSP_WARM_START_RESET);
@@ -180,7 +182,9 @@ void SystemInit (void)
     /*
      * Setup the dividers for HCLK and PCLK defined by the user.
      */
+#if !BSP_TZ_NONSECURE_BUILD
     bsp_clock_div_early_init();
+#endif
 
 #if 0
 
@@ -227,6 +231,17 @@ void SystemInit (void)
 
     /* Apply TCS values before initializing clocks */
     bsp_prv_tcs_init();
+  #if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1) && !BSP_TZ_NONSECURE_BUILD
+
+    /* Apply the "Default Trim" preferred values that are not trimmed by the Configuration Script. This needs the
+     * parsed Configuration Script and has to be done before the trimmed blocks (e.g. XTAL32K) are enabled. */
+    bsp_set_preferred_reg_values_not_in_cs();
+  #endif
+  #if BSP_MCU_GROUP_RA6U1
+
+    /* The raw Configuration Script in CMAC RAM is no longer needed; power off PD_RAD, which the TCS powered on. */
+    bsp_prv_pd_disable(CRG_TOP_PMU_CTRL_REG_RADIO_SLEEP_Msk, false);
+  #endif
  #endif
 
     /* Configure system clocks. */
@@ -364,17 +379,14 @@ static void bsp_init_uninitialized_vars (void)
         g_bsp_group_irq_sources[i] = 0;
     }
 
- #if BSP_CFG_EARLY_INIT
-
     /* Set SystemCoreClock to MOCO */
     SystemCoreClock = BSP_RCLP_HZ;
- #endif
 }
 
 #endif
 
 /*******************************************************************************************************************//**
- * Fallback weak implemenation of _exit(), which just hangs.
+ * Fallback weak implementation of _exit(), which just hangs.
  **********************************************************************************************************************/
 void _exit (int __status)
 {
@@ -385,7 +397,11 @@ void _exit (int __status)
     }
 }
 
-#if defined(__GNUC__)
+#if defined(__clang__) || defined(__ARMCC_VERSION)
+
+/* armclang (AC6) and LLVM also defines __GNUC__ for GCC-compatibility, but it does not use newlib's
+ * reentrant syscall types (_off_t/_ssize_t/_reent) used below -- exclude it here. */
+#elif defined(__GNUC__)
 
  #ifdef BSP_MCU_GROUP_RA6W1
 BSP_WEAK_REFERENCE extern int _read(int fd, char * ptr, int len);
@@ -574,42 +590,39 @@ int _unlink_r (struct _reent * _reent, const char * _path)
 #endif
 
 #if defined(__GNUC__) || defined(__ICCARM__)
+ #if !BSP_TZ_NONSECURE_BUILD
 __STATIC_FORCEINLINE void bsp_debugger_enable (void)
 {
- #if BSP_CFG_DEBUGGER_ENABLE
+  #if BSP_CFG_DEBUGGER_ENABLE
     CRG_TOP->SYS_CTRL_REG |= CRG_TOP_SYS_CTRL_REG_DEBUGGER_ENABLE_Msk;
- #endif
-
- #if (BSP_CFG_CMAC_DEBUGGER_ENABLE)
-  #if defined(CRG_TOP_SYS_CTRL_REG_CMAC_DEBUGGER_ENABLE_Msk)
-    CRG_TOP->SYS_CTRL_REG |= CRG_TOP_SYS_CTRL_REG_CMAC_DEBUGGER_ENABLE_Msk;
-  #elif defined(BSP_MCU_GROUP_RA6B1)
-    CRG_TOP->SYS_CTRL_REG |= 0x80UL;
   #endif
- #endif
+
+  #if (BSP_CFG_CMAC_DEBUGGER_ENABLE)
+   #if defined(CRG_TOP_SYS_CTRL_REG_CMAC_DEBUGGER_ENABLE_Msk)
+    CRG_TOP->SYS_CTRL_REG |= CRG_TOP_SYS_CTRL_REG_CMAC_DEBUGGER_ENABLE_Msk;
+   #elif defined(BSP_MCU_GROUP_RA6B1)
+    CRG_TOP->SYS_CTRL_REG |= 0x80UL;
+   #endif
+  #endif
 
     /* Enable SWD debugger on palladium platform */
- #if defined(BOARD_RA6W3XX_PAL)
-    CRG_TOP->PIN_MUX_CTRL_REG_b.SWD_PIN_MUX = 0;
- #endif
 }
 
 __STATIC_FORCEINLINE void bsp_clock_div_early_init (void)
 {
     uint32_t val = CRG_TOP->CLK_AMBA_REG;
 
- #if BSP_FEATURE_CGC_HAS_HCLK_DIV
+  #if BSP_FEATURE_CGC_HAS_HCLK_DIV
     FSP_REG_VAR_FIELD_SET(CRG_TOP, CLK_AMBA_REG, HCLK_DIV, val, BSP_CFG_HCLK_DIV);
- #endif
+  #endif
 
- #if BSP_FEATURE_CGC_HAS_PCLK_DIV
+  #if BSP_FEATURE_CGC_HAS_PCLK_DIV
     FSP_REG_VAR_FIELD_SET(CRG_TOP, CLK_AMBA_REG, PCLK_DIV, val, BSP_CFG_PCLK_DIV);
- #endif
+  #endif
 
     CRG_TOP->CLK_AMBA_REG = val;
 }
 
- #if !BSP_TZ_NONSECURE_BUILD
 __STATIC_FORCEINLINE void bsp_sys_force_active (void)
 {
   #if defined(CRG_TOP_PMU_CTRL_REG_SYS_SLEEP_Pos)
@@ -621,9 +634,50 @@ static void bsp_rails_early_init (void)
 {
   #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6B2 || BSP_MCU_GROUP_RA6U1
 
-    /* XXX Setup rails based on HW recommendations (unchanged for RA6B1/RA6U1) */
+    /* XXX Setup rails based on HW recommendations (unchanged for RA6B1) */
     PMU_ANA->POWER_CTRL_REG_b.V18_ENABLE = 0x1;
     PMU_ANA->POWER_CTRL_REG_b.VDD_ENABLE = 0x2;
+   #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+    #if BSP_CLOCKS_SOURCE_CLOCK_RCX == BSP_CFG_LP_CLOCK_SOURCE
+
+    /* XXX workaround for improving the RCX accuracy.*/
+    do
+    {
+        PMU_ANA->POWER_CTRL_REG_b.VDD_1V8_SW_DISABLE = 0x1;
+
+        /*
+         * OTP WUP_ITRIM | Programmed WUP_ITRIM
+         * ---------------+--------------------
+         * 0              | 2
+         * 1              | 3
+         * 2              | 4
+         * 3              | 5
+         * 4              | 6
+         * 5              | 7
+         * 6              | 7
+         * 7              | 7
+         * 8              | 10
+         * 9              | 11
+         * 10             | 12
+         * 11             | 13
+         * 12             | 14
+         * 13             | 15
+         * 14             | 0
+         * 15             | 1
+         */
+        uint32_t wup_itrim_mask = 0x0000000FUL;
+        uint32_t otp_wup_itrim  = FSP_MEM_GET_MASKED(CRG_AON_BASE + 0x50UL, wup_itrim_mask);
+        uint32_t wup_itrim      = otp_wup_itrim + 2U;
+
+        if ((otp_wup_itrim < 8U) && (wup_itrim > 7U))
+        {
+            wup_itrim = 7U;
+        }
+
+        FSP_MEM_SET_MASKED(CRG_AON_BASE + 0x50UL, wup_itrim_mask, wup_itrim);
+    } while (0);
+    #endif
+   #endif
 
    #ifndef BSP_MCU_GROUP_RA6B2
     PMU_ANA->POWER_CTRL_REG_b.V10_ENABLE     = 0x2;
@@ -672,7 +726,7 @@ __STATIC_FORCEINLINE void bsp_preferred_settings_early_init (void)
 /* Set preferred settings for register values in each power domain */
     for (uint8_t pd = 0; pd < BSP_PD_ID_COUNT; pd++)
     {
-        bsp_set_preferred_reg_values(pd);
+        bsp_set_preferred_reg_values((bsp_power_domain_t) pd);
     }
   #endif
 }
@@ -729,7 +783,7 @@ static void SystemRuntimeInit (const uint32_t external)
             uint32_t size =
                 ((uint32_t) g_init_info.p_zero_list[i].p_limit - (uint32_t) g_init_info.p_zero_list[i].p_base);
 
- #if defined(__ICCARM__) || BSP_MCU_GROUP_RA6W3
+ #if defined(__ICCARM__)
             size /= sizeof(uint32_t);
             for (uint32_t it = 0; it < size; it++)
             {
@@ -748,7 +802,7 @@ static void SystemRuntimeInit (const uint32_t external)
             uint32_t size =
                 ((uint32_t) g_init_info.p_copy_list[i].p_limit - (uint32_t) g_init_info.p_copy_list[i].p_base);
 
- #if defined(__ICCARM__) || BSP_MCU_GROUP_RA6W3
+ #if defined(__ICCARM__)
             size /= sizeof(uint32_t);
             for (uint32_t it = 0; it < size; it++)
             {

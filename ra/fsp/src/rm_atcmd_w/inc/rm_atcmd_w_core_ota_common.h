@@ -9,8 +9,7 @@
 
 #if 1                                  // defined (__SUPPORT_OTA__)
  #include <stdio.h>
- #include "sys_app_defs.h"
-
+ 
  #include "ra6w1_image.h"
  #include "rm_atcmd_w_core_ota_update.h"
 
@@ -261,7 +260,7 @@ UINT     atcmd_w_ota_update_get_proc_state(void);
 void     atcmd_w_ota_update_print_status(atcmd_w_ota_update_type update_type, UINT status);
 UINT     atcmd_w_ota_update_buffer_write_flash(atcmd_w_ota_update_sflash_t * sflash_ctx, UCHAR * data, UINT length);
 UINT     atcmd_w_ota_update_get_image_info(UINT sectorAddr, image_header_data_t * infoImage);
-uint32_t atcmd_w_ota_update_crc32(const void * buf, size_t size);
+uint32_t atcmd_w_ota_update_crc32(uint32_t crc, const void * buf, size_t size);
 void     atcmd_w_ota_update_set_boot_index(UINT boot_idx);
 UINT     atcmd_w_ota_update_get_boot_index(void);
 UINT     atcmd_w_ota_update_toggle_boot_index(void);

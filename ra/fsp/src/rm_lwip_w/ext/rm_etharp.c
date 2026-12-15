@@ -138,7 +138,7 @@ void etharp_print_arp_table(u32_t iface)
 					arp_table[i].ethaddr.addr[3],
 					arp_table[i].ethaddr.addr[4],
 					arp_table[i].ethaddr.addr[5]);
-			printf("\t%s\n", ipaddr_ntoa((const ip_addr_t *)&arp_table[i].ipaddr));
+			printf("\t%s\n", ip4addr_ntoa(&arp_table[i].ipaddr));
 		}
 	}
 #endif /* CFG_PMGR */
@@ -174,7 +174,7 @@ static void etharping_thread(void *arg)
 	}
 
 	etharpingThreadRunning = true;
-	printf("ARPing %s\n", ipaddr_ntoa((const ip_addr_t *)&(etharping_param->ipaddr)));
+	printf("ARPing %s\n", ip4addr_ntoa(&etharping_param->ipaddr));
 
 	netif = netif_get_by_index((u8_t)(etharping_param->ping_interface+2));
 
@@ -205,7 +205,7 @@ static void etharping_thread(void *arg)
 		if (((etharping_param->count == 0 && count > 5)
 		    || (etharping_param->count != 0 && count > etharping_param->count))
 		    && etharpingTaskHandle != NULL) {
-			printf("\n--- %s arping statistics ---\n", ipaddr_ntoa((const ip_addr_t *)&etharping_param->ipaddr));
+			printf("\n--- %s arping statistics ---\n", ip4addr_ntoa(&etharping_param->ipaddr));
 			printf("%u packets transmitted, %u received,  %u%% unanswered (%u extra)\n",
 														etharp_send_cnt,
 														etharp_recv_cnt,
@@ -279,11 +279,11 @@ static void etharping_thread(void *arg)
 				}
 
 				etharp_recv_cnt++;
-				printf("60 bytes from %s index=%u time%c%lums\n", ipaddr_ntoa((const ip_addr_t *)&etharping_param->ipaddr), etharp_send_cnt,
+				printf("60 bytes from %s index=%u time%c%lums\n", ip4addr_ntoa(&etharping_param->ipaddr), etharp_send_cnt,
                         response_time < portTICK_PERIOD_MS ? '<':'=',
                         response_time < portTICK_PERIOD_MS ? portTICK_PERIOD_MS : response_time);
 			} else {
-				printf("From %s Timeout\n", ipaddr_ntoa((const ip_addr_t *)&etharping_param->ipaddr));
+				printf("From %s Timeout\n", ip4addr_ntoa(&etharping_param->ipaddr));
 			}
 		}
 

@@ -1,14 +1,4 @@
 /**
- * \{
- * \addtogroup MIDDLEWARE_CONFIG_DEFAULTS
- *
- * \brief Middleware default configuration values
- *
- * The following tags are used to describe the type of each configuration option.
- * \{
- */
-
-/**
  ****************************************************************************************
  *
  * @file middleware_defaults.h
@@ -42,24 +32,6 @@
 
 #ifndef MIDDLEWARE_DEFAULTS_H_
 #define MIDDLEWARE_DEFAULTS_H_
-
-/**
- * \addtogroup ADAPTER_SELECTION Adapters enabled by default
- *
- * \brief Adapter selection
- *
- * When enabled the specific adapter is included in the compilation of the SDK.
- * - 0 : Disabled
- * - 1 : Enabled
- *
- * The default option can be overridden in the application configuration file.
- *
- * \{
- * Adapter                        | Setting                                | Default option
- * ------------------------------ | -------------------------------------- | :------------------:
- * Table not yet fixed | dg_configXXXXX_ADAPTER                   | 1
- *
- */
 
 /* -------------------------------- Adapters (ad_*) selection -------------------------------- */
 
@@ -205,27 +177,7 @@
 
 /* ---------------------------------------------------------------------------------------------- */
 
-/**
- * \}
- */
-
-/**
- * \addtogroup CONSOLE_IO_SETTINGS Console I/O Settings
- *
- * \brief Console IO configuration settings
- *
- * \{
- * Description                               | Setting                    | Default option
- * ----------------------------------------- | -------------------------- | :---------------:
- * Enable serial console module              | dg_configUSE_CONSOLE       | 0
- * Enable serial console stubbed API         | dg_configUSE_CONSOLE_STUBS | 0
- * Enable Command Line Interface module      | dg_configUSE_CLI           | 0
- * Enable Command Line Interface stubbed API | dg_configUSE_CLI_STUBS     | 0
- *
- * \see console.h cli.h
- *
- * \note CLI module requires dg_configUSE_CONSOLE to be enabled.
- */
+/* CLI module requires dg_configUSE_CONSOLE to be enabled. */
 
 /* -------------------------------------- Console IO configuration settings --------------------- */
 
@@ -246,16 +198,6 @@
 #endif
 
 /* ---------------------------------------------------------------------------------------------- */
-
-/**
- * \}
- */
-
-/**
- * \addtogroup MIDDLEWARE_DEBUG_SETTINGS Debug Settings
- *
- * \{
- */
 
 /* -------------------------------------- Debug settings ---------------------------------------- */
 
@@ -293,10 +235,6 @@
 #endif
 
 /* ---------------------------------------------------------------------------------------------- */
-
-/**
- * \}
- */
 
 /* ---------------------------------- SYSTEM CONFIGURATION ------------------------------------ */
 
@@ -488,8 +426,3 @@
 /* ---------------------------------------------------------------------------------------------- */
 
 #endif                                 /* MIDDLEWARE_DEFAULTS_H_ */
-
-/**
- \}
- \}
- */

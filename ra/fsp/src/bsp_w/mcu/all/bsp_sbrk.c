@@ -87,6 +87,21 @@ caddr_t _sbrk (int incr)
 #endif
 }
 
+#if defined(__clang__)
+
+/* picolibc (used by ATfE clang runtime) calls sbrk (without leading underscore).
+ * Provide an override that forwards to the FSP _sbrk implementation so that
+ * picolibc's default sbrk (which references __heap_start / __heap_end) is not
+ * linked in. */
+caddr_t sbrk(int incr);                // NOLINT
+
+caddr_t sbrk (int incr)
+{
+    return _sbrk(incr);
+}
+
+#endif
+
 #endif
 
 /******************************************************************************************************************//**

@@ -22,10 +22,6 @@
 #include <lib/core/CHIPConfig.h>
 #include <lib/core/TLVTypes.h>
 #include <lib/support/SafeInt.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#include <Globals.h>
-#endif
 #include <lib/support/TypeTraits.h>
 #include <platform/CHIPDeviceEvent.h>
 #include <platform/PlatformManager.h>
@@ -51,32 +47,6 @@ CHIP_ERROR PairingSession::ActivateSecureSession(const Transport::PeerAddress & 
     uint16_t peerSessionId = GetPeerSessionId();
     secureSession->SetPeerAddress(peerAddress);
     secureSession->GetSessionMessageCounter().GetPeerMessageCounter().SetCounter(Transport::PeerMessageCounter::kInitialSyncValue);
-#if defined(__USE_MATTER_DPM_APP__)
-    LocalSessionMessageCounter & counter =
-        (LocalSessionMessageCounter &) secureSession->GetSessionMessageCounter().GetLocalMessageCounter();
-    if (RM_PMGR_W_dpm_is_enabled())
-    {
-        static bool firstFlag = false;
-        if (gMatRtmPtr)
-        {
-            if (RM_PMGR_W_dpm_is_wakeup() && !firstFlag)
-            {
-                counter.TestSetCounter(gMatRtmPtr->msg_cnt);
-                firstFlag = true;
-                RENES_LOG("[%s:%d][dpmwork] load message counter with gMatRtmPtr->msg_cnt(=%lu)", __func__, __LINE__,
-                          gMatRtmPtr->msg_cnt);
-            }
-            else
-            {
-                counter.TestSetCounter(999);
-            }
-        }
-        else
-        {
-            RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-        }
-    }
-#endif
 
     // Call Activate last, otherwise errors on anything after would lead to
     // a partially valid session.
@@ -111,45 +81,6 @@ void PairingSession::Finish()
     if (err == CHIP_NO_ERROR)
     {
         VerifyOrDie(mSecureSessionHolder);
-#if defined(__USE_MATTER_DPM_APP__)
-        if (RM_PMGR_W_dpm_is_enabled())
-        {
-            if (gMatRtmPtr)
-            {
-                Transport::SecureSession * secureSession = mSecureSessionHolder->AsSecureSession();
-                uint16_t peerSessionId                   = secureSession->GetPeerSessionId();
-                gMatRtmPtr->active_lsid                  = secureSession->GetLocalSessionId();
-                gMatRtmPtr->peer_session_id              = peerSessionId;
-                auto cats_from_session                   = secureSession->GetPeerCATs();
-                auto node_id                             = secureSession->GetPeerNodeId();
-                if (gCATsTable.find(node_id) == gCATsTable.end())
-                {
-                    gCATsTable[node_id] = cats_from_session;
-                    if (!(gMatRtmPtr->caseTagIndex >= MAX_CATS_INDEX))
-                    {
-                        gMatRtmPtr->caseTagInfo[gMatRtmPtr->caseTagIndex].nodeId = node_id;
-                        for (uint8_t i = 0; i < 3; i++)
-                        {
-                            gMatRtmPtr->caseTagInfo[gMatRtmPtr->caseTagIndex].caseTagInInt[i] = cats_from_session.values[i];
-                        }
-                        gMatRtmPtr->caseTagIndex++;
-                    }
-                    RENES_LOG("\n[%s:%d] save !!! gMatRtmPtr->caseTageIndex = %d, gMatRtmPtr->nodeId = " ChipLogFormatX64 ", CATS = %lu, %lu, %lu",
-                              __func__, __LINE__, gMatRtmPtr->caseTagIndex - 1,
-                              ChipLogValueX64(gMatRtmPtr->caseTagInfo[gMatRtmPtr->caseTagIndex - 1].nodeId),
-                              gMatRtmPtr->caseTagInfo[gMatRtmPtr->caseTagIndex - 1].caseTagInInt[0],
-                              gMatRtmPtr->caseTagInfo[gMatRtmPtr->caseTagIndex - 1].caseTagInInt[1],
-                              gMatRtmPtr->caseTagInfo[gMatRtmPtr->caseTagIndex - 1].caseTagInInt[2]);
-                }
-                RENES_LOG("[%s:%d] save !!! gMatRtmPtr->peer_session_id = %d, gMatRtmPtr->active_lsid = %d ", __func__, __LINE__,
-                          gMatRtmPtr->peer_session_id, gMatRtmPtr->active_lsid);
-            }
-            else
-            {
-                RENES_LOG("[%s:%d] Matter RTM not allocated", __func__, __LINE__);
-            }
-        }
-#endif
         DeviceLayer::ChipDeviceEvent event;
         event.Type                                   = DeviceLayer::DeviceEventType::kSecureSessionEstablished;
         event.SecureSessionEstablished.TransportType = to_underlying(address.GetTransportType());
@@ -175,85 +106,6 @@ void PairingSession::Finish()
     }
 }
 
-#if defined(__USE_MATTER_DPM_APP__) // dpmwork
-CHIP_ERROR PairingSession::ActivateSecureSessionAlt(const Transport::PeerAddress & peerAddress)
-{
-    // Prepare SecureSession fields, including key derivation, first, before activation
-    Transport::SecureSession * secureSession = mSecureSessionHolder->AsSecureSession();
-    ReturnErrorOnFailure(DeriveSecureSessionAlt(secureSession->GetCryptoContext()));
-
-    uint16_t peerSessionId = GetPeerSessionId();
-    char addrBuffer[Transport::PeerAddress::kMaxToStringSize];
-    peerAddress.ToString(addrBuffer);
-    RENES_LOG("[%s:%d][dpmwork] GetPeerSessionId()=%d", __func__, __LINE__, peerSessionId);
-    RENES_LOG("[%s:%d][dpmwork] SetPeerAddress(peerAddress)()=%s", __func__, __LINE__, addrBuffer);
-    secureSession->SetPeerAddress(peerAddress);
-    secureSession->GetSessionMessageCounter().GetPeerMessageCounter().SetCounter(Transport::PeerMessageCounter::kInitialSyncValue);
-
-    LocalSessionMessageCounter & counter =
-        (LocalSessionMessageCounter &) secureSession->GetSessionMessageCounter().GetLocalMessageCounter();
-    if (RM_PMGR_W_dpm_is_enabled())
-    {
-        static bool firstFlag = false;
-        if (gMatRtmPtr)
-        {
-            if (RM_PMGR_W_dpm_is_wakeup() && !firstFlag)
-            {
-                counter.TestSetCounter(gMatRtmPtr->msg_cnt);
-                firstFlag = true;
-                RENES_LOG("[%s:%d][dpmwork] load message counter with gMatRtmPtr->msg_cnt(=%ld)", __func__, __LINE__,
-                          gMatRtmPtr->msg_cnt);
-            }
-            else
-            {
-                counter.TestSetCounter(999);
-            }
-        }
-        else
-        {
-            RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-        }
-    }
-
-    // Call Activate last, otherwise errors on anything after would lead to
-    // a partially valid session.
-    secureSession->Activate(GetLocalScopedNodeId(), GetPeer(), GetPeerCATs(), peerSessionId, GetRemoteSessionParameters());
-
-    ChipLogDetail(Inet,
-                  "(called Activate()) New secure session activated for device " ChipLogFormatScopedNodeId ", LSID:%d PSID:%d!",
-                  ChipLogValueScopedNodeId(GetPeer()), secureSession->GetLocalSessionId(), peerSessionId);
-
-    return CHIP_NO_ERROR;
-}
-
-void PairingSession::FinishAlt()
-{
-    Transport::PeerAddress address = mExchangeCtxt.Value()->GetSessionHandle()->AsUnauthenticatedSession()->GetPeerAddress();
-
-    // Discard the exchange so that Clear() doesn't try closing it. The exchange will handle that.
-    DiscardExchange();
-
-    CHIP_ERROR err = ActivateSecureSessionAlt(address);
-    RENES_LOG("[%s:%d][dpmwork] err=0x%lx", __func__, __LINE__, err.Format());
-    if (err == CHIP_NO_ERROR)
-    {
-        RENES_LOG("[%s:%d][dpmwork] err=0x%lx", __func__, __LINE__, err.Format());
-        VerifyOrDie(mSecureSessionHolder);
-        RENES_LOG("[%s:%d][dpmwork] err=0x%lx", __func__, __LINE__, err.Format());
-
-        // Make sure to null out mDelegate so we don't send it any other
-        // notifications.
-        auto * delegate = mDelegate;
-        mDelegate       = nullptr;
-        delegate->OnSessionEstablished(mSecureSessionHolder.Get().Value());
-    }
-    else
-    {
-        RENES_LOG("[%s:%d][dpmwork] call NotifySessionEstablishmentError(): err=0x%lx", __func__, __LINE__, err.Format());
-        NotifySessionEstablishmentError(err);
-    }
-}
-#endif
 
 void PairingSession::DiscardExchange()
 {

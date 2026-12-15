@@ -124,9 +124,6 @@ public:
      * @brief When a ReadHandler is destroyed, remove the node from the scheduler node pool and cancel the timer associated to it.
      */
     void OnReadHandlerDestroyed(ReadHandler * aReadHandler) override;
-#if defined(__USE_MATTER_DPM_APP__)
-    void OnBecameReportableAlt(ReadHandler * aReadHandler) final;
-#endif
     /**
      * @brief Checks if a report is scheduled for the ReadHandler by checking if the timer is active.
      *

@@ -1,7 +1,7 @@
 #ifndef PLATFORM_CHIPDEVICEBUILDCONFIG_H_
 #define PLATFORM_CHIPDEVICEBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #define CHIP_DEVICE_CONFIG_ENABLE_WPA 1
 #define CHIP_ENABLE_OPENTHREAD 0
@@ -18,6 +18,7 @@
 
 #define CHIP_DEVICE_PROJECT_CONFIG_INCLUDE <CHIPProjectConfig.h>
 #define CHIP_DEVICE_PLATFORM_CONFIG_INCLUDE <platform/renesas/CHIPDevicePlatformConfig.h>
+#define CHIP_DEVICE_CONFIG_ENABLE_WIFI 1
 #define CHIP_DEVICE_LAYER_TARGET renesas
 
 #endif  // PLATFORM_CHIPDEVICEBUILDCONFIG_H_

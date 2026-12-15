@@ -147,10 +147,6 @@ public:
     /// non-loopback interfaces.
     CHIP_ERROR Listen(chip::Inet::EndPointManager<chip::Inet::UDPEndPoint> * udpEndPointManager, ListenIterator * it,
                       uint16_t port);
-#if defined(__USE_MATTER_DPM_APP__)
-    CHIP_ERROR ListenAlt(chip::Inet::EndPointManager<chip::Inet::UDPEndPoint> * udpEndPointManager, ListenIterator * it,
-                      uint16_t port);
-#endif
     /// Send the specified packet to a destination IP address over the specified address
     virtual CHIP_ERROR DirectSend(chip::System::PacketBufferHandle && data, const chip::Inet::IPAddress & addr, uint16_t port,
                                   chip::Inet::InterfaceId interface);
@@ -190,10 +186,6 @@ private:
 
     static void OnUdpPacketReceived(chip::Inet::UDPEndPoint * endPoint, chip::System::PacketBufferHandle && buffer,
                                     const chip::Inet::IPPacketInfo * info);
-#if defined(__USE_MATTER_DPM_APP__)
-    static void OnUdpPacketReceivedAlt(chip::Inet::UDPEndPoint * endPoint, chip::System::PacketBufferHandle && buffer,
-                                    const chip::Inet::IPPacketInfo * info);
-#endif
 
     EndpointInfoPoolType & mEndpoints; // possible endpoints, to listen on multiple interfaces
     ServerDelegate * mDelegate = nullptr;

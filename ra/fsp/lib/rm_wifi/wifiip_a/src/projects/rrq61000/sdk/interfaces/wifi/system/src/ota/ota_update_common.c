@@ -40,6 +40,7 @@
 #include <strings.h>
 #include "common_def.h"
 #include "net_common.h"
+#include "net_network_main.h"
 #include "ota_update.h"
 #include "ota_update_common.h"
 #include "ota_update_http.h"
@@ -63,8 +64,6 @@
 
 #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 #pragma GCC diagnostic ignored "-Wsign-conversion"
-
-extern int	interface_select;
 
 static TaskHandle_t ota_proc_xHandle = NULL;
 static EventGroupHandle_t ota_event_group;
@@ -133,17 +132,16 @@ const uint32_t ota_update_crc32_tab[] = {
         0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d
 };
 
-uint32_t ota_update_crc32(const void * buf, size_t size)
+uint32_t ota_update_crc32(uint32_t crc, const void * buf, size_t size)
 {
         const uint8_t *p = buf;
-        uint32_t crc;
 
-        crc = ~0U;
+        crc ^= UINT32_MAX;
         while (size--)
         {
             crc = ota_update_crc32_tab[(crc ^ *p++) & 0xFF] ^ (crc >> 8);
         }
-        return crc ^ ~0U;
+        return crc ^ UINT32_MAX;
 }
 
 void ota_update_set_boot_index(UINT boot_idx)
@@ -1252,6 +1250,7 @@ UINT ota_update_process_create(OTA_UPDATE_CONFIG * update_conf)
     UINT wait_cnt = 0;
     BaseType_t	xReturned;
     TaskHandle_t task_handle;
+    int iface = 0;
 
     RA6W1_UNUSED_ARG(status);
 
@@ -1267,7 +1266,8 @@ UINT ota_update_process_create(OTA_UPDATE_CONFIG * update_conf)
     OTA_INFO("\n- OTA Update : <%s> Download - Start\n", ota_update_type_to_text(update_conf->update_type));
 
     wait_cnt = 0;
-    while (chk_network_ready((UCHAR) interface_select) != pdTRUE)
+    iface = ra6w1_network_main_get_interface();
+    while (chk_network_ready((UCHAR) iface) != pdTRUE)
     {
         vTaskDelay(portCONVERT_MS_2_TICKS(100));
         wait_cnt++;

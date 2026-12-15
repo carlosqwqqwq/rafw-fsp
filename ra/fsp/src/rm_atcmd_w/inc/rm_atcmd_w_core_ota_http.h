@@ -6,6 +6,8 @@
 
 #ifndef RM_ATCMD_W_CORE_OTA_HTTP_H
 #define RM_ATCMD_W_CORE_OTA_HTTP_H
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
+#if CFG_WIFI
 
 #include "FreeRTOS.h"
 #include "rm_wifi.h"
@@ -94,6 +96,7 @@ void atcmd_w_ota_update_httpc_cb_result_fn(void         * arg,
                                            u32_t          srv_res,
                                            err_t          err);
 
+#endif                                 /* CFG_WIFI */
 #endif                                 /* RM_ATCMD_W_CORE_OTA_HTTP_H */
 
 /* EOF */

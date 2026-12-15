@@ -13,14 +13,14 @@
 #include "bsp_api.h"
 
 #if BSP_MCU_GROUP_RA6B1
- #include "../ra6b1/bsp_pd_ctrl_ra6b1.h"
+ #include "../ra6b1/bsp_pd_ctrl.h"
+#elif BSP_MCU_GROUP_RA6B2
+ #include "../ra6b2/bsp_pd_ctrl.h"
 #elif BSP_MCU_GROUP_RA6U1
- #include "../ra6u1/bsp_pd_ctrl_ra6u1.h"
-#elif BSP_MCU_GROUP_RA6W3
- #include "../ra6w3/bsp_pd_ctrl_ra6w3.h"
+ #include "../ra6u1/bsp_pd_ctrl.h"
 #endif
 
-#if defined(BSP_MCU_GROUP_RA6B1) || defined(BSP_MCU_GROUP_RA6U1) || defined(BSP_MCU_GROUP_RA6W3)
+#if defined(BSP_MCU_GROUP_RA6B1) || defined(BSP_MCU_GROUP_RA6U1) || defined(BSP_MCU_GROUP_RA6B2)
 
 /** Common macro for FSP header files. There is also a corresponding FSP_FOOTER macro at the end of this file. */
 FSP_HEADER
@@ -51,19 +51,9 @@ FSP_HEADER
  **********************************************************************************************************************/
 
 /*******************************************************************************************************************//**
- * @brief Available wakeup source banks to be selected as a trigger in a PDC LUT entry.
- **********************************************************************************************************************/
-typedef enum e_bsp_pd_ctrl_trig_select
-{
-    BSP_PD_CTRL_TRIG_SELECT_P0_GPIO    = 0x0, ///< Trigger from GPIO Port 0 through WAKEUP block */
-    BSP_PD_CTRL_TRIG_SELECT_P1_GPIO    = 0x1, ///< Trigger from GPIO Port 1 through WAKEUP block */
-    BSP_PD_CTRL_TRIG_SELECT_P2_GPIO    = 0x2, ///< Trigger from GPIO Port 2 through WAKEUP block */
-    BSP_PD_CTRL_TRIG_SELECT_PERIPHERAL = 0x3, ///< Trigger from peripheral IRQ, table from device header files */
-} bsp_pd_ctrl_trig_select_t;
-
-/*******************************************************************************************************************//**
  * @brief Error codes specific to the PDC.
  **********************************************************************************************************************/
+
 typedef enum e_bsp_pd_ctrl_error
 {
     BSP_PD_CTRL_SUCCESS                 = 0x0,

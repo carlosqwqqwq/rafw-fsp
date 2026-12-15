@@ -18,12 +18,20 @@ FSP_HEADER
 /***********************************************************************************************************************
  * Macro definitions
  **********************************************************************************************************************/
-#define CMAC2SYS_IRQn               ((IRQn_Type) 59)
-#define TCM_SHARED_MEM              (0x33200000U)
+#define CMAC2SYS_IRQn                             ((IRQn_Type) 59)
+#define TCM_SHARED_MEM                            (0x33200000U)
 
-#define BSP_CMAC_RAD_CLK_SYS        (0)
-#define BSP_CMAC_RAD_CLK_XTAL32M    (1)
-#define BSP_CMAC_RAD_CLK_XTAL64M    (2)
+#define BSP_CMAC_RAD_CLK_SYS                      (0)
+#define BSP_CMAC_RAD_CLK_XTAL32M                  (1)
+#define BSP_CMAC_RAD_CLK_XTAL64M                  (2)
+
+/** CMACCPU sleep modes that SYSCPU can request.
+ *
+ * The values match the corresponding pm_sleep_mode_t enumerators on CMACCPU. Macros are used because
+ * pm_sleep_mode_t is not available to SYSCPU and its trailing values differ between the two cores.
+ */
+#define BSP_CMAC_REQUESTED_SLEEP_MODE_ACTIVE      (1UL) ///< Active sleep, CMACCPU idles in WFI
+#define BSP_CMAC_REQUESTED_SLEEP_MODE_EXTENDED    (2UL) ///< Extended sleep, the default
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -52,13 +60,17 @@ typedef struct st_cmac_irq_ctx
  * Exported global functions (to be accessed by other files)
  **********************************************************************************************************************/
 
-void bsp_cmac_start(void);
-void bsp_cmac_stop(void);
-bool bsp_cmac_is_active(void);
-void bsp_cmac_cmac2sys_enable(cmac_irq_ctx_t * const ctx);
-void bsp_cmac_cmac2sys_disable(cmac_irq_ctx_t * const ctx);
-void cmac2sys_isr(void);
-void bsp_cmac_error(uint32_t status);
+void     bsp_cmac_start(void);
+void     bsp_cmac_stop(void);
+bool     bsp_cmac_is_active(void);
+void     bsp_cmac_cmac2sys_enable(cmac_irq_ctx_t * const ctx);
+void     bsp_cmac_cmac2sys_disable(cmac_irq_ctx_t * const ctx);
+void     bsp_cmac_set_requested_sleep_mode(uint32_t sleep_mode);
+uint32_t bsp_cmac_get_requested_sleep_mode(void);
+void     cmac2sys_isr(void);
+void     bsp_cmac_error(uint32_t status);
+void     bsp_cmac_hold(void);
+void     bsp_cmac_resume(void);
 
 /** Common macro for FSP header files. There is also a corresponding FSP_HEADER macro at the top of this file. */
 FSP_FOOTER

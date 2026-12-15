@@ -4,6 +4,7 @@
 #include <platform/logging/LogV.h>
 
 #include <lib/core/CHIPConfig.h>
+#include <lib/support/logging/Constants.h>
 #include <platform/CHIPDeviceConfig.h>
 
 #include <lib/support/SafeString.h>
@@ -19,9 +20,14 @@
 #include <task.h>
 
 //matterwork[[::
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 extern "C" int ra6w1_vsnprintf(char *buf, size_t n, int linefeed, const char *fmt, va_list args);
 //]]matterwork
+
+#define LOG_ERROR       "[E]"
+#define LOG_PROGRESS    "[P]"
+#define LOG_DETAIL      "[D]"
+#define LOG_AUTOMATION  "[A]"
 
 namespace chip {
 namespace Logging {
@@ -30,30 +36,40 @@ namespace Platform {
 /**
  * CHIP log output functions.
  */
-#define LOG_BUF_SIZE 1024
+
 void LogV(const char * module, uint8_t category, const char * msg, va_list args)
 {
-    char *szBuf;
+    char szBuf[CHIP_CONFIG_LOG_MESSAGE_MAX_SIZE];
 
     if (!IsCategoryEnabled(category))
     {
         return;
     }
 
-    {
-        szBuf = static_cast<char *>(chip::Platform::MemoryCalloc(LOG_BUF_SIZE, sizeof(char)));
 #if __SUPPORT_MATTER_FSP_MODULE__
-       vsnprintf(szBuf, LOG_BUF_SIZE, (const char*)msg, args);
+    vsnprintf(szBuf, CHIP_CONFIG_LOG_MESSAGE_MAX_SIZE, (const char *)msg, args);
 #else
-        ra6w1_vsnprintf(szBuf, LOG_BUF_SIZE, 0, (const char*)msg, args);
+    ra6w1_vsnprintf(szBuf, CHIP_CONFIG_LOG_MESSAGE_MAX_SIZE, 0, (const char *)msg, args);
 #endif
-        if (strlen(szBuf) >= LOG_BUF_SIZE) {
-            szBuf[LOG_BUF_SIZE - 1] = '\0';
-        }
-        CHIP_LOG("%s: %s", module, szBuf);
-        chip::Platform::MemoryFree(szBuf);
+    szBuf[CHIP_CONFIG_LOG_MESSAGE_MAX_SIZE - 1] = '\0';
+
+    switch (category)
+    {
+    case kLogCategory_Error:
+        CHIP_LOG("%s %s: %s", LOG_ERROR, module, szBuf);
+        break;
+    case kLogCategory_Detail:
+        CHIP_LOG("%s %s: %s", LOG_DETAIL, module, szBuf);
+        break;
+    case kLogCategory_Automation:
+        CHIP_LOG("%s %s: %s", LOG_AUTOMATION, module, szBuf);
+        break;
+    case kLogCategory_Progress:
+    default:
+        CHIP_LOG("%s %s: %s", LOG_PROGRESS, module, szBuf);
     }
 }
+
 } // namespace Platform
 } // namespace Logging
 } // namespace chip

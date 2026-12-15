@@ -48,6 +48,7 @@ typedef enum
  **********************************************************************************************************************/
 #include "FreeRTOS.h"
 #include "event_groups.h"
+#include "bsp_api.h"
 #if CFG_WIFI
  #include "util_api.h"
 #endif                                 // CFG_WIFI
@@ -120,6 +121,7 @@ void BusFault_Handler(void);
 
 #if CFG_WIFI
 unsigned int      wait_supplicant_done(unsigned int timeout);
+fsp_err_t         rm_wifi_softap_configured_get(bool * p_configured);
 void              wifi_conn_fail_noti_to_atcmd_host(void);
 void              print_sys_mode(unsigned int mode);
 WIFISecurityExt_t rm_wifi_helper_security_str_to_type(char * security_str);

@@ -22,9 +22,6 @@
 
 #include <lib/dnssd/minimal_mdns/core/DnsHeader.h>
 #include <platform/CHIPDeviceLayer.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 
 namespace mdns {
@@ -274,63 +271,6 @@ CHIP_ERROR ServerBase::Listen(chip::Inet::EndPointManager<chip::Inet::UDPEndPoin
     return autoShutdown.ReturnSuccess();
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-CHIP_ERROR ServerBase::ListenAlt(chip::Inet::EndPointManager<chip::Inet::UDPEndPoint> * udpEndPointManager, ListenIterator * it,
-                              uint16_t port)
-{
-    ShutdownEndpoints(); // ensure everything starts fresh
-
-    chip::Inet::InterfaceId interfaceId = chip::Inet::InterfaceId::Null();
-    chip::Inet::IPAddressType addressType;
-
-    ShutdownOnError autoShutdown(this);
-
-    while (it->Next(&interfaceId, &addressType))
-    {
-        chip::Inet::UDPEndPoint * listenUdp;
-        ReturnErrorOnFailure(udpEndPointManager->NewEndPoint(&listenUdp));
-        std::unique_ptr<chip::Inet::UDPEndPoint, EndpointInfo::EndPointDeletor> endPointHolder(listenUdp, {});
-
-        ReturnErrorOnFailure(listenUdp->Bind(addressType, chip::Inet::IPAddress::Any, port, interfaceId));
-
-        ReturnErrorOnFailure(listenUdp->Listen(OnUdpPacketReceivedAlt, nullptr /*OnReceiveError*/, this));
-
-        CHIP_ERROR err = listenUdp->JoinMulticastGroup(interfaceId, BroadcastIpAddresses::Get(addressType));
-
-        if (err != CHIP_NO_ERROR)
-        {
-            char interfaceName[chip::Inet::InterfaceId::kMaxIfNameLength];
-            interfaceId.GetInterfaceName(interfaceName, sizeof(interfaceName));
-
-            // Log only as non-fatal error. Failure to join will mean we reply to unicast queries only.
-            ChipLogError(DeviceLayer, "MDNS failed to join multicast group on %s for address type %s: %" CHIP_ERROR_FORMAT,
-                         interfaceName, AddressTypeStr(addressType), err.Format());
-
-            endPointHolder.reset();
-        }
-
-        if (endPointHolder)
-        {
-            // If allocation fails, the rref will not be consumed, so that the endpoint will also be freed correctly
-            mEndpoints.CreateObject(interfaceId, addressType, std::move(endPointHolder));
-        }
-
-        // If at least one IPv6 interface is used by the mDNS server, notify the application that DNS-SD is ready.
-        //if (!mIsInitialized && addressType == chip::Inet::IPAddressType::kIPv6)
-        if (!mIsInitialized)
-        {
-#if !CHIP_DEVICE_LAYER_NONE
-            chip::DeviceLayer::ChipDeviceEvent event{};
-            event.Type = chip::DeviceLayer::DeviceEventType::kDnssdInitialized;
-            chip::DeviceLayer::PlatformMgr().PostEventOrDie(&event);
-#endif
-            mIsInitialized = true;
-        }
-    }
-
-    return autoShutdown.ReturnSuccess();
-}
-#endif
 
 CHIP_ERROR ServerBase::DirectSend(chip::System::PacketBufferHandle && data, const chip::Inet::IPAddress & addr, uint16_t port,
                                   chip::Inet::InterfaceId interface)
@@ -519,42 +459,6 @@ void ServerBase::OnUdpPacketReceived(chip::Inet::UDPEndPoint * endPoint, chip::S
     }
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-void ServerBase::OnUdpPacketReceivedAlt(chip::Inet::UDPEndPoint * endPoint, chip::System::PacketBufferHandle && buffer,
-                                     const chip::Inet::IPPacketInfo * info)
-{
-    ServerBase * srv = static_cast<ServerBase *>(endPoint->mAppState);
-    RENES_LOG("[%s:%d][dpmwork] ", __func__, __LINE__);
-	return;
-
-    if (!srv->mDelegate)
-    {
-        return;
-    }
-
-    mdns::Minimal::BytesRange data(buffer->Start(), buffer->Start() + buffer->DataLength());
-    if (data.Size() < HeaderRef::kSizeBytes)
-    {
-        ChipLogError(Discovery, "Packet to small for mDNS data: %d bytes", static_cast<int>(data.Size()));
-        return;
-    }
-
-    if (HeaderRef(const_cast<uint8_t *>(data.Start())).GetFlags().IsQuery())
-    {
-        // Only consider queries that are received on the same interface we are listening on.
-        // Without this, queries show up on all addresses on all interfaces, resulting
-        // in more replies than one would expect.
-        if (endPoint->GetBoundInterface() == info->Interface)
-        {
-            srv->mDelegate->OnQuery(data, info);
-        }
-    }
-    else
-    {
-        srv->mDelegate->OnResponse(data, info);
-    }
-}
-#endif
 
 } // namespace Minimal
 } // namespace mdns

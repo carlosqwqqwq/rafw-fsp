@@ -1,7 +1,7 @@
 #ifndef SYSTEM_SYSTEMBUILDCONFIG_H_
 #define SYSTEM_SYSTEMBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #define CONFIG_DEVICE_LAYER 1
 

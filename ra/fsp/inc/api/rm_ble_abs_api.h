@@ -63,6 +63,15 @@ typedef enum e_ble_abs_advertising_filter
     BLE_ABS_ADVERTISING_FILTER_ALLOW_WHITE_LIST = 0x01, ///< Receive a connect request from only the devices registered in White List.
 } ble_abs_advertising_filter_t;
 
+/** Advertising handles used by BLE ABS advertising APIs. */
+typedef enum e_ble_abs_advertising_handle
+{
+    BLE_ABS_ADVERTISING_HANDLE_LEGACY          = 0x00, ///< Legacy advertising handle.
+    BLE_ABS_ADVERTISING_HANDLE_EXTENDED        = 0x01, ///< Extended advertising handle.
+    BLE_ABS_ADVERTISING_HANDLE_NON_CONNECTABLE = 0x02, ///< Non-connectable advertising handle.
+    BLE_ABS_ADVERTISING_HANDLE_PERIODIC        = 0x03, ///< Periodic advertising handle.
+} ble_abs_advertising_handle_t;
+
 /** Local keys delete policy */
 typedef enum e_ble_abs_local_bond_information
 {
@@ -893,6 +902,17 @@ typedef struct st_ble_abs_api
      */
     fsp_err_t (* exportKeyInformation)(ble_abs_ctrl_t * const p_ctrl, ble_device_address_t * p_local_identity_address,
                                        uint8_t * p_local_irk, uint8_t * p_local_csrk);
+
+    /** Set the preferred advertising transmit power for an advertising handle.
+     * The setting is applied the next time advertising parameters are configured.
+     * @param[in]  p_ctrl       Pointer to control structure.
+     * @param[in]  advertising_handle        Advertising handle.
+     * @param[in]  advertising_tx_power      Preferred transmit power in dBm. Valid range is -127 to 20, or
+     *                                       BLE_GAP_ADV_TX_PWR_HOST_NO_PREF.
+     */
+    fsp_err_t (* setAdvertisingTxPower)(ble_abs_ctrl_t * const          p_ctrl,
+                                        ble_abs_advertising_handle_t    advertising_handle,
+                                        int8_t                          advertising_tx_power);
 } ble_abs_api_t;
 
 /** This structure encompasses everything that is needed to use an instance of this interface. */

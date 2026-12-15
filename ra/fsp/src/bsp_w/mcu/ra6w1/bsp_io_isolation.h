@@ -107,6 +107,17 @@ __STATIC_INLINE bool R_BSP_RetainedIoStatusSet (bsp_io_port_pin_t pin, bsp_io_re
     return true;
 }
 
+/*******************************************************************************************************************//**
+ * This function releases the IO retention of all retention domains.
+ * The pads stop being held at the level latched by R_BSP_RetainedIoExecute() and follow the GPIO registers
+ * again. The pin mode and level should be configured before calling this function, so that the pad is not
+ * glitched when the retention is released.
+ **********************************************************************************************************************/
+__STATIC_INLINE void R_BSP_RetainedIoReleaseAll (void)
+{
+    RTC->RTM_CONTROL_REG_b.RTM_CTRL_IO_RETEN_CTRL = 0;
+}
+
 void R_BSP_RetainedIoRecovery(uint16_t clear);
 
 bool R_BSP_RetainedIoExecute();

@@ -10,32 +10,22 @@
 #include "rm_wifi_helper.h"
 #include "bsp_clocks.h"
 #include "lwip/init.h"
-#include "sys_clock_mgr.h"
 
 #include "rm_wifi_event.h"
-#include "rm_sntp.h"
-#include "sntp.h"
 #include "portable.h"
 #include "net_network_main.h"
 #include "util_api.h"
+#include "sys_feature.h"
+#if CFG_WIFI
+#include "romac4rtos.h"
+#endif /* CFG_WIFI */
 #ifdef RM_STDIO_W
 #include "rm_stdio_w_cfg.h"
 #endif
-#ifdef CONFIG_RTT
 #include "RTT/SEGGER_RTT.h"
-#endif
-#if __SUPPORT_WIFI_USER_GPIO__
-#if defined (__SUPPORT_WPS_BTN__) || defined (__SUPPORT_FACTORY_RESET_BTN__)
-#include "rm_wifi_user_app_gpio_handle.h"
-#endif
-#endif // __SUPPORT_WIFI_USER_GPIO__
 
 #include "lwip/dhcp.h"
-#if (TEST_APP_START == 1)
-#include "app_start.h"
-#else
 #define FAST_SLEEPMODE_MOD          "sleepmode12"
-#endif /* TEST_APP_START == 1 */
 #include "common_def.h"
 #include "rm_vee_flash_w_rrq_nvram.h"
 
@@ -46,17 +36,21 @@
 #include "defs.h"
 #endif /* CFG_PMGR */
 
+#if CFG_RTC_W
 #include "r_rtc_w.h"
+#endif /* CFG_RTC_W */
+
 #ifdef RM_MAP_PERSISTANT_W
 #include "rm_map_persistant_w.h"
+#if WIFI_CFG_802_11D_ENABLE
+#include dg_configADNVPARAM_PROJ_FILE
+#endif
 #endif
 
 #if defined ( __SUPPORT_FAST_CONN_SLEEP_2__ )
 #define   FAST_CON_ARP_CHECK_MAX_CNT    5    // During N * 200ms = 1s checking
 TaskHandle_t fast_sleepmode_init_handler = NULL;
 #endif /* __SUPPORT_FAST_CONN_SLEEP_2__ */
-int  interface_select = 0;
-int  sysmode_select = 0;
 extern void dpm_ext_wu_mon_start(void);
 
 #define OTP_SKU_ID_DEF (TIN_SKU_BUILD_ID)
@@ -65,11 +59,16 @@ static int build_sku_id = OTP_SKU_ID_DEF;
 
 #define WIFI_INIT_STACK_SIZE (configMINIMAL_STACK_SIZE * 8 * sizeof(StackType_t))
 
-cm_clock_callback_t mycevt_callback;
+static bool wifi_domain_preinit_done = pdFALSE;
 
 #if (FSP_USE_HEAP_5 == 0)
 /* Allocate the memory for the heap. */
+#if defined(SLEEP_NOT_REQUIRED) && defined(BSP_MCU_GROUP_RA6W1)
+/* +1 entry for the retention heap region (ra6w1/ra6w2/rrq61001/rrq61051 only) */
+PRIVILEGED_DATA static HeapRegion_t xHeapRegions[4];
+#else
 PRIVILEGED_DATA static HeapRegion_t xHeapRegions[3];
+#endif
 
 #if( configAPPLICATION_ALLOCATED_HEAP == 1 )
 /* The application writer has already defined the array used for the RTOS
@@ -94,6 +93,32 @@ extern void set_run_mode(int mode);
 extern void print_version(void);
 extern uint32_t get_rwnx_sleep_period_time(uint64_t rtctime);
 extern uint32_t rwnx_sku_id_read_otp(void);
+extern BaseType_t rwnx_mac_task_initiailize(void);
+extern BaseType_t rwnx_driver_task_initiailize(void);
+extern int        rwnx_hw_get_status(void);
+extern TaskHandle_t RWNX_DRIVER_TASK;
+extern TaskHandle_t RWNX_MAC_TASK;
+extern void rwnx_mac_task_queue_del(void);
+extern void rwnx_driver_queue_del(void);
+extern void ra6w1_regdb_data_init(char * country);
+extern void fc80211_update_channel_info(void);
+#if WIFI_CFG_802_11D_ENABLE
+extern void fc80211_dot11d_feat_enable(void);
+#endif
+extern BaseType_t start_ra6w1_wpa_supplicant(void);
+extern BaseType_t start_wifi_monitor(void);
+extern void ra6w1_mem_init(void);
+
+/* HE TXOP duration RTS/CTS threshold override, owned by the MAC library (txl_he.c). */
+extern volatile uint16_t txl_he_txop_rts_thres_fixed;
+
+#ifndef RM_WIFI_CFG_RTS_PROT_THRES
+ #define RM_WIFI_CFG_RTS_PROT_THRES    (0)
+#endif
+#if CFG_PMGR
+extern fsp_err_t RM_PMGR_W_dpm_lld_task_init(void);
+extern void RM_PMGR_W_dpm_lld_task_start(int dpm_wu_type);
+#endif /* CFG_PMGR */
 
 static void prvSetupHardware(void)
 {
@@ -101,48 +126,6 @@ static void prvSetupHardware(void)
 
     /* need enable at flash boot */
     REG_SETF(CRG_TOP, CLK_AMBA_REG, PERI_CLK_ENABLE, 1);
-
-#if __SUPPORT_WIFI_USER_GPIO__
-#if defined (__SUPPORT_WPS_BTN__) || defined (__SUPPORT_FACTORY_RESET_BTN__)
-    /* Set configuration for H/W button */
-    rm_wifi_app_gpio_config_button();
-#endif /*  defined (__SUPPORT_WPS_BTN__) || defined (__SUPPORT_FACTORY_RESET_BTN__) */
-#endif /* __SUPPORT_WIFI_USER_GPIO__ */
-}
-
-__RETAINED_CODE static void cm_change_clock_callback(sys_clk_is_t clksrc, uint32_t freq, void *param)
-{
-    (void) param;
-
-    if ( freq != 0) {
-        if (clksrc == SYS_CLK_IS_NONE) {
-            ;
-        } else if(clksrc == SYS_CLK_IS_LP) {
-            REG_SETF(CRG_TOP, CLK_CTRL_REG, PLL_PERI_ENABLE, 0);    // peri pll clock
-            REG_SETF(CRG_TOP, CLK_AMBA_REG, OQSPIF_DIV, 0);         // OQSPI 1/1 speed
-            REG_SETF(CRG_PER, SET_CLK_COM_REG, I2C_CLK_SEL, 0); /* change to DIVN */
-            REG_SETF(CRG_PER, SET_CLK_COM_REG, I2C2_CLK_SEL, 0); /* change to DIVN */
-        } else if(clksrc == SYS_CLK_IS_XTAL40M) {
-            REG_SETF(CRG_TOP, CLK_CTRL_REG, PLL_PERI_ENABLE, 0);    // peri pll clock
-            REG_SETF(CRG_TOP, CLK_AMBA_REG, OQSPIF_DIV, 0);         // OQSPI 1/1 speed
-            REG_SETF(CRG_PER, SET_CLK_COM_REG, I2C_CLK_SEL, 0); /* change to DIVN */
-            REG_SETF(CRG_PER, SET_CLK_COM_REG, I2C2_CLK_SEL, 0); /* change to DIVN */
-        } else {
-            REG_SETF(CRG_TOP, CLK_CTRL_REG, PLL_PERI_ENABLE, 1);    // peri pll clock
-            REG_SETF(CRG_TOP, CLK_AMBA_REG, OQSPIF_DIV, 1);         // OQSPI 1/2 speed
-            // Using PLL then set clock selection to 1
-            REG_SETF(CRG_PER, SET_CLK_COM_REG, I2C_CLK_SEL, 1); /* change to DIVC */
-            REG_SETF(CRG_PER, SET_CLK_COM_REG, I2C2_CLK_SEL, 1); /* change to DIVC */
-        }
-    }
-    else
-    {
-            uint32_t curdiv ;
-
-            curdiv = REG_GETF(CRG_TOP, CLK_AMBA_REG, OQSPIF_DIV);
-            curdiv = curdiv + 1;
-            REG_SETF(CRG_TOP, CLK_AMBA_REG, OQSPIF_DIV, curdiv);         // speed-down
-    }
 }
 
 #if CFG_PMGR
@@ -194,8 +177,8 @@ static void boot_scenario(void)
     wakeup_src = R_BSP_WakeupSourceGet();
 
     extern void dpm_mac_set_wakeup_source(bsp_wakeup_source_mask_t wakeup_source);
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    if (0xDEADBEEFU == g_watchdog_service_w_nmi_event_data[0]) {
+#if WATCHDOG_SERVICE_W_CFG_ENABLE
+    if (WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER == g_watchdog_service_w_nmi_event_data[0]) {
         printf("\nWakeup source is (0x%x --> 0x0)\n", wakeup_src);
         if(wakeup_src & BSP_WAKEUP_SOURCE_GPIO)
         {
@@ -232,7 +215,7 @@ static void fast_sleepmode_init(void *arg)
 {
     RA6W1_UNUSED_ARG(arg);
 
-    int iface = interface_select;
+    int iface = ra6w1_network_main_get_interface();
 #if defined ( __SUPPORT_DHCPC_IP_TO_STATIC_IP__ )
     int t_static_ip = 0;
 #endif // __SUPPORT_DHCPC_IP_TO_STATIC_IP__
@@ -367,52 +350,6 @@ static void fast_sleepmode_init_start(void)
 }
 #endif /* __SUPPORT_FAST_CONN_SLEEP_2__ */
 
-static bool chk_support_cpu_clk(int cpu_clock)
-{
-    switch (cpu_clock) {
-        case cpuclk_2M:          //!< 2.5 MHz, divided by 16 in XTAL
-        case cpuclk_5M:          //!< 5  MHz, divided by 8 in XTAL
-        case cpuclk_10M:         //!< 10 MHz, divided by 4 in XTAL
-        case cpuclk_20M:         //!< 20 MHz, divided by 2 in XTAL
-
-        case cpuclk_26M:         //!< 26 MHz, divided by 4 in SYSCLK 106MHz
-        case cpuclk_34M:         //!< 34 MHz, divided by 4 in SYSCLK 137MHz
-        case cpuclk_40M:         //!< 40 MHz, divided by 4 in SYSCLK 160MHz
-
-        case cpuclk_53M:         //!< 53 MHz, divided by 2 in SYSCLK 106MHz
-        case cpuclk_68M:         //!< 68 MHz, divided by 2 in SYSCLK 137MHz
-        case cpuclk_80M:         //!< 80 MHz, divided by 2 in SYSCLK 160MHz
-
-        case cpuclk_106M:        //!< 106 MHz
-        case cpuclk_137M:        //!< 137 MHz
-        case cpuclk_160M:        //!< 160 MHz
-#if (HW_DESCOPED_CLOCK == 1)
-        case cpuclk_192M:      //!< 192 MHz, descoped
-        case cpuclk_240M:      //!< 240 MHz, descoped
-#endif // HW_DESCOPED_CLOCK
-           return TRUE;
-
-        default:
-            return FALSE;
-    }
-}
-
-static int get_cpu_clock_nvram(void)
-{
-    int cpu_clock = 0;
-
-#ifdef RM_MAP_PERSISTANT_W
-    uint16_t data_length;
-    RM_MAP_PERSISTANT_W_Read_UINT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_BOOTCFG, "clk.cpu", &cpu_clock, &data_length);
-#endif
-
-    if (chk_support_cpu_clk(cpu_clock)) {
-        return cpu_clock;
-    }
-
-    return 0;
-}
-
 void print_sys_mode(UINT mode)
 {
     char temp_str[30];
@@ -456,9 +393,244 @@ void print_sys_mode(UINT mode)
     printf("\nSystem Mode : %s (%d)\r\n", temp_str, mode);
 }
 
+static void wifi_country_regdb_init(void)
+{
+/*** Setting a country-specific power table   ***/
+    {
+        char * result_ptr = NULL;
+        char c_code[4] = {0, };
+#if CFG_PMGR
+        if (RM_PMGR_W_dpm_is_wakeup())
+        {
+            char * c_code_tmp = NULL;
+            RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_COUNTRY_CODE, NULL, NULL, (void **) (&c_code_tmp));
+            if (c_code_tmp != NULL)
+            {
+                bsp_safe_strcpy(c_code, c_code_tmp, sizeof(c_code));
+            }
+            
+#if WIFI_CFG_802_11D_ENABLE
+            {
+                long rtm_skip_11d = 0;
+
+                if (RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_SKIP_11D, &rtm_skip_11d, NULL, NULL) == FSP_SUCCESS)
+                {
+                    bool skip_dot11d = (rtm_skip_11d != 0);
+                    WIFI_SetSkipDot11d(&skip_dot11d);
+                }
+            }
+#endif
+        }
+        else
+#endif                                 /* CFG_PMGR */
+        {
+#ifdef RM_MAP_PERSISTANT_W
+            RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                            ENV_GROUP_WIFIPROFILE,
+                                            "country_code",
+                                            &result_ptr);
+#endif                                 /* RM_MAP_PERSISTANT_W */
+            if (result_ptr && strlen(result_ptr))
+            {
+                bsp_safe_strcpy(c_code, result_ptr, sizeof(c_code));
+            }
+            else
+            {
+                bsp_safe_strcpy(c_code, COUNTRY_CODE_DEFAULT, sizeof(c_code));
+            }
+
+#if WIFI_CFG_802_11D_ENABLE
+#ifdef RM_MAP_PERSISTANT_W
+            {
+                int skip_11d = 0;
+
+                if (RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                                 ENV_GROUP_WIFIPROFILE,
+                                                 WIFI_PROFILE_11D_SKIP,
+                                                 &skip_11d) == FSP_SUCCESS)
+                {
+                    bool skip_dot11d = (skip_11d != 0);
+                    WIFI_SetSkipDot11d(&skip_dot11d);
+#if CFG_PMGR
+                    /* The retained field is a single byte, so store the normalised flag. */
+                    RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SKIP_11D, skip_dot11d ? 1L : 0L, 0);
+#endif
+                }
+            }
+#endif
+#endif
+            
+        }
+
+        ra6w1_regdb_data_init(c_code);
+    }
+
+#if WIFI_CFG_802_11D_ENABLE
+    fc80211_dot11d_feat_enable();
+#endif
+
+}
+
+static int umac_lmac_init (int dpmmode)
+{
+    BaseType_t   status = pdFAIL;
+    unsigned int retry_cnt;
+    unsigned int retry_limit = 1024;
+
+    FSP_PARAMETER_NOT_USED(dpmmode);
+
+    /* Apply the configured RTS/CTS protection before the MAC starts transmitting. */
+    txl_he_txop_rts_thres_fixed = (uint16_t) RM_WIFI_CFG_RTS_PROT_THRES;
+
+    status = rwnx_mac_task_initiailize(); // rwnx_mac_task call;
+    if (status == pdFAIL)
+    {
+        printf("Fail\n");
+
+        return pdFAIL;
+    }
+
+    status = rwnx_driver_task_initiailize(); // rwnx_driver_task_main call ;
+    if (status != pdPASS)
+    {
+        printf("Fail\n");
+
+        return pdFAIL;
+    }
+
+    for (retry_cnt = 0; retry_cnt < retry_limit; retry_cnt++)
+    {
+        if (rwnx_hw_get_status() != 1) /* DRIVER_ACTIVE */
+        {
+            vTaskDelay(1);
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    if (retry_cnt >= retry_limit)
+    {
+        printf("Error rwnx_hw_get_status cnt=%d\n", retry_cnt);
+
+        return pdFAIL;
+    }
+
+    return pdTRUE;
+}
+
+static BaseType_t wifi_domain_preinit(void)
+{
+    if (SystemCoreClock < cpuclk_26M)
+    {
+        printf("WLAN does not work at CPU clock retes below %dMhz.\n", cpuclk_26M);
+
+        return pdFAIL;
+    }
+
+#if CFG_PMGR
+    if (RM_PMGR_W_dpm_is_wakeup() == pdTRUE)
+    {
+        long timezone_offset = 0;
+
+        RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_TIMEZONE, &timezone_offset, NULL, NULL);
+#if CFG_RTC_W
+        R_RTC_W_CalendarTimeZoneSet(R_RTC_W_GetCtrl(), &timezone_offset);
+#endif
+
+#if CFG_WIFI
+        romac4rtos_initialize(false, dg_configPTIMG_HDR_ADDR);
+        romac4rtos_upload(0);
+        RM_WIFI_dpm_ptim_event_set(romac4rtos_event());
+        fc80211_update_channel_info();
+#endif /* CFG_WIFI */
+
+        if (umac_lmac_init(1) == pdFAIL)
+        {
+            return pdFAIL;
+        }
+    }
+    else
+#endif /* CFG_PMGR */
+    {
+#if CFG_WIFI
+
+#if defined(SLEEP_NOT_REQUIRED) && defined(BSP_MCU_GROUP_RA6W1)
+        /* Skip loading the PTIM image: with no sleep the PTIM coprocessor never runs, so its
+         * RTM span (dg_configPTIMG_ADDR) is repurposed as the second (retention) heap. Passing
+         * img4ptim=0 makes romac4rtos_initialize skip load_ptimg() while still resetting/initing
+         * the MAC/DPMST/TIMP RTM structures needed for normal (awake) WiFi operation.
+         * Scoped to ra6w1/ra6w2/rrq61001/rrq61051: img4ptim=0 behavior was only validated
+         * against this group's prebuilt MAC library; other wifi families must not skip PTIM. */
+        romac4rtos_initialize(true, 0);
+#else
+        romac4rtos_initialize(true, dg_configPTIMG_HDR_ADDR);
+#endif
+
+        /* Call when RTM is reset */
+        romac4rtos_config(0, 0);
+        fc80211_update_channel_info();
+#endif /* CFG_WIFI */
+
+        if (umac_lmac_init(0) == pdFAIL)
+        {
+            return pdFAIL;
+        }
+    }
+
+#if CFG_PMGR
+    if ((get_run_mode() == WIFI_DEVICE_MODE_EXT_STATION) && (RM_PMGR_W_dpm_is_enabled() == pdTRUE))
+    {
+        /* Preserve the da/develop startup sequencing by treating DPM LLD resource init as best-effort here. */
+        (void) RM_PMGR_W_dpm_lld_task_init();
+    }
+#endif /* CFG_PMGR */
+
+    return pdPASS;
+}
+
+static int rm_wifi_domain_preinit(void)
+{
+    if (wifi_domain_preinit_done)
+    {
+        return pdTRUE;
+    }
+
+    wifi_country_regdb_init();
+
+    if (wifi_domain_preinit() == pdFAIL)
+    {
+        return pdFAIL;
+    }
+
+    wifi_domain_preinit_done = pdTRUE;
+
+    return pdTRUE;
+}
+
+int rm_wifi_start_wlan(void)
+{
+    if (!ra6w1_network_main_get_wlaninit_mode() || ra6w1_network_main_is_wlaninit())
+    {
+        return pdFAIL;
+    }
+
+    if (rm_wifi_domain_preinit() == pdFAIL)
+    {
+        return pdFAIL;
+    }
+
+    if (ra6w1_network_main_init_wlan())
+    {
+        return pdFAIL;
+    }
+
+    return pdTRUE;
+}
+
 static void wifi_init(void *pvParameters)
 {
-    long __timezone_offset;
     TaskHandle_t xHandle = NULL;
 
     RA6W1_UNUSED_ARG(pvParameters);
@@ -470,37 +642,17 @@ static void wifi_init(void *pvParameters)
      */
     xHandle = xTaskGetCurrentTaskHandle();
 
-    mycevt_callback.func = &cm_change_clock_callback;
-    mycevt_callback.priority = cm_cb_priority_coupled_hyper_tightly;
-    mycevt_callback.param = NULL;
-
-    cm_register_clock_callback(&(mycevt_callback));
-
-    // If PLL-Clock is selected, the clock source of OQSPIC is supplied at 160 MHz.
-    // So the divider of OQSPIC must be set as below.
-    /* No problem at room temperature, but at high temperature(85C) it may cause boot failure without specific oqspi configuration.
-       So increase oqspi clock to 80Mhz after init_environ()call. in the init_environ() it sets the oqspi spcific registers for high speed. */
-    REG_SETF(CRG_TOP, CLK_AMBA_REG, OQSPIF_DIV, 2);
-
-    cm_sys_clk_init(sysclk_PLL480);
-
-    // System clock will not be changed to SYS_CLK_IS_XTAL40M if XTAL40M is not ready.
-    // In this case the system clock will be changed when the XTAL32M_RDY interrupt occurs.
-    cm_halt_until_xtalm_ready();
-
-    cm_cpu_clk_set(cpuclk_160M);
-
-    REG_SETF(CRG_TOP, CLK_CTRL_REG, PLL_PERI_ENABLE, 1);    // peri pll clock
-
     /* Set the desired wakeup mode. */
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+#if WATCHDOG_SERVICE_W_CFG_ENABLE
     /* Register the Idle task first. */
     uint8_t idle_task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl, g_wifi_cfg.p_watchdog_service->p_cfg, &idle_task_wdog_id);
+    gp_watchdog_service_ins->p_api->registerTask(gp_watchdog_service_ins->p_ctrl, gp_watchdog_service_ins->p_cfg, &idle_task_wdog_id);
     ASSERT_WARNING(WATCHDOG_SERVICE_W_NOT_REGISTERED_ID != idle_task_wdog_id);
-    g_wifi_cfg.p_watchdog_service->p_api->setIdleId(g_wifi_cfg.p_watchdog_service->p_ctrl, idle_task_wdog_id);
+    gp_watchdog_service_ins->p_api->setIdleId(gp_watchdog_service_ins->p_ctrl, idle_task_wdog_id);
+#endif
 
+#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t sys_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
     g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl, g_wifi_cfg.p_watchdog_service->p_cfg, &sys_wdog_id);
     g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl, g_wifi_cfg.p_watchdog_service->p_cfg, sys_wdog_id);
@@ -513,9 +665,6 @@ static void wifi_init(void *pvParameters)
     ra6w1_mem_init();
 
 #if (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH)
-    /* init_environ() is added to improve the speed of vee_nvparam. */
-    REG_SETF(CRG_TOP, CLK_AMBA_REG, OQSPIF_DIV, 1);
-
     /* Wakeup source should be saved */
     //==============================================
     // Boot Scenario
@@ -525,12 +674,6 @@ static void wifi_init(void *pvParameters)
     otp_sku_id = rwnx_sku_id_read_otp();
 
     boot_scenario();
-
-    // TODO: dpm wakeup check
-    if (get_cpu_clock_nvram() > 0)
-        cm_cpu_clk_set(get_cpu_clock_nvram());
-    else if (cm_cpu_clk_get() != cpuclk_160M)
-        cm_cpu_clk_set(cpuclk_160M); // Default CPU Clock
 
 #if CFG_PMGR
     if (RM_PMGR_W_dpm_wakeup_src_get() == BSP_WAKEUP_SOURCE_POR
@@ -590,59 +733,46 @@ static void wifi_init(void *pvParameters)
     RM_PMGR_W_dpm_environ_init();
 
     if (RM_PMGR_W_dpm_is_wakeup() == pdFALSE) {
-#endif /* CFG_PMGR */
-#if CFG_PMGR
         /* get time zone from nvram and update rtm with it */
         RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_TIMEZONE, get_time_zone(), 0);
-#if defined ( __SUPPORT_SNTP_CLIENT__ )
-        RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_SNTP_PERIOD, sntp_get_period(), 0);
-#endif // __SUPPORT_SNTP_CLIENT__
     }
 #endif /* CFG_PMGR */
 
-    /* init RTC_W Calendar time service */
-    g_wifi_cfg.p_rtc_w_service->p_api->open(g_wifi_cfg.p_rtc_w_service->p_ctrl,
-                                                g_wifi_cfg.p_rtc_w_service->p_cfg);
+#if CFG_RTC_W
 #if CFG_PMGR
     if (RM_PMGR_W_dpm_is_wakeup() == pdFALSE)
 #endif /* CFG_PMGR */
     {
-        __timezone_offset = get_time_zone();
-        R_RTC_W_CalendarTimeZoneSet(R_RTC_W_GetCtrl(), &__timezone_offset);
+        long timezone_offset = get_time_zone();
+        R_RTC_W_CalendarTimeZoneSet(R_RTC_W_GetCtrl(), &timezone_offset);
     }
+#endif /* CFG_RTC_W */
 
-    ra6w1_network_main_init_wlan();
-
-#if (TEST_APP_START == 1)
-    ra6w1_network_main_init_system_apps(pdFALSE); // just starts
-
-    if (ra6w1_network_main_get_wlaninit_mode()) {
-        ra6w1_network_main_init_system_apps(pdTRUE); // regi_dpm -> wait until net -> starts
-
-#if defined ( __SUPPORT_FAST_CONN_SLEEP_2__ )
-        fast_sleepmode_init_start();
-#endif /* __SUPPORT_FAST_CONN_SLEEP_2__ */
-  	}
-#else
-#if defined ( __SUPPORT_FAST_CONN_SLEEP_2__ )
-    if (ra6w1_network_main_get_wlaninit_mode()) {
-#if defined ( __SUPPORT_SNTP_CLIENT__ )
-        extern unsigned int start_sntp(void);
-        if (sntp_get_use()) {
-            start_sntp();
+    if (!ra6w1_network_main_get_wlaninit_mode())
+    {
+        printf("\n\n!!! TEST MODE !!!\nWLAN not initialized.\n\n");
+    }
+    else
+    {
+        if (rm_wifi_start_wlan() == pdFAIL)
+        {
+            printf("Fail\n");
+            goto wifi_init_cleanup;
         }
-#endif // __SUPPORT_SNTP_CLIENT__
+    }
 
+    if (ra6w1_network_main_get_wlaninit_mode()) {
 #if defined ( __SUPPORT_FAST_CONN_SLEEP_2__ )
         fast_sleepmode_init_start();
-#endif /* __SUPPORT_FAST_CONN_SLEEP_2__ */
+#endif /* ( __SUPPORT_FAST_CONN_SLEEP_2__ ) */
     }
-#endif /* defined (__SUPPORT_WEBSOCKET_CLIENT_FOR_ATCMD__) || ( __SUPPORT_FAST_CONN_SLEEP_2__ ) */
-#endif /* (TEST_APP_START == 1) */
 
 #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+wifi_init_cleanup:
     g_wifi_cfg.p_watchdog_service->p_api->resumeAndNotify(g_wifi_cfg.p_watchdog_service->p_ctrl, g_wifi_cfg.p_watchdog_service->p_cfg, sys_wdog_id);
     g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, sys_wdog_id);
+#else
+wifi_init_cleanup:
 #endif
 
     vTaskDelete(xHandle);
@@ -653,13 +783,20 @@ void rm_wifi_init(void)
     BaseType_t status;
     TaskHandle_t xHandle;
 
-#ifdef CONFIG_RTT
+    /* Never block on RTT output: with BLOCK_IF_FIFO_FULL (the SEGGER default) a writer
+     * stalls forever when no RTT host reads buffer 0, which also prevents the system from
+     * entering sleep. */
     SEGGER_RTT_ConfigUpBuffer(0, NULL, NULL, 0, SEGGER_RTT_MODE_NO_BLOCK_SKIP);
-#endif
 
 #if (FSP_USE_HEAP_5 == 0)
     {
         HeapRegion_t	*p_xHeapRegions = xHeapRegions;
+
+        #if defined(SLEEP_NOT_REQUIRED) && defined(BSP_MCU_GROUP_RA6W1)
+        /* Absolute symbols from memory_regions.ld; the region's sections are empty so section bounds cannot be used. */
+        extern uint8_t RETENTION_HEAP_START;
+        extern uint8_t RETENTION_HEAP_LENGTH;
+        #endif
 
         if ( (uint32_t)ucHeap1 < (uint32_t)ucHeap2 ) {
             /* region 0 : ucHeap1 */
@@ -682,6 +819,14 @@ void rm_wifi_init(void)
             p_xHeapRegions->xSizeInBytes = (size_t)((configTOTAL_HEAP_SIZE >> 2) * 3) ;
 
         }
+
+        #if defined(SLEEP_NOT_REQUIRED) && defined(BSP_MCU_GROUP_RA6W1)
+        /* region 2 : retention heap */
+        ++p_xHeapRegions;
+        p_xHeapRegions->pucStartAddress = &RETENTION_HEAP_START;
+        p_xHeapRegions->xSizeInBytes = (size_t)&RETENTION_HEAP_LENGTH;
+        #endif
+
         /* End mark */
         ++p_xHeapRegions;
         p_xHeapRegions->pucStartAddress = NULL;

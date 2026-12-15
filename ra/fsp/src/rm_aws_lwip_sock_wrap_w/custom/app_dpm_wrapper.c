@@ -31,7 +31,10 @@
  */
 
 #include "FreeRTOS.h"
+
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,7 +43,6 @@ extern "C" {
 #define MBEDTLS_ALLOW_PRIVATE_ACCESS//[tin aws work]
 #include "lwip/sockets.h"
 #include "lwip/netdb.h"
-#include "user_dpm.h"
 #if CFG_PMGR
 #include "rm_pmgr_w_instance.h"
 #endif
@@ -227,7 +229,95 @@ fsp_err_t app_dpm_get_wait_job_next_flag(UINT8 *p_flag)
     *p_flag = waitNextJobFlag;
     return FSP_SUCCESS;
 }
-#endif
+
+#if CFG_WIFI
+fsp_err_t app_socket_set_port_n_filter(UINT32 _defLocalPort)
+{
+    uint32_t localPort;
+    uint8_t isReconnected;
+
+    app_dpm_get_client_socket_port(&localPort);
+    app_is_reconnected(&isReconnected);
+    if (isReconnected) {
+        if (localPort != UNDEF_PORT) {
+            //delete local port
+            RM_WIFI_dpm_tcp_port_delete((uint16_t)localPort);
+        }
+        //generate ramdom port
+        app_get_random_local_port(&localPort);
+        if (!app_dpm_set_client_socket_port(localPort)) {
+            APRINTF("saving binded port num=%lu\n", localPort);
+        } else {
+            APRINTF_E("saving binded port num=%lu: error\n", localPort);
+        }
+        app_dpm_get_client_socket_port(&localPort);
+    }
+
+    if (localPort == UNDEF_PORT) {
+        localPort = _defLocalPort;
+    }
+
+    if (RM_PMGR_W_dpm_is_enabled()) {
+        dpmAppThreadInfo * _threadInfo = NULL;
+        char dpmMainJobName[20] = {0, };
+        int status = 0;
+        fsp_err_t rcode;
+
+        app_get_thread_info(&_threadInfo);
+        configASSERT(_threadInfo != NULL);
+
+        if (_threadInfo == NULL)
+        {
+            sprintf(dpmMainJobName, "%s", APP_AWS_SHADOW);
+        }
+        else
+        {
+            sprintf(dpmMainJobName, "%s", _threadInfo->DPMRegeditName);
+        }
+
+        configASSERT(strlen(dpmMainJobName) < REG_NAME_DPM_MAX_LEN);
+        configASSERT(strlen(dpmMainJobName) > 0);
+
+        status = RM_PMGR_W_dpm_job_name_is_set(dpmMainJobName);
+        if (status == DPM_NOT_REGISTERED) 
+        {
+            APRINTF("\n\"%s\" is not registered. Will be registered with %lu local port\n", dpmMainJobName, localPort);
+            rcode = RM_PMGR_W_dpm_job_name_set(dpmMainJobName, localPort);
+            APRINTF("[%s:%d] RM_PMGR_W_dpm_job_name_set(\"%s\")=0x%x\n", __func__, __LINE__, dpmMainJobName, rcode);
+        } else {
+            UINT32 save_port;
+            app_dpm_get_client_socket_port(&save_port);
+
+            if (save_port != UNDEF_PORT) {
+                char *reg_name = RM_PMGR_W_dpm_port_is_set(save_port);
+
+                if (strncmp(reg_name, dpmMainJobName, strlen(dpmMainJobName))) {
+                    RM_PMGR_W_dpm_job_name_clear(dpmMainJobName);
+                    RM_PMGR_W_dpm_job_name_set(dpmMainJobName, save_port);
+
+                    APRINTF_S("\n\"%s\" re-registered to port #%d for DPM process\n", dpmMainJobName, save_port);
+                } else {
+                    APRINTF("\n\"%s\" already registered to port #%d for DPM process\n", dpmMainJobName, save_port);
+                }
+            } else {
+                char *reg_name = RM_PMGR_W_dpm_port_is_set(localPort);
+                if (strncmp(reg_name, dpmMainJobName, strlen(dpmMainJobName))) {
+                    APRINTF_E("\n[fatal] port #%lu registered to \"%s\" (wrong).\n", localPort, reg_name);
+                } else {
+                    APRINTF("\n\"%s\" already registered to port #%lu for DPM process\n", dpmMainJobName, localPort);
+                }
+            }
+        }
+        app_dpm_set_client_socket_port(localPort);
+        APRINTF("[%s:%d] app_dpm_set_client_socket_port(localPort=%lu) called\n", __func__, __LINE__, localPort);
+        /* Set tcp client' binding port to filter in DPM */
+        RM_WIFI_dpm_tcp_port_filter_set((uint16_t)localPort);
+        APRINTF("[%s:%d] RM_WIFI_dpm_tcp_port_filter_set(localPort=%lu) called\n", __func__, __LINE__, localPort);
+    }
+    return FSP_SUCCESS;
+}
+#endif /* CFG_WIFI */
+#endif /* CFG_PMGR */
 
 fsp_err_t app_get_thread_info(dpmAppThreadInfo ** _threadInfo)
 {
@@ -289,94 +379,6 @@ fsp_err_t app_get_count_of_reconnection(UINT32 *p_count)
         return FSP_ERR_INVALID_ARGUMENT;
     }
     *p_count = countReconTry;
-    return FSP_SUCCESS;
-}
-
-fsp_err_t app_socket_set_port_n_filter(UINT32 _defLocalPort)
-{
-    uint32_t localPort;
-    uint8_t isReconnected;
-
-    app_dpm_get_client_socket_port(&localPort);
-    app_is_reconnected(&isReconnected);
-    if (isReconnected) {
-        if (localPort != UNDEF_PORT) {
-            //delete local port
-            RM_WIFI_dpm_tcp_port_delete((uint16_t)localPort);
-        }
-        //generate ramdom port
-        app_get_random_local_port(&localPort);
-        if (!app_dpm_set_client_socket_port(localPort)) {
-            APRINTF("saving binded port num=%lu\n", localPort);
-        } else {
-            APRINTF_E("saving binded port num=%lu: error\n", localPort);
-        }
-        app_dpm_get_client_socket_port(&localPort);
-    }
-
-    if (localPort == UNDEF_PORT) {
-        localPort = _defLocalPort;
-    }
-
-#if CFG_PMGR
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        dpmAppThreadInfo * _threadInfo = NULL;
-        char dpmMainJobName[20] = {0, };
-        int status = 0;
-        fsp_err_t rcode;
-
-        app_get_thread_info(&_threadInfo);
-        configASSERT(_threadInfo != NULL);
-
-        if (_threadInfo == NULL)
-        {
-            sprintf(dpmMainJobName, "%s", APP_AWS_SHADOW);
-        }
-        else
-        {
-            sprintf(dpmMainJobName, "%s", _threadInfo->DPMRegeditName);
-        }
-
-        configASSERT(strlen(dpmMainJobName) < REG_NAME_DPM_MAX_LEN);
-        configASSERT(strlen(dpmMainJobName) > 0);
-
-        status = RM_PMGR_W_dpm_job_name_is_set(dpmMainJobName);
-        if (status == DPM_NOT_REGISTERED) 
-        {
-            APRINTF("\n\"%s\" is not registered. Will be registered with %lu local port\n", dpmMainJobName, localPort);
-            rcode = RM_PMGR_W_dpm_job_name_set(dpmMainJobName, localPort);
-            APRINTF("[%s:%d] RM_PMGR_W_dpm_job_name_set(\"%s\")=0x%x\n", __func__, __LINE__, dpmMainJobName, rcode);
-        } else {
-            UINT32 save_port;
-            app_dpm_get_client_socket_port(&save_port);
-
-            if (save_port != UNDEF_PORT) {
-                char *reg_name = RM_PMGR_W_dpm_port_is_set(save_port);
-
-                if (strncmp(reg_name, dpmMainJobName, strlen(dpmMainJobName))) {
-                    RM_PMGR_W_dpm_job_name_clear(dpmMainJobName);
-                    RM_PMGR_W_dpm_job_name_set(dpmMainJobName, save_port);
-
-                    APRINTF_S("\n\"%s\" re-registered to port #%d for DPM process\n", dpmMainJobName, save_port);
-                } else {
-                    APRINTF("\n\"%s\" already registered to port #%d for DPM process\n", dpmMainJobName, save_port);
-                }
-            } else {
-                char *reg_name = RM_PMGR_W_dpm_port_is_set(localPort);
-                if (strncmp(reg_name, dpmMainJobName, strlen(dpmMainJobName))) {
-                    APRINTF_E("\n[fatal] port #%lu registered to \"%s\" (wrong).\n", localPort, reg_name);
-                } else {
-                    APRINTF("\n\"%s\" already registered to port #%lu for DPM process\n", dpmMainJobName, localPort);
-                }
-            }
-        }
-        app_dpm_set_client_socket_port(localPort);
-        APRINTF("[%s:%d] app_dpm_set_client_socket_port(localPort=%lu) called\n", __func__, __LINE__, localPort);
-        /* Set tcp client' binding port to filter in DPM */
-        RM_WIFI_dpm_tcp_port_filter_set((uint16_t)localPort);
-        APRINTF("[%s:%d] RM_WIFI_dpm_tcp_port_filter_set(localPort=%lu) called\n", __func__, __LINE__, localPort);
-    }
-#endif
     return FSP_SUCCESS;
 }
 

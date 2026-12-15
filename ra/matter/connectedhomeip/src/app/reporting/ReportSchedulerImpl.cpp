@@ -85,20 +85,6 @@ void ReportSchedulerImpl::OnBecameReportable(ReadHandler * aReadHandler)
     ScheduleReport(newTimeout, node, now);
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-void ReportSchedulerImpl::OnBecameReportableAlt(ReadHandler * aReadHandler)
-{
-    ReadHandlerNode * node = FindReadHandlerNode(aReadHandler);
-    VerifyOrReturn(nullptr != node);
-
-    Timestamp now = mTimerDelegate->GetCurrentMonotonicTimestamp();
-
-    Milliseconds32 newTimeout = Milliseconds32(0);
-
-    ScheduleReport(newTimeout, node, now);
-}
-#endif
-
 void ReportSchedulerImpl::OnSubscriptionReportSent(ReadHandler * aReadHandler)
 {
     ReadHandlerNode * node = FindReadHandlerNode(aReadHandler);

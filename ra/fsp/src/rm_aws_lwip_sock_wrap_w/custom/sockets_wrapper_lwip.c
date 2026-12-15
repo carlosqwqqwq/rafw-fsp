@@ -790,3 +790,71 @@ BaseType_t Sockets_SetSockOpt (SocketHandle xSocket,
 }
 
 /*-----------------------------------------------------------*/
+
+/**
+ * @brief Sends data over FreeRTOS+TCP sockets.
+ *
+ * @param[in] ctx The network context containing the socket handle.
+ * @param[in] buf Buffer containing the bytes to send.
+ * @param[in] len Number of bytes to send from the buffer.
+ *
+ * @return Number of bytes sent on success; else a negative value.
+ */
+int mbedtls_platform_send( void * ctx,
+                           const unsigned char * buf,
+                           size_t len )
+{
+    SocketHandle socket;
+
+    configASSERT( buf != NULL );
+
+    socket = ( SocketHandle ) ctx;
+
+#if !defined(__SUPPORT_AWS_IOT_W__)//orig SDK[[::
+    return ( int ) Sockets_Send( socket, buf, len );
+#else//awsupgradeport[[::
+	int rc;
+	rc = ( int ) Sockets_Send( socket, buf, len );
+	if (rc < 0)
+	{
+		PRINTF("\n[%s:%d] rc = %d, errno = %d:%s\n", __func__, __LINE__, rc, errno, Socket_Status_strerror(errno));
+	}
+
+	return rc;
+#endif//]]
+}
+/*-----------------------------------------------------------*/
+
+/**
+ * @brief Receives data from FreeRTOS+TCP socket.
+ *
+ * @param[in] ctx The network context containing the socket handle.
+ * @param[out] buf Buffer to receive bytes into.
+ * @param[in] len Number of bytes to receive from the network.
+ *
+ * @return Number of bytes received if successful; Negative value on error.
+ */
+int mbedtls_platform_recv( void * ctx,
+                           unsigned char * buf,
+                           size_t len )
+{
+    SocketHandle socket;
+
+    configASSERT( buf != NULL );
+
+    socket = ( SocketHandle ) ctx;
+
+#if !defined(__SUPPORT_AWS_IOT_W__)//orig SDK[[::
+    return ( int ) Sockets_Recv( socket, buf, len );
+#else//awsupgradeport[[::
+	int rc;
+	rc = ( int ) Sockets_Recv( socket, buf, len );
+	if (rc < 0)
+	{
+	PRINTF("\n[%s:%d] rc = %d, errno = %d:%s\n", __func__, __LINE__, rc, errno, Socket_Status_strerror(errno));
+	}
+
+	return rc;
+#endif//]]
+}
+/*-----------------------------------------------------------*/

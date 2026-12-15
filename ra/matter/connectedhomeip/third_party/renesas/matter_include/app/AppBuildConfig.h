@@ -1,7 +1,7 @@
 #ifndef APP_APPBUILDCONFIG_H_
 #define APP_APPBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #define CHIP_CONFIG_IM_FORCE_FABRIC_QUOTA_CHECK 0
 

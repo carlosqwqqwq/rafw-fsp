@@ -36,7 +36,6 @@
 #include "aws_iot_error.h"
 //#include "lwip/sockets.h"
 //#include "lwip/netdb.h"
-#include "user_dpm.h"
 
 #include <stdbool.h>
 

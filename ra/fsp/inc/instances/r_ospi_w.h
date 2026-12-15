@@ -26,15 +26,16 @@ FSP_HEADER
  * Macro definitions
  **********************************************************************************************************************/
 
- /* Memory mapped address. */
+/* Memory mapped address. */
 #define OSPI_W_DEVICE_START_ADDRESS         (BSP_FEATURE_OSPI_DEVICE_0_START_ADDRESS)
 #define OSPI_W_DEVICE_START_ADDRESS_DATA    (BSP_FEATURE_OSPI_DEVICE_0_START_ADDRESS_DATA)
 
 /* Sector size. */
 #define OSPI_W_FLASH_SECTOR_SIZE            (0x1000U)
 
-/* Section where the r_ospi_w const variables are placed. It needs to be placed in RAM. */
-#define OSPI_W_SECTION_CONST_DATA           (".data")
+/* Section where the r_ospi_w const variables are placed. It needs to be placed in RAM. A dedicated section is used
+ * because placing const variables in ".data" conflicts with the writable ".data" section flags. */
+#define OSPI_W_SECTION_CONST_DATA           (".ram_from_flash")
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -462,9 +463,9 @@ typedef struct st_ospi_w_instance_ctrl
     uint32_t                total_size_bytes;          ///< Total size of the flash in bytes.
     uint32_t                open;                      ///< Whether or not driver is open.
     ospi_w_bus_mode_t       flash_opcode_bus_mode;     ///< Opcode Bus mode of flash.
-    ospi_w_bus_mode_t       manual_access_bus_mode[2]; ///< Bus mode for mannual access.
-    uint8_t                 manual_command_length;     ///< Command length for mannual access mode.
-    bool                    xip_mode_is_enabled;       ///< XiP mode is enabled or disabled.
+    ospi_w_bus_mode_t       manual_access_bus_mode[2]; ///< Bus mode for manual access.
+    uint8_t                 manual_command_length;     ///< Command length for manual access mode.
+    bool xip_mode_is_enabled;                          ///< XiP mode is enabled or disabled.
 } ospi_w_instance_ctrl_t;
 
 /**********************************************************************************************************************
@@ -487,8 +488,8 @@ BSP_PLACE_CODE_IN_RAM fsp_err_t R_OSPI_W_DirectWrite(spi_flash_ctrl_t    * p_ctr
                                                      uint32_t const        bytes,
                                                      bool const            read_after_write);
 BSP_PLACE_CODE_IN_RAM fsp_err_t R_OSPI_W_DirectRead(spi_flash_ctrl_t * p_ctrl,
-                                                   uint8_t * const    p_dest,
-                                                   uint32_t const     bytes);
+                                                    uint8_t * const    p_dest,
+                                                    uint32_t const     bytes);
 BSP_PLACE_CODE_IN_RAM fsp_err_t R_OSPI_W_SpiProtocolSet(spi_flash_ctrl_t * p_ctrl, spi_flash_protocol_t spi_protocol);
 BSP_PLACE_CODE_IN_RAM fsp_err_t R_OSPI_W_XipEnter(spi_flash_ctrl_t * p_ctrl);
 BSP_PLACE_CODE_IN_RAM fsp_err_t R_OSPI_W_XipExit(spi_flash_ctrl_t * p_ctrl);

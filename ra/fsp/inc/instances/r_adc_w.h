@@ -105,7 +105,7 @@ typedef struct st_adc_w_scan_cfg
     uint32_t scan_mask;                ///< Channels/bits: bit 0 is ch0; bit 3 is ch3.
 } adc_w_scan_cfg_t;
 
-/** ADC chennel config structure */
+/** ADC channel config structure */
 typedef struct st_adc_w_channel_cfg
 {
     adc_w_fifo_interrupt_mode_t interrupt_mode_fifo; ///< FIFO interrupt settings(four data/none)

@@ -34,7 +34,7 @@
 #ifndef	__SYS_FEATURE_H__
 #define	__SYS_FEATURE_H__
 
-#define	COUNTRY_CODE_DEFAULT		"KR"
+#define	COUNTRY_CODE_DEFAULT		"WW"
 #define	CHANNEL_AUTO				0
 #define	CHANNEL_DEFAULT				CHANNEL_AUTO
 #define	REPLY_FAIL					"FAIL"

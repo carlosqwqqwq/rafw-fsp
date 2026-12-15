@@ -30,8 +30,6 @@
  #include "../ra6b2/bsp_io.h"
 #elif BSP_MCU_GROUP_RA6W1
  #include "../ra6w1/bsp_io.h"
-#elif BSP_MCU_GROUP_RA6W3
- #include "../ra6w3/bsp_io.h"
 #endif
 
 /* Common macro for FSP header files. There is also a corresponding FSP_FOOTER macro at the end of this file. */
@@ -41,16 +39,22 @@ FSP_HEADER
  * Macro definitions
  **********************************************************************************************************************/
 
-#define BSP_IO_PORT_BITS      (0xC0U)
-#define BSP_IO_PIN_BITS       (0x3FU)
+#define BSP_IO_PORT_BITS                 (0xC0U)
+#define BSP_IO_PIN_BITS                  (0x3FU)
 
 /* Shift to get port in bsp_io_port_t and bsp_io_port_pin_t enums. */
-#define BSP_IO_PORT_OFFSET    (6U)
+#define BSP_IO_PORT_OFFSET               (6U)
 
-#define BSP_IO_PXX_MODE_REG(_port, _pin)                                            \
-    *(&(GPIO->P0_00_MODE_REG) + (((_port) == 0) ? 0 :                               \
-                                 ((_port) == 1) ? BSP_FEATURE_IO_PORT0_GPIO_COUNT : \
-                                 BSP_FEATURE_IO_PORT0_GPIO_COUNT + BSP_FEATURE_IO_PORT1_GPIO_COUNT) + (_pin))
+#if BSP_MCU_GROUP_RA6B2
+ #define BSP_IO_PORT1_MODE_REG_OFFSET    (BSP_FEATURE_IO_PORT0_GPIO_COUNT + 1U)
+#else
+ #define BSP_IO_PORT1_MODE_REG_OFFSET    (BSP_FEATURE_IO_PORT0_GPIO_COUNT)
+#endif
+
+#define BSP_IO_PXX_MODE_REG(_port, _pin)                                         \
+    *(&(GPIO->P0_00_MODE_REG) + (((_port) == 0) ? 0 :                            \
+                                 ((_port) == 1) ? BSP_IO_PORT1_MODE_REG_OFFSET : \
+                                 BSP_IO_PORT1_MODE_REG_OFFSET + BSP_FEATURE_IO_PORT1_GPIO_COUNT) + (_pin))
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -215,7 +219,7 @@ __STATIC_INLINE void R_BSP_PinCfg (bsp_io_port_pin_t pin, uint32_t cfg)
     uint32_t pin_id = pin & BSP_IO_PIN_BITS;
     uint32_t port   = pin >> BSP_IO_PORT_OFFSET;
 
-#if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+#if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
     if (BSP_IO_PORT_01 == port)
     {
         PMU_ANA->POWER_CTRL_REG_b.EN_HSGND = 1;
@@ -230,7 +234,7 @@ __STATIC_INLINE void R_BSP_PinCfg (bsp_io_port_pin_t pin, uint32_t cfg)
  * Enable access to the PFS registers. Uses a reference counter to protect against interrupts that could occur
  * via multiple threads or an ISR re-entering this code.
  *
- * @note: The DA HW does not provide such protection, so this function is a NOP.
+ * @note The RAFW HW does not provide such protection, so this function is a NOP.
  **********************************************************************************************************************/
 __STATIC_INLINE void R_BSP_PinAccessEnable (void)
 {
@@ -244,7 +248,7 @@ __STATIC_INLINE void R_BSP_PinAccessEnable (void)
  * Disable access to the PFS registers. Uses a reference counter to protect against interrupts that could occur via
  * multiple threads or an ISR re-entering this code.
  *
- * @note: The DA HW does not provide such protection, so this function is a NOP.
+ * @note The RAFW HW does not provide such protection, so this function is a NOP.
  **********************************************************************************************************************/
 __STATIC_INLINE void R_BSP_PinAccessDisable (void)
 {

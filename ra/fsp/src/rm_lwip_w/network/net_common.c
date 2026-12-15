@@ -117,13 +117,6 @@ void reconfig_net(int state)
 	ra6w1_network_main_reconfig_net(state);
 }
 
-#ifdef	__TICKTIME__
-time_t tick_time(time_t *p)
-{
-	return ra6w1_network_main_get_ticktime(p);
-}
-#endif	/* __TICKTIME__ */
-
 long get_time_zone(void)
 {
 	return ra6w1_network_main_get_timezone();

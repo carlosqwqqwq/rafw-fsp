@@ -232,6 +232,12 @@ static u8 * hostapd_eid_country_add(u8 *pos, u8 *end, int chan_spacing,
 	return pos;
 }
 
+#if DOT11D_AP_EMUL_TEST
+int ap_cie_include_country_ie;
+int ap_cie_include_wrong_cc;
+int ap_cie_include_fixed_cc;
+char ap_cie_fixed_cc[3];
+#endif
 
 static u8 * hostapd_eid_country(struct hostapd_data *hapd, u8 *eid,
 				int max_len)
@@ -243,17 +249,41 @@ static u8 * hostapd_eid_country(struct hostapd_data *hapd, u8 *eid,
 	struct hostapd_channel_data *start, *prev;
 	int chan_spacing = 1;
 
-#ifdef  CONFIG_IEEE80211D
-	if (!hapd->iconf->ieee80211d || max_len < 6 ||
-	    hapd->iface->current_mode == NULL)
-#else
+#if DOT11D_AP_EMUL_TEST
+	char tmp_cc[3] = {0};
+#endif
+
 	if (max_len < 6 || hapd->iface->current_mode == NULL)
-#endif	// CONFIG_IEEE80211D
 		return eid;
+        
+#ifdef  CONFIG_IEEE80211D
+#if DOT11D_AP_EMUL_TEST
+	if (ap_cie_include_country_ie == 0)
+#else
+	if (!hapd->iconf->ieee80211d)
+#endif
+		return eid;
+#endif
+
+#if DOT11D_AP_EMUL_TEST
+	if (ap_cie_include_wrong_cc == 1) {
+		os_memcpy(tmp_cc, "KK ", 3);
+	} else if (ap_cie_include_fixed_cc == 1) {
+		os_memcpy(tmp_cc, ap_cie_fixed_cc, sizeof(tmp_cc));
+	}
+#endif
 
 	*pos++ = WLAN_EID_COUNTRY;
 	pos++; /* length will be set later */
-	os_memcpy(pos, hapd->iconf->country, 3); /* e.g., 'US ' */
+    
+#if DOT11D_AP_EMUL_TEST
+	if (ap_cie_include_wrong_cc == 1 || ap_cie_include_fixed_cc == 1) {
+		os_memcpy(pos, tmp_cc, 3); /* e.g., 'US ' */
+	} else
+#endif
+	{
+		os_memcpy(pos, hapd->iconf->country, 3); /* e.g., 'US ' */
+	}
 	pos += 3;
 
 	mode = hapd->iface->current_mode;

@@ -36,17 +36,30 @@
 
 #if defined (__SUPPORT_OTA__)
 #include <stdio.h>
-#include "sys_app_defs.h"
 
 #include "ra6w1_image.h"
 #if __has_include("rm_awsiot_w_cfg.h")
 #include "rm_awsiot_w_cfg.h"
 #endif
+#if __has_include("rm_wifi_config.h")
+#include "rm_wifi_config.h"
+#endif
 
 /// Debug feature
-#define	ENABLE_OTA_ERR
-#define	ENABLE_OTA_INFO
-#undef	ENABLE_OTA_DBG
+/* OTA serial debug output is configurable via the Wi-Fi (rm_wifi) FSP Configuration (OTA Debug properties).
+ * When the configuration macros are absent (older configurations) the previous
+ * defaults are retained: OTA_ERR and OTA_INFO enabled, OTA_DBG disabled. */
+#if !defined (OTA_CFG_ENABLE_ERR) || (OTA_CFG_ENABLE_ERR)
+#define ENABLE_OTA_ERR
+#endif
+#if !defined (OTA_CFG_ENABLE_INFO) || (OTA_CFG_ENABLE_INFO)
+#define ENABLE_OTA_INFO
+#endif
+#if defined (OTA_CFG_ENABLE_DBG) && (OTA_CFG_ENABLE_DBG)
+#define ENABLE_OTA_DBG
+#else
+#undef  ENABLE_OTA_DBG
+#endif
 
 #if defined (ENABLE_OTA_INFO)
 #define OTA_INFO	printf

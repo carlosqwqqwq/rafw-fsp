@@ -28,7 +28,7 @@
 
 #include "FreeRTOS.h"
 #include "timers.h"
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 
 namespace chip {
 namespace DeviceLayer {
@@ -157,6 +157,7 @@ private:
     CHIPoBLEConState * GetConnectionState(uint8_t conId, bool allocate = false);
     static void DriveBLEState(intptr_t arg);
     static void BleAdvTimeoutHandler(TimerHandle_t xTimer);
+    static void HandleBleAdvTimeout(intptr_t arg);
     uint8_t GetTimerHandle(uint8_t connectionHandle, bool allocate);
 };
 
@@ -195,5 +196,4 @@ inline bool BLEManagerImpl::_IsAdvertisingEnabled(void)
 } // namespace Internal
 } // namespace DeviceLayer
 } // namespace chip
-
 #endif // CHIP_DEVICE_CONFIG_ENABLE_CHIPOBLE

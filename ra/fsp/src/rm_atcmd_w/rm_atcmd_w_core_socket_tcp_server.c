@@ -968,11 +968,11 @@ static void atcmd_tcps_task_entry(void * param)
     ATCMD_TCPS_INFO("Start\n");
 
 #ifndef ATCMD_TCP_SERV_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                           g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                           &task_wdog_id);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->registerTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                             gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                             &task_wdog_id);
 #endif
 #endif
 
@@ -1036,10 +1036,10 @@ static void atcmd_tcps_task_entry(void * param)
     while (svr_ctx->state == ATCMD_TCPS_STATE_ACCEPT)
     {
 #ifndef ATCMD_TCP_SERV_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                         g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                         task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->notify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                           task_wdog_id);
 #endif
 #endif
 
@@ -1344,8 +1344,8 @@ end:
     }
 
 #ifndef ATCMD_TCP_SERV_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->unregisterTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, task_wdog_id);
 #endif
 #endif
 
@@ -2197,14 +2197,14 @@ static void atcmd_tcps_cli_task_entry(void * param)
     ATCMD_TCPS_INFO("Start\n");
 
 #ifndef ATCMD_TCP_SERV_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                       g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                       &task_wdog_id);
-    g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                     task_wdog_id,
-                                                     ATCMD_TCPS_WDOG_LATENCY);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->registerTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                             gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                             &task_wdog_id);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           task_wdog_id,
+                                                           ATCMD_TCPS_WDOG_LATENCY);
 #endif
 #endif
 
@@ -2301,13 +2301,13 @@ static void atcmd_tcps_cli_task_entry(void * param)
     while (cli_ctx->state == ATCMD_TCPS_CLI_STATE_CONNECTED)
     {
 #ifndef ATCMD_TCP_SERV_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                     g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                     task_wdog_id);
-        g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                         task_wdog_id,
-                                                         ATCMD_TCPS_WDOG_LATENCY);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->notify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                           task_wdog_id);
+        gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                               task_wdog_id,
+                                                               ATCMD_TCPS_WDOG_LATENCY);
 #endif
 #endif
 
@@ -2592,8 +2592,8 @@ end:
     }
 
 #ifndef ATCMD_TCP_SERV_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->unregisterTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, task_wdog_id);
 #endif
 #endif
 

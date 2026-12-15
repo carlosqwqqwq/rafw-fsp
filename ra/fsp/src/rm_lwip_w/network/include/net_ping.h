@@ -55,8 +55,6 @@
   #define PING_DEBUG_PRINT(...)
 #endif	/*RA6WX_PING_DEBUG*/
 
-#define PING_DATA		"ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-"
-#define PING_DATA_LEN		27 /* (sizeof(PING_DATA)-1) */
 #define PING_DOMAIN_LEN		64
 
 #ifdef	__SUPPORT_SIGMA_TEST__
@@ -72,20 +70,7 @@
 #define MIN_INTERVAL		10
 #define DEFAULT_INTERVAL	1000 /* ms */
 
-#define POOL_USE_SIZE		1480
-
-/* Define transmit packet pool. */
-#define	ICMP_PKT_PAYLOAD_SZ			1536
-#define	ICMP_PKT_PAYLOAD_SZ_IPV6	1556
-
-#define ICMP_PKT_POOL_SZ		((ICMP_PKT_PAYLOAD_SZ + sizeof(NX_PACKET)) * 8)
-#define ICMP_PKT_POOL_SZ_IPV6	((ICMP_PKT_PAYLOAD_SZ_IPV6 + sizeof(NX_PACKET)) * 8)
-
-
 bool cmd_ping_client(int argc, char *argv[]);
-#if !defined ( __SUPPORT_IPV6__ )
-bool cmd_arping(int argc, char *argv[]);
-#endif // __SUPPORT_IPV6__
 void ping_dns_found(const char* domain, const ip_addr_t *ipaddr, void *arg);
 unsigned int ra6w1_ping_client(int iface,
                             char *domain_str,

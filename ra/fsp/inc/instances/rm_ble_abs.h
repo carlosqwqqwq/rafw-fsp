@@ -84,6 +84,8 @@ typedef struct st_abs_advertising_parameter
     uint32_t advertising_status;                                                               ///< Advertising status.
 
     ble_device_address_t remote_device_address;                                                ///< Remote device address for direct advertising.
+
+    int8_t advertising_tx_power;                                                               ///< Preferred advertising transmit power in dBm.
 } abs_advertising_parameter_t;
 
 /** scan parameters structure */
@@ -199,6 +201,10 @@ fsp_err_t RM_BLE_ABS_StartNonConnectableAdvertising(
 
 fsp_err_t RM_BLE_ABS_StartPeriodicAdvertising(ble_abs_ctrl_t * const                                 p_ctrl,
                                               ble_abs_periodic_advertising_parameter_t const * const p_advertising_parameter);
+
+fsp_err_t RM_BLE_ABS_SetAdvertisingTxPower(ble_abs_ctrl_t * const       p_ctrl,
+                                           ble_abs_advertising_handle_t advertising_handle,
+                                           int8_t                       advertising_tx_power);
 
 fsp_err_t RM_BLE_ABS_StartScanning(ble_abs_ctrl_t * const                 p_ctrl,
                                    ble_abs_scan_parameter_t const * const p_scan_parameter);

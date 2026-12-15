@@ -569,9 +569,7 @@ int RM_PMGR_W_dpm_timer_remaining_msec_get(char *task_name, char *timer_name)
         return RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(timer_id);
     }
 
-#if (TCP_CLIENT_APP_START != 1)
     PRINTF("[DPM_TM] Failed to read remaining time. (%s/%s)\n", task_name, timer_name);
-#endif
 
     return -1;
 }

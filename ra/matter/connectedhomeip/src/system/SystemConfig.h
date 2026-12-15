@@ -37,7 +37,6 @@
 #pragma once
 
 /* Platform include headers */
-#include "rm_matter_wifi_cfg.h"
 #if CHIP_HAVE_CONFIG_H
 #include <platform/CHIPDeviceBuildConfig.h>
 #include <system/SystemBuildConfig.h>

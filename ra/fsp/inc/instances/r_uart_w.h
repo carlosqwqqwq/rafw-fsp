@@ -18,7 +18,7 @@
 #include "r_uart_api.h"
 #include "r_uart_w_cfg.h"
 #if BSP_MCU_GROUP_RA6W1
- #if CFG_PMGR
+ #if (CFG_PMGR == 1)
   #include "FreeRTOS.h"
   #include "event_groups.h"
  #endif
@@ -118,14 +118,17 @@ typedef struct st_uart_w_instance_ctrl
     uint8_t fifo_depth;
 
     /* Used to determine if the channel is configured */
-    uint32_t open;
+    volatile uint32_t open;
 
     /* Source buffer pointer used to fill hardware FIFO from transmit ISR. */
     uint8_t const * p_tx_src;
 
     /* Size of source buffer pointer used to fill hardware FIFO from transmit ISR. */
     uint32_t tx_src_bytes;
-
+#if BSP_MCU_GROUP_RA6W1
+    /* Flag that indicates a transmit request has not delivered its completion callback. */
+    volatile bool tx_in_progress;
+#endif
     /* Destination buffer pointer used for receiving data. */
     uint8_t * p_rx_dest;
 
@@ -147,14 +150,26 @@ typedef struct st_uart_w_instance_ctrl
     /* Pointer to context to be passed into callback function */
     void * p_context;
 #if BSP_MCU_GROUP_RA6W1
- #if CFG_PMGR
+ #if (CFG_PMGR == 1)
 
     /* Timer handler for uart tx completion */
     TimerHandle_t uart_tx_done_timer;
 
     /* Flag that indicates that uart trnsmition is ongoing */
-    bool tx_onging_flag;
+    volatile bool tx_onging_flag;
+
+    /* Flag that indicates that the TX-done timer callback is running, preventing races with shutdown. */
+    volatile bool tx_done_timer_callback_active;
  #endif
+
+    /* Flag that indicates software triggered interrupt has happened */
+    volatile bool tx_stir_flag;
+
+    /* Generation read by the UART ISR; writers update it in critical sections. */
+    volatile uint32_t tx_generation;
+
+    /* Snapshot of tx_generation associated with the pending software-triggered interrupt. */
+    uint32_t tx_stir_generation;
 #endif
 } uart_w_instance_ctrl_t;
 

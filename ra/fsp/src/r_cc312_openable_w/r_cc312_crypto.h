@@ -21,7 +21,7 @@
 /*******************************************************************************************************************//**
  * @brief  Initialize Crypto Clock.
  *
- * @param[in]       mode			pll callbak mode \n
+ * @param[in]       mode			pll callback mode \n
  *                                  TRUE is support the pll callback of Crypto Engine.
  *  
  ***********************************************************************************************************************/
@@ -53,21 +53,30 @@ extern void	R_CC312_Crypto_Finish(void);
 /*******************************************************************************************************************//**
  * @brief  Enable the clock of HW Crypto.
  *
- * @param[in]       mode			if true, then the clock is enabled, othersize it is diabled.
+ * @param[in]       mode			if true, then the clock is enabled, otherwise it is disabled.
  *  
  ***********************************************************************************************************************/
 extern void	R_CC312_SetCryptoCoreClkGating(uint32_t mode);
 
+
+/* Minimum sampleCount accepted by R_CC312_Crypto_TRNG(); matches the qualified CC312 TRNG
+ * driver's CC_CONFIG_SAMPLE_CNT_ROSC_3, the sub-sampling ratio required for ROSC2. */
+#define R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT     (500U)
+
+/* R_CC312_Crypto_TRNG() return value when sampleCount is below R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT */
+#define CC_TRNG_INVALID_PARAM_SAMPLE_CNT       (-3)
 
 /*******************************************************************************************************************//**
  * @brief Reads requested length of random data from the TRNG. Generate `buffSize` of random bytes
  * and store them in `pRndWorkBuff` buffer.
  *
  * @param[in]       sampleCount     set sampling ratio (rng_clocks) between consecutive bits.
+ *                                  Must be >= R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT.
  * @param[in]       buffSize		the length of random bytes.
  * @param[inout]    pRndWorkBuff	empty output buffer for storing the random bytes.
  *
  * @retval Zero 		function succeeded 
+ * @retval CC_TRNG_INVALID_PARAM_SAMPLE_CNT (-3)  sampleCount is below R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT
  * @retval Non-Zero		function failed
  *
  **********************************************************************************************************************/

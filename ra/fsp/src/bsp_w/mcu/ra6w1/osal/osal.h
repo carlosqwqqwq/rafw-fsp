@@ -1,12 +1,4 @@
 /**
- * \addtogroup MID_RTO_OSAL
- *
- * \brief OS Abstraction Layer
- *
- * \{
- */
-
-/**
  ****************************************************************************************
  *
  * @file osal.h
@@ -1332,8 +1324,3 @@ typedef enum
 #endif
 
 #endif                                 /* OSAL_H_ */
-
-/**
- * \}
- * \}
- */

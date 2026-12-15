@@ -41,7 +41,10 @@
  #include "FreeRTOS.h"
  #include "task.h"
  #include "timers.h"
- #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE && CFG_WIFI
+ #if CFG_PMGR
+  #include "rm_pmgr_w_instance.h"
+ #endif
+ #if WATCHDOG_SERVICE_W_CFG_ENABLE && CFG_WIFI
   #include "r_wdog_w.h"
   #include "r_wdt_api.h"
   #include "rm_wifi.h"
@@ -49,10 +52,6 @@
 /* Each WD timeout count equals 10 msec. Reduce 1 sec margin */
   #define MAX_SLEEP_DURATION_US    ((WDOG_W_TIMEOUT_MAX * 10000) - 1000000)
  #endif
-
-// #include "hw_otpc.h"
-// #include "sys_clock_mgr.h" // TODO can we safely remove this line?
-// #include "../../../../bsp/system/sys_man/sys_power_mgr_internal.h"
 
  #if (dg_configSYSTEMVIEW == 1)
   #include "SEGGER_SYSVIEW_FreeRTOS.h"
@@ -492,9 +491,9 @@ __attribute__((weak)) void prvSystemSleep (TickType_t xExpectedIdleTime)
 {
   #if CFG_PMGR
     uint64_t idle_time_us;
-   #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE && CFG_WIFI
+   #if WATCHDOG_SERVICE_W_CFG_ENABLE && CFG_WIFI
     wdt_timeout_values_t wd_timeout = {0};
-    wdt_ctrl_t         * wdt_ctrl   = g_wifi_cfg.p_watchdog_service->p_cfg->p_wdt->p_ctrl;
+    wdt_ctrl_t         * wdt_ctrl   = gp_watchdog_service_ins->p_cfg->p_wdt->p_ctrl;
    #endif
 
     if (!RM_PMGR_W_get_ctrl())
@@ -503,7 +502,7 @@ __attribute__((weak)) void prvSystemSleep (TickType_t xExpectedIdleTime)
     }
 
     idle_time_us = prvSystemSleepTimeUsGet(xExpectedIdleTime);
-   #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE && CFG_WIFI
+   #if WATCHDOG_SERVICE_W_CFG_ENABLE && CFG_WIFI
     R_WDOG_W_TimeoutGet(wdt_ctrl, &wd_timeout);
 
     /* To avoid WD timeout during sleep */
@@ -517,7 +516,7 @@ __attribute__((weak)) void prvSystemSleep (TickType_t xExpectedIdleTime)
     }
    #endif
     RM_PMGR_W_enter_idle(RM_PMGR_W_get_ctrl(), idle_time_us);
-   #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE && CFG_WIFI
+   #if WATCHDOG_SERVICE_W_CFG_ENABLE && CFG_WIFI
 
     /* Set back the original WD timeout value */
     R_WDOG_W_TimeoutSet(wdt_ctrl, wd_timeout.timeout_clocks);

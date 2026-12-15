@@ -826,11 +826,11 @@ fsp_err_t RM_BLE_ABS_StartAuthentication (ble_abs_ctrl_t * const p_ctrl, uint16_
  * @retval FSP_ERR_INVALID_POINTER The parameter p_bond_information_parameter is NULL.
  * @retval FSP_ERR_NOT_OPEN        Control block not open.
  **********************************************************************************************************************/
-fsp_err_t RM_BLE_ABS_DeleteBondInformation (ble_abs_ctrl_t * const                             p_ctrl,
-                                            ble_abs_bond_information_parameter_t const * const p_bond_information_parameter)
+fsp_err_t RM_BLE_ABS_DeleteBondInformation(ble_abs_ctrl_t *const p_ctrl,
+                                           ble_abs_bond_information_parameter_t const *const p_bond_information_parameter)
 {
-    fsp_err_t                 err             = FSP_SUCCESS;
-    ble_abs_instance_ctrl_t * p_instance_ctrl = (ble_abs_instance_ctrl_t *) p_ctrl;
+    fsp_err_t err = FSP_SUCCESS;
+    ble_abs_instance_ctrl_t *p_instance_ctrl = (ble_abs_instance_ctrl_t *)p_ctrl;
     uint8_t bond_index = 0;
 
 #if BLE_ABS_CFG_PARAM_CHECKING_ENABLE
@@ -847,11 +847,11 @@ fsp_err_t RM_BLE_ABS_DeleteBondInformation (ble_abs_ctrl_t * const              
     {
         // Delete all remote keys from RAM
         r_ble_gtl_sec_rem_all_bond_data();
- #ifdef ENABLE_STORAGE
+#ifdef ENABLE_STORAGE
 
         // Delete all remote keys from FLASH
         err = rm_ble_abs_gtl_storage_rem_all_bond_data();
- #endif
+#endif
 
         return err;
     }
@@ -864,10 +864,17 @@ fsp_err_t RM_BLE_ABS_DeleteBondInformation (ble_abs_ctrl_t * const              
         {
             return err;
         }
+        else
+        {
+            // Clear the specific bond data in FLASH as well (sec__rel).
+            sec_ble_gap_bond_info_t empty_bond;
+            memset(&empty_bond, 0xFF, sizeof(sec_ble_gap_bond_info_t));
+            err = rm_ble_abs_gtl_storage_write_bond_data(bond_index, (uint8_t *)&empty_bond, sizeof(sec_ble_gap_bond_info_t));
+        }
 
         uint8_t avail_data = r_ble_gtl_sec_get_active_bond_entries();
 
- #ifdef ENABLE_STORAGE
+#ifdef ENABLE_STORAGE
 
         // Delete a specific remote address from FLASH
         if (FSP_SUCCESS == err)
@@ -890,7 +897,7 @@ fsp_err_t RM_BLE_ABS_DeleteBondInformation (ble_abs_ctrl_t * const              
                 return err;
             }
         }
- #endif                                // ENABLE_STORAGE
+#endif // ENABLE_STORAGE
 
         return err;
     }

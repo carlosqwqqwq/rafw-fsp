@@ -108,10 +108,6 @@ public:
      */
     CHIP_ERROR InitFromSecret(Crypto::SessionKeystore & keystore, const Crypto::HkdfKeyHandle & hkdfKey, const ByteSpan & salt,
                               SessionInfoType infoType, SessionRole role);
-#if defined(__USE_MATTER_DPM_APP__)
-	CHIP_ERROR InitFromSecretAlt(Crypto::SessionKeystore & keystore, const ByteSpan & secret, const ByteSpan & salt,
-							  SessionInfoType infoType, SessionRole role);
-#endif
     /** @brief Build a Nonce buffer using given parameters for encrypt or decrypt. */
     static CHIP_ERROR BuildNonce(NonceView nonce, uint8_t securityFlags, uint32_t messageCounter, NodeId nodeId);
 

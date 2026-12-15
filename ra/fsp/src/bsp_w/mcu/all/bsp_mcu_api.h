@@ -14,8 +14,10 @@
 #include "bsp_assert.h"
 #include "bsp_bod.h"
 
-#if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
- #include "bsp_rsip.h"
+#if BSP_MCU_GROUP_RA6B1
+ #include "../ra6b1/bsp_rsip.h"
+#elif BSP_MCU_GROUP_RA6U1
+ #include "../ra6u1/bsp_rsip.h"
 #endif
 
 #include "bsp_freeze.h"

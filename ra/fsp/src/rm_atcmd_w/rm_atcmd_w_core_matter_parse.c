@@ -319,7 +319,7 @@ UINT app_writeDataToMCU (UINT offset, UINT tot_len, UINT r_len, UINT * srcMemAdd
         imgsize += OTA_MCU_FW_STREAM_HEADER_SIZE + size;
         memcpy(&imgbuffer[imgsize], "\r\n", 2);
         imgsize += 2;
-          
+
         RM_ATCMD_W_CORE_Write(gp_matter_at_ctrl, (uint8_t *) imgbuffer, imgsize);
 
         mask_evt = xEventGroupWaitBits(matter_ota_evt, matter_evt_mask, pdTRUE, pdFALSE, 1000);
@@ -645,15 +645,14 @@ RM_ATCMD_W_CORE_MATTER_ATCMD_CB(ATTR)
         {
             uint8_t dataType = atoi(params[4]);
             set_matter_attribute_control(endpoint, cluster, attributeID, (uint8_t *) &data, dataType);
-            printf("\r\n matter_attribute w: %d (%s, %s, %s, %s, %s, %s, %s)\r\n",
+            printf("\r\n matter_attribute w: %d (%s, %s, %s, %s, %s, %s)\r\n",
                    argc,
                    params[0],
                    params[1],
                    params[2],
                    params[3],
                    params[4],
-                   params[5],
-                   params[6]);
+                   params[5]);
         }
         else
         {

@@ -7,8 +7,6 @@
 /***********************************************************************************************************************
  * Includes
  **********************************************************************************************************************/
-#include "bsp_api.h"
-#if CFG_WIFI
  #include <stdio.h>
  #include <stdint.h>
  #include <string.h>
@@ -16,8 +14,10 @@
  #include <stdbool.h>
  #include <stdlib.h>
  #include "FreeRTOS.h"
+ 
+ #if CFG_WIFI
  #include "rm_wifi.h"
-
+ 
  #include "rm_atcmd_w_core_err_code.h"
  #include "rm_atcmd_w_core.h"
  #include "rm_atcmd_w_core_ota_parse.h"
@@ -557,7 +557,12 @@ RM_ATCMD_W_CORE_OTA_ATCMD_CB(OTADWSTART)
 
         if (err == FSP_ERR_AT_CMD_ERR_CMD_OK)
         {
-            if (atcmd_w_ota_update_start_download(p_at_ctrl, atcmd_ota_conf) != 0)
+            int ota_update_status = atcmd_w_ota_update_start_download(p_at_ctrl, atcmd_ota_conf);
+            if (ota_update_status == ATCMD_W_OTA_NOT_ALL_DOWNLOAD)
+            {
+                err = FSP_ERR_AT_CMD_ERR_NW_OTA_ALREADY_IN_PROGRESS;
+            }
+            else if (ota_update_status != ATCMD_W_OTA_SUCCESS)
             {
                 err = FSP_ERR_AT_CMD_ERR_NW_OTA_DOWN_OK_AND_WAIT_RENEW;
             }
@@ -2195,4 +2200,5 @@ RM_ATCMD_W_CORE_OTA_ATCMD_BRIEF_CB(tx_size)
 
     return p_descrption;
 }
-#endif                                 /* CFG_WIFI */
+
+#endif /* CFG_WIFI */

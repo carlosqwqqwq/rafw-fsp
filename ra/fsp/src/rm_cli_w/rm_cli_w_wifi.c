@@ -38,17 +38,22 @@
 #include <ctype.h>
 
 #include "FreeRTOS.h"
+
+#if CFG_WIFI
 #include "task.h"
+
+#include "rm_wifi_api.h"
+#include "rm_wifi.h"
 
 #include "rm_cli_w_utils.h"
 #include "rm_cli_w_debug_utils.h"
 #include "rm_cli_w_wifi.h"
 
-#include "rm_wifi_api.h"
-#include "rm_wifi.h"
-
 #ifdef RM_MAP_PERSISTANT_W
 #include "rm_map_persistant_w.h"
+#include "sys_feature.h"
+#include "common/defs.h"              /* For WPA_SETBAND_* values used in the saved profile */
+#include dg_configADNVPARAM_PROJ_FILE
 #endif
 
 #define COUNTRY_CODE_LEN 2
@@ -557,6 +562,150 @@ static bool rm_cli_w_wifi_parse_bssid_arg(int argc, const char * const *argv,
     return pdTRUE;
 }
 
+#ifdef RM_MAP_PERSISTANT_W
+
+/* Store the AP in the Wi-Fi profile so that create_easy_setup_task(true) reconnects to it at boot. */
+static fsp_err_t cli_wifi_save_profile (const WIFINetworkParamsExt_t * p_params)
+{
+    const WIFINetworkParams_t * p_net = &p_params->xNetworkParams;
+    char str[wificonfigMAX_PASSPHRASE_LEN + 1];
+    int  netmode;
+    int  band;
+    fsp_err_t err;
+
+    /* Mark the profile incomplete while it is rewritten so a partial save is never restored at boot. */
+    err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_COMPLETE, 0);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    snprintf(str, sizeof(str), "%.*s", (int) p_net->ucSSIDLength, (const char *) p_net->ucSSID);
+    err = RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_SSID_0,
+                                           str);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_SECURITY_0,
+                                        (int) p_net->xSecurity);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    if (eWiFiSecurityOpen == p_net->xSecurity)
+    {
+        err = RM_MAP_PERSISTANT_W_Erase(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_ENCKEY_0);
+    }
+    else
+    {
+        snprintf(str, sizeof(str), "%.*s", (int) p_net->xPassword.xWPA.ucLength, p_net->xPassword.xWPA.cPassphrase);
+        err = RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
+                                               WIFI_PROFILE_ENCKEY_0, str);
+    }
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_HIDDEN_SSID,
+                                        (int) p_params->hidden_ssid);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_PMF_0,
+                                        (int) p_params->pmf);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    err = RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
+                                           WIFI_PROFILE_SAE_GROUPS_0, p_params->sae_groups);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    /* Keep a static IP set up earlier; otherwise use DHCP like Easy Setup does by default. */
+    if (FSP_SUCCESS != RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
+                                                    WIFI_PROFILE_NETMODE_0, &netmode))
+    {
+        err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE,
+                                            WIFI_PROFILE_NETMODE_0, E_NETMODE_DYNAMIC_IP);
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
+    }
+
+    /* Band and channel list must be stored before the completion marker is set. */
+    band = (p_params->ucBand == eWiFiBand5G) ? WPA_SETBAND_5G :
+           (p_params->ucBand == eWiFiBand2G) ? WPA_SETBAND_2G : WPA_SETBAND_AUTO;
+    err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_BAND, band);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    /* connectap selects channels through the list, so the single channel key stays on auto. */
+    err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_CHANNEL,
+                                        CHANNEL_DEFAULT);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    if ((p_params->ucNumChannels > 0) && (p_params->pucChannelList != NULL))
+    {
+        char channel_str[128] = "";
+        int  ch_offset        = 0;
+
+        for (uint8_t i = 0; i < p_params->ucNumChannels; i++)
+        {
+            ch_offset += snprintf(channel_str + ch_offset, sizeof(channel_str) - ch_offset, "%s%lu",
+                                  (i > 0) ? " " : "", (unsigned long) p_params->pucChannelList[i]);
+        }
+
+        err = RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, "scan_channel_list",
+                                               channel_str);
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
+
+        err = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, "scan_channel_number",
+                                            p_params->ucNumChannels);
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
+    }
+    else
+    {
+        /* Drop a channel list from an earlier save so it cannot be restored with this profile. */
+        err = RM_MAP_PERSISTANT_W_Erase(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, "scan_channel_list");
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
+
+        err = RM_MAP_PERSISTANT_W_Erase(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, "scan_channel_number");
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
+    }
+
+    return RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, WIFI_PROFILE_COMPLETE, 1);
+}
+
+#endif /* RM_MAP_PERSISTANT_W */
+
 static bool cmd_connect_ap(int argc, const char **argv)
 {
     bool ret = pdTRUE;
@@ -691,6 +840,13 @@ static bool cmd_connect_ap(int argc, const char **argv)
         printf("ERROR:%d\n", err);
         ret = pdFALSE;
     }
+#ifdef RM_MAP_PERSISTANT_W
+    else if (FSP_SUCCESS != cli_wifi_save_profile(network_params))
+    {
+        printf("ERROR: failed to save Wi-Fi profile to NVRAM, it will not be restored at boot\n");
+        ret = pdFALSE;
+    }
+#endif
 
 fail:
     /* Free dynamically allocated channel list */
@@ -1362,6 +1518,8 @@ static bool cmd_scan_extended(int argc, const char **argv)
     uint8_t ucNumNetworks;
     WIFIScanExtendedConfig_t scan_config_extended;
 
+    scan_config_extended.ucIncludePhyInfo = 0;
+
     if (argc != 4)
     {
         return pdFALSE;
@@ -1582,10 +1740,15 @@ static bool cmd_get_connection_info(int argc, const char **argv)
 
     for (int i = 0; i < 2; i++)
     {
-        char ssid[wificonfigMAX_SSID_LEN + 1];
+        char ssid[RM_WIFI_SSID_TEXT_SIZE];
 
-        memcpy(ssid, connection_info_ext[i].connection_info.ucSSID, connection_info_ext[i].connection_info.ucSSIDLength);
-        ssid[connection_info_ext[i].connection_info.ucSSIDLength] = '\0';
+        if (rm_wifi_ssid_encode(connection_info_ext[i].connection_info.ucSSID,
+                                connection_info_ext[i].connection_info.ucSSIDLength,
+                                ssid, sizeof(ssid)) != FSP_SUCCESS)
+        {
+            printf("ERROR:%d\n", eWiFiFailure);
+            return pdFALSE;
+        }
 
         if (connection_info_ext[i].connection_info.ucSSIDLength == 0)
         {
@@ -1593,7 +1756,8 @@ static bool cmd_get_connection_info(int argc, const char **argv)
         }
 
         printf("Interface %d:\n", i);
-        printf("SSID_LENGTH:%d ", connection_info_ext[i].connection_info.ucSSIDLength);
+        /* Preserve the legacy text length even though the API now stores binary bytes. */
+        printf("SSID_LENGTH:%u ", (unsigned int) strlen(ssid));
         printf("SSID:%s ", ssid);
         printf("BSSID:%02x:%02x:%02x:%02x:%02x:%02x ", connection_info_ext[i].connection_info.ucBSSID[0],
                                                        connection_info_ext[i].connection_info.ucBSSID[1],
@@ -2466,3 +2630,4 @@ bool wifi_command(int argc, const char *argv[], void *user_data)
 
     return debug_handle_message(argc, argv, wifi_handlers);
 }
+#endif                                 /* CFG_WIFI */

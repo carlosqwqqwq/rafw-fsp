@@ -1,11 +1,4 @@
 /**
- * \addtogroup MID_SYS_ADAPTERS
- * \{
- * \addtogroup ADAPTER_CONFIGURATION
- * \{
- */
-
-/**
  ****************************************************************************************
  *
  * @file ra6w1_platform_nvparam.h
@@ -46,6 +39,7 @@
 
 #include "ad_nvparam_defs.h"
 #include "common_def.h"
+#include "iface_defs.h"
 
 #if (dg_configNVPARAM_ADAPTERv2 == 1)
 
@@ -758,7 +752,7 @@
 //= =============================================================================
  #define HOSTNAME_MAX_LEN                                      32
  #define DHCPC_HOSTNAME_MAX_LEN                                HOSTNAME_MAX_LEN
- #define SNTP_SERVER_DOMAIN_MAX_LEN                            HOSTNAME_MAX_LEN
+ #define SNTP_SERVER_DOMAIN_MAX_LEN                            (SNTP_SERVER_ADDR_MAX_LEN - 1)
  #define TAG_DBG_TXPWR_2G                                      28
  #define TAG_DBG_TXPWR_5G                                      56
  #define TAG_DBG_TXPWR_5G_FLG                                  28
@@ -841,17 +835,17 @@
 
  #define NVEE_LEN_MQTT_BROKER                                  (64 + PARAM_STR_EXTRA)
  #define NVEE_LEN_MQTT_QOS                                     STR_INT32_LEN
- #define NVEE_LEN_MQTT_SUB_TOPIC                               (64 + PARAM_STR_EXTRA)
- #define NVEE_LEN_MQTT_SUB_TOPIC0                              (64 + PARAM_STR_EXTRA)
- #define NVEE_LEN_MQTT_SUB_TOPIC1                              (64 + PARAM_STR_EXTRA)
- #define NVEE_LEN_MQTT_SUB_TOPIC2                              (64 + PARAM_STR_EXTRA)
- #define NVEE_LEN_MQTT_SUB_TOPIC3                              (64 + PARAM_STR_EXTRA)
+ #define NVEE_LEN_MQTT_SUB_TOPIC                               (128 + PARAM_STR_EXTRA)
+ #define NVEE_LEN_MQTT_SUB_TOPIC0                              (128 + PARAM_STR_EXTRA)
+ #define NVEE_LEN_MQTT_SUB_TOPIC1                              (128 + PARAM_STR_EXTRA)
+ #define NVEE_LEN_MQTT_SUB_TOPIC2                              (128 + PARAM_STR_EXTRA)
+ #define NVEE_LEN_MQTT_SUB_TOPIC3                              (128 + PARAM_STR_EXTRA)
  #define NVEE_LEN_MQTT_SUB_TOPIC_NUM                           STR_INT32_LEN
- #define NVEE_LEN_MQTT_PUB_TOPIC                               (64 + PARAM_STR_EXTRA)
+ #define NVEE_LEN_MQTT_PUB_TOPIC                               (128 + PARAM_STR_EXTRA)
  #define NVEE_LEN_MQTT_TLS                                     STR_INT32_LEN
  #define NVEE_LEN_MQTT_USERNAME                                (64 + PARAM_STR_EXTRA)
  #define NVEE_LEN_MQTT_PASSWORD                                (160 + PARAM_STR_EXTRA)
- #define NVEE_LEN_MQTT_WILL_TOPIC                              (64 + PARAM_STR_EXTRA)
+ #define NVEE_LEN_MQTT_WILL_TOPIC                              (128 + PARAM_STR_EXTRA)
  #define NVEE_LEN_MQTT_WILL_MSG                                (64 + PARAM_STR_EXTRA)
  #define NVEE_LEN_MQTT_SUB_CID                                 (MATT_CLIENT_ID_MAX_LEN + PARAM_STR_EXTRA)
  #define NVEE_LEN_MQTT_PUB_CID                                 (MATT_CLIENT_ID_MAX_LEN + PARAM_STR_EXTRA)
@@ -947,7 +941,7 @@
 // blesec
 
  #define NVEE_LEN_BLESEC_BOOT_DATA                             (48)
- #define NVEE_LEN_BLESEC_BONDING_DATA                          (80 + 16) // BOND DATA + IV
+ #define NVEE_LEN_BLESEC_BONDING_DATA                          (96 + 16) // BOND DATA + IV
 
  #define AWSIOT_CFG_THINGNAME                                  "thingname"
  #define AWSIOT_CFG_USE_FLEET_PROVISION                        "use_fp"
@@ -1091,6 +1085,7 @@
  #define WIFI_PROFILE_SCAN_CHAN_NUM                            "scan_channel_number"
  #define WIFI_PROFILE_SCAN_CHAN_LIST                           "scan_channel_list"
  #define WIFI_PROFILE_AP_ENC_MODE_1                            "ap_enc_1"
+ #define WIFI_PROFILE_11D_SKIP                                 "dot11d_skip"
 
  #define NVEE_LEN_WIFI_country_code                            (3 + PARAM_STR_EXTRA)
  #define NVEE_LEN_WIFI_sysmode                                 STR_INT32_LEN
@@ -2104,12 +2099,8 @@ NVPARAM_PARAM(WIFI_PROFILE_AP_WMM_1, INT32_LEN)
 NVPARAM_PARAM(WIFI_PROFILE_SCAN_CHAN_NUM, INT32_LEN)
 NVPARAM_VARPARAM(WIFI_PROFILE_SCAN_CHAN_LIST, NVEE_LEN_WIFI_chan_list)
 NVPARAM_PARAM(WIFI_PROFILE_AP_ENC_MODE_1, INT32_LEN)
+NVPARAM_PARAM(WIFI_PROFILE_11D_SKIP, INT32_LEN)
 NVPARAM_AREA_END()
 #endif                                 // (dg_configNVPARAM_ADAPTERv2 == 1)
 
 #endif                                 /* PLATFORM_NVPARAM_H_ */
-
-/**
- * \}
- * \}
- */

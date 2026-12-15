@@ -4803,6 +4803,27 @@ int (*addba_reject)(void *priv, u8 addba_reject);
 			      const u8 *match, size_t match_len,
 			      bool multicast);
 #endif /* CONFIG_TESTING_OPTIONS */
+#if CFG_PMGR
+	/**
+	 * dpm_restore_bssid_ssid - Restore driver-level BSSID/SSID after DPM wakeup
+	 * @priv: private driver interface data
+	 * @bssid: BSSID (ETH_ALEN = 6 bytes) restored from RTM
+	 * @ssid: SSID restored from the network profile
+	 * @ssid_len: length of @ssid
+	 *
+	 * Returns: 0 on success, -1 on failure
+	 *
+	 * On DPM (deep sleep) fast-wakeup reconnection, the normal
+	 * connect-result event path is skipped, so the driver wrapper's
+	 * cached BSSID/SSID (e.g. drv->bssid/drv->ssid) are never updated.
+	 * This callback lets the core restore them directly from the
+	 * RTM-restored wpa_s->bssid and the current network profile's SSID
+	 * so that later driver queries (e.g. get_station for signal poll,
+	 * get_ssid) use valid values instead of all-zero/empty ones.
+	 */
+	int (*dpm_restore_bssid_ssid)(void *priv, const u8 *bssid,
+				       const u8 *ssid, size_t ssid_len);
+#endif /* CFG_PMGR */
 };
 
 /**

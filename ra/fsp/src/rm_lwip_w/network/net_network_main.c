@@ -37,12 +37,13 @@
 
  #include <stdbool.h>
 
- #include "supp_def.h"                 // For feature __LIGHT_SUPPLICANT__
+ #include "rm_wifi.h"
 
  #include "sys_feature.h"
  #include "net_network_main.h"
  #include "net_dns_client.h"
  #include "net_dhcp_client.h"
+ #include "net_dhcp_server.h"
  #include "net_ip_handler.h"
 
  #include "lwip/api.h"
@@ -70,19 +71,6 @@
   #include "lwip/nd6.h"
  #endif
 
-/* When rm_lwip_w is compiled alone
- * RM_LWIP_W flag is enabled the below code
- * helps to undefine the MACRO's which is defined
- * in custom_config_sdk.h*/
- #ifdef RM_LWIP_W
-  #undef __SUPPORT_WPS_BTN__
- #endif
-
- #if __SUPPORT_WIFI_USER_GPIO__
- #if defined(__SUPPORT_WPS_BTN__)
-  #include "rm_wifi_user_app_gpio_handle.h"
- #endif
- #endif /* __SUPPORT_WIFI_USER_GPIO__ */
  #if defined(SIGMA_TEST_ENABLE)
   #include "rm_sigma.h"
  #endif                                // SIGMA_TEST_ENABLE
@@ -99,35 +87,24 @@
  #if CFG_PMGR
 extern int          rwnx_send_me_set_ps_mode(u8 ps_mode);
 extern unsigned int RM_WIFI_dpm_ptim_event_get(void);
-
  #endif                                /* CFG_PMGR */
+extern int          rm_wifi_start_wlan(void);
  #if (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH)
-extern int        start_system(char init_state, int net_chk_flag);
 extern BaseType_t net_stack_init(void);
-
  #endif
  #if defined(__SUPPORT_IPV6__)
 extern bool isIPv6Address(char * str, struct sockaddr_in6 * valid_ip);
-
  #endif
-extern UINT  set_netInit_flag(UINT iface);
-extern err_t ethernetif_init(struct netif * netif);
-
  #if CFG_PMGR
 extern void RM_WIFI_dpm_arp_filter_set(unsigned long accept_addr, unsigned long subnet_addr);
-
  #endif                                /* CFG_PMGR */
 extern UINT etharp_exist_defgw_addr(void);
-
- #if CFG_PMGR
-extern int restore_arp_table(void);
-
- #endif                                /* CFG_PMGR */
 
 extern unsigned char get_last_abnormal_cnt(void);
 extern unsigned int  wait_supplicant_done(unsigned int timeout);
 
 extern unsigned char fast_connection_sleep_flag;
+extern void ra6w1_mem_init(void);
 
 /* Global variables */
 TaskHandle_t lwip_init_task_handler = NULL;
@@ -138,9 +115,7 @@ extern int netmode[];
 static UCHAR netinit_flag = NO_INIT;
 static char  dpm_wakeup_dhcp_client_renew_flag = pdFALSE;
 
-void clear_netInit_flag(void);
-
-unsigned int set_netInit_flag(unsigned int iface)
+unsigned int set_netInit_flag (unsigned int iface)
 {
     unsigned int status = pdPASS;
 
@@ -298,27 +273,198 @@ static void ra6w1_network_main_set_invalid_ipv6_state (int iface, struct netif *
  #endif
 }
 
+ #ifdef __SUPPORT_IPV4__
+
+/* IPv4/DHCP decisions must not be taken on an IPv6 address */
+static int ra6w1_network_main_ipv4_assigned (struct netif * p_netif)
+{
+    return (p_netif != NULL) && !ip4_addr_isany_val(*netif_ip4_addr(p_netif));
+}
+
+  #if CFG_PMGR && CFG_WIFI && LWIP_DHCP
+
+/* Last supplicant state handled, to act once per association */
+static char dpm_dhcp_connected = pdFALSE;
+
+static void ra6w1_network_main_dpm_ifconfig_hold (void)
+{
+    int retry_cnt = 0;
+
+    do
+    {
+        if (RM_PMGR_W_dpm_sleep_ready_clear(NET_IFCONFIG) == DPM_SET_OK)
+        {
+            break;
+        }
+
+        vTaskDelay(portCONVERT_MS_2_TICKS(10));
+    } while (retry_cnt++ < 5);
+}
+
+/* Start DHCP for a new association; the connection is reported to the host when DHCP is bound */
+static int ra6w1_network_main_dpm_dhcp_start (struct netif * p_netif)
+{
+    bool ps_mode = 0;
+    int  retry   = DHCP_FINE_TIMER_RETRY_CNT;
+
+    if (!netif_is_up(p_netif))
+    {
+        printf("[%s] wlan0 is down, DHCP not started\n", __func__);
+
+        return pdFALSE;
+    }
+
+    ra6w1_network_main_dpm_ifconfig_hold();
+    dhcp_set_report_on_bound(1);
+
+    /* With power save on, DHCP replies are delivered only at the next beacon and can miss the timeouts */
+    rm_wifi_ps_mode_get(&ps_mode);
+    if (ps_mode)
+    {
+        DPM_DHCP_TRACE("power save off during DHCP\n");
+        rwnx_send_me_set_ps_mode(0);
+        vTaskDelay(portCONVERT_MS_2_TICKS(DHCP_FINE_TIMER_MSECS));
+    }
+
+    /* In a DPM wakeup this sends RENEW for a retained lease, DISCOVER otherwise */
+    dhcp_start(p_netif);
+
+    if (ps_mode)
+    {
+        while ((retry-- > 0) && (dhcp_get_state(p_netif) != DHCP_STATE_BOUND))
+        {
+            vTaskDelay(portCONVERT_MS_2_TICKS(DHCP_FINE_TIMER_MSECS));
+        }
+
+        rwnx_send_me_set_ps_mode(1);
+        DPM_DHCP_TRACE("power save back on, DHCP %s\n", dhcp_state_name(dhcp_get_state(p_netif)));
+    }
+
+    return pdTRUE;
+}
+
+/*
+ * Station reconfiguration in a DPM wakeup, DHCP client mode:
+ * - host changed the network: discard the retained lease, DISCOVER on connect
+ * - link lost: keep the retained lease and hold sleep until it is verified
+ * - reconnected: RENEW the retained lease (DISCOVER if RENEW fails), or DISCOVER without IPv4
+ */
+static void ra6w1_network_main_dpm_dhcp_reconfig (struct netif * p_netif)
+{
+    const int connected = (RM_WIFI_dpm_supp_is_connected() == pdPASS);
+
+    DPM_DHCP_TRACE("reconfig (DPM wakeup): %s, host change %d, IPv4 %s, DHCP %s, handled %d\n",
+                   connected ? "connected" : "disconnected",
+                   get_enable_restart_dhcp_client() == pdTRUE,
+                   ip4addr_ntoa(netif_ip4_addr(p_netif)),
+                   dhcp_state_name(dhcp_get_state(p_netif)),
+                   dpm_dhcp_connected);
+
+    if (get_enable_restart_dhcp_client() == pdTRUE)
+    {
+        DPM_DHCP_TRACE("-> host changed the network: discard lease, IPv6, ARP; %s\n",
+                       connected ? "start DHCP (DISCOVER)" : "DISCOVER when connected");
+
+        /* The retained lease and IPv6 addresses belong to the previous network */
+        dpm_discard_dhcpc_lease(p_netif);
+        ra6w1_network_main_set_invalid_ipv6_state(WLAN0_IFACE, p_netif);
+        arp_entry_delete(WLAN0_IFACE);
+        dhcp_set_report_on_bound(0);
+        ra6w1_network_main_dpm_ifconfig_hold();
+
+        dpm_dhcp_connected = pdFALSE;
+        if (connected && ra6w1_network_main_dpm_dhcp_start(p_netif))
+        {
+            set_enable_restart_dhcp_client(pdFALSE);
+            dpm_dhcp_connected = pdTRUE;
+        }
+
+        return;
+    }
+
+    if (!connected)
+    {
+        dpm_dhcp_connected = pdFALSE;
+        dhcp_set_report_on_bound(0);
+
+        if (ra6w1_network_main_ipv4_assigned(p_netif))
+        {
+            DPM_DHCP_TRACE("-> link lost: keep retained lease, hold sleep until it is verified\n");
+
+            /* Hold sleep now: the supplicant allows sleep again as soon as it reconnects */
+            ra6w1_network_main_dpm_ifconfig_hold();
+        }
+        else
+        {
+            DPM_DHCP_TRACE("-> link lost: no IPv4 lease to keep\n");
+        }
+
+        return;
+    }
+
+    if (dpm_dhcp_connected)
+    {
+        DPM_DHCP_TRACE("-> already handled for this association\n");
+
+        /* Already handled for this association */
+        return;
+    }
+
+    /* If you are connected after waking up with the "Wakeup Switch" */
+    RM_PMGR_W_dpm_timer_delete_by_tid(TID_ABNORMAL);
+
+    if (ra6w1_network_main_ipv4_assigned(p_netif))
+    {
+        DPM_DHCP_TRACE("-> reconnected with IPv4 %s: verify lease (RENEW, DISCOVER if it fails)\n",
+                       ip4addr_ntoa(netif_ip4_addr(p_netif)));
+
+        /* Verification: the renew timer is re-armed when DHCP is bound */
+        if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_DHCP_CLIENT) > 0)
+        {
+            RM_PMGR_W_dpm_timer_delete_by_tid(TID_DHCP_CLIENT);
+        }
+    }
+    else
+    {
+        DPM_DHCP_TRACE("-> reconnected without IPv4: DISCOVER\n");
+
+        /* No usable IPv4: make sure DHCP does not renew a stale retained lease */
+        dpm_discard_dhcpc_lease(p_netif);
+    }
+
+    dpm_dhcp_connected = (char) ra6w1_network_main_dpm_dhcp_start(p_netif);
+}
+
+  #endif                               /* CFG_PMGR && CFG_WIFI && LWIP_DHCP */
+ #endif                                /* __SUPPORT_IPV4__ */
+
 void ra6w1_network_main_reconfig_net (int state)
 {
  #ifdef __SUPPORT_IPV4__
-  #if CFG_PMGR
-    int dpm_sts, dpm_retry_cnt = 0;
-  #endif                               /* CFG_PMGR */
-
     struct netif * netif = NULL;
 
     switch (state)
     {
         case INF_NET_STATION:
         {
+  #if CFG_PMGR && CFG_WIFI && LWIP_DHCP
+            if (RM_PMGR_W_dpm_is_wakeup() && (get_netmode(WLAN0_IFACE) == DHCPCLIENT))
+            {
+                if (check_net_init(WLAN0_IFACE) == pdPASS)
+                {
+                    ra6w1_network_main_dpm_dhcp_reconfig(netif_get_by_index(2));
+                }
+
+                break;
+            }
+  #endif                               /* CFG_PMGR && CFG_WIFI && LWIP_DHCP */
+
             if ((check_net_init(WLAN0_IFACE) == pdPASS) &&
                 (
   #if CFG_PMGR
-                    !RM_PMGR_W_dpm_is_wakeup()
-   #if !defined(__DISABLE_DPM_ABNORM__)
-                    || get_last_abnormal_cnt() > 0
-   #endif                                                 // !__DISABLE_DPM_ABNORM__
-                    ||
+                    !RM_PMGR_W_dpm_is_wakeup() ||
+  #else
+                    pdTRUE ||                     /* Without DPM there is no wakeup: always reconfigure */
   #endif                                                  /* CFG_PMGR */
                     get_enable_restart_dhcp_client() == pdTRUE ||
                     chk_ipaddress(WLAN0_IFACE) == pdFAIL) /* For: Power-on boot, abnormal boot */
@@ -326,50 +472,46 @@ void ra6w1_network_main_reconfig_net (int state)
             {
                 netif = netif_get_by_index(2);
 
+  #if LWIP_DHCP
+                DPM_DHCP_TRACE("reconfig: IPv4 %s, DHCP %s, netif %s\n",
+                               ip4addr_ntoa(netif_ip4_addr(netif)),
+                               dhcp_state_name(dhcp_get_state(netif)),
+                               (wifi_netif_status(WLAN0_IFACE) == pdPASS) ? "up" : "down");
+  #endif                               /* LWIP_DHCP */
+
                 if ((wifi_netif_status(WLAN0_IFACE) != pdPASS) || (chk_ipaddress(WLAN0_IFACE) == pdPASS))
                 {
                     /* === WLAN0_IFACE is DOWN === */
-  #if CFG_PMGR
+  #if CFG_PMGR && CFG_WIFI
+                    /* NET_IFCONFIG is held by DHCP itself as soon as it starts an exchange */
                     if (RM_PMGR_W_dpm_is_enabled() == pdTRUE)
                     {
-                        dpm_retry_cnt = 0;
-
-                        do
-                        {
-                            dpm_sts = RM_PMGR_W_dpm_sleep_ready_clear(NET_IFCONFIG);
-                            if (dpm_sts == DPM_SET_OK)
-                            {
-                                break;
-                            }
-
-                            vTaskDelay(portCONVERT_MS_2_TICKS(10));
-                        } while (dpm_retry_cnt++ < 5);
-
-                        if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_U_DHCP_CLIENT) > 0)
+                        if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_DHCP_CLIENT) > 0)
                         {
                             // printf("[%s] %d DHCPC Cancel\n", __func__, __LINE__);
-                            RM_PMGR_W_dpm_timer_delete_by_tid(TID_U_DHCP_CLIENT);
+                            RM_PMGR_W_dpm_timer_delete_by_tid(TID_DHCP_CLIENT);
                         }
                     }
-  #endif                                                                                                    /* CFG_PMGR */
+  #endif                               /* CFG_PMGR && CFG_WIFI */
 
   #if CFG_WIFI
    #if CFG_PMGR
-                    if (RM_WIFI_dpm_supp_is_connected() && (chk_ipaddress(WLAN0_IFACE) == pdPASS))          /* For: cli reassoc */
+                    if (RM_WIFI_dpm_supp_is_connected() && ra6w1_network_main_ipv4_assigned(netif))          /* For: cli reassoc */
                     {
    #else
                     if ((rm_wifi_is_wpa_state(WPA_COMPLETED,
-                                              0) == FSP_SUCCESS) && (chk_ipaddress(WLAN0_IFACE) == pdPASS)) /* For: cli reassoc */
+                                              0) == FSP_SUCCESS) && ra6w1_network_main_ipv4_assigned(netif)) /* For: cli reassoc */
                     {
    #endif /* CFG_PMGR */
   #else /* CFG_WIFI */
-                    if (chk_ipaddress(WLAN0_IFACE) == pdPASS)                                               /* For: cli reassoc */
+                    if (ra6w1_network_main_ipv4_assigned(netif))                                             /* For: cli reassoc */
                     {
   #endif /* CFG_WIFI */
                         if (get_netmode(WLAN0_IFACE) == DHCPCLIENT)
                         {
                             /* DHCPCLIENT */
   #if LWIP_DHCP
+                            DPM_DHCP_TRACE("-> connected with IPv4: RENEW\n");
                             dhcp_renew(netif);
   #endif                               /* LWIP_DHCP */
                         }
@@ -391,6 +533,7 @@ void ra6w1_network_main_reconfig_net (int state)
                         if (get_netmode(WLAN0_IFACE) == DHCPCLIENT)
                         {
                             /* DHCPCLIENT */
+                            DPM_DHCP_TRACE("-> not connected or no IPv4: restart DHCP (stop + start)\n");
                             dhcp_stop(netif);
                             dhcp_start(netif);
                         }
@@ -400,16 +543,16 @@ void ra6w1_network_main_reconfig_net (int state)
                 else
                 {
                     /* === WLAN0_IFACE is UP === */
-  #if CFG_PMGR
-                    if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_U_DHCP_CLIENT) > 0)
+  #if CFG_PMGR && CFG_WIFI
+                    if (RM_PMGR_W_dpm_timer_remaining_msec_get_by_tid(TID_DHCP_CLIENT) > 0)
                     {
                         // printf("[%s] %d DHCPC Cancel\n", __func__, __LINE__);
-                        RM_PMGR_W_dpm_timer_delete_by_tid(TID_U_DHCP_CLIENT);
+                        RM_PMGR_W_dpm_timer_delete_by_tid(TID_DHCP_CLIENT);
                     }
 
                     /* If you are connected after waking up with the "Wakeup Switch" */
-                    RM_PMGR_W_dpm_timer_delete_by_tid(TID_U_ABNORMAL);
-  #endif                               /* CFG_PMGR */
+                    RM_PMGR_W_dpm_timer_delete_by_tid(TID_ABNORMAL);
+  #endif                               /* CFG_PMGR && CFG_WIFI */
 
                     if (get_netmode(WLAN0_IFACE) == DHCPCLIENT)
                     {
@@ -429,13 +572,9 @@ void ra6w1_network_main_reconfig_net (int state)
 
                         /* DHCPCLIENT */
                         /* Send DHCP DISCOVER when reassoc. operation */
-                        if (dhcp_get_state(netif) > DHCP_STATE_OFF
-   #if CFG_PMGR
-    #if !defined(__DISABLE_DPM_ABNORM__)
-                            || chk_abnormal_wakeup()
-    #endif                             // !__DISABLE_DPM_ABNORM__
-   #endif                              /* CFG_PMGR */
-                            )
+                        DPM_DHCP_TRACE("-> netif up without IP: %sstart DHCP\n",
+                                       (dhcp_get_state(netif) > DHCP_STATE_OFF) ? "stop + " : "");
+                        if (dhcp_get_state(netif) > DHCP_STATE_OFF)
                         {
                             ra6w1_network_main_set_invalid_ipv6_state(WLAN0_IFACE, netif);
 
@@ -451,7 +590,7 @@ void ra6w1_network_main_reconfig_net (int state)
                             int           retry = DHCP_FINE_TIMER_RETRY_CNT;
 
                             /* Retry up to 5 seconds */
-                            while (retry && (dhcp->state != DHCP_STATE_BOUND))
+                            while (retry && (dhcp != NULL) && (dhcp->state != DHCP_STATE_BOUND))
                             {
                                 dhcp_fine_tmr();
                                 vTaskDelay(portCONVERT_MS_2_TICKS(DHCP_FINE_TIMER_MSECS));
@@ -486,12 +625,25 @@ void ra6w1_network_main_reconfig_net (int state)
   #if !defined(__LIGHT_SUPPLICANT__)
         case P2P_NET_GO:
         {
+   #if defined(__SUPPORT_DHCP_SVR__) || defined(__SUPPORT_P2P__)
+            /* Allocate before assigning the GO address so that a failure leaves WLAN1 unconfigured */
             dhcps_cmd_param * dhcp_param = pvPortMalloc(sizeof(dhcps_cmd_param));
+
+            if (dhcp_param == NULL)
+            {
+                printf("[%s] Failed to allocate DHCP server parameters for P2P GO\n", __func__);
+                break;
+            }
+
             ip_change(WLAN1_IFACE, P2P_GO_IP_ADDR, P2P_GO_NETMASK, IPADDR_ANY_STR, pdFALSE);
+
             memset(dhcp_param, 0, sizeof(dhcps_cmd_param));
             dhcp_param->cmd             = DHCP_SERVER_STATE_START;
             dhcp_param->dhcps_interface = WLAN1_IFACE;
             dhcps_run(dhcp_param);
+   #else
+            ip_change(WLAN1_IFACE, P2P_GO_IP_ADDR, P2P_GO_NETMASK, IPADDR_ANY_STR, pdFALSE);
+   #endif                              /* __SUPPORT_DHCP_SVR__ || __SUPPORT_P2P__ */
             break;
         }
 
@@ -522,16 +674,13 @@ void ra6w1_network_main_reconfig_net (int state)
                 dhcp_release_and_stop(netif);
    #endif                              /* LWIP_DHCP */
             }
+   #if defined(__SUPPORT_DHCP_SVR__) || defined(__SUPPORT_P2P__)
             else
             {
-                dhcps_cmd_param * dhcp_param = pvPortMalloc(sizeof(dhcps_cmd_param));
-
-                memset(dhcp_param, 0, sizeof(dhcps_cmd_param));
-                dhcp_param->cmd             = DHCP_SERVER_STATE_STOP;
-                dhcp_param->dhcps_interface = WLAN1_IFACE;
-
-                dhcps_run(dhcp_param);
+                /* Stop without a heap allocation so that WLAN1 is never cleared while the server is still running */
+                dhcps_stop_server();
             }
+   #endif                              /* __SUPPORT_DHCP_SVR__ || __SUPPORT_P2P__ */
 
             ip_change(WLAN1_IFACE, IPADDR_ANY_STR, IPADDR_ANY_STR, IPADDR_ANY_STR, pdFALSE);
 
@@ -718,11 +867,11 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
  #if defined(__SUPPORT_IPV4__) || defined(__SUPPORT_IPV6__)
     char * p_str_ip_addr = NULL;
     size_t idx           = 0;
+    size_t str_ip_addr_len = 0;
  #endif
 
  #if defined(__SUPPORT_IPV6__)
     char   str_ip_addr[IP6ADDR_STRLEN_MAX + 1] = {0x00, };
-    size_t str_ip_addr_len = 0;
  #elif defined(__SUPPORT_IPV4__)
     char str_ip_addr[IP4ADDR_STRLEN_MAX + 1] = {0x00, };
  #endif
@@ -841,7 +990,7 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
 
     /* IP Address */
     memset(str_ip_addr, 0x00, sizeof(str_ip_addr));
-    p_str_ip_addr = ipaddr_ntoa_r((ip_addr_t *) &netif->ip_addr.u_addr.ip4, str_ip_addr, sizeof(str_ip_addr));
+    p_str_ip_addr = ip4addr_ntoa_r(&netif->ip_addr.u_addr.ip4, str_ip_addr, sizeof(str_ip_addr));
     if ((p_str_ip_addr == str_ip_addr) && (str_ip_addr_len = strlen(str_ip_addr)))
     {
         printf("   IPv4 Address. . . . . . . . : %s\n", str_ip_addr);
@@ -849,7 +998,7 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
 
     /* Subnet */
     memset(str_ip_addr, 0x00, sizeof(str_ip_addr));
-    p_str_ip_addr = ipaddr_ntoa_r((ip_addr_t *) &netif->netmask.u_addr.ip4, str_ip_addr, sizeof(str_ip_addr));
+    p_str_ip_addr = ip4addr_ntoa_r(&netif->netmask.u_addr.ip4, str_ip_addr, sizeof(str_ip_addr));
     if ((p_str_ip_addr == str_ip_addr) && (str_ip_addr_len = strlen(str_ip_addr)))
     {
         printf("   Subnet Mask . . . . . . . . : %s\n", str_ip_addr);
@@ -857,7 +1006,7 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
 
     /* Gateway */
     memset(str_ip_addr, 0x00, sizeof(str_ip_addr));
-    p_str_ip_addr = ipaddr_ntoa_r((ip_addr_t *) &netif->gw.u_addr.ip4, str_ip_addr, sizeof(str_ip_addr));
+    p_str_ip_addr = ip4addr_ntoa_r(&netif->gw.u_addr.ip4, str_ip_addr, sizeof(str_ip_addr));
     if ((p_str_ip_addr == str_ip_addr) && (str_ip_addr_len = strlen(str_ip_addr)))
     {
         printf("   Default Gateway . . . . . . : %s\n", str_ip_addr);
@@ -869,18 +1018,18 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
    #if defined(SIGMA_TEST_ENABLE)
 
     /* IP Address */
-    PRINT_SIGMA_CMD("   IPv4 Address. . . . . . . . : %s\n", ipaddr_ntoa((ip_addr_t *) &netif->ip_addr.u_addr.ip4));
+    PRINT_SIGMA_CMD("   IPv4 Address. . . . . . . . : %s\n", ip4addr_ntoa(&netif->ip_addr.u_addr.ip4));
 
     /* Subnet */
-    PRINT_SIGMA_CMD("   Subnet Mask . . . . . . . . : %s\n", ipaddr_ntoa((ip_addr_t *) &netif->netmask.u_addr.ip4));
+    PRINT_SIGMA_CMD("   Subnet Mask . . . . . . . . : %s\n", ip4addr_ntoa(&netif->netmask.u_addr.ip4));
 
     /* Gateway */
-    PRINT_SIGMA_CMD("   Default Gateway . . . . . . : %s\n", ipaddr_ntoa((ip_addr_t *) &netif->gw.u_addr.ip4));
+    PRINT_SIGMA_CMD("   Default Gateway . . . . . . : %s\n", ip4addr_ntoa(&netif->gw.u_addr.ip4));
 
     /* MTU */
     PRINT_SIGMA_CMD("   MTU . . . . . . . . . . . . : %d\n", netif->mtu);
-   #endif                              // __SUPPORT_IPV4__
-  #endif                               // SIGMA_TEST_ENABLE
+   #endif                              // SIGMA_TEST_ENABLE
+  #endif                               // __SUPPORT_IPV4__
  #elif defined(__SUPPORT_IPV4__)       // __SUPPORT_IPV4__
 
     /* IP Address */
@@ -896,7 +1045,7 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
     p_str_ip_addr = ipaddr_ntoa_r((ip_addr_t *) &netif->netmask, str_ip_addr, sizeof(str_ip_addr));
     if ((p_str_ip_addr == str_ip_addr) && (str_ip_addr_len = strlen(str_ip_addr)))
     {
-        printf("   Mask. . . . . . . . . . . . : %s\n", str_ip_addr);
+        printf("   Subnet Mask . . . . . . . . : %s\n", str_ip_addr);
     }
 
     /* Gateway */
@@ -904,7 +1053,7 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
     p_str_ip_addr = ipaddr_ntoa_r((ip_addr_t *) &netif->gw, str_ip_addr, sizeof(str_ip_addr));
     if ((p_str_ip_addr == str_ip_addr) && (str_ip_addr_len = strlen(str_ip_addr)))
     {
-        printf("   Gateway . . . . . . . . . . : %s\n", );
+        printf("   Default Gateway . . . . . . : %s\n", str_ip_addr);
     }
 
     /* MTU */
@@ -935,51 +1084,54 @@ void ra6w1_network_main_check_network (int iface_flag, int simple)
         {
             struct dhcp * dhcp = netif_dhcp_data(netif);
 
-            if (dhcp->offered_t0_lease == 0xFFFFFFFFUL)
+            if(dhcp != NULL)
             {
-                printf("   IP Lease Time . . . . . . . : Forever\n");
-            }
-            else if (dhcp->offered_t0_lease)
-            {
-                printf("   IP Lease Time . . . . . . . : %02luh %02lum %02lus\n",
-                       dhcp->offered_t0_lease / 3600,                            /* Hour */
-                       dhcp->offered_t0_lease / 60 % 60,                         /* Minute */
-                       dhcp->offered_t0_lease % 60);                             /* Second */
+                if (dhcp->offered_t0_lease == 0xFFFFFFFFUL)
+                {
+                    printf("   IP Lease Time . . . . . . . : Forever\n");
+                }
+                else if (dhcp->offered_t0_lease)
+                {
+                    printf("   IP Lease Time . . . . . . . : %02luh %02lum %02lus\n",
+                        dhcp->offered_t0_lease / 3600,                            /* Hour */
+                        dhcp->offered_t0_lease / 60 % 60,                         /* Minute */
+                        dhcp->offered_t0_lease % 60);                             /* Second */
 
-                printf("   IP Renewal Time . . . . . . : %02luh %02lum %02lus\n",
-                       dhcp->offered_t1_renew / 3600,                            /* Hour */
-                       dhcp->offered_t1_renew / 60 % 60,                         /* Minute */
-                       dhcp->offered_t1_renew % 60);                             /* Second */
+                    printf("   IP Renewal Time . . . . . . : %02luh %02lum %02lus\n",
+                        dhcp->offered_t1_renew / 3600,                            /* Hour */
+                        dhcp->offered_t1_renew / 60 % 60,                         /* Minute */
+                        dhcp->offered_t1_renew % 60);                             /* Second */
 
-                printf("   Timeout . . . . . . . . . . : %02uh %02um %02us\n",
-                       (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 3600,    /* Hour */
-                       (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 60 % 60, /* Minute */
-                       (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) % 60);     /* Sec. */
-            }
+                    printf("   Timeout . . . . . . . . . . : %02uh %02um %02us\n",
+                        (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 3600,    /* Hour */
+                        (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 60 % 60, /* Minute */
+                        (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) % 60);     /* Sec. */
+                }
 
    #if defined(SIGMA_TEST_ENABLE)
-            if (dhcp->offered_t0_lease == 0xFFFFFFFFUL)
-            {
-                PRINT_SIGMA_CMD("   IP Lease Time . . . . . . . : Forever\n");
-            }
-            else if (dhcp->offered_t0_lease)
-            {
-                PRINT_SIGMA_CMD("   IP Lease Time . . . . . . . : %02uh %02um %02us\n",
-                                dhcp->offered_t0_lease / 3600,                            /* Hour */
-                                dhcp->offered_t0_lease / 60 % 60,                         /* Minute */
-                                dhcp->offered_t0_lease % 60);                             /* Second */
+                if (dhcp->offered_t0_lease == 0xFFFFFFFFUL)
+                {
+                    PRINT_SIGMA_CMD("   IP Lease Time . . . . . . . : Forever\n");
+                }
+                else if (dhcp->offered_t0_lease)
+                {
+                    PRINT_SIGMA_CMD("   IP Lease Time . . . . . . . : %02uh %02um %02us\n",
+                                    dhcp->offered_t0_lease / 3600,                            /* Hour */
+                                    dhcp->offered_t0_lease / 60 % 60,                         /* Minute */
+                                    dhcp->offered_t0_lease % 60);                             /* Second */
 
-                PRINT_SIGMA_CMD("   IP Renewal Time . . . . . . : %02uh %02um %02us\n",
-                                dhcp->offered_t1_renew / 3600,                            /* Hour */
-                                dhcp->offered_t1_renew / 60 % 60,                         /* Minute */
-                                dhcp->offered_t1_renew % 60);                             /* Second */
+                    PRINT_SIGMA_CMD("   IP Renewal Time . . . . . . : %02uh %02um %02us\n",
+                                    dhcp->offered_t1_renew / 3600,                            /* Hour */
+                                    dhcp->offered_t1_renew / 60 % 60,                         /* Minute */
+                                    dhcp->offered_t1_renew % 60);                             /* Second */
 
-                PRINT_SIGMA_CMD("   Timeout . . . . . . . . . . : %02uh %02um %02us\n",
-                                (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 3600,    /* Hour */
-                                (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 60 % 60, /* Minute */
-                                (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) % 60);     /* Sec. */
-            }
+                    PRINT_SIGMA_CMD("   Timeout . . . . . . . . . . : %02uh %02um %02us\n",
+                                    (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 3600,    /* Hour */
+                                    (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) / 60 % 60, /* Minute */
+                                    (dhcp->t1_renew_time * DHCP_COARSE_TIMER_SECS) % 60);     /* Sec. */
+                }
    #endif // SIGMA_TEST_ENABLE
+            }
         }
   #endif /* LWIP_DHCP */
 
@@ -1120,7 +1272,7 @@ unsigned int ra6w1_network_main_check_ip_addr (unsigned char iface)
  #elif defined(__SUPPORT_IPV6__)
     for (int idx = 0; idx < LWIP_IPV6_NUM_ADDRESSES; idx++)
     {
-        if ((netif->ip6_addr[idx].u_addr.ip6.addr[0]) &&
+        if ((netif->ip6_addr[idx].addr[0]) &&
             (idx >= 1) &&
             (!ip6_addr_isinvalid(netif_ip6_addr_state(netif, idx))))
         {
@@ -1350,44 +1502,40 @@ int ra6w1_network_main_is_wlaninit ()
     return ra6w1_network_main_wlaninit;
 }
 
-static void ra6w1_network_main_enable_wps_btn (void)
+int ra6w1_network_main_get_interface (void)
 {
- #if defined(__SUPPORT_WPS_BTN__)
-    unsigned int ret = 0;
+    int sysmode = get_run_mode();
+    int interface = WLAN0_IFACE;
 
-    if (!ra6w1_network_main_get_wlaninit_mode())
-    {
-        return;
+    if (sysmode == WIFI_DEVICE_MODE_EXT_STATION) {
+        interface = WLAN0_IFACE;
+    } else if (sysmode == WIFI_DEVICE_MODE_EXT_AP) {
+        interface = WLAN1_IFACE;
+#ifdef __SUPPORT_P2P__
+    } else if (sysmode == WIFI_DEVICE_MODE_EXT_P2P) {
+        interface = WLAN1_IFACE;
+    } else if (sysmode == WIFI_DEVICE_MODE_EXT_P2P_GO) {
+        interface = WLAN1_IFACE;
+#endif /* __SUPPORT_P2P__ */
+#ifdef __SUPPORT_WIFI_CONCURRENT__
+    } else if (sysmode == WIFI_DEVICE_MODE_EXT_AP_STATION) {
+        interface = WLAN1_IFACE;
+#ifdef __SUPPORT_P2P__
+    } else if (sysmode == WIFI_DEVICE_MODE_EXT_P2P_STATION) {
+        interface = WLAN1_IFACE;
+#endif /* __SUPPORT_P2P__ */
+#endif // __SUPPORT_WIFI_CONCURRENT__
+    }
+#ifdef __SUPPORT_MESH__
+    else if (sysmode == WIFI_DEVICE_MODE_EXT_MESH_POINT || sysmode == WIFI_DEVICE_MODE_EXT_MESH_PORTAL) {
+        interface = WLAN1_IFACE;
+    }
+#endif // __SUPPORT_MESH__
+    else {
+        printf("[%s] Unknown sysmode ??? \n", __func__);
     }
 
- #if __SUPPORT_WIFI_USER_GPIO__
- #if defined(BTN_WPS)
-    /* Setup WPS button */
-    ret = rm_wifi_app_gpio_check_wps_button(BTN_WPS_PORT, BTN_WPS_PIN,
-
- #if defined(__SUPPORT_WPS_FACTORY_BTN_LED__)
-                                             FR_WPS_LED_PORT, FR_WPS_LED_PIN,
- #endif // __SUPPORT_WPS_FACTORY_BTN_LED__
-                                             BTN_WPS_CHK_TIME);
- #endif
- #endif /* __SUPPORT_WIFI_USER_GPIO__ */
-    if (ret == pdTRUE) {
-        char reply[10];
-        memset(reply, 0, 10);
-        ra6w1_cli_reply("wps_pbc any", NULL, reply);
-    }
- #endif /* __SUPPORT_WPS_BTN__ */
-
-    return ;
-}
-
-void ra6w1_network_main_init_system_apps (int net_chk_flag)
-{
- #if (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH)
-
-    /* Start RRQ61000 system tasks */
-    start_system(pdTRUE, net_chk_flag);
- #endif                                /* (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH) */
+    return interface;
 }
 
 static void ra6w1_network_main_init_wlan_task (void * params)
@@ -1406,13 +1554,11 @@ static void ra6w1_network_main_init_wlan_task (void * params)
         ra6w1_network_main_set_wlaninit_mode(pdTRUE);
     }
 
-    ret = ra6w1_network_main_init_wlan();
-    if (ret)
+    ret = rm_wifi_start_wlan();
+    if (ret == pdFAIL)
     {
         goto end;
     }
-
-    ra6w1_network_main_init_system_apps(pdTRUE);
 
 end:
 
@@ -1445,27 +1591,14 @@ int ra6w1_network_main_init_wlan_with_task (void)
 int ra6w1_network_main_init_wlan (void)
 {
     int ret = 0;
- #if CFG_PMGR
+#if CFG_PMGR
     int wakeup_type;
- #endif                                /* CFG_PMGR */
+#endif                                /* CFG_PMGR */
 
     if (!ra6w1_network_main_get_wlaninit_mode() || ra6w1_network_main_is_wlaninit())
     {
         return -1;
     }
-
- #if CFG_PMGR
-
-    /* start the dpm sleep daemon , in case of STA Mode */
-    if (get_run_mode() == WIFI_DEVICE_MODE_EXT_STATION)
-    {
-        if (RM_PMGR_W_dpm_is_enabled() == pdTRUE)
-        {
-            // Create mendatory resources
-            RM_PMGR_W_dpm_lld_task_init();
-        }
-    }
- #endif                                /* CFG_PMGR */
 
  #if (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH)
 
@@ -1477,18 +1610,16 @@ int ra6w1_network_main_init_wlan (void)
     }
  #endif                                /* (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH) */
 
-    ra6w1_network_main_enable_wps_btn();
-
     ra6w1_network_main_wlaninit = pdTRUE;
 
- #if CFG_PMGR
+#if CFG_PMGR
     wakeup_type = RM_WIFI_dpm_ptim_event_get();
 
     if (get_run_mode() == WIFI_DEVICE_MODE_EXT_STATION)
     {
         RM_PMGR_W_dpm_lld_task_start(wakeup_type);
     }
- #endif                                /* CFG_PMGR */
+#endif                                /* CFG_PMGR */
 
     return 0;
 }
@@ -1510,18 +1641,10 @@ void polling_state_check (void * pvParameters)
 {
  #undef FOR_DEBUG
  #ifdef __SUPPORT_IPV4__
-  #ifdef __ENABLE_UNUSED__
-    unsigned int status;
-  #endif                               // __ENABLE_UNUSED__
     int                exist_gw;
     unsigned int       arp_req_wait_cnt = 0;
     const ip4_addr_t * gw_addr;
     unsigned long      gw_ulongaddr;
-  #ifdef __ENABLE_UNUSED__
-    const ip4_addr_t * net_mask;
-    unsigned long      netmask_ulong;
-    unsigned long      ip_ulongaddr = 0;
-  #endif                               // __ENABLE_UNUSED__
 
   #if CFG_PMGR
     int ip_condition = 0;
@@ -1622,9 +1745,6 @@ void polling_state_check (void * pvParameters)
             goto next_turn;
         }
 
-        // stop_sys_apps_completed();
-        // stop_user_apps_completed();
-
         /* Check if Connection & ip address assignment */
   #if CFG_WIFI
    #if CFG_PMGR
@@ -1671,41 +1791,12 @@ void polling_state_check (void * pvParameters)
                         goto next_turn;
                     }
 
-/* Fix me lator */
-  #ifdef __ENABLE_UNUSED__             /* Temporary Code for DPM PTIM IP and subnet */
-                    /* check the default gw address */
-                    ip_addr      = netif_ip4_addr(netif);
-                    ip_ulongaddr = ip4_addr_get_u32(ip_addr);
-
-                    net_mask      = netif_ip4_netmask(netif);
-                    netmask_ulong = ip4_addr_get_u32(net_mask);
-                    if ((ip_ulongaddr == IPADDR_ANY) || (ip_ulongaddr == IPADDR_NONE))
-                    {
-                        printf("[%s] IP addr(%x) is wrong\n", __func__, ip_ulongaddr);
-                        goto next_turn;
-                    }
-
-   #if CFG_PMGR
-                    RM_WIFI_dpm_arp_filter_set(ip_ulongaddr, netmask_ulong);
-   #endif                              /* CFG_PMGR */
-  #endif                               // __ENABLE_UNUSED__
-
                     arp_req_send_flag = 1;
 
-                    // arp_request(gw_ulongaddr, 0);
-  #ifdef __ENABLE_UNUSED__             /* ip config is ok, so just do ARP Req sending 1 times per 10, don't need it */
-                    status = etharp_request(netif, gw_addr);
-                    if (status != ERR_OK)
-                    {
-                        arp_req_wait_cnt  = 0;
-                        arp_req_send_flag = 1;
-                        goto next_turn;
-                    }
-
-  #else
                     etharp_request(netif, gw_addr);
-  #endif                               // __ENABLE_UNUSED__
+  #ifdef FOR_DEBUG
                     // printf("[%s] Send ARP IP addr(%x) , GW(%x)\n", __func__ , ip_ulongaddr, gw_ulongaddr);
+  #endif
                 }
 
                 /* Wait until to receive response during 100 msec */
@@ -1758,14 +1849,6 @@ void polling_state_check (void * pvParameters)
                 arp_req_wait_cnt  = 0;
                 arp_req_send_flag = 0;
             }
-
-  #ifdef __ENABLE_UNUSED__             /* Not used */
-            else if (exist_gw == -1)   // Error case
-            {
-                arp_req_wait_cnt  = 0;
-                arp_req_send_flag = 1;
-            }
-  #endif                               // __ENABLE_UNUSED__
         }
         else                           // In case of no connection ...
         {

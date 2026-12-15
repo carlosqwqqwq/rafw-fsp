@@ -19,7 +19,7 @@
 
 /* Different compiler support. */
 #include "fsp_common_api.h"
-#if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6W1 || BSP_MCU_GROUP_RA6W3 || BSP_MCU_GROUP_RA6U1
+#if (BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6W1 || BSP_MCU_GROUP_RA6U1 || BSP_MCU_GROUP_RA6B2)
  #include "../../fsp/src/bsp_w/mcu/all/bsp_compiler_support.h"
 #else
  #include "../../fsp/src/bsp/mcu/all/bsp_compiler_support.h"

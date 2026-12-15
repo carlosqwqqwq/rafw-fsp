@@ -35,16 +35,15 @@
 #define	__NET_SNTP_CLIENT_H__
 
 #include "FreeRTOS.h"
+
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "sys_feature.h"
 #include "iface_defs.h"
 #include "common_def.h"
 #include "net_common.h"
-
-#define	SNTP_LOOP_MAX			6
-#define JAN_1970				0x83aa7e80		/* 2208988800 1970 - 1900 in seconds */
-#define SNTP_CLIENT_STACK_SIZE	1024
 
 /**
  ****************************************************************************************
@@ -66,9 +65,18 @@ unsigned int  set_sntp_use(int use);
 /**
  ****************************************************************************************
  * @brief		Get the SNTP server URI (Domain or IP address)
- * @param[out]	svraddr	Buffer pointer to read current SNTP server URI
+ * @param[out]	svraddr	Buffer pointer to read current SNTP server URI, or an empty string if it does not fit
  * @param[in]	index	Index (0 based) of SNTP server list.
+ * @param[in]	svraddr_len	Size of the output buffer in bytes. SNTP_SERVER_ADDR_MAX_LEN fits any URI.
  * @return		None
+ ****************************************************************************************
+ */
+void 		  get_sntp_server_sized(char *svraddr, unsigned int index, unsigned int svraddr_len);
+
+/**
+ ****************************************************************************************
+ * @deprecated	Use get_sntp_server_sized(). svraddr must hold 32 bytes, and a URI longer than
+ *				31 characters (e.g. a full IPv6 address) is returned as an empty string.
  ****************************************************************************************
  */
 void 		  get_sntp_server(char *svraddr, unsigned int index);

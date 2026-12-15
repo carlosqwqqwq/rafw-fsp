@@ -35,7 +35,8 @@ typedef struct BOOTER_RETENTION_INFO
 /***********************************************************************************************************************
  * Private function prototypes
  **********************************************************************************************************************/
-extern void goto_deepsleep(void);
+extern void     goto_deepsleep(void);
+static uint32_t r_pm_restore_rtos_ticks(uint64_t rtc_delta, uint32_t systick_val_pre);
 
 /***********************************************************************************************************************
  * Private value
@@ -150,7 +151,7 @@ static fsp_err_t r_pm_enter_for_sleep4 (uint32_t sleep_id, uint64_t rtc_ticks)
 
 void r_pm_low_power_mode2_enter (uint32_t sleep_id, uint64_t rtc_ticks)
 {
-     R_BSP_RetainedIoExecute();
+    R_BSP_RetainedIoExecute();
 
     R_BSP_WakeupSourcePinClear();
 
@@ -167,7 +168,7 @@ void r_pm_low_power_mode2_enter (uint32_t sleep_id, uint64_t rtc_ticks)
 
 void r_pm_low_power_mode3_enter (uint32_t sleep_id, uint64_t rtc_ticks)
 {
-     R_BSP_RetainedIoExecute();
+    R_BSP_RetainedIoExecute();
 
     R_BSP_WakeupSourcePinClear();
 
@@ -179,6 +180,8 @@ void r_pm_low_power_mode3_enter (uint32_t sleep_id, uint64_t rtc_ticks)
     RTC->RTM_CONTROL_REG_b.RTM_CTRL_RET_RET = RETENTION_MEM_BANK_ALL;
     RTC->RTM_CONTROL_REG_b.RTM_CTRL_RET_SLR = RETENTION_MEM_NONE;
 
+    /* r_pm_enter_for_sleep() never returns for Sleep3 - wakeup is a full reset. Sleep3 wakeups
+     * therefore still leave the FreeRTOS tick frozen for the sleep duration. */
     r_pm_enter_for_sleep(sleep_id, rtc_ticks);
 }
 

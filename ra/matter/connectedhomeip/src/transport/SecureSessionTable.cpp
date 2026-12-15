@@ -21,9 +21,6 @@
 #include <lib/support/Defer.h>
 #include <transport/SecureSession.h>
 #include <transport/SecureSessionTable.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 namespace chip {
 namespace Transport {
@@ -67,35 +64,6 @@ Optional<SessionHandle> SecureSessionTable::CreateNewSecureSession(SecureSession
     SecureSession * allocated  = nullptr;
 
     auto sessionId = FindUnusedSessionId();
-#if defined(__USE_MATTER_DPM_APP__)
-    if (secureSessionType == SecureSession::Type::kCASE) {
-        RENES_LOG("[%s:%d][dpmwork] sessionId.Value()=%d", __func__, __LINE__, sessionId.Value());
-        RENES_LOG("[%s:%d][dpmwork] ScopedNodeId < " ChipLogFormatX64 ":%u>, LSID:%d", __func__, __LINE__,
-                  ChipLogValueX64(sessionEvictionHint.GetNodeId()),
-                  static_cast<unsigned>(sessionEvictionHint.GetFabricIndex()),
-                  sessionId.Value());
-        if (RM_PMGR_W_dpm_is_enabled()) {
-           static bool flagFirst = false;
-           if (gMatRtmPtr) {
-               if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-                   if (sessionEvictionHint.GetNodeId() == 0 && sessionEvictionHint.GetFabricIndex() == 0) {
-                       RENES_LOG("[%s:%d][dpmwork][wakeup][zero] sessionId.Value()=%d", __func__, __LINE__, sessionId.Value());
-                   }
-                   else {
-                       if (gMatRtmPtr->active_lsid !=0 && gMatRtmPtr->active_lsid != 0xffff) {
-                          sessionId.SetValue(gMatRtmPtr->active_lsid);
-                       }
-                       flagFirst = true;
-                       RENES_LOG("[%s:%d][dpmwork][wakeup][nonzero] sessionId.Value()=%d", __func__, __LINE__, sessionId.Value());
-                   }
-               }
-           }
-           else {
-               RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-           }
-     }
-}
-#endif
     VerifyOrReturnValue(sessionId.HasValue(), Optional<SessionHandle>::Missing());
 
     //

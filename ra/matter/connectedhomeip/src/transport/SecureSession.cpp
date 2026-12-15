@@ -17,9 +17,6 @@
 #include <access/AuthMode.h>
 #include <transport/SecureSession.h>
 #include <transport/SecureSessionTable.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 
 namespace chip {

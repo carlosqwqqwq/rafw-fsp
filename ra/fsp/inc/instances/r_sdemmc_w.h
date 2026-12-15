@@ -85,6 +85,7 @@ typedef enum e_sdemmc_w_priv_event
     SDEMMC_W_PRIV_EVENT_SDIO_FN1_RD_OVR     = 1U << 10, ///<  IO event.
     SDEMMC_W_PRIV_EVENT_SDIO_FN1_MSG_RDY    = 1U << 11, ///<  IO event.
     SDEMMC_W_PRIV_EVENT_SDIO_FN1_ACK_TO_ARM = 1U << 12, ///<  IO event.
+    SDEMMC_W_PRIV_EVENT_SDIO_FN1_ENABLED    = 1U << 13, ///<  Host enabled Function 1.
 } sdemmc_w_priv_event_t;
 
 /**  SDIO pads drive current */

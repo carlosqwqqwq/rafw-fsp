@@ -272,13 +272,6 @@ CHIP_ERROR PASESession::DeriveSecureSession(CryptoContext & session)
     return CHIP_NO_ERROR;
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-CHIP_ERROR PASESession::DeriveSecureSessionAlt(CryptoContext & session)
-{
-	return CHIP_NO_ERROR;
-}
-#endif
-
 CHIP_ERROR PASESession::SendPBKDFParamRequest()
 {
     MATTER_TRACE_SCOPE("SendPBKDFParamRequest", "PASESession");

@@ -11,9 +11,11 @@
 #define RM_ATCMD_W_CORE_SOCKET_TLS_CLIENT_H
 
 #include "FreeRTOS.h"
-#include "rm_wifi.h"
-
 #include "task.h"
+
+#if CFG_WIFI
+#include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "rm_atcmd_w_core_socket_parse.h"
 #include "rm_atcmd_w_core_socket_cert_mng.h"

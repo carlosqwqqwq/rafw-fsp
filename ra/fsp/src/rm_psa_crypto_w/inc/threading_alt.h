@@ -23,7 +23,10 @@
 #ifndef MBEDTLS_THREADING_ALT_H
  #define MBEDTLS_THREADING_ALT_H
 
- #include <stdlib.h>
+ #if !defined(__has_include) || __has_include("mbedtls_freertos_port.h")
+  #include "mbedtls_freertos_port.h"
+ #else
+  #include <stdlib.h>
 
  #ifdef __cplusplus
 extern "C" {
@@ -31,11 +34,12 @@ extern "C" {
 
 typedef struct mbedtls_threading_mutex_t
 {
-    void * mutex;
+    void * mutexHandle;
 } mbedtls_threading_mutex_t;
 
  #ifdef __cplusplus
 }
+ #endif
  #endif
 
 #endif                                 /* threading_alt.h */

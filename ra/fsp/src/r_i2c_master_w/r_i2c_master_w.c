@@ -40,8 +40,8 @@
                                                    (TRANSFER_ADDR_MODE_FIXED << TRANSFER_SETTINGS_DEST_ADDR_BITS))
 #endif
 
-#define I2C_ENABLE_LOOP_LIMIT                     (0x10)
-#define I2C_ENABLE_STATUS_INTERVAL                (0x200)
+#define I2C_ENABLE_LOOP_LIMIT                     (0x100)
+#define I2C_ENABLE_STATUS_INTERVAL                (0x20)
 
 #define I2C_MASTER_W_WAIT_SYNC_DELAY_USEC         (10)
 #define I2C_MASTER_W_WAIT_TIMEOUT_TICK            (20)
@@ -233,6 +233,7 @@ fsp_err_t R_I2C_MASTER_W_Open (i2c_master_ctrl_t * const p_api_ctrl, i2c_master_
 
     /* Open the hardware in master mode. Performs I2C initialization. */
     err = i2c_master_w_open_hw_master(p_ctrl);
+    FSP_ERROR_RETURN(FSP_SUCCESS == err, err);
 
 #if (I2C_MASTER_W_CFG_DTC_ENABLE) || (I2C_MASTER_W_CFG_DMA_ENABLE)
 
@@ -440,6 +441,7 @@ fsp_err_t R_I2C_MASTER_W_SlaveAddressSet (i2c_master_ctrl_t * const    p_api_ctr
  *
  * @retval  FSP_SUCCESS                  Callback updated successfully.
  * @retval  FSP_ERR_ASSERTION            A required pointer is NULL.
+ * @retval  FSP_ERR_INVALID_POINTER      p_context is not in non-secure memory when p_callback is non-secure.
  * @retval  FSP_ERR_NOT_OPEN             The control block has not been opened.
  * @retval  FSP_ERR_NO_CALLBACK_MEMORY   p_callback is non-secure and p_callback_memory is either secure or NULL.
  **********************************************************************************************************************/
@@ -455,20 +457,21 @@ fsp_err_t R_I2C_MASTER_W_CallbackSet (i2c_master_ctrl_t * const          p_api_c
     FSP_ASSERT(p_callback);
     FSP_ERROR_RETURN(I2C_MASTER_W_OPEN == p_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
-
 #if BSP_TZ_SECURE_BUILD
 
     /* Get security state of p_callback. */
     bool callback_is_secure =
         (NULL == cmse_check_address_range((void *) p_callback, sizeof(void *), CMSE_AU_NONSECURE));
 
- #if I2C_MASTER_W_CFG_PARAM_CHECKING_ENABLE
+    if ((!callback_is_secure) && (NULL != p_context))
+    {
+        FSP_ERROR_RETURN(NULL != cmse_check_address_range(p_context, 1U, CMSE_AU_NONSECURE), FSP_ERR_INVALID_POINTER);
+    }
 
     /* In secure projects, p_callback_memory must be provided in non-secure space if p_callback is non-secure. */
     i2c_master_callback_args_t * const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,
                                                                                              CMSE_AU_NONSECURE);
     FSP_ERROR_RETURN(callback_is_secure || (NULL != p_callback_memory_checked), FSP_ERR_NO_CALLBACK_MEMORY);
- #endif
 #endif
 
     /* Store callback and context. */
@@ -533,20 +536,7 @@ fsp_err_t R_I2C_MASTER_W_Close (i2c_master_ctrl_t * const p_api_ctrl)
     FSP_ERROR_RETURN(I2C_MASTER_W_OPEN == p_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
 
-    /* Update the transfer descriptor to show no longer in-progress and an error. */
-    p_ctrl->nof_bytes = 0U;
-
-    /* Update the transfer descriptor to make sure interrupts no longer process. */
-    p_ctrl->loaded    = p_ctrl->total;
-    p_ctrl->restart   = false;
-    p_ctrl->restarted = false;
-
-    FSP_CRITICAL_SECTION_DEFINE;
-
-    FSP_CRITICAL_SECTION_ENTER;
-
-    /* Abort any ongoing transaction. */
-    i2c_master_w_abort_transfer(p_ctrl);
+    i2c_master_w_extended_cfg_t * p_extend = (i2c_master_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
 
     /* Disable events for both GEN & dedicated TXE, RX & TXR interrupts. */
     p_ctrl->p_reg->I2C_INTR_MASK_REG = 0;
@@ -554,42 +544,48 @@ fsp_err_t R_I2C_MASTER_W_Close (i2c_master_ctrl_t * const p_api_ctrl)
     p_ctrl->p_reg->I2C_MASK_REG = 0;
 #endif
 
+    /* Abort any ongoing transaction. */
+    i2c_master_w_abort_transfer(p_ctrl);
+
     /* Disable I2C controller. */
     err = i2c_master_w_disable(p_ctrl);
 
     /* Disable I2C clock. */
     i2c_master_w_disable_clk(p_ctrl->p_cfg->channel);
 
-    /* The device is now considered closed. */
-    p_ctrl->open = 0U;
-
 #if (I2C_MASTER_W_CFG_DTC_ENABLE) || (I2C_MASTER_W_CFG_DMA_ENABLE)
 
-    /* Close the handles for the transfer interfaces. */
+    /* Closing the transfers stops DMAC callbacks from re-enabling RXI/TXI. */
     if (NULL != p_ctrl->p_cfg->p_transfer_rx)
     {
         p_ctrl->p_cfg->p_transfer_rx->p_api->close(p_ctrl->p_cfg->p_transfer_rx->p_ctrl);
- #if I2C_MASTER_W_CFG_DTC_ENABLE
-        R_BSP_IrqClearPending(p_ctrl->p_cfg->rxi_irq);
-        R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
- #endif
     }
 
     if (NULL != p_ctrl->p_cfg->p_transfer_tx)
     {
         p_ctrl->p_cfg->p_transfer_tx->p_api->close(p_ctrl->p_cfg->p_transfer_tx->p_ctrl);
- #if I2C_MASTER_W_CFG_DTC_ENABLE
-        R_BSP_IrqClearPending(p_ctrl->p_cfg->txi_irq);
-        R_BSP_IrqDisable(p_ctrl->p_cfg->txi_irq);
- #endif
     }
 #endif
 
-    i2c_master_w_extended_cfg_t * p_extend = (i2c_master_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
-
     R_BSP_IrqDisable(p_extend->gen_irq);
+    R_BSP_IrqClearPending(p_extend->gen_irq);
+#if !I2C_MASTER_W_CFG_GENERIC_ONLY
+    R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
+    R_BSP_IrqClearPending(p_ctrl->p_cfg->rxi_irq);
+    R_BSP_IrqDisable(p_ctrl->p_cfg->txi_irq);
+    R_BSP_IrqClearPending(p_ctrl->p_cfg->txi_irq);
+    R_BSP_IrqDisable(p_ctrl->p_cfg->tei_irq);
+    R_BSP_IrqClearPending(p_ctrl->p_cfg->tei_irq);
+#endif
 
-    FSP_CRITICAL_SECTION_EXIT;
+    /* Update the transfer descriptor to show no longer in-progress. */
+    p_ctrl->nof_bytes = 0U;
+    p_ctrl->loaded    = p_ctrl->total;
+    p_ctrl->restart   = false;
+    p_ctrl->restarted = false;
+
+    /* The device is now considered closed. */
+    p_ctrl->open = 0U;
 
     return err;
 }
@@ -769,6 +765,7 @@ static fsp_err_t i2c_master_w_open_hw_master (i2c_master_w_instance_ctrl_t * con
 
     /* Disable I2C controller. */
     err = i2c_master_w_disable(p_ctrl);
+    FSP_ERROR_RETURN(FSP_SUCCESS == err, err);
 
     /* Disable events for both GEN & dedicated TXE, RX & TXR interrupts. */
     p_ctrl->p_reg->I2C_INTR_MASK_REG = 0;
@@ -972,6 +969,10 @@ static void i2c_master_w_configure_speed (i2c_master_w_instance_ctrl_t * const p
 {
     i2c_master_w_extended_cfg_t * p_extend = (i2c_master_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
 
+    p_ctrl->p_reg->I2C_SDA_HOLD_REG =
+        ((uint32_t) p_extend->clock_settings.sda_hold_rx_counts << I2C_I2C_SDA_HOLD_REG_I2C_SDA_RX_HOLD_Pos) |
+        (uint32_t) p_extend->clock_settings.sda_hold_tx_counts;
+
     switch (p_ctrl->p_cfg->rate)
     {
         case I2C_MASTER_RATE_HIGHSPEED:
@@ -1132,8 +1133,11 @@ static void i2c_master_w_read_configure (i2c_master_w_instance_ctrl_t * const p_
         R_BSP_IrqDisable(p_ctrl->p_cfg->txi_irq);
   #endif
 
+  #if (BSP_FEATURE_I2C_VERSION == 1)
+
         /* Configure TX DMA Channel and TX FIFO threshold level for I2C. */
         i2c_master_w_extended_cfg_t * p_extend = (i2c_master_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
+  #endif
 
         if ((p_ctrl->total < 4) || !(p_extend->enable_dma_bursts_tx))
         {

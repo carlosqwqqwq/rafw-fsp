@@ -93,9 +93,9 @@ static const cli_command_t cli_commands[] = {
     { "user",   usr_nv_command, NULL },
 #endif /* __SUPPORT_USR_NVRAM_CMD__ */
 #if CFG_PMGR
-#if PMGR_DPM_DEBUG_CLI
+#if CFG_WIFI && PMGR_DPM_DEBUG_CLI
     { "dpm",    dpm_command,    NULL },
-#endif /* PMGR_DPM_DEBUG_CLI */
+#endif /* CFG_WIFI && PMGR_DPM_DEBUG_CLI */
     { "pmgr",   pmgr_command,   NULL },
 #endif /* CFG_PMGR */
 #if CMD_DPMD

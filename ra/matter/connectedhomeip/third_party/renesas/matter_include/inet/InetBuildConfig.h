@@ -1,7 +1,7 @@
 #ifndef INET_INETBUILDCONFIG_H_
 #define INET_INETBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #define INET_CONFIG_ENABLE_TCP_ENDPOINT 1
 

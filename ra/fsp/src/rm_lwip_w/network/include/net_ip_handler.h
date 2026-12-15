@@ -36,11 +36,6 @@
 
 #include "iface_defs.h"
 #include "common_def.h"
-
-#ifdef DPM_PORT
-#include "user_dpm.h"
-#endif	/*DPM_PORT*/
-
 #include "net_common.h"
 
 #define NET_INFO_STR_LEN			18
@@ -53,16 +48,6 @@ UINT	 get_ip_info(int iface_flag, int info_flag, char *result_str);
 #ifdef __SUPPORT_DHCPC_IP_TO_STATIC_IP__
 int	 set_dhcpCientIP_to_staticIP(void);
 #endif /* __SUPPORT_DHCPC_IP_TO_STATIC_IP__ */
-
-
-#ifdef IP_STACK_PORT
-VOID	_nx_ip_conflict(struct NX_IP_STRUCT *ip_ptr, NX_PACKET *packet);
-#endif	/*IP_STACK_PORT*/
-
-#if 0 //def	__SUPPORT_IPV6__
-void	ipv6_auto_init(UINT intf_select, int dhcp);
-int		ipv6_change(int iface, char *ipv6_str, int prefix);
-#endif	/* __SUPPORT_IPV6__ */
 
 #endif	/* __NET_IP_CONTROLLER_H__ */
 

@@ -20,7 +20,7 @@
 #include "rm_atcmd_w_core_rf_test_parse.h"
 #include "rm_atcmd_w_core_err_code.h"
 #include "rm_atcmd_w_core.h"
-#include "rm_cli_w_lmac.h"
+#include "rm_cli_w_lmac_rf_test.h"
 #include "rwnx_mac_common.h"
 
 /***********************************************************************************************************************
@@ -699,7 +699,7 @@ RM_ATCMD_W_CORE_RF_TEST_ATCMD_CB(RFVER)
     fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
     char result_str[64] = {0, };
     extern char * lmac_cmd_get_rf_version(void);
-    sprintf(result_str, "RF Driver version %s\n", (char *)lmac_cmd_get_rf_version());
+    sprintf(result_str, "\r\n%s:%s\r\n", rm_atcmd_w_core_common_strupr(argv[0] + 2),(char *)lmac_cmd_get_rf_version());
     RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) result_str, strlen(result_str));
 
     return err;

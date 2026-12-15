@@ -193,9 +193,6 @@ private:
      *
      */
     static void Run(System::Layer * aSystemLayer, void * apAppState);
-#if defined(__USE_MATTER_DPM_APP__)
-    static void RunForceToReport(System::Layer * aSystemLayer, void * apAppState);
-#endif
 
 
     CHIP_ERROR ScheduleBufferPressureEventDelivery(uint32_t aBytesWritten);

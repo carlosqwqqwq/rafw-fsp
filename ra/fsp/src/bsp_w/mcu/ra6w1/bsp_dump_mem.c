@@ -14,9 +14,13 @@
 #include "bsp_dump_mem.h"
 #include "sdk_defs.h"
 
-#if CFG_WIFI
-#include "rm_wifi.h"
-#endif /* CFG_WIFI */
+#if CFG_RM_WATCHDOG_SERVICE_W
+ #include "rm_watchdog_service_w_cfg.h"
+#endif                                 /* CFG_RM_WATCHDOG_SERVICE_W */
+
+#if WATCHDOG_SERVICE_W_CFG_ENABLE
+ #include "rm_watchdog_service_w.h"
+#endif                                 /* WATCHDOG_SERVICE_W_CFG_ENABLE */
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -456,10 +460,8 @@ void BSP_DisplayOopsDump (char * halt_color_ptr, char * bold_color_ptr, char * c
         g_bsp_mem_dump_clear_color[0] = '\0';
     }
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    extern volatile uint32_t g_watchdog_service_w_nmi_event_data[9];
-
-    if (0xDEADBEEFU == g_watchdog_service_w_nmi_event_data[0])
+#if WATCHDOG_SERVICE_W_CFG_ENABLE
+    if (WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER == g_watchdog_service_w_nmi_event_data[0])
     {
         printf(g_bsp_mem_dump_halt_color);
         printf("\n [%s Fault Exception]\n", exception_title[5]);
@@ -471,11 +473,27 @@ void BSP_DisplayOopsDump (char * halt_color_ptr, char * bold_color_ptr, char * c
                g_watchdog_service_w_nmi_event_data[3],
                g_watchdog_service_w_nmi_event_data[4]);
 
-        printf("\tR12 :%08lX,  LR  :%08lX,  PC  :%08lX,  PSR :%08lX\n",
+        printf("\tR12 :%08lX,  LR  :%08lX,  PC  :%08lX,  PSR :%08lX,\n",
                g_watchdog_service_w_nmi_event_data[5],
                g_watchdog_service_w_nmi_event_data[6],
                g_watchdog_service_w_nmi_event_data[7],
                g_watchdog_service_w_nmi_event_data[8]);
+
+        /* The task name slots live in uninitialised retention RAM and are only filled in by the Watchdog Service.
+         * Copy out a bounded, explicitly terminated string so a stale or never written slot cannot make printf() run
+         * past the block and dump unrelated retained memory. */
+        volatile char * p_name_slot = (volatile char *) &g_watchdog_service_w_nmi_event_data[
+            WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX];
+        char task_name[WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN + 1U];
+
+        for (uint32_t idx = 0U; idx < WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN; idx++)
+        {
+            task_name[idx] = p_name_slot[idx];
+        }
+
+        task_name[WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN] = '\0';
+
+        printf("\tUN_notify_task :%s \n", ('\0' == task_name[0]) ? "<unknown>" : task_name);
 
         bsp_display_oops_dump_thread_info();
         printf("\n");

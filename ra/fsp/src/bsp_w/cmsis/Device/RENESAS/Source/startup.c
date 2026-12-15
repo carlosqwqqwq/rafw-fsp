@@ -27,10 +27,10 @@
  #define BSP_TZ_STACK_SEAL_SIZE    (0U)
 #endif
 
-#define BSP_PRV_MAGIC_WORD_ADDR    (0x23010000)
+#define BSP_PRV_MAGIC_WORD_ADDR    (0x23040000)
 #define BSP_PRV_MAGIC_WORD_0       (0xDEADBEEF)
 #define BSP_PRV_MAGIC_WORD_1       (0xDEAD10CC)
-#define BSP_PRV_DBG_DELAY_ITER     (0x15000)
+#define BSP_PRV_DBG_DELAY_ITER     (0x100000)
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -49,10 +49,13 @@ typedef void (* exc_ptr_t)(void);
 void Default_Handler(void);
 void Reset_Handler(void);
 
-#if defined(__ICCARM__)
+#if defined(__ARMCC_VERSION)
+extern void __main(void);
+
+#elif defined(__ICCARM__)
 extern void __iar_program_start(void);
 
-#elif defined(__GNUC__) || defined(__ARMCC_VERSION)
+#elif defined(__GNUC__)
 extern void _start(void);
 
 #endif
@@ -62,7 +65,7 @@ static void bsp_mtb_init(void);
 
 #endif
 
-#if (!BSP_TZ_NONSECURE_BUILD) && (BSP_CFG_STARTUP_MAGIC_CHECK)
+#if (!BSP_TZ_NONSECURE_BUILD) && (BSP_CFG_DEBUGGER_ATTACH_POLL)
 static void bsp_debugger_attach_poll(void);
 
 #endif
@@ -85,7 +88,7 @@ uintptr_t gp_reset_stat_reg = (uintptr_t) &(CRG_TOP->RESET_STAT_REG);
  **********************************************************************************************************************/
 void Reset_Handler (void)
 {
-#if (!BSP_TZ_NONSECURE_BUILD) && (BSP_CFG_STARTUP_MAGIC_CHECK)
+#if (!BSP_TZ_NONSECURE_BUILD) && (BSP_CFG_DEBUGGER_ATTACH_POLL)
     bsp_debugger_attach_poll();
 #endif
 
@@ -104,9 +107,11 @@ void Reset_Handler (void)
     /* Initialize system using BSP. */
     SystemInit();
 
-#if defined(__ICCARM__)
+#if defined(__ARMCC_VERSION)
+    __main();
+#elif defined(__ICCARM__)
     __iar_program_start();
-#elif defined(__GNUC__) || defined(__ARMCC_VERSION)
+#elif defined(__GNUC__) || defined(__clang__)
     _start();
 #endif
 
@@ -167,13 +172,8 @@ void HardFault_Handler(void);          // Implemented in ARM assembly.
 void NMI_Handler(void);                // Implemented in ARM assembly.
 void MemManage_Handler(void) WEAK_REF_ATTRIBUTE;
 
-#if BSP_MCU_GROUP_RA6W3
-void BusFault_Handler(void);           // Implemented in ARM assembly.
-
-#else
 void BusFault_Handler(void) WEAK_REF_ATTRIBUTE;
 
-#endif
 void UsageFault_Handler(void) WEAK_REF_ATTRIBUTE;
 void SecureFault_Handler(void);        // Implemented in ARM assembly.
 void SVC_Handler(void) WEAK_REF_ATTRIBUTE;
@@ -205,7 +205,7 @@ BSP_DONT_REMOVE const exc_ptr_t __VECTOR_TABLE[BSP_CORTEX_VECTOR_TABLE_ENTRIES] 
 
 #if BSP_CFG_IVT_COPY_ENABLE
 BSP_DONT_REMOVE exc_ptr_t RAM_VECTOR_TABLE_COPY[BSP_VECTOR_TABLE_MAX_ENTRIES] BSP_PLACE_IN_SECTION(
-    ".fsp_vector_table_copy");
+    BSP_UNINIT_SECTION_PREFIX ".fsp_vector_table_copy");
 BSP_DONT_REMOVE const fsp_vector_t g_vector_table[BSP_ICU_VECTOR_MAX_ENTRIES] BSP_PLACE_IN_SECTION(
     BSP_SECTION_APPLICATION_VECTORS) __attribute__((weak));
 
@@ -262,6 +262,11 @@ static void bsp_mtb_init (void)
 
 void wakeup_from_deepsleep(void);
 
+ #if defined(__ICCARM__)
+
+/* IAR cannot see that the inline assembly below never returns. */
+  #pragma diag_suppress=Pe1305
+ #endif
 BSP_PLACE_CODE_IN_RAM static void Wakeup_Reset_Handler (void)
 {
     __ASM volatile (
@@ -289,6 +294,10 @@ BSP_PLACE_CODE_IN_RAM static void Wakeup_Reset_Handler (void)
         );
 }
 
+ #if defined(__ICCARM__)
+  #pragma diag_default=Pe1305
+ #endif
+
 static void bsp_wakeup_reset_handler_set (void)
 {
     uint32_t * p_vector_table = (uint32_t *) SCB->VTOR;
@@ -298,7 +307,7 @@ static void bsp_wakeup_reset_handler_set (void)
 
 #endif
 
-#if (!BSP_TZ_NONSECURE_BUILD) && (BSP_CFG_STARTUP_MAGIC_CHECK)
+#if (!BSP_TZ_NONSECURE_BUILD) && (BSP_CFG_DEBUGGER_ATTACH_POLL)
 
 /*******************************************************************************************************************//**
  * Block execution until a debugger is attached if certain magic words are located in RAM.
@@ -306,6 +315,14 @@ static void bsp_wakeup_reset_handler_set (void)
 static void bsp_debugger_attach_poll (void)
 {
     volatile uint32_t * p_magic = (uint32_t *) BSP_PRV_MAGIC_WORD_ADDR;
+
+ #if BSP_FEATURE_TZ_HAS_TRUSTZONE
+    if ((1U == CRG_TOP->TZ_CFG_REG_b.TZ_EN) &&
+        (BSP_PRV_MAGIC_WORD_ADDR > (BSP_FEATURE_S_BUS_OFFSET + SYSB->TZ_RAMB_REG_b.TZ_RAMB)))
+    {
+        p_magic = (uint32_t *) (BSP_PRV_MAGIC_WORD_ADDR + BSP_FEATURE_TZ_NS_OFFSET);
+    }
+ #endif
 
     if ((BSP_PRV_MAGIC_WORD_0 == p_magic[0]) &&
         (BSP_PRV_MAGIC_WORD_0 == p_magic[1]) &&

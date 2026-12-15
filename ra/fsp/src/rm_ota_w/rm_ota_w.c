@@ -490,7 +490,10 @@ static size_t rm_ota_w_write_flash (uint32_t addr, void * buf, uint32_t len)
 
 static size_t rm_ota_w_read_flash (uint32_t addr, void * buf, uint32_t len)
 {
-    rm_ota_w_util_api_sflash_read(addr, buf, len);
+    if (rm_ota_w_util_api_sflash_read(addr, buf, len) != pdTRUE)
+    {
+        return 0;
+    }
 
     return len;
 }
@@ -952,8 +955,7 @@ static UINT rm_ota_w_read_new_fw_version (UCHAR * data, rm_ota_w_fw_version_info
 static UINT rm_ota_w_set_user_sflash_addr (rm_ota_w_instance_ctrl_t * p_ctrl, UINT sflash_addr)
 {
     /* Check the FLASH address */
-    if ((sflash_addr >= SF_TLS_CERT_BASE_ADDR) ||
-        ((sflash_addr >= SF_USER_AREA) && (sflash_addr < SF_PARTITION_TBL)))
+    if ((sflash_addr >= RM_OTA_W_STOR_USER_START) && (sflash_addr < RM_OTA_W_STOR_USER_END))
     {
         RM_OTA_W_INFO("- OTA : download_sflash_addr = 0x%x \n", sflash_addr);
 

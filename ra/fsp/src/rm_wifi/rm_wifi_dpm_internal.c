@@ -164,11 +164,7 @@ void RM_WIFI_dpm_conn_info_clear(void)
     /* Supplicant Extended WiFi information */
     memset((void *) RTM_SUPP_CONN_EXT_INFO_PTR, 0, RTM_SUPP_CONN_EXT_INFO_SIZE);
 
-    if (   RM_PMGR_W_dpm_is_wakeup() == pdFALSE
-#if !defined ( __DISABLE_DPM_ABNORM__ )
-        || get_last_abnormal_cnt() > 0
-#endif // !__DISABLE_DPM_ABNORM__
-       )
+    if (RM_PMGR_W_dpm_is_wakeup() == pdFALSE)
     {
         /* Net mode - DHCPC : 1 */
         if (RTM_SUPP_NET_INFO_PTR->net_mode == 1) {

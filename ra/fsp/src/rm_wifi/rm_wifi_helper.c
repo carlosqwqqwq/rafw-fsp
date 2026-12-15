@@ -469,8 +469,8 @@ static bool stop_service(void)
     TaskHandle_t currentTask = xTaskGetCurrentTaskHandle();
     TaskHandle_t idleTask = xTaskGetIdleTaskHandle();
     TaskHandle_t timerTask;
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    R_WDOG_W_Refresh(g_wifi_cfg.p_watchdog_service->p_cfg->p_wdt->p_ctrl);
+#if WATCHDOG_SERVICE_W_CFG_ENABLE
+    R_WDOG_W_Refresh(gp_watchdog_service_ins->p_cfg->p_wdt->p_ctrl);
 #endif
 
 #if defined (__SUPPORT_MQTT__)
@@ -532,12 +532,14 @@ static bool stop_service(void)
         RWNX_MAC_TASK = NULL;
     }
 
-#if (dg_configUSE_TRACE_FOR_DEBUG == 1)
+/* clear_function_trace() lives in rm_cli_w, so it is only available when the
+ * CLI stack is part of the project. */
+#if (dg_configUSE_TRACE_FOR_DEBUG == 1) && CFG_CLI
     clear_function_trace();
-#endif	// dg_configUSE_TRACE_FOR_DEBUG
+#endif	// dg_configUSE_TRACE_FOR_DEBUG && CFG_CLI
 
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    R_WDOG_W_Refresh(g_wifi_cfg.p_watchdog_service->p_cfg->p_wdt->p_ctrl);
+#if WATCHDOG_SERVICE_W_CFG_ENABLE
+    R_WDOG_W_Refresh(gp_watchdog_service_ins->p_cfg->p_wdt->p_ctrl);
 #endif
 
     return pdPASS;

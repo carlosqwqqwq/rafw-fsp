@@ -65,6 +65,218 @@ struct sys_mem_stats
  #error "lwIP FreeRTOS port requires INCLUDE_xTaskGetCurrentTaskHandle"
 #endif
 
+#if (LWIP_W_CFG_LWIP_SYSRAM_POOL_ENABLE == 1)
+#define POOL_ALIGN        8U
+#define POOL_USED_MAGIC   ((struct pool_blk *) 0xA55A5AA5U)
+
+struct pool_blk
+{
+   struct pool_blk * next;            /* free: next free block, used: POOL_USED_MAGIC */
+   size_t            size;            /* block size including header */
+};
+
+typedef enum e_pool_free_result
+{
+    POOL_FREE_NOT_OWNED = 0,
+    POOL_FREE_DONE,
+    POOL_FREE_INVALID
+} pool_free_result_t;
+
+#define HDR_SIZE          ((sizeof(struct pool_blk) + POOL_ALIGN - 1U) & ~(POOL_ALIGN - 1U))
+#define MIN_SPLIT         (HDR_SIZE + 16U)
+
+static uint8_t s_pool[LWIP_W_CFG_LWIP_SYSRAM_POOL_SIZE] __attribute__((aligned(POOL_ALIGN)));
+static struct pool_blk * s_free_list;
+static int s_initialized;
+
+static void rm_lwip_w_pool_init (void)
+{
+    s_free_list       = (struct pool_blk *) s_pool;
+    s_free_list->next = NULL;
+    s_free_list->size = sizeof(s_pool);
+    s_initialized     = 1;
+}
+
+static void * rm_lwip_w_sysram_pool_malloc (size_t size)
+{
+    void * ret = NULL;
+
+    if (0U == size)
+    {
+        return NULL;
+    }
+
+    size_t align_mask = (size_t) POOL_ALIGN - 1U;
+    size_t aligned_size;
+    size_t need;
+
+    if (size > (SIZE_MAX - align_mask))
+    {
+        return NULL;
+    }
+
+    aligned_size = (size + align_mask) & ~align_mask;
+    if (aligned_size > (SIZE_MAX - HDR_SIZE))
+    {
+        return NULL;
+    }
+
+    need = HDR_SIZE + aligned_size;
+    if (need > sizeof(s_pool))
+    {
+        return NULL;
+    }
+
+    SYS_ARCH_DECL_PROTECT(level);
+    SYS_ARCH_PROTECT(level);
+
+    if (!s_initialized)
+    {
+        rm_lwip_w_pool_init();
+    }
+
+    struct pool_blk ** link = &s_free_list;
+    struct pool_blk *  blk  = s_free_list;
+    while ((NULL != blk) && (blk->size < need))
+    {
+        link = &blk->next;
+        blk  = blk->next;
+    }
+
+    if (NULL != blk)
+    {
+        if ((blk->size - need) >= MIN_SPLIT)
+        {
+            struct pool_blk * rest = (struct pool_blk *) ((uint8_t *) blk + need);
+            rest->size = blk->size - need;
+            rest->next = blk->next;
+            *link      = rest;
+            blk->size  = need;
+        }
+        else
+        {
+            *link = blk->next;
+        }
+
+        blk->next = POOL_USED_MAGIC;
+        ret = (uint8_t *) blk + HDR_SIZE;
+    }
+
+    SYS_ARCH_UNPROTECT(level);
+
+    return ret;
+}
+
+static void * rm_lwip_w_sysram_pool_calloc (size_t num, size_t size)
+{
+    if ((0U != num) && (size > (SIZE_MAX / num)))
+    {
+        return NULL;
+    }
+
+    void * p = rm_lwip_w_sysram_pool_malloc(num * size);
+    if (NULL != p)
+    {
+        memset(p, 0, num * size);
+    }
+
+    return p;
+}
+
+static pool_free_result_t rm_lwip_w_sysram_pool_free (void * ptr)
+{
+    uintptr_t pool_start = (uintptr_t) (void *) s_pool;
+    uintptr_t ptr_address = (uintptr_t) ptr;
+    size_t pool_offset;
+    size_t offset = 0U;
+    size_t align_mask = (size_t) POOL_ALIGN - 1U;
+    struct pool_blk * blk = NULL;
+    pool_free_result_t result = POOL_FREE_INVALID;
+
+    if ((ptr_address < pool_start) ||
+        ((ptr_address - pool_start) >= sizeof(s_pool)))
+    {
+        return POOL_FREE_NOT_OWNED;
+    }
+
+    pool_offset = (size_t) (ptr_address - pool_start);
+
+    SYS_ARCH_DECL_PROTECT(level);
+    SYS_ARCH_PROTECT(level);
+
+    if (s_initialized)
+    {
+        while (offset < sizeof(s_pool))
+        {
+            size_t remaining = sizeof(s_pool) - offset;
+            size_t block_size;
+            struct pool_blk * candidate;
+
+            if (remaining < HDR_SIZE)
+            {
+                break;
+            }
+
+            candidate = (struct pool_blk *) (void *) &s_pool[offset];
+            block_size = candidate->size;
+            if ((block_size < HDR_SIZE) ||
+                (block_size > remaining) ||
+                ((block_size != remaining) && (0U != (block_size & align_mask))))
+            {
+                break;
+            }
+
+            if (pool_offset == (offset + HDR_SIZE))
+            {
+                blk = candidate;
+                break;
+            }
+
+            offset += block_size;
+        }
+    }
+
+    if ((NULL != blk) && (POOL_USED_MAGIC == blk->next))
+    {
+        struct pool_blk * prev = NULL;
+        struct pool_blk * cur  = s_free_list;
+
+        while ((NULL != cur) && ((uintptr_t) cur < (uintptr_t) blk))
+        {
+            prev = cur;
+            cur  = cur->next;
+        }
+
+        blk->next = cur;
+        if ((NULL != cur) && (((uint8_t *) blk + blk->size) == (uint8_t *) cur))
+        {
+            blk->size += cur->size;
+            blk->next  = cur->next;
+        }
+
+        if (NULL == prev)
+        {
+            s_free_list = blk;
+        }
+        else if (((uint8_t *) prev + prev->size) == (uint8_t *) blk)
+        {
+            prev->size += blk->size;
+            prev->next  = blk->next;
+        }
+        else
+        {
+            prev->next = blk;
+        }
+
+        result = POOL_FREE_DONE;
+    }
+
+    SYS_ARCH_UNPROTECT(level);
+
+    return result;
+}
+#endif
+
 /* Very crude mechanism used to determine if the critical section handling
  * functions are being called from an interrupt context or not.  This relies on
  * the interrupt handler setting this variable manually. */
@@ -890,6 +1102,20 @@ inline void * sys_mem_malloc (size_t sz)
 
     sz = (sz + 3) & ~3;
 
+#if LWIP_W_CFG_LWIP_SYSRAM_POOL_ENABLE
+    ptr = rm_lwip_w_sysram_pool_malloc(sz);
+    if (ptr)
+    {
+        ms.alloc_count++;
+    }
+    else
+    {
+        ms.alloc_fail_count++;
+    }
+
+    return ptr;
+#endif
+
     if (!sys_mem_test())
     {
         ms.mem_test_fail_count++;
@@ -914,6 +1140,20 @@ inline void * sys_mem_calloc (size_t num, size_t sz)
 {
     void * ptr = NULL;
 
+#if LWIP_W_CFG_LWIP_SYSRAM_POOL_ENABLE
+    ptr = rm_lwip_w_sysram_pool_calloc(num, sz);
+    if (ptr)
+    {
+        ms.alloc_count++;
+    }
+    else
+    {
+        ms.alloc_fail_count++;
+    }
+
+    return ptr;
+#endif
+
     if (!sys_mem_test())
     {
         ms.mem_test_fail_count++;
@@ -937,6 +1177,28 @@ inline void * sys_mem_calloc (size_t num, size_t sz)
 inline void sys_mem_free (void * ptr)
 {
     ms.free_count++;
+
+#if LWIP_W_CFG_LWIP_SYSRAM_POOL_ENABLE
+    switch (rm_lwip_w_sysram_pool_free(ptr))
+    {
+        case POOL_FREE_DONE:
+        {
+            return;
+        }
+
+        case POOL_FREE_NOT_OWNED:
+        {
+            break;
+        }
+
+        case POOL_FREE_INVALID:
+        default:
+        {
+            configASSERT(0);
+            return;
+        }
+    }
+#endif
 
     return vPortFree(ptr);
 }

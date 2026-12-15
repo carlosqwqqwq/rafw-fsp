@@ -103,9 +103,7 @@ static 	ip_addr_t	target_ip;
 #define PING_DATA_SIZE 32 	//600 , testing
 #endif 
 
-#ifdef LWIP_TESTCASE
 static void ping_timeout(void *arg);
-#endif
 
 /** ping result action - no default action */ 
 #ifndef PING_RESULT 
@@ -533,7 +531,7 @@ ping_timeout(void *arg)
 #if LWIP_IPV4 && LWIP_IPV6
 	if (IP_IS_V4_VAL(target_ip)) {
 		ip_addr_copy_from_ip4(ping_target, target_ip.u_addr.ip4);
-	} else if (IP_IS_V4_VAL(target_ip)) {
+	} else if (IP_IS_V6_VAL(target_ip)) {
 		ip_addr_copy_from_ip6(ping_target, target_ip.u_addr.ip6);
 	}
 #elif LWIP_IPV4

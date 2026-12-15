@@ -79,7 +79,7 @@ enum ra6w1_band_group_all {
 };
 
 enum ra6w1_reg_flag {
-    /* value sync with enum ieee80211_channel_flags in rwnx driver */
+    /* value sync with IEEE80211_CHAN_xxxxx in rwnx driver */
     RRQ61X_REG_FLAG_NO_IR  = 1<<1,
     RRQ61X_REG_FLAG_DFS	   = 1<<3,
 
@@ -100,12 +100,14 @@ struct pwr_lvl_2g_l {
     enum ra6w1_band_group_2g band_grp;
     uint8_t num_channel;
     uint8_t ch_pwr[MAX_CH_NUM_2G_L];
+    uint8_t ch_flags[MAX_CH_NUM_2G_L];
 };
 
 struct pwr_lvl_2g_h {
     enum ra6w1_band_group_2g band_grp;
     uint8_t num_channel;
     uint8_t ch_pwr[MAX_CH_NUM_2G_H];
+    uint8_t ch_flags[MAX_CH_NUM_2G_H];
 };
 
 struct pwr_lvl_5g_s {
@@ -154,6 +156,7 @@ enum reg_group_2g_set {
     JP_2G_GRP_SET_4,
     OTH_2G_GRP_SET_1,
     WR_2G_GRP_SET_1,
+    WR_2G_GRP_SET_2,
     OTH_2G_GRP_SET_4,
     OTH_2G_GRP_SET_5,
 
@@ -163,6 +166,7 @@ enum reg_group_2g_set {
     ETSI_2G_GRP_SET_CUST,
     JP_2G_GRP_SET_CUST,
     KC_2G_GRP_SET_CUST,
+    WW_2G_GRP_SET_CUST,
 
     REG_2G_GRP_SET_TOTAL_NUM
 };
@@ -185,6 +189,7 @@ enum reg_group_5g_set {
     ETSI_5G_GRP_SET_4,
     ETSI_5G_GRP_SET_5,
     ETSI_5G_GRP_SET_6,
+    ETSI_5G_GRP_SET_7,
 
     JP_5G_GRP_SET_1,
     JP_5G_GRP_SET_2,
@@ -209,6 +214,7 @@ enum reg_group_5g_set {
     ETSI_5G_GRP_SET_CUST,
     JP_5G_GRP_SET_CUST,
     KC_5G_GRP_SET_CUST,
+    WW_5G_GRP_SET_CUST,
 
     REG_5G_GRP_SET_TOTAL_NUM
 };
@@ -392,6 +398,7 @@ enum country_code {
     CNTRY_YT,  /* Mayotte */
     CNTRY_ZA,  /* S.Africa*/
     CNTRY_ZW,  /* Zimbabwe*/
+    CNTRY_WW,  /* World Wide */
 
     CNTRY_ZZ,  /* for debug */
 

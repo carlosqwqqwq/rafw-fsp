@@ -151,6 +151,48 @@ enum DPM_TID {
 	TID_ABNORMAL
 };
 
+typedef  struct pmgr_w_dpm_supp_net_info
+{
+    /* for Network Instances */
+    char net_mode;
+
+    /* for ra6wx Supplicant */
+    char wifi_mode;
+    char country[4];
+
+    char reserve_1[2];
+} pmgr_w_dpm_supp_net_info_t;
+
+typedef  struct pmgr_w_dpm_supp_ip_info
+{
+    /// DPM dhcp xid
+    long dpm_dhcp_xid;
+
+    /// DPM IP address
+    uint32 dpm_ip_addr;
+
+    /// DPM IP address Netmask
+    uint32 dpm_netmask;
+
+    /// DPM Gateway address
+    uint32 dpm_gateway;
+
+    /// DPM DNS server address
+    uint32 dpm_dns_addr[2];
+
+    /// DPM DHCP Client Lease timeout
+    int32 dpm_lease;
+
+    /// DPM DHCP Client renew timeout
+    int32 dpm_renewal;
+
+    /// DPM DHCP Client operation timeout
+    uint32 dpm_timeout;                // dpm_rebind
+
+    /// DPM DHCP Client renew Server IP address
+    uint32 dpm_dhcp_server_ip;
+} pmgr_w_dpm_supp_ip_info_t;
+
 typedef struct _dpm_mdns_info {
 	char hostname[64];
 	size_t len;
@@ -178,7 +220,7 @@ extern int show_info_term_by_sec;
  * Global external function
  *********************************************************************************************************************/
 extern void RM_PMGR_W_dpm_lld_task_start(int dpm_wu_type);
-extern void RM_PMGR_W_dpm_lld_task_init(void);
+extern fsp_err_t RM_PMGR_W_dpm_lld_task_init(void);
 extern fsp_err_t RM_PMGR_W_dpm_notify(int dpm_event);
 
 /***********************************************************************************************************************

@@ -31,11 +31,27 @@ FSP_HEADER
 /***********************************************************************************************************************
  * Macro definitions
  **********************************************************************************************************************/
-#define WATCHDOG_SERVICE_W_MAX_TASKS            (64U)
+#define WATCHDOG_SERVICE_W_MAX_TASKS              (64U)
 #define WATCHDOG_SERVICE_W_MAX_INDEX \
     ((WATCHDOG_SERVICE_W_MAX_TASKS / 32U) + ((WATCHDOG_SERVICE_W_MAX_TASKS % 32U) ? 1U : 0U))
-#define WATCHDOG_SERVICE_W_NOT_REGISTERED_ID    (0xFFU)
-#define WATCHDOG_SERVICE_W_TIMER_RESET_VALUE    (400U)
+#define WATCHDOG_SERVICE_W_NOT_REGISTERED_ID      (0xFFU)
+#define WATCHDOG_SERVICE_W_TIMER_RESET_VALUE      (400U)
+
+/** Magic number stored in the NMI data block to mark its contents as valid. */
+#define WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER       (0xDEADBEEFU)
+
+/** Number of words in the NMI data block. Use this instead of hard coding the size of
+ * g_watchdog_service_w_nmi_event_data, which grows as more information is recorded. */
+#define WATCHDOG_SERVICE_W_NMI_DATA_WORDS         (11U)
+
+/** Index of the first word holding the name of the task that failed to notify. */
+#define WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX      (9U)
+
+/** Number of words reserved for the name of the task that failed to notify. */
+#define WATCHDOG_SERVICE_W_NMI_TASK_NAME_WORDS    (2U)
+
+/** Maximum number of task name characters recorded. The remaining byte is the null terminator. */
+#define WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN      ((WATCHDOG_SERVICE_W_NMI_TASK_NAME_WORDS * sizeof(uint32_t)) - 1U)
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -60,12 +76,13 @@ typedef struct st_watchdog_service_w_instance_ctrl
  **********************************************************************************************************************/
 
 /** Hold the stack contents when NMI occurs. */
-extern volatile uint32_t g_watchdog_service_w_nmi_event_data[9];
+extern volatile uint32_t g_watchdog_service_w_nmi_event_data[WATCHDOG_SERVICE_W_NMI_DATA_WORDS];
 
 /** @cond INC_HEADER_DEFS_SEC */
 /** Filled in Interface API structure for this Instance. */
 extern const watchdog_service_api_t g_watchdog_service_on_watchdog_service_w;
 
+extern watchdog_service_instance_t const * gp_watchdog_service_ins;
 /** @endcond */
 
 /**********************************************************************************************************************
@@ -101,7 +118,7 @@ fsp_err_t RM_WATCHDOG_SERVICE_W_SetIdleId(watchdog_service_ctrl_t * const p_api_
 
 fsp_err_t RM_WATCHDOG_SERVICE_W_IsMonitorMaskEmpty(watchdog_service_ctrl_t * const p_api_ctrl);
 
-extern void rm_watchdog_service_w_nmi_reset(uint32_t * p_exception_args);
+extern void rm_watchdog_service_w_nmi_reset(uint32_t * p_exception_args, TaskHandle_t failed_handle);
 
 /*******************************************************************************************************************//**
  * @} (end addtogroup WATCHDOG_SERVICE_W)

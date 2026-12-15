@@ -11,11 +11,13 @@
 #define RM_ATCMD_W_CORE_SOCKET_TCP_SERVER_H
 
 #include "FreeRTOS.h"
+#include "task.h"
+
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "rm_atcmd_w_cfg.h"
-
-#include "task.h"
 
 #include "lwip/sockets.h"
 #include "lwip/netdb.h"

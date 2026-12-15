@@ -21,6 +21,7 @@
 #pragma once
 
 #include "CHIPDevicePlatformConfig.h"
+#include <inet/InetConfig.h>
 #include <wifi_rn_msgs.h>
 
 /* Wi-Fi events*/
@@ -137,9 +138,9 @@ rn_status_t wifi_connect_to_ap(void);
 void wifi_setup_ip6_link_local(wifi_interface_t);
 bool wifi_is_sta_connected(void);
 rn_status_t wifi_sta_discon(void);
-#if CHIP_DEVICE_CONFIG_ENABLE_IPV4
+#if INET_CONFIG_ENABLE_IPV4
 bool wifi_have_ipv4_addr(wifi_interface_t);
-#endif /* CHIP_DEVICE_CONFIG_ENABLE_IPV4 */
+#endif /* INET_CONFIG_ENABLE_IPV4 */
 bool wifi_have_ipv6_addr(wifi_interface_t);
 system_mode_t wifi_get_wifi_mode(void);
 bool wifi_start_scan(char * ssid, void (*scan_cb)(wifi_scan_result_t *)); /* true returned if successfuly started */

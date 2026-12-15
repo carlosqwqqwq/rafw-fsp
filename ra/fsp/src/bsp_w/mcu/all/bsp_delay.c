@@ -9,9 +9,6 @@
  **********************************************************************************************************************/
 #include "bsp_api.h"
 #include "bsp_delay.h"
-#if BSP_CFG_RADIO_CLOCK_MGR_ENABLE
- #include "sys_clock_mgr.h"
-#endif
 
 /***********************************************************************************************************************
  * Macro definitions
@@ -54,7 +51,7 @@
  *
  * @note Delays may be longer than expected when compiler optimization is turned off.
  **********************************************************************************************************************/
-#if defined(__GNUC__) || defined(__ARMCC_VERSION)
+#if defined(__GNUC__) && !defined(__clang__)
  #pragma GCC push_options
  #pragma GCC optimize ("O3")
 #endif
@@ -65,18 +62,9 @@ BSP_PLACE_CODE_IN_RAM void R_BSP_SoftwareDelay (uint32_t delay, bsp_delay_units_
     uint32_t total_us = (delay * units); /** Convert the requested time to microseconds. */
 
     static const uint8_t OVERHEAD_REPS = BSP_DELAY_OVERHEAD_CYCLES / BSP_CYCLES_PER_DELAY_REP;
-
-#if BSP_CFG_RADIO_CLOCK_MGR_ENABLE
-    FSP_CRITICAL_SECTION_DEFINE;
-
-    FSP_CRITICAL_SECTION_ENTER;
-    cpu_clk_Mhz = cm_cpu_clk_get_fromISR();
-    FSP_CRITICAL_SECTION_EXIT;
-#else
     static const uint32_t DIVIDER = 1000000;
 
     cpu_clk_Mhz = SystemCoreClock / DIVIDER; /** Get the system clock frequency in Hz. */
-#endif
 
 #if BSP_FEATURE_CGC_HAS_HCLK_DIV
     uint32_t hclk_div;
@@ -113,7 +101,7 @@ BSP_PLACE_CODE_IN_RAM void R_BSP_SoftwareDelay (uint32_t delay, bsp_delay_units_
         );
 }
 
-#if defined(__GNUC__) || defined(__ARMCC_VERSION)
+#if defined(__GNUC__) && !defined(__clang__)
  #pragma GCC pop_options
 #endif
 

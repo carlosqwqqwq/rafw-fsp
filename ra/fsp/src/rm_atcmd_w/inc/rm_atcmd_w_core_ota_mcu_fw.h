@@ -8,10 +8,10 @@
 #define RM_ATCMD_W_CORE_OTA_MCU_FW_H
 
 #include "FreeRTOS.h"
-#include "rm_wifi.h"
-
 #include <stdio.h>
-#include "sys_app_defs.h"
+#if CFG_WIFI
+#include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #define PREFIX_OTA_BY_MCU              "tx_size="
 

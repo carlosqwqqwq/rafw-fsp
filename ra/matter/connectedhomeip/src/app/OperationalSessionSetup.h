@@ -196,9 +196,6 @@ public:
         mAddressLookupHandle.SetListener(this);
     }
 
-#if defined(__USE_MATTER_DPM_APP__)
-	void RecoverAddrData();
-#endif
     /*
      * This function can be called to establish a secure session with the device.
      *
@@ -423,9 +420,6 @@ private:
      * This function will set new IP address, port and MRP retransmission intervals of the device.
      */
     void UpdateDeviceData(const AddressResolve::ResolveResult & result);
-#if defined(__USE_MATTER_DPM_APP__)
-	void UpdateDeviceDataAlt(const Transport::PeerAddress & addr, const ReliableMessageProtocolConfig & config);
-#endif
 
 #if CHIP_DEVICE_CONFIG_ENABLE_AUTOMATIC_CASE_RETRIES
     /**

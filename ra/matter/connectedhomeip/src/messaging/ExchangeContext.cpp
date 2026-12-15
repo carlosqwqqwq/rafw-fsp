@@ -42,9 +42,6 @@
 #include <platform/LockTracker.h>
 #include <protocols/Protocols.h>
 #include <protocols/secure_channel/Constants.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 using namespace chip::Encoding;
 using namespace chip::Inet;
 using namespace chip::System;
@@ -305,7 +302,6 @@ ExchangeContext::ExchangeContext(ExchangeManager * em, uint16_t ExchangeId, cons
     mFlags.Set(Flags::kFlagEphemeralExchange, isEphemeralExchange);
     mDelegate = delegate;
 
-#if !defined(__USE_MATTER_DPM_APP__)
     //
     // If we're an initiator and we just created this exchange, we obviously did so to send a message. Let's go ahead and
     // set the flag on this to correctly mark it as so.
@@ -327,63 +323,6 @@ ExchangeContext::ExchangeContext(ExchangeManager * em, uint16_t ExchangeId, cons
 #if CHIP_CONFIG_ENABLE_ICD_SERVER
     // TODO(#33075) : Add check for group context to not a req since it serves no purpose
     app::ICDNotifier::GetInstance().NotifyActiveRequestNotification(app::ICDListener::KeepActiveFlag::kExchangeContextOpen);
-#endif
-
-#else
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        static bool flagFirst = false;
-        if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-            RENES_LOG("[%s:%d]skip BroadcastActiveRequestNotification for dpm wake up ", __func__, __LINE__);
-            flagFirst = true;
-        }
-        else {
-            //
-            // If we're an initiator and we just created this exchange, we obviously did so to send a message. Let's go ahead and
-            // set the flag on this to correctly mark it as so.
-            //
-            // This only applies to non-ephemeral exchanges. Ephemeral exchanges do not have an intention of sending out a message
-            // since they're created expressly for the purposes of sending out a standalone ACK when the message could not be handled
-            // through normal means.
-            //
-            if (Initiator && !isEphemeralExchange)
-            {
-                WillSendMessage();
-            }
-
-            SetAckPending(false);
-
-            // Try to use MRP by default, if it is allowed.
-            SetAutoRequestAck(session->AllowsMRP());
-
-#if CHIP_CONFIG_ENABLE_ICD_SERVER
-            app::ICDNotifier::GetInstance().NotifyActiveRequestNotification(app::ICDListener::KeepActiveFlagsValues::kExchangeContextOpen);
-#endif
-}
-    }
-    else {
-
-            //
-            // If we're an initiator and we just created this exchange, we obviously did so to send a message. Let's go ahead and
-            // set the flag on this to correctly mark it as so.
-            //
-            // This only applies to non-ephemeral exchanges. Ephemeral exchanges do not have an intention of sending out a message
-            // since they're created expressly for the purposes of sending out a standalone ACK when the message could not be handled
-            // through normal means.
-            //
-            if (Initiator && !isEphemeralExchange)
-            {
-                WillSendMessage();
-            }
-
-            SetAckPending(false);
-
-            // Try to use MRP by default, if it is allowed.
-           SetAutoRequestAck(session->AllowsMRP());
-
-#if CHIP_CONFIG_ENABLE_ICD_SERVER
-            app::ICDNotifier::GetInstance().NotifyActiveRequestNotification(app::ICDListener::KeepActiveFlagsValues::kExchangeContextOpen);
-#endif
-    }
 #endif
 
 #if defined(CHIP_EXCHANGE_CONTEXT_DETAIL_LOGGING)

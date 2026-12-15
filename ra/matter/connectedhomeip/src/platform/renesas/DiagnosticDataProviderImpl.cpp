@@ -355,7 +355,7 @@ void DiagnosticDataProviderImpl::ReleaseNetworkInterfaces(NetworkInterface * net
     }
 }
 
-#if RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
 CHIP_ERROR DiagnosticDataProviderImpl::GetWiFiBssId(ByteSpan & BssId)
 {
     wifi_scan_result_t ap;
@@ -514,7 +514,7 @@ CHIP_ERROR DiagnosticDataProviderImpl::ResetWiFiNetworkDiagnosticsCounts()
     }
     return CHIP_ERROR_UNSUPPORTED_CHIP_FEATURE;
 }
-#endif // RN_WIFI
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 
 DiagnosticDataProvider & GetDiagnosticDataProviderImpl()
 {

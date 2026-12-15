@@ -33,9 +33,6 @@
 #include <messaging/ReliableMessageMgr.h>
 #include <messaging/ReliableMessageProtocolConfig.h>
 #include <platform/LockTracker.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 #include <tracing/metric_event.h>
 
 #include <app-common/zap-generated/cluster-objects.h>

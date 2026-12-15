@@ -344,7 +344,7 @@ fsp_err_t app_is_reconnected(UINT8 *p_value);
 
 /**
  ****************************************************************************************
- * @brief Set the reconnection flag to the input paramter
+ * @brief Set the reconnection flag to the input parameter
  * @param[in] _value true or false
  * @return fsp_err_t  Function execution status.
  *                    - FSP_SUCCESS: Operation successful.
@@ -363,7 +363,7 @@ fsp_err_t app_dpm_get_recv_timeout_flag(UINT8 *p_value);
 
 /**
  ****************************************************************************************
- * @brief Set the receive timeout flag to the input paramter
+ * @brief Set the receive timeout flag to the input parameter
  * @param[in] _value Receive timeout flag value. Possible values:
  *                   - DPM_RCV_NO_CONNECT: No connection received.
  *                   - DPM_RCV_OK_CONNECT: Connection received successfully.
@@ -392,7 +392,7 @@ fsp_err_t app_dpm_get_unknown_uc_flag(UINT8 *p_value);
 
 /**
  ****************************************************************************************
- * @brief Set the unknown UC flag to the input paramter
+ * @brief Set the unknown UC flag to the input parameter
  * @param[in] _value 1 or 0
  * @return fsp_err_t  Function execution status.
  *                    - FSP_SUCCESS: Operation successful.
@@ -402,7 +402,7 @@ fsp_err_t app_dpm_set_unknown_uc_flag(UINT8 _value);
 
 /**
  ****************************************************************************************
- * @brief Set the keepalive time interval for connection peer to the input parmeter by seconds
+ * @brief Set the keepalive time interval for connection peer to the input parameter by seconds
  * @param[in] _kaVal keepalive time interval by seconds
  * @return fsp_err_t  Function execution status.
  *                    - FSP_SUCCESS: Operation successful.

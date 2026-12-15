@@ -258,6 +258,8 @@ fsp_err_t R_QSPI_W_Open (spi_flash_ctrl_t * p_ctrl, spi_flash_cfg_t const * cons
     FSP_ERROR_RETURN(BSP_FEATURE_QSPI_MAX_CHANNEL > p_cfg_extend->channel, FSP_ERR_IP_CHANNEL_NOT_PRESENT);
  #if defined(BSP_MCU_GROUP_RA6B1) || defined(BSP_MCU_GROUP_RA6U1)
     FSP_ERROR_RETURN(1 == PMU_ANA->POWER_CTRL_REG_b.V18EXT_ENABLE, FSP_ERR_INVALID_HW_CONDITION);
+ #elif defined(BSP_MCU_GROUP_RA6B2)
+    FSP_ERROR_RETURN(1 == PMU_ANA->POWER_CTRL_REG_b.V18_ENABLE, FSP_ERR_INVALID_HW_CONDITION);
  #endif
 #endif
 
@@ -391,18 +393,21 @@ fsp_err_t R_QSPI_W_DirectTransfer (spi_flash_ctrl_t                  * p_ctrl,
 }
 
 /*******************************************************************************************************************//**
- * Enters XiP (execute in place) mode.
+ * Enters performance enhance mode for memory-mapped QSPI read access.
  *
- * @note XiP mode refers to random access read mode, also known as Fast Read Quad I/O (EBh),
- *       4READ: 4 x I/O READ (EBh), etc.
+ * @note The QSPI_W driver configures the controller for memory-mapped auto access during R_QSPI_W_Open().
+ *       This API does not enable execute-in-place access itself. Instead, it configures the read instruction
+ *       sequence to use the configured extra byte and to transmit the instruction only on the first access,
+ *       which is used by some flash devices for continuous read/performance mode.
  *
  * Implements @ref spi_flash_api_t::xipEnter.
  *
  * @param[in] p_ctrl                   Pointer to the instance control structure.
  *
- * @retval    FSP_SUCCESS              The flash enters XiP mode successfully.
+ * @retval    FSP_SUCCESS              The controller is configured for performance enhance mode successfully.
  * @retval    FSP_ERR_ASSERTION        A required pointer is NULL.
  * @retval    FSP_ERR_NOT_OPEN         Driver is not opened.
+ * @retval    FSP_ERR_INVALID_MODE     API is not supported in current configuration.
  **********************************************************************************************************************/
 fsp_err_t R_QSPI_W_XipEnter (spi_flash_ctrl_t * p_ctrl)
 {
@@ -411,6 +416,12 @@ fsp_err_t R_QSPI_W_XipEnter (spi_flash_ctrl_t * p_ctrl)
 #if QSPI_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_instance_ctrl);
     FSP_ERROR_RETURN(QSPI_W_PRV_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+
+    /* This API requires extra byte to be enabled. */
+    qspi_w_extended_cfg_t         * p_extend         = (qspi_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
+    qspi_w_read_instr_cfg_t const * p_read_instr_cfg = p_extend->p_qspi_flash_cfg->p_read_instr_cfg;
+
+    FSP_ERROR_RETURN(QSPI_W_EXTRA_BYTE_DISABLE != p_read_instr_cfg->extra_byte_en, FSP_ERR_INVALID_MODE);
 #endif
     fsp_err_t err =
         r_qspi_w_xip(p_instance_ctrl, p_instance_ctrl->p_cfg->xip_enter_command, true);
@@ -420,15 +431,16 @@ fsp_err_t R_QSPI_W_XipEnter (spi_flash_ctrl_t * p_ctrl)
 }
 
 /*******************************************************************************************************************//**
- * Exits XiP (execute in place) mode.
+ * Exits performance enhance mode for memory-mapped QSPI read access.
  *
  * Implements @ref spi_flash_api_t::xipExit.
  *
  * @param[in] p_ctrl                   Pointer to the instance control structure.
  *
- * @retval FSP_SUCCESS                 The flash exits XiP mode successfully.
+ * @retval FSP_SUCCESS                 The controller is configured for normal read operation successfully
  * @retval FSP_ERR_ASSERTION           A required pointer is NULL.
  * @retval FSP_ERR_NOT_OPEN            Driver is not opened.
+ * @retval FSP_ERR_INVALID_MODE        API is not supported in current configuration.
  **********************************************************************************************************************/
 fsp_err_t R_QSPI_W_XipExit (spi_flash_ctrl_t * p_ctrl)
 {
@@ -437,6 +449,12 @@ fsp_err_t R_QSPI_W_XipExit (spi_flash_ctrl_t * p_ctrl)
 #if QSPI_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_instance_ctrl);
     FSP_ERROR_RETURN(QSPI_W_PRV_OPEN == p_instance_ctrl->open, FSP_ERR_NOT_OPEN);
+
+    /* This API requires extra byte to be enabled. */
+    qspi_w_extended_cfg_t         * p_extend         = (qspi_w_extended_cfg_t *) p_instance_ctrl->p_cfg->p_extend;
+    qspi_w_read_instr_cfg_t const * p_read_instr_cfg = p_extend->p_qspi_flash_cfg->p_read_instr_cfg;
+
+    FSP_ERROR_RETURN(QSPI_W_EXTRA_BYTE_DISABLE != p_read_instr_cfg->extra_byte_en, FSP_ERR_INVALID_MODE);
 #endif
     fsp_err_t err =
         r_qspi_w_xip(p_instance_ctrl, p_instance_ctrl->p_cfg->xip_exit_command, false);
@@ -1592,7 +1610,9 @@ static void r_qspi_w_controller_init (qspi_w_instance_ctrl_t * p_instance_ctrl)
 
 #if BSP_FEATURE_QSPI_HAS_DDR_SUPPORT
     QSPI_W_CLK_AMBA_REG_FIELD_SET(SDR_DIV2, clkamba_reg, p_inst_extend->qspclk_div);
+ #ifndef BSP_MCU_GROUP_RA6B2
     QSPI_W_CLK_AMBA_REG_FIELD_SET(SDR_MODE, clkamba_reg, p_inst_extend->qspi_mode);
+ #endif
 #else
     QSPI_W_CLK_AMBA_REG_FIELD_SET(DIV, clkamba_reg, p_inst_extend->qspclk_div);
 #endif
@@ -1992,6 +2012,11 @@ static fsp_err_t r_qspi_w_param_checking_dcom (qspi_w_instance_ctrl_t * p_instan
     /* Verify device is not busy. */
     if (!p_inst_extend->p_qspi_flash_cfg->is_ram)
     {
+        /* An in-progress controller (AUTO mode) block erase is only reflected by the erase-engine
+         * state; the flash WIP bit read via a manual-mode status transaction is not yet reliable
+         * immediately after the erase is triggered. Check the erase engine first, mirroring
+         * R_QSPI_W_StatusGet(), so busy detection is not timing/compiler dependent. */
+        FSP_ERROR_RETURN(QSPI_W_ERS_NO == r_qspi_w_get_erase_status(p_inst_extend->channel), FSP_ERR_DEVICE_BUSY);
         FSP_ERROR_RETURN(r_qspi_w_flash_is_writable(p_instance_ctrl), FSP_ERR_DEVICE_BUSY);
     }
 

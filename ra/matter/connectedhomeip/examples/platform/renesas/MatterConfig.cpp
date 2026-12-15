@@ -36,9 +36,9 @@
 
 #include <mbedtls/platform.h>
 
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
 #include "wifi_rn_events.h"
-#endif /* RN_WIFI */
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 
 #ifdef ENABLE_CHIP_SHELL
 #include "matter_shell.h"
@@ -125,6 +125,7 @@ using namespace ::chip::Inet;
 #include "rnDeviceDataProvider.h"
 #include "rnDeviceWrapAPIs.h"
 #include <app/InteractionModelEngine.h>
+#include <platform/renesas/rrq61xxx/RnPsModeObserver.h>
 
 #if (CHIP_CONFIG_USE_ICD_SUBSCRIPTION_CALLBACKS == 1)
 ICDCallbackManager rnMatterConfig::mICDCallbackManagerHandler;
@@ -264,6 +265,13 @@ CHIP_ERROR rnMatterConfig::InitMatter(const char * appName)
     chip::app::InteractionModelEngine::GetInstance()->RegisterReadHandlerAppCallback(&mICDCallbackManagerHandler);
 #endif // CHIP_CONFIG_USE_ICD_SUBSCRIPTION_CALLBACKS
 
+    if (err == CHIP_NO_ERROR)
+    {
+        // Drive Wi-Fi power save from the ICD idle/active transitions. The ICD
+        // manager only exists once the server has initialised successfully.
+        chip::DeviceLayer::Renesas::RegisterPsModeIcdStateObserver();
+    }
+
     chip::DeviceLayer::PlatformMgr().UnlockChipStack();
 
     ReturnErrorOnFailure(err);
@@ -274,7 +282,7 @@ CHIP_ERROR rnMatterConfig::InitMatter(const char * appName)
     RENES_LOG("Starting Platform Manager Event Loop");
     ReturnErrorOnFailure(PlatformMgr().StartEventLoopTask());
 
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
     InitWiFi();
 #endif
 
@@ -285,9 +293,8 @@ CHIP_ERROR rnMatterConfig::InitMatter(const char * appName)
     return CHIP_NO_ERROR;
 }
 
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
 void rnMatterConfig::InitWiFi(void)
 {
 }
-#endif // RN_WIFI
-
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI

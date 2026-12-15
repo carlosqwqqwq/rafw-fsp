@@ -29,9 +29,6 @@
 #include <transport/raw/MessageHeader.h>
 
 #include <inttypes.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 
 namespace chip {
@@ -128,13 +125,6 @@ void UDP::OnUdpReceive(Inet::UDPEndPoint * endPoint, System::PacketBufferHandle 
     PeerAddress peerAddress = PeerAddress::UDP(pktInfo->SrcAddress, pktInfo->SrcPort, pktInfo->Interface);
 
     CHIP_FAULT_INJECT(FaultInjection::kFault_DropIncomingUDPMsg, buffer = nullptr; return;);
-#if defined(__USE_MATTER_DPM_APP__)
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        if (RM_PMGR_W_dpm_job_name_is_set(const_cast<char*>(MATTER_JOB_NAME))) {
-            RM_PMGR_W_dpm_sleep_ready_clear(const_cast<char*>(MATTER_JOB_NAME));
-        }
-    }
-#endif
     udp->HandleMessageReceived(peerAddress, std::move(buffer));
 
     if (err != CHIP_NO_ERROR)

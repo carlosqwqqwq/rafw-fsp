@@ -149,17 +149,6 @@ BSP_CMSE_NONSECURE_ENTRY uint8_t R_BSP_NSC_STYPE3_RegU8Read (uint8_t volatile co
     /* Table of secure registers that may be read from the non-secure application. */
     static const uint32_t valid_addresses[] =
     {
-        // (uint32_t) &R_SYSTEM->SCKDIVCR2,
-        // (uint32_t) &R_SYSTEM->SCKSCR,
-        // (uint32_t) &R_SYSTEM->SPICKDIVCR,
-        // (uint32_t) &R_SYSTEM->SPICKCR,
-        // (uint32_t) &R_SYSTEM->SCICKDIVCR,
-        // (uint32_t) &R_SYSTEM->SCICKCR,
-        // (uint32_t) &R_SYSTEM->CANFDCKCR,
-        // (uint32_t) &R_SYSTEM->PLLCR,
-        // (uint32_t) &R_SYSTEM->PLL2CR,
-        // (uint32_t) &R_SYSTEM->MOCOCR,
-        // (uint32_t) &R_SYSTEM->OPCCR,
     };
 
     if (bsp_valid_register_check((uint32_t) p_reg_s, valid_addresses,
@@ -186,7 +175,6 @@ BSP_CMSE_NONSECURE_ENTRY uint16_t R_BSP_NSC_STYPE3_RegU16Read (uint16_t volatile
     /* Table of secure registers that may be read from the non-secure application. */
     static const uint32_t valid_addresses[] =
     {
-        // (uint32_t) &R_DTC->DTCSTS,
     };
 
     if (bsp_valid_register_check((uint32_t) p_reg_s, valid_addresses,
@@ -213,7 +201,9 @@ BSP_CMSE_NONSECURE_ENTRY uint32_t R_BSP_NSC_STYPE3_RegU32Read (uint32_t volatile
     /* Table of secure registers that may be read from the non-secure application. */
     static const uint32_t valid_addresses[] =
     {
-        // (uint32_t) &R_SYSTEM->SCKDIVCR,
+ #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6U1
+        (uint32_t) &DTC->DTC_STS_REG,
+ #endif
     };
 
     if (bsp_valid_register_check((uint32_t) p_reg_s, valid_addresses,
@@ -274,11 +264,15 @@ BSP_WEAK_REFERENCE void __assert_func (const char * file, int line, const char *
     FSP_PARAMETER_NOT_USED(func);
     FSP_PARAMETER_NOT_USED(expr);
 
-  #if BSP_MCU_GROUP_RA6B1
+  #if BSP_MCU_GROUP_RA6B1 || BSP_MCU_GROUP_RA6B2
    #if BSP_CFG_USE_SYS_TIMER
 
     /* Pause system timer and freeze WDOG for debugging purposes */
+    #if BSP_MCU_GROUP_RA6B1
     TIMER7->TIMER7_PAUSE_REG = 1U;
+    #else
+    TIMER6->TIMER6_PAUSE_REG = 1U;
+    #endif
     WDTSYS->WDTSYS_CTRL_REG_b.WDTSYS_FREEZE_EN = 1;
     GPREG->SET_FREEZE_REG = GPREG_SET_FREEZE_REG_FRZ_SYS_WDOG_Msk;
    #endif

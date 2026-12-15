@@ -1,6 +1,6 @@
 #ifndef MATTER_TRACING_BUILD_CONFIG_H_
 #define MATTER_TRACING_BUILD_CONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #endif  // MATTER_TRACING_BUILD_CONFIG_H_

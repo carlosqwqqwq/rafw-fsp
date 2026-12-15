@@ -35,7 +35,6 @@
 
 #pragma once
 
-#include "rm_matter_wifi_cfg.h"
 #if CHIP_HAVE_CONFIG_H
 #include <inet/InetBuildConfig.h>
 #endif

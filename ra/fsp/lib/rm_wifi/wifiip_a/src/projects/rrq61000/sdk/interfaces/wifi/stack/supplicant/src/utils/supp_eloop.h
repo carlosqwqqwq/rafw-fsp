@@ -83,6 +83,12 @@
 #define RA6W_SCAN_RESULTS_RX_EV		0x00000020
 #define RA6W_SCAN_RESULTS_TX_EV		0x00000040
 #define RA6WX_SCAN_RESULTS_FAIL_EV      0x00000080
+/* Set instead of RA6W_SCAN_RESULTS_TX_EV when the pending "SCAN_RESULTS"
+ * request asked for the extended 802.11 PHY-standard tags ([11N]/[11AC]/
+ * [11AX]/[11BE]/etc.) in the flags column (e.g. "wpa_cli scan phy" or
+ * "wpa_cli scan_results phy"). Kept as a separate bit so the default,
+ * argument-less "scan"/"scan_results" behavior/output is unaffected. */
+#define RA6W_SCAN_RESULTS_PHY_TX_EV     0x00000100
 #endif /* CONFIG_IMMEDIATE_SCAN */
 
 /* FC9000 Message Queue total size */
@@ -141,7 +147,14 @@ typedef struct ra6wx_drv_msg_buffer {
 
 /****************************************************************/
 
-#define	CLI_SCAN_RSP_BUF_SIZE		6144
+/* Increased from 6144 -> 7264 bytes (+1120 = 14 bytes/line * 80 APs) to
+ * cover the worst-case "[11N+AC+AX+BE]" PHY-standard tag (14 bytes) added
+ * to the flags column of all DEFAULT_BSS_MAX_COUNT (80) scan results. Must
+ * be kept identical to the CLI_SCAN_RSP_BUF_SIZE definition in
+ * common_def.h, since wpa_cli.c's destination copy buffer is sized from
+ * that macro and an unbounded strcpy() from this cache into it would
+ * otherwise overflow. */
+#define	CLI_SCAN_RSP_BUF_SIZE		7264
 
 #define RA6WX_MAX_CLI_RX_EVENTS			1
 #define RA6WX_CLI_RX_EV_DATA_BLK_POOL_ERR	1

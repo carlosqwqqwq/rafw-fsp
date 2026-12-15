@@ -250,8 +250,8 @@ extern void set_run_mode(int mode);
 
 extern void sntp_stop(void);
 extern bool reset(void);
+extern int rm_wifi_start_wlan(void);
 extern int ra6w1_network_main_get_wlaninit_mode(void);
-extern int ra6w1_network_main_init_wlan(void);
 extern int ra6w1_network_main_is_wlaninit(void);
 extern int ra6w1_network_main_set_wlaninit_mode(int flag);
 

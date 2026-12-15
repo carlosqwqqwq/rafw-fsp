@@ -15,12 +15,9 @@
  *    limitations under the License.
  */
 
-#include "access/AccessControl.h"
-#include "lib/core/DataModelTypes.h"
 #include <app/server/DefaultAclStorage.h>
 
 #include <lib/support/DefaultStorageKeyAllocator.h>
-
 
 using namespace chip;
 using namespace chip::app;

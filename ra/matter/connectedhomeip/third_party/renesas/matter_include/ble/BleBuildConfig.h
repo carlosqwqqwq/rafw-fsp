@@ -1,7 +1,7 @@
 #ifndef BLE_BLEBUILDCONFIG_H_
 #define BLE_BLEBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #define BLE_PROJECT_CONFIG_INCLUDE <CHIPProjectConfig.h>
 #define BLE_PLATFORM_CONFIG_INCLUDE <platform/renesas/BlePlatformConfig.h>

@@ -231,9 +231,10 @@ static void ra6w1_supplicant_thread_entry(void * pvPraram)
             WPA_S = wpa_s_new;	// save wpa_s
 
             ra6wx_notice_prt("\n>>> Start P2P GO fixed mode...\n");
-
-            eloop_register_timeout(0, 100000, wpas_p2p_group_add_cb, wpa_s_new, NULL);
-
+            if (g_p2p_go_auto_channel)
+            {
+                eloop_register_timeout(0, 100000, wpas_p2p_group_add_cb, wpa_s_new, NULL);
+            }
             break;
 #endif	/* defined(CONFIG_P2P) && defined(CONFIG_AP) */
 

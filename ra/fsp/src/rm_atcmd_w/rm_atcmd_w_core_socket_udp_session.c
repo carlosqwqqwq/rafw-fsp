@@ -773,11 +773,11 @@ static void atcmd_udps_task_entry(void * param)
     sockopt_timeout.tv_usec = ATCMD_UDPS_RECV_TIMEOUT * 1000;
 
 #ifndef ATCMD_UDP_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t task_wdog_id = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                           g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                           &task_wdog_id);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->registerTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                             gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                             &task_wdog_id);
 #endif
 #endif
 
@@ -859,7 +859,7 @@ static void atcmd_udps_task_entry(void * param)
         conf->peer_addr6.sin6_port != 0   &&
         memcmp(conf->peer_addr6.sin6_addr.un.u32_addr, zero_addr, 16)) 
     {
-        ret = connect(ctx->socket, (struct sockaddr *)&conf->peer_addr6, sizeof(struct sockaddr_in));
+        ret = connect(ctx->socket, (struct sockaddr *)&conf->peer_addr6, sizeof(struct sockaddr_in6));
     }
 
     if (ret < 0) 
@@ -949,13 +949,13 @@ static void atcmd_udps_task_entry(void * param)
     while (ctx->state == ATCMD_UDPS_STATE_ACTIVE)
     {
 #ifndef ATCMD_UDP_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                         g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                         task_wdog_id);
-        g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                         task_wdog_id,
-                                                         ATCMD_UDPS_WDOG_LATENCY);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->notify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                           task_wdog_id);
+        gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                               task_wdog_id,
+                                                               ATCMD_UDPS_WDOG_LATENCY);
 #endif
 #endif
 
@@ -1107,8 +1107,8 @@ atcmd_udps_term:
     ATCMD_UDPS_INFO("End of task(state:%d)\r\n", ctx->state);
 
 #ifndef ATCMD_UDP_TASK_NO_WDOG_PMGR
-#if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, task_wdog_id);
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->unregisterTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, task_wdog_id);
 #endif
 #endif
 

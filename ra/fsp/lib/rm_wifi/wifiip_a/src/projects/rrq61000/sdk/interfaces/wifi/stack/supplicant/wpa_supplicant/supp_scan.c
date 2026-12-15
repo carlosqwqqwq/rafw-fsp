@@ -3619,7 +3619,7 @@ extern int scan_reply_size;
 extern int scan_reply_len;
 extern size_t scan_resp_len;
 extern int wpa_supplicant_ctrl_iface_scan_results(
-    struct wpa_supplicant *wpa_s, char *buf, size_t buflen);
+    struct wpa_supplicant *wpa_s, char *buf, size_t buflen, int include_phy_tags);
 #endif /* CONFIG_SCAN_RESULT_OPTIMIZE */
 
 /**
@@ -3792,10 +3792,11 @@ wpa_supplicant_get_scan_results(struct wpa_supplicant *wpa_s,
 	wpa_bss_update_end(wpa_s, info, new_scan);
 
 #ifdef	CONFIG_P2P /* by Shingu 20170418 (P2P ACS) */
-	if ((get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P)
+	if ((get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P
 #ifdef CONFIG_P2P_CONCURRENT
-      || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION) 
+      || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION
 #endif // CONFIG_P2P_CONCURRENT
+      )
       && (!wpa_s->conf->p2p_oper_channel || !wpa_s->conf->p2p_listen_channel)
       && os_strcmp(wpa_s->ifname, P2P_DEVICE_NAME) == 0) {
          wpas_p2p_get_best_social(wpa_s, scan_res);
@@ -3805,12 +3806,13 @@ wpa_supplicant_get_scan_results(struct wpa_supplicant *wpa_s,
 #ifdef CONFIG_IMMEDIATE_SCAN
 #ifdef CONFIG_SCAN_RESULT_OPTIMIZE
 	ra6w1_events = xEventGroupWaitBits(ra6w1_sp_event_group,
-						RA6W_SCAN_RESULTS_TX_EV,
+						RA6W_SCAN_RESULTS_TX_EV |
+						RA6W_SCAN_RESULTS_PHY_TX_EV,
 						pdTRUE,
 						pdFALSE,
 						OS_EVENT_NO_WAIT);
 
-	 if (ra6w1_events & RA6W_SCAN_RESULTS_TX_EV) {
+	 if ((ra6w1_events & RA6W_SCAN_RESULTS_TX_EV) || (ra6w1_events & RA6W_SCAN_RESULTS_PHY_TX_EV)) {
 		ra6wx_scan_prt("<%s> Scan result command received from cli"
 			"(status=%d)\n", __func__, status);
 
@@ -3827,7 +3829,7 @@ wpa_supplicant_get_scan_results(struct wpa_supplicant *wpa_s,
 			os_memcpy(scan_reply, "OK", 2);
 			scan_reply_len = 2;
 			scan_reply_len = wpa_supplicant_ctrl_iface_scan_results(
-				select_sta0(wpa_s), scan_reply, scan_reply_size);
+				select_sta0(wpa_s), scan_reply, scan_reply_size, ((ra6w1_events & RA6W_SCAN_RESULTS_PHY_TX_EV) ? 1:0));
 			xEventGroupSetBits(ra6w1_sp_event_group, RA6W_SCAN_RESULTS_RX_EV);
 		}
 	}

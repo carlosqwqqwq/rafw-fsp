@@ -41,6 +41,7 @@
 #include <timers.h>
 #include "rm_cli_w_utils.h"
 #include "rm_cli_w_sys.h"
+#include "rm_cli_w_lmac_rf_test.h"
 #include "rm_cli_w_debug_utils.h"
 #include "sdk_defs.h"
 #include "FreeRTOS.h"
@@ -48,10 +49,12 @@
 #include "bsp_rand.h"
 #include "SEGGER_RTT.h"
 
-#include "sys_clock_mgr.h"
 #include "common.h"
-#include "mbedtls/entropy.h"
-#include "mbedtls/ctr_drbg.h"
+
+#if CFG_MBEDTLS
+ #include "mbedtls/entropy.h"
+ #include "mbedtls/ctr_drbg.h"
+#endif
 
 #if CFG_PMGR
  #include "r_pm_if.h"
@@ -70,10 +73,8 @@ extern int RM_PMGR_W_dpm_is_enabled(void);
 
 #define RA6W1_TRNG_ENTROPY_THRESHOLD_BYTES    32
 
-#if (BSP_CFG_RADIO_CLOCK_MGR_ENABLE == 1) && defined (CFG_RTC_W)
+#if defined (CFG_RTC_W)
 ///////////////////////////////////////////////////////////////////////////////
- #define TEST_MAC_CLK_SETUP                   (0)
- #define TEST_MAC_PWR_SETUP                   (0)
 
 static void ulltoa (unsigned long long value, char * buf, int radix)
 {
@@ -150,270 +151,9 @@ static bool rtc_command (int argc, const char ** argv)
 
     return true;
 }
+#endif
 
 ///////////////////////////////////////////////////////////////////////////////
-
-extern void hal_machw_setfreq(uint8_t newfreq);
-extern void hal_machw_checkfreq(uint8_t use_printf);
-extern void crm_set_mac_freq(int freq);
-
-static void mycevt_callback_test (sys_clk_is_t clksrc, uint32_t freq, void * param)
-{
-    (void) param;
-
-    int          mac_core_clock_freq;
-    const char * clksrclist[] =
-    {
-        "IS_NONE",    "IS_XTAL40M",    "IS_LP",
-        "IS_PLL240M", "IS_PLL192M",    "IS_PLL160M",
-        "IS_PLL137M", "IS_PLL106M",    "INVALID"
-    };
-
-    printf("SYS_CLK_%s, freq: %ld\n", clksrclist[(uint32_t) (clksrc - SYS_CLK_IS_NONE)], freq);
-
-    if (freq == 0)
-    {
-        return;
-    }
-
-    if (freq > 40)
-    {
-        mac_core_clock_freq = 40;
-    }
-    else
-    {
-        mac_core_clock_freq = 20;
-    }
-
-    crm_set_mac_freq(mac_core_clock_freq);
-    hal_machw_setfreq(mac_core_clock_freq);
-    printf("MAC core clock freq: %dMhz\n", mac_core_clock_freq);
-    hal_machw_checkfreq(1);
-}
-
-typedef enum cpu_clock_chg_ret_type
-{
-    apply_nok,
-    apply_ok,
-    req_reboot
-} cpu_clock_chg_ret_t;
-
-static bool chk_support_cpu_clk (int cpu_clock)
-{
-    switch (cpu_clock)
-    {
-        case cpuclk_2M:                //!< 2.5 MHz, divided by 16 in XTAL
-        case cpuclk_5M:                //!< 5  MHz, divided by 8 in XTAL
-        case cpuclk_10M:               //!< 10 MHz, divided by 4 in XTAL
-        case cpuclk_20M:               //!< 20 MHz, divided by 2 in XTAL
-
-        case cpuclk_26M:               //!< 26 MHz, divided by 4 in SYSCLK 106MHz
-        case cpuclk_34M:               //!< 34 MHz, divided by 4 in SYSCLK 137MHz
-        case cpuclk_40M:               //!< 40 MHz, divided by 4 in SYSCLK 160MHz
-
-        case cpuclk_53M:               //!< 53 MHz, divided by 2 in SYSCLK 106MHz
-        case cpuclk_68M:               //!< 68 MHz, divided by 2 in SYSCLK 137MHz
-        case cpuclk_80M:               //!< 80 MHz, divided by 2 in SYSCLK 160MHz
-
-        case cpuclk_106M:              //!< 106 MHz
-        case cpuclk_137M:              //!< 137 MHz
-        case cpuclk_160M:              //!< 160 MHz
- #if (HW_DESCOPED_CLOCK == 1)
-        case cpuclk_192M:              //!< 192 MHz, descoped
-        case cpuclk_240M:              //!< 240 MHz, descoped
- #endif
-
-            return TRUE;
-
-    default:
-
-            return FALSE;
-    }
-}
-
-static cpu_clock_chg_ret_t cpu_clock_change (int clock_rate_mhz)
-{
-    static cm_clock_callback_t mycevt_callback;
-    cpu_clk_t curcpuclk;
-
-    if (chk_support_cpu_clk(clock_rate_mhz))
-    {
-        if ((cm_cpu_clk_get() > cpuclk_26M) && (clock_rate_mhz > cpuclk_26M))
-        {
-            mycevt_callback.func     = &mycevt_callback_test;
-            mycevt_callback.priority = cm_cb_priority_coupled_hyper_loosely;
-            mycevt_callback.param    = NULL;
-
-            cm_register_clock_callback(&mycevt_callback);
-
-            cm_cpu_clk_set(clock_rate_mhz);
-
-            curcpuclk = cm_cpu_clk_get();
-
-            printf("CPU Clock : %s %d.%d MHz\n",
-                   (REG_GETF(CRG_TOP, CLK_CTRL_REG, RUNNING_AT_PLL) ? "PLL" : "XTAL"),
-                   curcpuclk,
-                   curcpuclk == cpuclk_2M ? 5 : 0);
-
-            cm_deregister_clock_callback(&mycevt_callback);
-        }
-        else if ((cm_cpu_clk_get() < cpuclk_26M) && (clock_rate_mhz < cpuclk_26M))
-        {
-            cm_cpu_clk_set(clock_rate_mhz);
-
-            curcpuclk = cm_cpu_clk_get();
-
-            printf("CPU Clock : %s %d.%d MHz\n",
-                   (REG_GETF(CRG_TOP, CLK_CTRL_REG, RUNNING_AT_PLL) ? "PLL" : "XTAL"),
-                   curcpuclk,
-                   curcpuclk == cpuclk_2M ? 5 : 0);
-        }
-        else
-        {
-            return req_reboot;
-        }
-    }
-    else
-    {
-        return apply_nok;
-    }
-
-    return apply_ok;
-}
-
-static void print_support_cpu_clk (void)
-{
-    printf("Support clock rate:\n");
-    printf("\t%d(%d.5)", cpuclk_2M, cpuclk_2M); //!< 2.5 MHz, divided by 16 in XTAL
-    printf(", %d", cpuclk_5M);                  //!< 5  MHz, divided by 8 in XTAL
-    printf(", %d", cpuclk_10M);                 //!< 10 MHz, divided by 4 in XTAL
-    printf(", %d", cpuclk_20M);                 //!< 20 MHz, divided by 2 in XTAL
-
-    printf(", %d", cpuclk_26M);                 //!< 26 MHz, divided by 4 in SYSCLK 106MHz
-    printf(", %d", cpuclk_34M);                 //!< 34 MHz, divided by 4 in SYSCLK 137MHz
-    printf(", %d", cpuclk_40M);                 //!< 40 MHz, divided by 4 in SYSCLK 160MHz
-
-    printf(", %d", cpuclk_53M);                 //!< 53 MHz, divided by 2 in SYSCLK 106MHz
-    printf(", %d", cpuclk_68M);                 //!< 68 MHz, divided by 2 in SYSCLK 137MHz
-    printf(", %d", cpuclk_80M);                 //!< 80 MHz, divided by 2 in SYSCLK 160MHz
-
-    printf(", %d", cpuclk_106M);                //!< 106 MHz
-    printf(", %d", cpuclk_137M);                //!< 137 MHz
-    printf(", %d", cpuclk_160M);                //!< 160 MHz
- #if (HW_DESCOPED_CLOCK == 1)
-    printf(", %d", cpuclk_192M);                //!< 192 MHz, descoped
-    printf(", %d", cpuclk_240M);                //!< 240 MHz, descoped
- #endif
-    printf(" Mhz\n");
-}
-
-// cpu clock save nvram
-static int set_cpu_clock_nvram (int cpu_clock)
-{
-    int status = 0;
-
-    if (chk_support_cpu_clk(cpu_clock))
-    {
- #ifdef RM_MAP_PERSISTANT_W
-        status = RM_MAP_PERSISTANT_W_Write_UINT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                                ENV_GROUP_BOOTCFG,
-                                                "clk.cpu",
-                                                (void *) &cpu_clock,
-                                                4);
- #endif                                /* RM_MAP_PERSISTANT_W */
-    }
-
-    if (status != FSP_SUCCESS)
-    {
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-static bool cmd_cpu_clock_change (int argc, const char ** argv)
-{
-#if (BSP_CFG_RADIO_CLOCK_MGR_ENABLE == 1)
-    uint32_t        clock_mhz;
-    cpu_clk_t       curcpuclk ;
-#if 0 // Unused code
-    static cm_clock_callback_t mycevt_callback;
-  #endif // 0
-
-    curcpuclk = cm_cpu_clk_get();
-
-    if ((argc > 1) && (parse_u32(argv[1], &clock_mhz) == true))
-    {
-        switch (cpu_clock_change(clock_mhz))
-        {
-            case req_reboot:
-            {
-                if ((argc == 3) && (strcmp(argv[2], "save") == 0)) // save nvram
-                {
-                    printf("\nCPU's clock speed keeps changing on reboot.\n");
-                }
-                else
-                {
-                    printf("\nTo change the current CPU clock(%ldMhz) to %ldMhz, save parameter is required.\n\n",
-                           (long int) curcpuclk, clock_mhz);
-
-                    return false;
-                }
-
-                // No Break
-            }
-
-            case apply_ok:
-            {
-                if ((argc == 3) && (strcmp(argv[2], "save") == 0)) // save nvram
-                {
-                    if (set_cpu_clock_nvram(clock_mhz))
-                    {
-                        printf("NVRAM save OK\n");
-                    }
-                    else
-                    {
-                        printf("NVRAM save failure\n");
-                    }
-                }
-
-                break;
-            }
-
-            case apply_nok:
-
-            default:
-            {
-                printf("\nUnsupported rate: %ld\n", clock_mhz);
-                print_support_cpu_clk();
-                break;
-            }
-        }
-    }
-    else if (argc == 1)
-    {
-        curcpuclk = cm_cpu_clk_get();
-        printf("CPU clock: %s %d.%d MHz\n\n",
-               (REG_GETF(CRG_TOP, CLK_CTRL_REG, RUNNING_AT_PLL) ? "PLL" : "XTAL"),
-               curcpuclk,
-               curcpuclk == cpuclk_2M ? 5 : 0);
-    }
-    else if (strcmp(argv[1], "help") == 0)
-    {
-        printf("\nUsage: clock [<rate>|help] [<none>|save]\n");
-        print_support_cpu_clk();
-    }
-    else
-    {
-        return false;
-    }
-
-    return true;
-#else
-    printf("enable BSP_CFG_RADIO_CLOCK_MGR_ENABLE !!\n");
-    return false;
- #endif
-}
 
 static int cmd_tcs_xtal_on_otp (int argc, const char * argv[])
 {
@@ -571,6 +311,7 @@ static bool cmd_tcs (int argc, const char ** argv)
     return true;
 }
 
+#if CFG_MBEDTLS
  #define TRNG_EHR_DATA_REG_NUM    6
 
 enum trng_output_modes
@@ -871,21 +612,34 @@ static bool cmd_trng (int argc, const char ** argv)
         return false;
     }
 }
+#endif
 
 ///////////////////////////////////////////////////////////////////////////////
- #define  WIFI_RFHPI_MAIN_CTRL_INTERFACE_MAN_MODE    (0x60d00030)
- #define  WIFI_RFHPI_MAIN_CTRL_DEPENDENCY            (0x60d00014)
- #define  WIFI_RFHPI_TEMP_SENSOR_CAL                 (0x60d0006c)
- #define REG_PL_WR(addr, value)    (*(volatile uint32_t *) ((addr))) = (value)
- #define REG_PL_RD(addr)           (*(volatile uint32_t *) ((addr)))
+#define  WIFI_RFHPI_MAIN_CTRL_INTERFACE_MAN_MODE    (0x60d00030)
+#define  WIFI_RFHPI_MAIN_CTRL_DEPENDENCY            (0x60d00014)
+#define REG_PL_WR(addr, value)    (*(volatile uint32_t *) ((addr))) = (value)
+#define REG_PL_RD(addr)           (*(volatile uint32_t *) ((addr)))
 
-static bool cmd_chip_temp (int argc, const char ** argv)
+static bool chip_temp_print (bool diagnostic)
 {
-    (void) argc;
-    (void) argv;
+    uint32_t temp_val;
+    fsp_err_t err = lmac_chip_temp_read(diagnostic, &temp_val);
 
-    uint32_t reg      = REG_PL_RD(WIFI_RFHPI_TEMP_SENSOR_CAL);
-    uint32_t temp_val = reg & 0x7Fu;   /* TEMP_VALUE_AFTER_PROCESS_CAL [6:0] */
+    if (err == FSP_ERR_INVALID_DATA)
+    {
+        printf("TEMP_VALUE=0x00 (0), temperature=INVALID (0)\n");
+        return false;
+    }
+    if (err == FSP_ERR_IN_USE)
+    {
+        printf("sys temp_diag: refusing to release RFHPI manual mode while RF controls are active\n");
+        return false;
+    }
+    if (err != FSP_SUCCESS)
+    {
+        printf("sys temp_diag: temperature read/state restoration failed (error=%d)\n", (int) err);
+        return false;
+    }
 
     /* Temperature (degC) = TEMP_VALUE * (-1.667) + 153
      * Computed in millidegrees using integer arithmetic to avoid float printf. */
@@ -905,13 +659,30 @@ static bool cmd_chip_temp (int argc, const char ** argv)
     return true;
 }
 
+static bool cmd_chip_temp (int argc, const char ** argv)
+{
+    (void) argc;
+    (void) argv;
+
+    return chip_temp_print(false);
+}
+
+/* Explicit experimental command; ordinary sys temp never releases RF manual mode. */
+static bool cmd_chip_temp_diag (int argc, const char ** argv)
+{
+    (void) argc;
+    (void) argv;
+
+    return chip_temp_print(true);
+}
+
 static bool cmd_hpi_test_command (int argc, const char ** argv)
 {
- #define PRINT_REG_VALUE(x)     do {                           \
+#define PRINT_REG_VALUE(x)     do {                           \
         printf(#x "(%p) => %08x\n", &(x), (unsigned int) (x)); \
 } while (0)
 
- #define PRINT_REG_SET(x, v)    do {                           \
+#define PRINT_REG_SET(x, v)    do {                           \
         printf(#x "(%p) <= %08x\n", &(x), (unsigned int) (v)); \
         (x) = (v);                                             \
         printf(#x "(%p) => %08x\n", &(x), (unsigned int) (x)); \
@@ -1020,26 +791,22 @@ static bool cmd_hpi_test_command (int argc, const char ** argv)
 
 static const debug_handler_t sys_handlers[] =
 {
+#if defined (CFG_RTC_W)
     {"rtc",   "RTC cmds, ...",                       rtc_command                                                    },
-    {"clock", "[<rate>|help] [<none>|save]",         cmd_cpu_clock_change                                           },
+#endif
     {"temp",  "read chip temperature register",      cmd_chip_temp                                                  },
+    {"temp_diag", "experimental temperature read with Wi-Fi off", cmd_chip_temp_diag                                },
     {"test",  "hpi.test cmds",                       cmd_hpi_test_command                                           },
- #if dg_configSYS_TCS
+#if dg_configSYS_TCS
     {"tcs",   "tcs.test cmds ",                      cmd_tcs                                                        },
- #endif
+#endif
+#if CFG_MBEDTLS
     {"trng",  "[<mode>|help] [<num>] [<out_mode>]",  cmd_trng                                                       },
+#endif
     {NULL},
 };
-#endif
 
 bool sys_command (int argc, const char * argv[], void * user_data)
 {
-#if CFG_RTC_W
-    (void) user_data;
-
     return debug_handle_message(argc, argv, sys_handlers);
-#else
-
-    return false;
-#endif
 }

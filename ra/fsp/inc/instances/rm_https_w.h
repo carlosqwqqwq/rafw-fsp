@@ -29,6 +29,9 @@
 
 #include "rm_https_api.h"
 #include "rm_https_w_cfg.h"
+#if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+#include "rm_watchdog_service_w.h"
+#endif
 
 /* Common macro for FSP header files. There is also a corresponding FSP_FOOTER macro at the end of this file. */
 FSP_HEADER
@@ -61,6 +64,9 @@ typedef struct st_https_instance_ctrl
     void const            * p_context;              ///< Pointer to context to be passed into callback function
 #if HTTPS_W_CFG_CLIENT_ENABLE
     http_client_conf_t  http_client_conf;
+#endif
+#if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+    watchdog_service_instance_t const * p_watchdog_service; ///< Watchdog Service instance cached from https_cfg_t by Open().
 #endif
 } https_w_instance_ctrl_t;
 

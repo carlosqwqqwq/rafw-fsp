@@ -49,7 +49,6 @@
 
 #undef DPM_SLP_TRIGGER
 
-#define TID_U_USER_WAKEUP   2
 #define	USER_WAKEUP_T_NAME	"USR_TMR"
 
 /***********************************************************************************************************************
@@ -80,10 +79,6 @@ static dpm_tcp_ka_info_t *dpm_tcp_ka_info            = NULL;
 #endif /* WORKING_FOR_DPM_TCP */
 
 static char dpm_timer_abnormal_flag[DPM_TIMER_ERR] = { 0, };
-
-#ifndef __DISABLE_DPM_ABNORM__
-static bool is_set_abnormal_timer = pdFALSE;
-#endif /*__DISABLE_DPM_ABNORM__*/
 
 /* Local static functions */
 #if defined ( WORKING_FOR_DPM_TCP )
@@ -876,6 +871,32 @@ static void dpm_lld_sleep_trigger_cb(TimerHandle_t xTimer)
 }
 #endif /* DPM_SLP_TRIGGER */
 
+/* True if a hold ('dpm hold' CLI) or a RAM / sleep-prohibited constraint
+ * (AT+PMGRCONSTRAINT) currently forbids DPM sleep. */
+static bool dpm_sleep_is_gated(void)
+{
+    uint8_t counter = 0;
+
+    if (dpm_daemon_hold_flag == pdTRUE)
+    {
+        return true;
+    }
+
+    RM_PMGR_W_get_sleep_constraint_counter(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_POWER_RAM, &counter);
+    if (counter > 0)
+    {
+        return true;
+    }
+
+    RM_PMGR_W_get_sleep_constraint_counter(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED, &counter);
+    if (counter > 0)
+    {
+        return true;
+    }
+
+    return false;
+}
+
 static void dpm_lld_task(void *arg)
 {
     uint32_t ret;
@@ -885,9 +906,7 @@ static void dpm_lld_task(void *arg)
     bool wifi_ps_mode_config = false;
     // The arg is RTOS4DPM_ST, not DPM_WAKEUP_TYPE
     int dpm_wu_type = (int)arg;
-#ifdef __DISABLE_DPM_ABNORM__
     int init_count = 0;
-#endif /* __DISABLE_DPM_ABNORM__ */
 
 #ifdef DPM_SLP_TRIGGER
     TimerHandle_t   slp_trig_hdl = NULL;
@@ -962,21 +981,6 @@ static void dpm_lld_task(void *arg)
 
     while(1)
     {
-        /* Create timer to check DPM abnormal status. */
-#ifndef __DISABLE_DPM_ABNORM__
-        // In case of disable DPM-abnormal timer..
-        int wifi_profile = 0;
-        if (is_set_abnormal_timer==pdFALSE && 
-#ifdef RM_MAP_PERSISTANT_W
-            RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                         ENV_GROUP_WIFICFG,
-                                         NVR_KEY_PROFILE_0, &wifi_profile) == FSP_SUCCESS)
-        {
-#endif
-            start_dpm_sts_chk_timer(dpm_wu_type);
-            is_set_abnormal_timer = pdTRUE;
-        }
-#else
         while (check_net_init(0) != pdPASS)
         {
             vTaskDelay(portCONVERT_MS_2_TICKS(100));        // 100 msec
@@ -987,7 +991,6 @@ static void dpm_lld_task(void *arg)
                 break;
             }
         }
-#endif /* __DISABLE_DPM_ABNORM__ */
 
         /* Enable Data Rx */
         dpm_mac_drv_recv_mode_set(MAC_DRV_RECV_ON);
@@ -1000,6 +1003,19 @@ static void dpm_lld_task(void *arg)
 
         if (notified_val & EVT_MPM_DPM_SLEEP_RDY)
         {
+            /* Task notifications latch, so a sleep request posted by RM_PMGR_W_dpm_set_sleep()
+             * is still pending here even if a hold ('dpm hold' CLI) or a RAM / sleep-prohibited
+             * constraint (AT+PMGRCONSTRAINT) was applied just after - dpm_set_sleep() checks the
+             * hold flag but never these constraints, so all three must be re-checked here before
+             * powering down. Kept inside this branch (rather than gating on any notification) so
+             * a hold/constraint only blocks sleep requests, not other EVT_MPM_DPM_ALL bits.
+             */
+            if (dpm_sleep_is_gated())
+            {
+                dpm_sleep_ready_flag = pdFALSE;
+                continue;
+            }
+
             /* Mark sleep process has started - blocks other tasks from doing further work */
             dpm_pdown_state = RUN_DPM_SLEEP;
 
@@ -1110,24 +1126,30 @@ FORCE_DPM_SLEEP:
     vTaskDelete(NULL);
 }
 
-void RM_PMGR_W_dpm_lld_task_init(void)
+fsp_err_t RM_PMGR_W_dpm_lld_task_init(void)
 {
     // Don't start if DPM mode is disabled.
     if (RM_PMGR_W_dpm_is_enabled() == pdFALSE)
-        return;
+    {
+        return FSP_SUCCESS;
+    }
 
-    // Create mendatory resources
-    if (dpm_daemon_start_flag == pdFALSE) {
+    // Create mandatory resources
+    if (dpm_daemon_start_flag == pdFALSE)
+    {
         // Create event group for DPM operation
         ra6w1_dpm_ev_group = xEventGroupCreate();
-        if (ra6w1_dpm_ev_group == NULL) {
+        if (ra6w1_dpm_ev_group == NULL)
+        {
             PRINTF("[%s] Failed to create event group !!!\n", __func__);
-            return;
+            return FSP_ERR_OUT_OF_MEMORY;
         }
 
         // Mark create status
         dpm_daemon_start_flag = pdTRUE;
     }
+
+    return FSP_SUCCESS;
 }
 
 #if (dg_configUSE_TIMER_TRIGGER == 1)
@@ -2216,12 +2238,6 @@ void rtc_timer_list_info(void)
                 PRINTF("<DHCP Client>");
                 break;
 
-            case 4:
-#ifndef __DISABLE_DPM_ABNORM__
-                PRINTF("<Abnormal>");
-#endif
-                break;
-
             default:
                 break;
         }
@@ -2477,7 +2493,7 @@ fsp_err_t RM_PMGR_W_dpm_user_wakeup_timer_set (int user_wu_time)
         return ret;
     }
 
-    /* Delete timer (TID_U_USER_WAKEUP) first if existing */
+    /* Delete timer (TID_USER_WAKEUP) first if existing */
     RM_PMGR_W_dpm_timer_delete(USER_WAKEUP_T_NAME, USER_WAKEUP_T_NAME);
 
 #ifdef RM_MAP_PERSISTANT_W
@@ -2485,11 +2501,11 @@ fsp_err_t RM_PMGR_W_dpm_user_wakeup_timer_set (int user_wu_time)
                                           WIFI_PROFILE_DPM_USER_WAKEUP_TIME, user_wu_time); 
 #endif /* RM_MAP_PERSISTANT_W */
 
-    RM_PMGR_W_dpm_timer_create_by_tid(user_wu_time, USER_WAKEUP_T_NAME, TID_U_USER_WAKEUP, 1,
+    RM_PMGR_W_dpm_timer_create_by_tid(user_wu_time, USER_WAKEUP_T_NAME, TID_USER_WAKEUP, 1,
                                                 RM_PMGR_W_dpm_user_wakeup_timer_callback);
 #ifdef FOR_DEBUG
     printf(YELLOW_COLOR " [%s] Register timer id: %d, msec: %d \n" CLEAR_COLOR,
-                   __func__, TID_U_USER_WAKEUP, user_wu_time);
+                   __func__, TID_USER_WAKEUP, user_wu_time);
 #endif
     RM_PMGR_W_dpm_job_name_set(USER_WAKEUP_T_NAME, 0);
     RM_PMGR_W_dpm_wakeup_done(USER_WAKEUP_T_NAME);
@@ -2522,17 +2538,17 @@ void RM_PMGR_W_dpm_user_wakeup_timer_init (void)
 
         if (user_wu_time > 0)
         {
-            RM_PMGR_W_dpm_timer_create_by_tid(user_wu_time, USER_WAKEUP_T_NAME, TID_U_USER_WAKEUP, 1,
+            RM_PMGR_W_dpm_timer_create_by_tid(user_wu_time, USER_WAKEUP_T_NAME, TID_USER_WAKEUP, 1,
                                                             RM_PMGR_W_dpm_user_wakeup_timer_callback);
 #ifdef FOR_DEBUG
             printf(YELLOW_COLOR " [%s] Register timer id: %d, msec: %d \n" CLEAR_COLOR, 
-                    __func__, TID_U_USER_WAKEUP, user_wu_time);
+                    __func__, TID_USER_WAKEUP, user_wu_time);
 #endif /* FOR_DEBUG */
         }
     }
     else
     {
-        reschedule_time = RM_PMGR_W_dpm_timer_reschedule_msec_get(TID_U_USER_WAKEUP, USER_WAKEUP_T_NAME);
+        reschedule_time = RM_PMGR_W_dpm_timer_reschedule_msec_get(TID_USER_WAKEUP, USER_WAKEUP_T_NAME);
     }
 
     if (user_wu_time > 0 || reschedule_time > 0)

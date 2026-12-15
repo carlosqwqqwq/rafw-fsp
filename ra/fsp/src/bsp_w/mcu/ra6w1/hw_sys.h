@@ -1,12 +1,4 @@
 /**
- * \addtogroup PLA_DRI_PER_ANALOG
- \{
- * \addtogroup HW_SYS System Hardware Driver
- \{
- * \brief System Driver
- */
-
-/**
  ****************************************************************************************
  *
  * @file hw_sys.h
@@ -449,8 +441,3 @@ void hw_sys_apply_default_values(void);
  #endif                                /* dg_configUSE_HW_SYS */
 #endif                                 /* DEVICE_FAMILY */
 #endif                                 /* HW_SYS_H_ */
-
-/**
- * \}
- * \}
- */

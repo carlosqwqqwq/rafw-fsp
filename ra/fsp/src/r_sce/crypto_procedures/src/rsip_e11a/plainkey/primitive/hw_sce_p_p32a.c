@@ -1,0 +1,18 @@
+/*
+* Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+*
+* SPDX-License-Identifier: BSD-3-Clause
+*/
+
+#include "hw_sce_ra_private.h"
+
+void HW_SCE_Aes128GcmDecryptUpdateAADSub (const uint32_t InData_DataA[], const uint32_t MAX_CNT)
+{
+    HW_SCE_p_func430(InData_DataA, MAX_CNT);
+
+    static const uint32_t Param_p32a_func101_001[] =
+    {
+        0x31ef703fU, 0x4562e5c1U, 0x5a02294fU, 0x2ebf61efU,
+    };
+    HW_SCE_p_func101(Param_p32a_func101_001);
+}

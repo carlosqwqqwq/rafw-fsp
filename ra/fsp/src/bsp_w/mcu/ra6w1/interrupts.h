@@ -1,5 +1,6 @@
 /**
- * \addtogroup PLA_BSP_SYSTEM
+ * \defgroup PLA_BSP_SYSTEM Platform BSP System
+ * \ingroup RENESAS_COMMON
  * \{
  * \addtogroup BSP_INTERRUPTS Interrupts
  *

@@ -14,7 +14,7 @@
 #include "rm_atcmd_w_api.h"
 #if CFG_WIFI
  #include "rm_wifi_api.h"
-#endif                                 /* CFG_WIFI */
+#endif /* CFG_WIFI */
 #include "rm_atcmd_transport_w_api.h"
 #include "rm_atcmd_w_cfg.h"
 #include "rm_atcmd_w_core_common.h"
@@ -26,6 +26,9 @@
  #include "FreeRTOS.h"
  #include "task.h"
 #endif                                 /* ATCMD_IF_SUPPORT */
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+#include "rm_watchdog_service_w.h"
+#endif
 
 /*******************************************************************************************************************//**
  * @addtogroup ATCMD_W
@@ -208,6 +211,9 @@ typedef struct st_atcmd_w_tx_queue
 typedef struct st_atcmd_w_conf
 {
     atcmd_w_cfg_t conf;                ///< Instruction configuration for the AT module
+#if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    watchdog_service_instance_t const * p_watchdog_service;    ///< Pointer to Watchdog Service instance.
+#endif
 } atcmd_w_conf_t;
 
 /* AT core instance. */
@@ -231,7 +237,7 @@ typedef uint32_t (* ATCmdCloseCallback_t)(atcmd_w_ctrl_t * const p_atcmd_w_ctrl)
 extern const atcmd_w_api_t  g_at_core;
 extern ATCmdOpenCallback_t  atcmd_open_user_app_callback;
 extern ATCmdCloseCallback_t atcmd_close_user_app_callback;
-
+extern atcmd_w_conf_t const * gp_atcmd_w_conf;
 /** @endcond */
 
 /***********************************************************************************************************************
@@ -239,6 +245,7 @@ extern ATCmdCloseCallback_t atcmd_close_user_app_callback;
  **********************************************************************************************************************/
 #if ATCMD_IF_SUPPORT
 void      rm_atcmd_w_core_init_rsp_evt_create(void);
+void      rm_atcmd_w_core_init_rsp_evt_delete(void);
 void      rm_atcmd_w_core_init_rsp_evt_set(uint16_t event);
 fsp_err_t rm_atcmd_w_core_init_rsp_evt_wait(uint16_t event);
 

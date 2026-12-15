@@ -13,8 +13,6 @@
  #include "../ra6w1/bsp_freeze.h"
 #elif BSP_MCU_GROUP_RA6B2
  #include "../ra6b2/bsp_freeze.h"
-#elif BSP_MCU_GROUP_RA6W3
- #include "../ra6w3/bsp_freeze.h"
 #endif
 
 #endif

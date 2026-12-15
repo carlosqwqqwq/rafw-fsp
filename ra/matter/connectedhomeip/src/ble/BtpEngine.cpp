@@ -67,6 +67,7 @@ static inline bool DidReceiveData(BitFlags<BtpEngine::HeaderFlags> rx_flags)
 }
 
 const uint16_t BtpEngine::sDefaultFragmentSize = 20;  // 23-byte minimum ATT_MTU - 3 bytes for ATT operation header
+// Renesas: deliberately below upstream's 244; the reason was never recorded, so do not "restore" it.
 const uint16_t BtpEngine::sMaxFragmentSize     = 230; // Maximum size of BTP segment
 
 CHIP_ERROR BtpEngine::Init(void * an_app_state, bool expect_first_ack)

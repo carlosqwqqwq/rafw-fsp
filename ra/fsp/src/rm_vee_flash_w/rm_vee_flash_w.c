@@ -235,9 +235,16 @@ fsp_err_t RM_VEE_FLASH_W_Open (rm_vee_ctrl_t * const p_api_ctrl, rm_vee_cfg_t co
     FSP_ERROR_RETURN(2 <= p_cfg->num_segments, FSP_ERR_INVALID_ARGUMENT);
 
     /* Start and end adress are valid */
+ #if (BSP_CFG_CUSTOM_FLASH_MAP_SUPPORT == 0)
     FSP_ERROR_RETURN(BSP_FEATURE_FLASH_DATA_FLASH_START <= p_cfg->start_addr, FSP_ERR_INVALID_ARGUMENT);
     FSP_ERROR_RETURN(RM_VEE_FLASH_W_PHYSICAL_END_ADDRESS >= (p_cfg->start_addr + p_cfg->total_size),
                      FSP_ERR_INVALID_ARGUMENT);
+ #else
+    FSP_ERROR_RETURN(p_cfg->start_addr == (BSP_FEATURE_OSPI_DEVICE_0_START_ADDRESS_DATA | SF_NVRAM_AREA),
+                     FSP_ERR_INVALID_ARGUMENT);
+    FSP_ERROR_RETURN(p_cfg->total_size == SF_NVRAM_AREA_SIZE, FSP_ERR_INVALID_ARGUMENT);
+    FSP_ERROR_RETURN(p_cfg->num_segments == SF_NVRAM_SEG_NUM, FSP_ERR_INVALID_ARGUMENT);
+ #endif
 
     /* All memory segments are correctly aligned */
     FSP_ERROR_RETURN(0 == (p_cfg->start_addr - BSP_FEATURE_FLASH_DATA_FLASH_START) % RM_VEE_FLASH_W_DF_BLOCK_SIZE,

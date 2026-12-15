@@ -275,9 +275,6 @@ public:
      */
     size_t GetNumDirtySubscriptions() const;
 
-#if defined(__USE_MATTER_DPM_APP__)
-    size_t GetNumDirtyHandlers();
-#endif
 
     /**
      * Select the oldest (and the one that exceeds the per subscription resource minimum if there are any) read handler on the

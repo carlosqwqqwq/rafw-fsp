@@ -20,28 +20,12 @@ FSP_HEADER
 /***********************************************************************************************************************
  * Macro definitions
  **********************************************************************************************************************/
-#define PRODMEM_SIZE 0x400
-#define PRODMEM_ADDR 0x300000
-
 
 /***********************************************************************************************************************
  * Typedef definitions
  **********************************************************************************************************************/
-/** LLD wakeup source */
-#if !CFG_WIFI
-typedef enum e_pmgr_wake_source
-{
-    PMGR_WAKE_SOURCE_NON             = (1UL << (0)),     ///< no wake source defined
-    PMGR_WAKE_SOURCE_RTC             = (1UL << (1)),     ///< RTC wake source
-    PMGR_WAKE_SOURCE_GPT             = (1UL << (2)),     ///< GPT wake source
-    PMGR_WAKE_SOURCE_GPIO            = (1UL << (3)),     ///< GPIO wake source
-    PMGR_WAKE_SOURCE_ADC             = (1UL << (4)),     ///< ADC wake source
 
-    /** connectivity wake source. */
-    PMGR_WAKE_SOURCE_WIFI            = (1UL << (5)),     ///< WIFI/MAC wake source
-    PMGR_WAKE_SOURCE_BLE             = (1UL << (6)),     ///< BLE wake source
-} pmgr_wake_source_t;
-#endif /* !CFG_WIFI */
+ 
 /***********************************************************************************************************************
  * Function Prototypes
  **********************************************************************************************************************/

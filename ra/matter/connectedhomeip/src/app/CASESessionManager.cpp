@@ -18,9 +18,6 @@
 
 #include <app/CASESessionManager.h>
 #include <lib/address_resolve/AddressResolve.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 namespace chip {
 
@@ -132,20 +129,6 @@ void CASESessionManager::FindOrEstablishSessionHelper(const ScopedNodeId & peerI
     {
         session->Connect(onConnection, onSetupFailure, transportPayloadCapability);
     }
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		static bool flagFirst = false;
-		if (gMatRtmPtr) {
-			if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-				session->RecoverAddrData();
-				flagFirst = true;
-			}
-		}
-		else {
-			RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-		}
-	}
-#endif
 }
 
 void CASESessionManager::ReleaseSessionsForFabric(FabricIndex fabricIndex)

@@ -12,6 +12,7 @@
  * Includes
  *********************************************************************************************************************/
 #include "common_def.h"
+#include "rm_wifi.h"
 
 /**********************************************************************************************************************
  * Macro definitions
@@ -56,7 +57,9 @@ typedef enum e_rtm_static_key
     RTM_STATIC_KEY_SUPPL_CONN_INFO_PTR,
 
     RTM_STATIC_KEY_ARP_INFO_PTR,
+#if defined __SUPPORT_IPV6__
     RTM_STATIC_KEY_IPV6_INFO_PTR,
+#endif /* __SUPPORT_IPV6__ */
     RTM_STATIC_KEY_DNS_CACHE_PTR,
     
     RTM_STATIC_KEY_RTC_TIMER_PTR,
@@ -65,6 +68,8 @@ typedef enum e_rtm_static_key
     RTM_STATIC_KEY_COUNTRY_CODE,
 
     RTM_STATIC_KEY_HTTP_SVR_ENABLE_FLAG,
+
+    RTM_STATIC_KEY_SKIP_11D,
     
     RTM_STATIC_KEY_SNTP_NUM
 } rtm_static_key_t;

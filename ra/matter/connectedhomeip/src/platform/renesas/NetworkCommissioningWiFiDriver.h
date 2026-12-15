@@ -21,7 +21,7 @@
 #if CHIP_DEVICE_CONFIG_ENABLE_WIFI_STATION
 #include <platform/NetworkCommissioning.h>
 #include <wifi_rn_events.h>
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 
 namespace chip {
 namespace DeviceLayer {

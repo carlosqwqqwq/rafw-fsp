@@ -25,7 +25,7 @@
 #include <platform/internal/BLEManager.h>
 //matterwork[[::
 #include <platform/renesas/NetworkCommissioningWiFiDriver.h>
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 //]]matterwork
 #include <lwip/dns.h>
 #include <lwip/ip_addr.h>
@@ -43,6 +43,7 @@
 #endif
 
 #include "CHIPDevicePlatformConfig.h"
+#include <inet/InetConfig.h>
 #include <wifi_rn_events.h>
 
 using namespace ::chip;
@@ -280,7 +281,7 @@ void ConnectivityManagerImpl::DriveStationState()
         // If the WiFi station interface is no longer enabled, or no longer provisioned,
         // disconnect the station from the AP, unless the WiFi station mode is currently
         // under application control.
-#ifndef CHIP_ONNETWORK_PAIRING
+#if RN_MATTER_ONNETWORK_PAIRING != 1
         // Incase of station interface disabled & provisioned, wifi_station should not be disconnected.
         // Device will try to reconnect.
         if (mWiFiStationMode != kWiFiStationMode_ApplicationControlled &&
@@ -296,7 +297,7 @@ void ConnectivityManagerImpl::DriveStationState()
 
             ChangeWiFiStationState(kWiFiStationState_Disconnecting);
         }
-#endif
+#endif /* RN_MATTER_ONNETWORK_PAIRING */
     }
     // Otherwise the station interface is NOT connected to an AP, so...
     else
@@ -413,14 +414,14 @@ void ConnectivityManagerImpl::UpdateInternetConnectivityState(void)
     bool haveIPv6Conn = false;
     bool hadIPv4Conn  = mFlags.Has(ConnectivityFlags::kHaveIPv4InternetConnectivity);
     bool hadIPv6Conn  = mFlags.Has(ConnectivityFlags::kHaveIPv6InternetConnectivity);
-    IPAddress addr;
+    IPAddress addr = {};
 
     // If the WiFi station is currently in the connected state...
     if (mWiFiStationState == kWiFiStationState_Connected)
     {
-#if CHIP_DEVICE_CONFIG_ENABLE_IPV4
+#if INET_CONFIG_ENABLE_IPV4
         haveIPv4Conn = wifi_have_ipv4_addr(RN_WIFI_STA_INTERFACE);
-#endif /* CHIP_DEVICE_CONFIG_ENABLE_IPV4 */
+#endif /* INET_CONFIG_ENABLE_IPV4 */
         while (!wifi_have_ipv6_addr(RN_WIFI_STA_INTERFACE))
         {
             vTaskDelay(100);

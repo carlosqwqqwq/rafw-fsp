@@ -6118,7 +6118,7 @@ int mbedtls_ssl_config_defaults(mbedtls_ssl_config *conf,
         /*
          * RRQ Suite
          */
-#if defined(BSP_MCU_GROUP_RA6W1) || defined(BSP_MCU_GROUP_RA6W3)         
+#if defined(BSP_MCU_GROUP_RA6W1)
         case MBEDTLS_SSL_PRESET_RRQ:
             conf->ciphersuite_list = mbedtls_ssl_list_rrq_ciphersuites();
 
@@ -6131,7 +6131,7 @@ int mbedtls_ssl_config_defaults(mbedtls_ssl_config *conf,
             if (mbedtls_ssl_conf_is_tls12_only(conf))
             {
                 conf->sig_algs = ssl_tls12_preset_default_sig_algs;
-            } 
+            }
             else
 #endif /* MBEDTLS_SSL_PROTO_TLS1_2 */
             {

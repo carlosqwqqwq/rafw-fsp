@@ -36,12 +36,11 @@
  ******************************************************************************
  */
 #include "bsp_api.h"
-#include "FreeRTOS.h"
-#include "rm_wifi.h"
 
 #if CFG_WIFI
- #include "utils/includes.h"
-#endif                                 /* CFG_WIFI */
+#include "FreeRTOS.h"
+#include "rm_wifi.h"
+#include "utils/includes.h"
 #include "bsp_clocks.h"
 #include "iface_defs.h"
 #include "common_def.h"
@@ -54,25 +53,18 @@
 #include "dhcpserver.h"
 #include "sys_feature.h"
 #if CFG_PMGR
- #include "user_dpm.h"
  #include "rm_pmgr_w_instance.h"
 #else
- #if CFG_WIFI
-  #include "romac4rtos.h"
- #endif                                /* CFG_WIFI */
+ #include "romac4rtos.h"
 #endif                                 /* CFG_PMGR */
-#if CFG_WIFI
- #include "rm_wifi_helper.h"
- #include "util_api.h"
-#endif                                 /* CFG_WIFI */
+#include "rm_wifi_helper.h"
+#include "util_api.h"
 #if CFG_CLI
  #include "rm_cli_w.h"
 #endif                                 // CFG_CLI
 #include "net_wifi_monitor.h"
-#if CFG_WIFI
- #include "rm_wifi_reg_pwr_db.h"
- #include "supp_config.h"
-#endif                                 /* CFG_WIFI */
+#include "rm_wifi_reg_pwr_db.h"
+#include "supp_config.h"
 #include "net_network_main.h"
 #ifdef RM_VEE_FLASH_W_RRQ_NVRAM_H
  #include "rm_vee_flash_w_rrq_nvram.h"
@@ -81,24 +73,26 @@
 #ifdef R_RTC_W_H
  #include "r_rtc_w.h"
 #endif                                 /* R_RTC_W_H */
+#ifdef R_RTC_W_HELPER_H
+ #include "r_rtc_w_helper.h"
+#endif                                 /* R_RTC_W_HELPER_H */
 
 #if defined(__SUPPORT_IPV6__)
  #include "lwip/ip6_addr.h"
  #include "lwip/priv/nd6_priv.h"
- #ifdef RM_MAP_PERSISTANT_W
-  #include "rm_map_persistant_w.h"
-  #include dg_configADNVPARAM_PROJ_FILE
- #endif
-
  #if CFG_PMGR
 extern s8_t dpm_nd6_new_router(const ip6_addr_t * router_addr, struct netif * netif);
 extern s8_t dpm_nd6_new_onlink_prefix(const ip6_addr_t * prefix, struct netif * netif);
 
 extern struct nd6_router_list_entry default_router_list[LWIP_ND6_NUM_ROUTERS];
 extern s8_t nd6_new_neighbor_cache_entry(void);
-
  #endif                                /* CFG_PMGR */
 #endif                                 // __SUPPORT_IPV6__
+
+ #ifdef RM_MAP_PERSISTANT_W
+  #include "rm_map_persistant_w.h"
+  #include dg_configADNVPARAM_PROJ_FILE
+ #endif
 
 /*
  ******************************************************************************
@@ -140,8 +134,8 @@ char * p_gateway_str;
 char * p_dns_str;
 
 #if CFG_PMGR
-user_dpm_supp_ip_info_t  * dpm_ip_info;
-user_dpm_supp_net_info_t * dpm_netinfo;
+pmgr_w_dpm_supp_ip_info_t  * dpm_ip_info;
+pmgr_w_dpm_supp_net_info_t * dpm_netinfo;
 
  #if defined(__SUPPORT_IPV6__)
 dpm_supp_ipv6_info_t * dpm_ipv6_info;
@@ -155,9 +149,6 @@ dpm_supp_ipv6_info_t * dpm_ipv6_info;
  */
 
 extern EventGroupHandle_t ra6w1_sp_event_group;
-#if 0
-extern UCHAR fast_connection_sleep_flag;
-#endif
 
 int netmode[] = {DHCPCLIENT, STATIC_IP};
 
@@ -169,17 +160,14 @@ int netmode[] = {DHCPCLIENT, STATIC_IP};
 
 extern err_t      ethernetif_init(struct netif * netif);
 extern err_t      ethernet_input(struct pbuf * p, struct netif * netif);
-extern void       rwnx_driver_initialize_wiphy(void);
-extern BaseType_t rwnx_mac_task_initiailize(void);
-extern int        rwnx_hw_get_status(void);
-extern BaseType_t rwnx_driver_task_initiailize(void);
-extern BaseType_t start_ra6w1_wpa_supplicant(void);
 extern void       dpm_ops_bss_infos_changed(void);
+extern void       fc80211_update_channel_info(void);
+extern BaseType_t start_ra6w1_wpa_supplicant(void);
+extern BaseType_t start_wifi_monitor(void);
 
 #if CFG_PMGR
 extern void fc80211_connection_loss(void);
 extern UINT is_dpm_supplicant_done(void);
-extern void dpm_reg_all_apps();
 extern void RM_WIFI_dpm_ptim_event_set(int event);
 extern int  RM_PMGR_W_dpm_wakeup_src_get(void);
 extern int  restore_arp_table(void);
@@ -189,7 +177,6 @@ extern void * get_arp_table();
 
 #endif                                 /* CFG_PMGR */
 extern UINT set_netInit_flag(UINT iface);
-extern void ra6w1_regdb_data_init(char * country);
 extern void wifi_netif_control(int intf, int flag);
 
 BaseType_t     net_stack_init(void);
@@ -234,8 +221,7 @@ static BaseType_t net_init (void)
  #if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_IPV6__)
         dns_ip_addr.u_addr.ip4.addr = dpm_ip_info->dpm_dns_addr[0];
  #elif defined(__SUPPORT_IPV4__)
-
-        //
+        dns_ip_addr.addr = dpm_ip_info->dpm_dns_addr[0];
  #elif defined(__SUPPORT_IPV6__)
 
         //
@@ -250,12 +236,13 @@ static BaseType_t net_init (void)
         iface_netmask.u_addr.ip4.addr = dpm_ip_info->dpm_netmask;
         iface_gateway.u_addr.ip4.addr = dpm_ip_info->dpm_gateway;
  #elif defined(__SUPPORT_IPV4__)
-
-        //
+        iface_ipaddr.addr  = dpm_ip_info->dpm_ip_addr;
+        iface_netmask.addr = dpm_ip_info->dpm_netmask;
+        iface_gateway.addr = dpm_ip_info->dpm_gateway; 
  #elif defined(__SUPPORT_IPV6__)
 
         //
- #endif                                // ...
+ #endif
 
         netif_add(&wlan0_iface,
  #if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_IPV6__)
@@ -275,7 +262,8 @@ static BaseType_t net_init (void)
  #if defined(__SUPPORT_IPV6__)
         ip6_addr_t addr;
         ip6_addr_t ip6_gateway;
-        ip6_addr_t ip6_dns;
+        ip6_addr_t ip6_dns = {0};
+        ip_addr_t  dnsaddr;
         ip6_addr_t prefix_addr;
         s8_t       prefix_idx;
         u32_t      valid_life, pref_life;
@@ -302,7 +290,8 @@ static BaseType_t net_init (void)
         netif_ip6_addr_set(&wlan0_iface, 1, &addr); // Set Global IPv6 Address
         netif_ip6_addr_set_valid_life(&wlan0_iface, 1, valid_life);
         netif_ip6_addr_set_pref_life(&wlan0_iface, 1, pref_life);
-        dns_setserver(0, (ip_addr_t *) &ip6_dns);
+        ip_addr_copy_from_ip6(dnsaddr, ip6_dns);
+        dns_setserver(0, &dnsaddr);
 
         prefix_idx = dpm_nd6_new_onlink_prefix(&prefix_addr, &wlan0_iface);
         if (prefix_idx >= 0)
@@ -347,25 +336,18 @@ static BaseType_t net_init (void)
         // After WIFI Connection and Ready, do as UP
         netif_set_down(&wlan0_iface);
 
- #if !defined(__DISABLE_DPM_ABNORM__)
-        if (!chk_abnormal_wakeup())
- #endif                                // !__DISABLE_DPM_ABNORM__
-        {
-            restore_arp_table();
-        }
+        restore_arp_table();
     }
     else
 #endif                                 /* CFG_PMGR */
     {
         /* [WLAN0] Default Network interface add */
-#if CFG_WIFI
         if ((get_run_mode() == WIFI_DEVICE_MODE_EXT_STATION) ||
             get_run_mode() == WIFI_DEVICE_MODE_EXT_AP_STATION
  #if defined(__SUPPORT_P2P__)
             || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION
  #endif                                // __SUPPORT_P2P__
             )
-#endif                                 /* CFG_WIFI */
         {
 #ifdef RM_MAP_PERSISTANT_W
  #ifdef PLATFORM_NVPARAM_H_
@@ -590,7 +572,6 @@ static BaseType_t net_init (void)
 #endif                                 // __SUPPORT_IPV6__
 
         /* [WLAN1] AP or P2P, Secondary Network interface add */
-#if CFG_WIFI
         if (get_run_mode() == WIFI_DEVICE_MODE_EXT_AP
  #if defined(__SUPPORT_P2P__)
             || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P ||
@@ -601,7 +582,6 @@ static BaseType_t net_init (void)
             || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION
  #endif                                // __SUPPORT_P2P__
             )
-#endif                                 /* CFG_WIFI */
         {
 #ifdef RM_MAP_PERSISTANT_W
             RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
@@ -633,11 +613,9 @@ static BaseType_t net_init (void)
             if ((p_ipaddr_str == NULL) || (p_netmask_str == NULL))
             {
 #if defined(__SUPPORT_P2P__)
- #if CFG_WIFI
                 if ((get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_GO) ||
                     (get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P) ||
                     (get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION))
- #endif                                /* CFG_WIFI */
                 {
                     p_ipaddr_str  = IPADDR_ANY_STR;
                     p_netmask_str = IPADDR_ANY_STR;
@@ -671,7 +649,6 @@ static BaseType_t net_init (void)
             ipaddr_aton(p_gateway_str, &iface_gateway);
 
 #ifdef USE_WLAN1_DNS
- #if CFG_WIFI
             if ((p_dns_str == NULL) &&
                 get_run_mode() != WIFI_DEVICE_MODE_EXT_AP
   #if defined(__SUPPORT_P2P__)
@@ -680,7 +657,6 @@ static BaseType_t net_init (void)
                 get_run_mode() != WIFI_DEVICE_MODE_EXT_P2P_STATION
   #endif                               // __SUPPORT_P2P__
                 )
- #endif                                /* CFG_WIFI */
             {
                 p_dns_str = DEFAULT_DNS_WLAN1;
                 ipaddr_aton(p_dns_str, &dns_ip_addr);
@@ -690,7 +666,6 @@ static BaseType_t net_init (void)
                 ipaddr_aton(p_dns_str, &dns_ip_addr);
             }
 
- #if CFG_WIFI
             if (get_run_mode() != WIFI_DEVICE_MODE_EXT_AP
   #if defined(__SUPPORT_P2P__)
                 && get_run_mode() != WIFI_DEVICE_MODE_EXT_P2P_GO &&
@@ -698,7 +673,6 @@ static BaseType_t net_init (void)
                 get_run_mode() != WIFI_DEVICE_MODE_EXT_P2P_STATION
   #endif                               // __SUPPORT_P2P__
                 )
- #endif                                /* CFG_WIFI */
             {
                 dns_setserver(0, &dns_ip_addr);
             }
@@ -736,14 +710,12 @@ static BaseType_t net_init (void)
         }
 
         /* 3. Station mode Netif Setup as default */
-#if CFG_WIFI
         if ((get_run_mode() == WIFI_DEVICE_MODE_EXT_STATION) ||
             get_run_mode() == WIFI_DEVICE_MODE_EXT_AP_STATION
  #if defined(__SUPPORT_P2P__)
             || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION
  #endif                                // __SUPPORT_P2P__
             )
-#endif                                 /* CFG_WIFI */
         {
             // Set the network interface as the default network interface.
             netif_set_default(&wlan0_iface);
@@ -755,22 +727,18 @@ static BaseType_t net_init (void)
         }
 
         /* 4. If working mode is AP/P2P mode, Seconday Network if as default */
-#if CFG_WIFI
         if (get_run_mode() == WIFI_DEVICE_MODE_EXT_AP
  #if defined(__SUPPORT_P2P__)
             || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P ||
             get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_GO
  #endif                                // __SUPPORT_P2P__
             || get_run_mode() == WIFI_DEVICE_MODE_EXT_AP_STATION)
-#endif                                 /* CFG_WIFI */
         {
-#if CFG_WIFI
             if (get_run_mode() == WIFI_DEVICE_MODE_EXT_AP_STATION
  #if defined(__SUPPORT_P2P__)
                 || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_STATION
  #endif                                // __SUPPORT_P2P__
                 )
-#endif                                 /* CFG_WIFI */
             {
                 // Set the network interface as the default network interface.
                 netif_set_default(&wlan1_iface);
@@ -786,149 +754,165 @@ static BaseType_t net_init (void)
     return pdPASS;
 }
 
-static int umac_lmac_init (int dpmmode)
+int ra6w1_network_main_init_p2p_netif (void)
 {
-    BaseType_t   status = pdFAIL;
-    unsigned int retry_cnt;
-    unsigned int retry_limit = 1024;
+    ip_addr_t ipaddr;
+    ip_addr_t netmask;
+    ip_addr_t gateway;
 
-    status = rwnx_mac_task_initiailize(); // rwnx_mac_task call;
-    if (status == pdFAIL)
+    /* wlan1 already created: skip re-adding it, but still (re)apply the P2P
+     * netif state so repeated STA<->GO transitions restore wlan1 as default. */
+    if (check_net_init(WLAN1_IFACE) == pdPASS)
     {
-        printf("Fail\n");
+        netif_set_default(&wlan1_iface);
+        netif_set_down(&wlan0_iface);
+        netif_set_down(&wlan1_iface);
+
+        return pdPASS;
+    }
+
+    ip_addr_set_zero(&ipaddr);
+    ip_addr_set_zero(&netmask);
+    ip_addr_set_zero(&gateway);
+
+    if (netif_add(&wlan1_iface,
+#if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_IPV6__)
+                  &ipaddr.u_addr.ip4,
+                  &netmask.u_addr.ip4,
+                  &gateway.u_addr.ip4,
+#else
+                  &ipaddr,
+                  &netmask,
+                  &gateway,
+#endif
+                  NULL,
+                  ethernetif_init,
+                  ethernet_input) == NULL)
+    {
+        return pdFAIL;
+    }
+
+    if (set_netInit_flag(WLAN1_IFACE) != pdPASS)
+    {
+        netif_remove(&wlan1_iface);
 
         return pdFAIL;
     }
 
-    status = rwnx_driver_task_initiailize(); // rwnx_driver_task_main call ;
-    if (status == pdPASS)
+#ifdef __SUPPORT_IPV6__
     {
-        ;
+        /* Add IPv6 support to dynamically created wlan1 interface */
+        wlan1_iface.ip6_autoconfig_enabled = 1;
+        netif_create_ip6_linklocal_address(&wlan1_iface, 1);
+        netif_ip6_addr_set_state(&wlan1_iface, 0, IP6_ADDR_TENTATIVE);
     }
-    else
-    {
-        printf("Fail\n");
+#endif                                 // __SUPPORT_IPV6__
 
-        return pdFAIL;
-    }
+    netif_set_default(&wlan1_iface);
+    netif_set_down(&wlan0_iface);
+    netif_set_down(&wlan1_iface);
 
-    for (retry_cnt = 0; retry_cnt < retry_limit; retry_cnt++)
-    {
-        if (rwnx_hw_get_status() != 1) /* DRIVER_ACTIVE */
-        {
-            vTaskDelay(1);
-        }
-        else
-        {
-            break;
-        }
-    }
-
-    if (retry_cnt >= retry_limit)
-    {
-        printf("Error rwnx_hw_get_status cnt=%d\n", retry_cnt);
-
-        return pdFAIL;
-    }
-
-    return pdTRUE;
+    return pdPASS;
 }
 
-/** During DPM Wakeup, Initialize processing is like below.
- * mac80211 Init() / UMAC LMAC Init --> ops start(dpm_start_req_handler) --> bss_info_changed(lmac connection status) -->
- * umac_dpm_init(umac connection status) --> Network stack create & start --> Supplicant create & start --> tim status_handler()
- **/
-#if CFG_PMGR
-static UINT dpm_full_wakeup_wlaninit ()
+/**
+ * @brief Initialize wlan0 (STA) and wlan1 (P2P GO) for concurrent P2P_STATION mode.
+ */
+int ra6w1_network_main_setup_p2p_station_interfaces (void)
 {
-    enum DPM_WAKEUP_TYPE wakeuptype;
-#ifdef  R_RTC_W_HELPER_H
-    __time64_t now;
- #endif                                /* R_RTC_W_HELPER_H */
+    ip_addr_t ipaddr;
+    ip_addr_t netmask;
+    ip_addr_t gateway;
 
-    /* Restore rtc timezone */
-    long timezone_offset = 0;
-    RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_TIMEZONE, &timezone_offset, NULL, NULL);
- #ifdef R_RTC_W_H
-    R_RTC_W_CalendarTimeZoneSet(R_RTC_W_GetCtrl(), &timezone_offset);
- #endif                                /* R_RTC_W_H */
-
- #if 0                                 // init to RM_PMGR_W_dpm_lld_task_start
-
-    /* Init the resource of power daemon */
-    RM_PMGR_W_dpm_lld_task_init();
- #endif
-
-    if (umac_lmac_init(1) == pdFAIL)
+    /* If both interfaces are already initialized, just ensure the correct defaults */
+    if ((check_net_init(WLAN0_IFACE) == pdPASS) && (check_net_init(WLAN1_IFACE) == pdPASS))
     {
-        return pdFAIL;
+        netif_set_default(&wlan0_iface);
+        netif_set_down(&wlan1_iface);
+        printf("[%s] Both WLAN0 and WLAN1 interfaces are already initialized\n", __func__);
+        return pdPASS;
     }
 
- #if 0                                 // must check by wyyang
+    ip_addr_set_zero(&ipaddr);
+    ip_addr_set_zero(&netmask);
+    ip_addr_set_zero(&gateway);
 
-    /* set handler function of LMAC */
-    dpm_ops_bss_infos_changed();
- #endif
-
-    /* set wifi as connection */
- #if 0                                 // old DPM
-    umac_dpm_func_init();
- #endif
-
-    /* Init the resource of power daemon */
-    /* already created event and mutex in start_dpm_sleep_daemon() run */
- #if 0                                 // already done by sean lee
-    init_dpm_sleep_daemon();
- #endif
-
-    /** 1. First of all, wait until LMAC Initial is done.
-     * 2. MAC IDLE Mode --> Active Mode
-     * 3. do start receiving packet
-     */                                // TODO: should we?
-
-    /* network stack(lwip) should be initialized with DPM */
-    /* Init network resource */
-    if (net_init() == pdPASS)
+    /* wlan0 (STA): add to netif list and mark default; WIFI_ConnectAPExt() brings it up */
+    if (check_net_init(WLAN0_IFACE) != pdPASS)
     {
- #ifdef FOR_DEBUG
-        printf("OK\n");
- #endif
-    }
-    else
-    {
-        printf("Fail\n");
+        if (netif_add(&wlan0_iface,
+#if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_IPV6__)
+                      &ipaddr.u_addr.ip4,
+                      &netmask.u_addr.ip4,
+                      &gateway.u_addr.ip4,
+#else
+                      &ipaddr,
+                      &netmask,
+                      &gateway,
+#endif
+                      NULL,
+                      ethernetif_init,
+                      ethernet_input) == NULL)
+        {
+            return pdFAIL;
+        }
 
-        return pdFAIL;
-    }
+        if (set_netInit_flag(WLAN0_IFACE) != pdPASS)
+        {
+            netif_remove(&wlan0_iface);
+            return pdFAIL;
+        }
 
-    wakeuptype = (enum DPM_WAKEUP_TYPE) RM_PMGR_W_dpm_wakeup_type_get(0);
-
-    /*
-     * For DPM_PACKET_WAKEUP and DPM_USER_WAKEUP, wifi_netif_control
-     * was moved to dpm_full_wakeup_wlaninit to prevent data loss.
-     */
-    if ((wakeuptype == DPM_PACKET_WAKEUP) || (wakeuptype == DPM_USER_WAKEUP))
-    {
-        wifi_netif_control(WLAN0_IFACE, 1);
+#ifdef __SUPPORT_IPV6__
+        {
+            /* Add IPv6 support to dynamically created wlan0 interface */
+            wlan0_iface.ip6_autoconfig_enabled = 1;
+            netif_create_ip6_linklocal_address(&wlan0_iface, 1);
+        }
+#endif                                 // __SUPPORT_IPV6__
     }
 
-    /* In case of DPM Full booting, Need link up connection as true */
- #if 0                                 // OLD DPM
-    if (umac_dpm_check_init())
+    netif_set_default(&wlan0_iface);
+
+    /* wlan1 (P2P): add to netif list but leave DOWN; WIFI_P2PGroupAdd() brings it up */
+    if (check_net_init(WLAN1_IFACE) != pdPASS)
     {
-        umac_dpm_init_done();
+        if (netif_add(&wlan1_iface,
+#if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_IPV6__)
+                      &ipaddr.u_addr.ip4,
+                      &netmask.u_addr.ip4,
+                      &gateway.u_addr.ip4,
+#else
+                      &ipaddr,
+                      &netmask,
+                      &gateway,
+#endif
+                      NULL,
+                      ethernetif_init,
+                      ethernet_input) == NULL)
+        {
+            return pdFAIL;
+        }
+
+        if (set_netInit_flag(WLAN1_IFACE) != pdPASS)
+        {
+            netif_remove(&wlan1_iface);
+            return pdFAIL;
+        }
+
+#ifdef __SUPPORT_IPV6__
+        {
+            /* Add IPv6 support to dynamically created wlan1 interface */
+            wlan1_iface.ip6_autoconfig_enabled = 1;
+            netif_create_ip6_linklocal_address(&wlan1_iface, 1);
+            netif_ip6_addr_set_state(&wlan1_iface, 0, IP6_ADDR_TENTATIVE);
+        }
+#endif                                 // __SUPPORT_IPV6__
     }
- #endif
 
-    /* Check overflow */
- #ifdef  R_RTC_W_HELPER_H
-    ra6w1_time64(NULL, &now);
- #endif                                /* R_RTC_W_HELPER_H */
-
-    return ERR_OK;
+    netif_set_down(&wlan1_iface);
+    return pdPASS;
 }
-
-#endif                                 /* CFG_PMGR */
 
 void reboot_func (unsigned int flag)   // Temporary
 {
@@ -956,14 +940,11 @@ BaseType_t net_stack_init (void)
 {
 #ifdef DPM_INIT_FEATURE
     int  BootScenario;
-    bool abnormal_dpm_boot = false;
 #endif                                 /* DPM_INIT_FEATURE */
 #if CFG_PMGR
     bool                 reconnect_try = false;
     enum DPM_WAKEUP_TYPE wakeuptype    = DPM_UNKNOWN_WAKEUP;
 #endif                                 /* CFG_PMGR */
-    char * result_ptr = NULL;
-
     if (SystemCoreClock < cpuclk_26M)
     {
         printf("WLAN does not work at CPU clock retes below %dMhz.\n", cpuclk_26M);
@@ -993,13 +974,6 @@ BaseType_t net_stack_init (void)
             RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG, WIFI_PROFILE_ENABLE_DPM,
                                           0);
  #endif                                // RM_MAP_PERSISTANT_W
- #if 0                                 // ??
-  #ifdef BUILD_OPT_RA6W1_ASIC
-            extern void dpm_power_up_step4_patch(unsigned long prep_bit);
-
-            dpm_power_up_step4_patch(0xf);
-  #endif
- #endif
             printf("Fail to initialize WLAN. (step 0)\n!!! TEST MODE !!!\n");
 
             return pdFALSE;
@@ -1027,109 +1001,36 @@ BaseType_t net_stack_init (void)
     }
 #endif
 
-/*** Setting a country-specific power table   ***/
-    {
-        char c_code[4] = {0, };
-#if CFG_PMGR
-        if (RM_PMGR_W_dpm_is_wakeup())
-        {
-            char * c_code_tmp = NULL;
-            RM_PMGR_W_rtm_static_get(RTM_STATIC_KEY_COUNTRY_CODE, NULL, NULL, (void **) (&c_code_tmp));
-            if (c_code_tmp != NULL)
-            {
-                bsp_safe_strcpy(c_code, c_code_tmp, sizeof(c_code));
-            }
-        }
-        else
-#endif                                 /* CFG_PMGR */
-        {
-#ifdef RM_MAP_PERSISTANT_W
-            RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                            ENV_GROUP_WIFIPROFILE,
-                                            "country_code",
-                                            &result_ptr);
-#endif                                 /* RM_MAP_PERSISTANT_W */
-            if (result_ptr && strlen(result_ptr))
-            {
-                bsp_safe_strcpy(c_code, result_ptr, sizeof(c_code));
-            }
-            else
-            {
-                bsp_safe_strcpy(c_code, COUNTRY_CODE_DEFAULT, sizeof(c_code));
-            }
-        }
-
-        ra6w1_regdb_data_init(c_code);
-    }
-
     /* Initialize Supplicant stack */
     ra6w1_sp_event_group = xEventGroupCreate();
 
 #if CFG_PMGR
- #if !defined(__DISABLE_DPM_ABNORM__)
-    extern bool umac_dpm_latest_status(void);
-
-    if (RM_PMGR_W_dpm_wakeup_is_abnormal())
-    {
-        abnormal_dpm_boot = true;
-        RM_PMGR_W_dpm_ptim_abnormal_wakeup_set();
-        RM_WIFI_dpm_conn_info_clear();
-        RM_PMGR_W_rtm_static_set(RTM_STATIC_KEY_DPM_WAKEUP_FLAG, 0, 0);
-    }
- #endif                                // !__DISABLE_DPM_ABNORM__
-
     if (RM_PMGR_W_dpm_is_wakeup() == pdTRUE)
     {
-        romac4rtos_initialize(false, dg_configPTIMG_HDR_ADDR);
-        romac4rtos_upload(0);
-
-        RM_WIFI_dpm_ptim_event_set(romac4rtos_event());
- #ifdef FOR_DEBUG
-        printf("ptim_event:0x%x \n", RM_WIFI_dpm_ptim_event_get());
- #endif                                // FOR_DEBUG
-
-        /* DPM Wakeup */
-        dpm_full_wakeup_wlaninit();
-    }
-    else
-#endif                                 /* CFG_PMGR */
-    {
-#if CFG_WIFI
-        romac4rtos_initialize(true, dg_configPTIMG_HDR_ADDR);
-
-        // Call when RTM is reset
-        romac4rtos_config(0, 0);
-#endif                                 /* CFG_WIFI */
-
-#if 0
-
-        /* do skip for sleep mode 1/2 fast connect , Factory Reset button*/
-        if (fast_connection_sleep_flag == pdFALSE)
-        {
-            if (ra6w1_network_main_get_wlaninit_mode() == pdFALSE)
-            {
- #ifdef BUILD_OPT_RA6W1_ASIC
-                extern void dpm_power_up_step4_patch(unsigned long prep_bit);
-
-                dpm_power_up_step4_patch(0xf);
- #endif                                // BUILD_OPT_RA6W1_ASIC
-                PRINTF("Fail to initialize WLAN. (step 1)\n!!! TEST MODE !!!\n");
-
-                return pdFALSE;
-            }
-        }
-#endif
-
-        /* Channel info update by country for suppl to get the correct ch info from mac */
-        extern void fc80211_update_channel_info(void);
-
-        fc80211_update_channel_info();
-
-        if (umac_lmac_init(0) == pdFAIL)
+        if (net_init() != pdPASS)
         {
             return pdFAIL;
         }
 
+        wakeuptype = (enum DPM_WAKEUP_TYPE) RM_PMGR_W_dpm_wakeup_type_get(0);
+
+        /* Restore da/develop behavior for packet/user wakeups to avoid dropping wake traffic. */
+        if ((wakeuptype == DPM_PACKET_WAKEUP) || (wakeuptype == DPM_USER_WAKEUP))
+        {
+            wifi_netif_control(WLAN0_IFACE, 1);
+        }
+
+        /* Update retained RTC bookkeeping after net init to handle sleep-wrap overflow. */
+#ifdef R_RTC_W_HELPER_H
+        {
+            __time64_t now = 0;
+            ra6w1_time64(NULL, &now);
+        }
+#endif                                 /* R_RTC_W_HELPER_H */
+    }
+    else
+#endif                                 /* CFG_PMGR */
+    {
         printf("Network init...");
 
         if (net_init() == pdPASS)
@@ -1145,7 +1046,6 @@ BaseType_t net_stack_init (void)
 
         switch (get_run_mode())
         {
-#if CFG_WIFI
             case WIFI_DEVICE_MODE_EXT_AP:
  #if defined(__SUPPORT_WIFI_CONCURRENT__)
             case WIFI_DEVICE_MODE_EXT_AP_STATION:
@@ -1185,7 +1085,6 @@ BaseType_t net_stack_init (void)
  #endif                                // __SUPPORT_IPV4__
                 }
                 break;
-#endif                                 /* CFG_WIFI */
         }
     }
 
@@ -1267,8 +1166,6 @@ dpm_dhcpc_set_r:
 #if CFG_PMGR
     if (RM_PMGR_W_dpm_is_wakeup())
     {
-        reconnect_try = abnormal_dpm_boot;
-
         // printf(YELLOW_COLOR " [%s] reconnect_try:%d \n" CLEAR_COLOR, __func__, reconnect_try);
 
         /* !!! Caution !!!
@@ -1279,23 +1176,9 @@ dpm_dhcpc_set_r:
         /* Case of UC, MB/BC, NO-BCN, let's do have enough time to process by Application */
         /* Don't check the wakeup condition ... */
         {
-            /* User DPM module should be registered as ASAP */
- #ifdef __CHECK_ABNORMAL_WAKEUP__
-            if (!(wakeuptype == DPM_NOACK_WAKEUP))
- #endif                                /* __CHECK_ABNORMAL_WAKEUP__ */
-            {
-                dpm_reg_all_apps();
-            }
-
             /* TIM Status is UC, BC, BCN_CHG, DPM_USER_0, DPM_USER_1 , let's wait supplicant ready(key set, eloop run.) */
             if ((wakeuptype == DPM_PACKET_WAKEUP) || (wakeuptype == DPM_USER_WAKEUP))
             {
-                /*
-                 * Network interface UP in DPM.
-                 * For DPM_PACKET_WAKEUP and DPM_USER_WAKEUP, wifi_netif_control
-                 * was moved to dpm_full_wakeup_wlaninit to prevent data loss.
-                 */
-
                 int cnt = 0;
                 while (1)
                 {
@@ -1311,13 +1194,6 @@ dpm_dhcpc_set_r:
                         break;
                     }
                 }
-
- #if 0
-
-                // In case DPM_USER_0, DPM_USER_1, Beacon Packet of TIM Processing Start
-                // Other(UC, BC/MC) case , DPM sleep daemon would be start the RX Packet
-                dpm_ops_tim_rx_handler();
- #endif
             }
             else if (wakeuptype == DPM_NOACK_WAKEUP) /* In case of No ACK, No BCN */
             {
@@ -1367,20 +1243,8 @@ dpm_dhcpc_set_r:
                     vTaskDelay(portCONVERT_MS_2_TICKS(10));
                 }
 
- #if 0
-
-                /* For Fast reconnect processing */
-                if (dpm_ops_tim_rx_handler() == false)
-                {
-                    /* If Deauth/Deassoc mgmt packet is not exist, run the connection lost event */
-                    reconnect_try = true;
-                }
-
- #else
-
                 /* If Deauth/Deassoc mgmt packet is not exist, run the connection lost event */
                 reconnect_try = true;
- #endif
             }
             else if (wakeuptype == DPM_TIM_ERR_WAKEUP) /* TIM status is NO DPM */
             {
@@ -1430,4 +1294,5 @@ struct netif * net_get_netif (int iface_index)
     return NULL;
 }
 
+#endif /* CFG_WIFI */
 /* EOF */

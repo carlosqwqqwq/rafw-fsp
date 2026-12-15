@@ -31,7 +31,7 @@
 #include <platform/DiagnosticDataProvider.h>
 
 //matterwork[[::for Renesas
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 #include "platform/renesas/RnConfig.h"
 //]]matterwork
 
@@ -270,7 +270,7 @@ void ConfigurationManagerImpl::DoFactoryReset(intptr_t arg)
 #endif
 }
 
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
 CHIP_ERROR ConfigurationManagerImpl::GetPrimaryWiFiMACAddress(uint8_t * buf)
 {
     wifi_mac_address_t macaddr;
@@ -279,7 +279,7 @@ CHIP_ERROR ConfigurationManagerImpl::GetPrimaryWiFiMACAddress(uint8_t * buf)
 
     return CHIP_NO_ERROR;
 }
-#endif
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 
 ConfigurationManager & ConfigurationMgrImpl()
 {

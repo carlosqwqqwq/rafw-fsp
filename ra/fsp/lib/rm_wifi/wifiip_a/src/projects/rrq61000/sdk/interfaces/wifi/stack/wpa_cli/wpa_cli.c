@@ -124,6 +124,10 @@
 
 #define RA6W_SCAN_RESULTS_RX_EV        0x00000020
 #define RA6W_SCAN_RESULTS_TX_EV        0x00000040
+/* Set instead of RA6W_SCAN_RESULTS_TX_EV when the user requested the
+ * extended 802.11 PHY-standard tags (e.g. "scan phy" / "scan_results phy").
+ * Must match supp_eloop.h. */
+#define RA6W_SCAN_RESULTS_PHY_TX_EV    0x00000100
 
 //extern functions
 #if defined ( SIGMA_TEST_ENABLE )
@@ -216,11 +220,28 @@ static int _wpa_ctrl_command(char *cmd, int print , char *reply)
     len = CLI_RSP_BUF_SIZE - 1;
 
 #ifdef    CONFIG_IMMEDIATE_SCAN
+    /* Detect an optional trailing "phy" keyword (case-insensitive, as its
+     * own whitespace-separated token) on "SCAN"/"SCAN_RESULTS" commands,
+     * e.g. "wpa_cli scan phy" or "wpa_cli scan_results phy". It requests
+     * that the extended 802.11 PHY-standard tags ([11N]/[11AC]/[11AX]/
+     * [11BE]/[11G]/[11B]/[11A]) be included in the flags column of the
+     * scan_results table. Without it, output is byte-for-byte identical
+     * to the original/legacy behavior (backward compatible). */
+    int want_phy_tags = 0;
+
     if (strncmp(cmd, "SCAN", 4) == 0) {
+        size_t cmd_len = strlen(cmd);
+
+        if (cmd_len >= 3 && os_strcasecmp(cmd + cmd_len - 3, "phy") == 0 &&
+            (cmd_len == 3 || cmd[cmd_len - 4] == ' ')) {
+            want_phy_tags = 1;
+        }
+
         xEventGroupWaitBits(ra6w1_sp_event_group, RA6W_SCAN_RESULTS_RX_EV, pdTRUE, pdFALSE, OS_EVENT_NO_WAIT);
 
 #ifdef    CONFIG_SCAN_RESULT_OPTIMIZE
-        xEventGroupSetBits(ra6w1_sp_event_group, RA6W_SCAN_RESULTS_TX_EV);
+        xEventGroupSetBits(ra6w1_sp_event_group,
+            want_phy_tags ? RA6W_SCAN_RESULTS_PHY_TX_EV : RA6W_SCAN_RESULTS_TX_EV);
 #endif    /* CONFIG_SCAN_RESULT_OPTIMIZE */
     }
 #endif    /* CONFIG_IMMEDIATE_SCAN */
@@ -238,17 +259,19 @@ static int _wpa_ctrl_command(char *cmd, int print , char *reply)
 
 #ifdef    CONFIG_IMMEDIATE_SCAN
     if ((strncmp(cli_rsp_buf_p, "OK", 2) == 0) && (strncmp(cmd, "SCAN", 4) == 0)) {
+        const char *results_cmd = want_phy_tags ? "SCAN_RESULTS PHY" : "SCAN_RESULTS";
+        size_t results_cmd_len = strlen(results_cmd);
 #ifdef CONFIG_SCAN_REPLY_OPTIMIZE
         if (cli_rsp_buf_p) {
             vPortFree(cli_rsp_buf_p);
             cli_rsp_buf_p = NULL;
         }
-        ret = wpa_ctrl_request("SCAN_RESULTS", 12, &cli_rsp_buf_p, &len, wpa_cli_msg_cb);
+        ret = wpa_ctrl_request(results_cmd, results_cmd_len, &cli_rsp_buf_p, &len, wpa_cli_msg_cb);
 #ifdef __FIXED_SCAN_RESULT_BUF__
         scan_result_cmd_flag = 1;
 #endif /* __FIXED_SCAN_RESULT_BUF__ */    
 #else
-        ret = wpa_ctrl_request("SCAN_RESULTS", 12, cli_rsp_buf_p, &len, wpa_cli_msg_cb);
+        ret = wpa_ctrl_request(results_cmd, results_cmd_len, cli_rsp_buf_p, &len, wpa_cli_msg_cb);
 #endif /* CONFIG_SCAN_REPLY_OPTIMIZE */
     } else {
 

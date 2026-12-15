@@ -97,8 +97,8 @@ static fsp_err_t i2c_slave_w_open_hw_slave(i2c_slave_w_instance_ctrl_t * const p
 static void      i2c_slave_w_enable_clk(uint8_t channel, bool select_divn);
 static void      i2c_slave_w_disable_clk(uint8_t channel);
 static fsp_err_t i2c_slave_w_disable(i2c_slave_w_instance_ctrl_t * const p_ctrl);
-static void      i2c_slave_w_configure_clock_speed(i2c_slave_w_instance_ctrl_t * const  p_ctrl,
-                                                   i2c_slave_w_clock_settings_t * const p_clk_settings);
+static void      i2c_slave_w_configure_speed(i2c_slave_w_instance_ctrl_t * const  p_ctrl,
+                                             i2c_slave_w_clock_settings_t * const p_clk_settings);
 static void i2c_slave_w_mode_address_set(i2c_slave_w_instance_ctrl_t * const p_ctrl);
 static void i2c_slave_w_isr_write_buffer_handler(i2c_slave_w_instance_ctrl_t * p_ctrl, uint16_t event);
 static void i2c_slave_w_isr_read_buffer_handler(i2c_slave_w_instance_ctrl_t * p_ctrl, i2c_slave_event_t event);
@@ -302,6 +302,7 @@ fsp_err_t R_I2C_SLAVE_W_Write (i2c_slave_ctrl_t * const p_api_ctrl, uint8_t * co
  *
  * @retval  FSP_SUCCESS                  Callback updated successfully.
  * @retval  FSP_ERR_ASSERTION            A required pointer is NULL.
+ * @retval  FSP_ERR_INVALID_POINTER      p_context is not in non-secure memory when p_callback is non-secure.
  * @retval  FSP_ERR_NOT_OPEN             The control block has not been opened.
  * @retval  FSP_ERR_NO_CALLBACK_MEMORY   p_callback is non-secure and p_callback_memory is either secure or NULL.
  **********************************************************************************************************************/
@@ -317,20 +318,21 @@ fsp_err_t R_I2C_SLAVE_W_CallbackSet (i2c_slave_ctrl_t * const          p_api_ctr
     FSP_ASSERT(p_callback);
     FSP_ERROR_RETURN(I2C_SLAVE_W_OPEN == p_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
-
 #if BSP_TZ_SECURE_BUILD
 
     /* Get security state of p_callback. */
     bool callback_is_secure =
         (NULL == cmse_check_address_range((void *) p_callback, sizeof(void *), CMSE_AU_NONSECURE));
 
- #if I2C_SLAVE_W_CFG_PARAM_CHECKING_ENABLE
+    if ((!callback_is_secure) && (NULL != p_context))
+    {
+        FSP_ERROR_RETURN(NULL != cmse_check_address_range(p_context, 1U, CMSE_AU_NONSECURE), FSP_ERR_INVALID_POINTER);
+    }
 
     /* In secure projects, p_callback_memory must be provided in non-secure space if p_callback is non-secure. */
     i2c_slave_callback_args_t * const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,
                                                                                             CMSE_AU_NONSECURE);
     FSP_ERROR_RETURN(callback_is_secure || (NULL != p_callback_memory_checked), FSP_ERR_NO_CALLBACK_MEMORY);
- #endif
 #endif
 
     /* Store callback and context. */
@@ -541,7 +543,7 @@ static fsp_err_t i2c_slave_w_open_hw_slave (i2c_slave_w_instance_ctrl_t * const 
     err = i2c_slave_w_disable(p_ctrl);
 
     /* Configure clock settings & communication speed. */
-    i2c_slave_w_configure_clock_speed(p_ctrl, &p_extend->clock_settings);
+    i2c_slave_w_configure_speed(p_ctrl, &p_extend->clock_settings);
 
     /* Set slave mode, address & configure addressing mode. */
     i2c_slave_w_mode_address_set(p_ctrl);
@@ -676,8 +678,8 @@ static fsp_err_t i2c_slave_w_disable (i2c_slave_w_instance_ctrl_t * const p_ctrl
  * @param[in]  p_ctrl                Pointer to I2C specific control structure.
  * @param[in]  p_clk_settings        Pointer to I2C specific clock settings structure.
  **********************************************************************************************************************/
-static void i2c_slave_w_configure_clock_speed (i2c_slave_w_instance_ctrl_t * const  p_ctrl,
-                                               i2c_slave_w_clock_settings_t * const p_clk_settings)
+static void i2c_slave_w_configure_speed (i2c_slave_w_instance_ctrl_t * const  p_ctrl,
+                                         i2c_slave_w_clock_settings_t * const p_clk_settings)
 {
     /* Data set-up time setting.
      * Adding 1 because the HW IP calculates the data set-up time as (I2C_SDA_SETUP_REG - 1)*ic_clk_period.
@@ -1497,7 +1499,7 @@ void i2c_slave_w_txi_isr (void)
         R_BSP_IrqClearPending(irq);
 
         /* Unmask READ REQUEST event in Generic Irq. */
-        uint16_t mask = p_ctrl->p_reg->I2C_INTR_MASK_REG | I2C_SLAVE_W_INT_READ_REQUEST;
+        uint16_t mask = (uint16_t) (p_ctrl->p_reg->I2C_INTR_MASK_REG) | I2C_SLAVE_W_INT_READ_REQUEST;
         p_ctrl->p_reg->I2C_INTR_MASK_REG = mask;
 
         /* Notify anyone waiting that the transfer is completed. */

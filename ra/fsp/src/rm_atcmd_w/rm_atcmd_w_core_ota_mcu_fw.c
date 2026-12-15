@@ -4,20 +4,18 @@
 * SPDX-License-Identifier: BSD-3-Clause
 */
 
-#include "bsp_api.h"
-#if CFG_WIFI
  #include "FreeRTOS.h"
- #include "rm_wifi.h"
-
  #include <stdarg.h>
  #include "strings.h"
+
+ #if CFG_WIFI
+ #include "rm_wifi.h"
 
  #include "rm_atcmd_w_core.h"
  #include "rm_atcmd_w_core_ota_update.h"
  #include "rm_atcmd_w_core_ota_common.h"
  #include "rm_atcmd_w_core_ota_mcu_fw.h"
  #include "rm_vee_flash_w_rrq_nvram.h"
- #include "rm_wifi.h"
 
  #if (SUPPORT_FSP_RM_OTA_W == 1)
   #include "rm_ota_w.h"
@@ -77,7 +75,7 @@ UINT atcmd_w_ota_update_calcu_mcu_fw_crc (int sflash_addr, int size)
             break;
         }
 
-        cal_crc = atcmd_w_ota_update_crc32(buf, cal_len);
+        cal_crc = atcmd_w_ota_update_crc32(cal_crc, buf, cal_len);
 
         addr_offset += cal_len;
         tot_len     -= cal_len;
@@ -477,13 +475,13 @@ UINT atcmd_w_ota_update_by_mcu_download (UCHAR * rev_data, UINT rev_data_len)
 {
     UINT status   = ATCMD_W_OTA_SUCCESS;
     UINT progress = 0;
- #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
+ #if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
     uint8_t ota_wdog_id      = WATCHDOG_SERVICE_W_NOT_REGISTERED_ID;
     uint8_t ota_wdog_latency = ATCMD_W_OTA_WDOG_MAX_LATENCY;
 
-    g_wifi_cfg.p_watchdog_service->p_api->registerTask(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                       g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                       &ota_wdog_id);
+    gp_atcmd_w_conf->p_watchdog_service->p_api->registerTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                             gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                             &ota_wdog_id);
     if (ota_wdog_id == WATCHDOG_SERVICE_W_NOT_REGISTERED_ID)
     {
         ATCMD_W_OTA_ERR("- OTA : Failed to register watchdog service.\n");
@@ -541,17 +539,17 @@ UINT atcmd_w_ota_update_by_mcu_download (UCHAR * rev_data, UINT rev_data_len)
         }
 
         by_mcu.received_length += rev_data_len;
- #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->setLatency(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                         ota_wdog_id,
-                                                         ota_wdog_latency);
+ #if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->setLatency(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                               ota_wdog_id,
+                                                               ota_wdog_latency);
  #endif
         status = atcmd_w_ota_update_buffer_write_flash(&by_mcu.write, rev_data, rev_data_len);
 
- #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-        g_wifi_cfg.p_watchdog_service->p_api->notify(g_wifi_cfg.p_watchdog_service->p_ctrl,
-                                                     g_wifi_cfg.p_watchdog_service->p_cfg,
-                                                     ota_wdog_id);
+ #if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+        gp_atcmd_w_conf->p_watchdog_service->p_api->notify(gp_atcmd_w_conf->p_watchdog_service->p_ctrl,
+                                                           gp_atcmd_w_conf->p_watchdog_service->p_cfg,
+                                                           ota_wdog_id);
  #endif
         if (status != ATCMD_W_OTA_SUCCESS)
         {
@@ -604,13 +602,13 @@ finish:
         by_mcu.received_length    = 0;
     }
 
- #if WIFI_CFG_WATCHDOG_SERVICE_ENABLE
-    g_wifi_cfg.p_watchdog_service->p_api->unregisterTask(g_wifi_cfg.p_watchdog_service->p_ctrl, ota_wdog_id);
+ #if RM_ATCMD_W_CFG_WATCHDOG_SERVICE_ENABLE
+    gp_atcmd_w_conf->p_watchdog_service->p_api->unregisterTask(gp_atcmd_w_conf->p_watchdog_service->p_ctrl, ota_wdog_id);
  #endif
 
     return status;
 }
 
-#endif                                 /* CFG_WIFI */
+#endif /* CFG_WIFI */
 
 /* EOF */

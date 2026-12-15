@@ -39,9 +39,6 @@
 #if CHIP_CONFIG_ENABLE_ICD_SERVER
 #include <app/icd/server/ICDConfigurationData.h> //nogncheck
 #endif
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 namespace chip {
 namespace app {
@@ -60,10 +57,6 @@ ReadHandler::ReadHandler(ManagementCallback & apCallback, Messaging::ExchangeCon
                          InteractionType aInteractionType, Observer * observer, DataModel::Provider * apDataModel) :
     mAttributePathExpandIterator(apDataModel, nullptr),
     mExchangeCtx(*this), mManagementCallback(apCallback)
-#if CHIP_CONFIG_PERSIST_SUBSCRIPTIONS
-    ,
-    mOnConnectedCallback(HandleDeviceConnected, this), mOnConnectionFailureCallback(HandleDeviceConnectionFailure, this)
-#endif
 {
     VerifyOrDie(apExchangeContext != nullptr);
 
@@ -88,8 +81,7 @@ ReadHandler::ReadHandler(ManagementCallback & apCallback, Messaging::ExchangeCon
 
 #if CHIP_CONFIG_PERSIST_SUBSCRIPTIONS
 ReadHandler::ReadHandler(ManagementCallback & apCallback, Observer * observer, DataModel::Provider * apDataModel) :
-    mAttributePathExpandIterator(apDataModel, nullptr), mExchangeCtx(*this), mManagementCallback(apCallback),
-    mOnConnectedCallback(HandleDeviceConnected, this), mOnConnectionFailureCallback(HandleDeviceConnectionFailure, this)
+    mAttributePathExpandIterator(apDataModel, nullptr), mExchangeCtx(*this), mManagementCallback(apCallback)
 {
     mInteractionType = InteractionType::Subscribe;
     mFlags.ClearAll();
@@ -146,30 +138,7 @@ void ReadHandler::OnSubscriptionResumed(const SessionHandle & sessionHandle,
     SingleLinkedListNode<AttributePathParams> * attributePath = mpAttributePathList;
     while (attributePath)
     {
-#if !defined(__USE_MATTER_DPM_APP__)
         mManagementCallback.GetInteractionModelEngine()->GetReportingEngine().SetDirty(attributePath->mValue);
-#else
-        if (RM_PMGR_W_dpm_is_enabled()) {
-            if (RM_PMGR_W_dpm_is_wakeup()) {
-                RENES_LOG("[%s:%d] RM_PMGR_W_dpm_wakeup_type_get %d", __func__, __LINE__, RM_PMGR_W_dpm_wakeup_type_get(TRUE));
-                if (RM_PMGR_W_dpm_wakeup_type_get(TRUE) != DPM_PACKET_WAKEUP) {
-                    if (gMatRtmPtr) {
-                        gMatRtmPtr->uc_cmd_done = 1;
-                        mObserver->OnBecameReportableAlt(this);
-                    }
-                    else {
-                        RENES_LOG("[%s:%d] Matter RTM not allocated", __func__, __LINE__);
-                    }
-                }
-            }
-            else {
-               mManagementCallback.GetInteractionModelEngine()->GetReportingEngine().SetDirty(attributePath->mValue);
-           }
-      }
-        else {
-          mManagementCallback.GetInteractionModelEngine()->GetReportingEngine().SetDirty(attributePath->mValue);
-      }
-#endif
         attributePath = attributePath->mpNext;
     }
 }
@@ -386,17 +355,6 @@ CHIP_ERROR ReadHandler::SendReportData(System::PacketBufferHandle && aPayload, b
             // response by the reporting engine.
             mManagementCallback.GetInteractionModelEngine()->GetReportingEngine().OnReportConfirm();
         }
-#if defined(__USE_MATTER_DPM_APP__)
-        // Clear the dirty/generation state before notifying the scheduler so that
-        // CalculateNextReportTimeout sees IsDirty()=false and schedules the next report
-        // at the maxInterval instead of immediately (prevents ~120ms continuous loop
-        // when ICD_REPORT_ON_ENTER_ACTIVE_MODE forces a dirty flag).
-        if (!aMoreChunks)
-        {
-            mPreviousReportsBeginGeneration = mCurrentReportsBeginGeneration;
-            ClearForceDirtyFlag();
-        }
-#endif
         // If we just finished a non-priming subscription report, notify our observers.
         // Priming reports are handled when we send a SubscribeResponse.
         if (IsType(InteractionType::Subscribe) && !IsPriming() && !IsChunkedReport())
@@ -406,10 +364,8 @@ CHIP_ERROR ReadHandler::SendReportData(System::PacketBufferHandle && aPayload, b
     }
     if (!aMoreChunks)
     {
-#if (!defined(__USE_MATTER_DPM_APP__))
-	mPreviousReportsBeginGeneration = mCurrentReportsBeginGeneration;
+        mPreviousReportsBeginGeneration = mCurrentReportsBeginGeneration;
         ClearForceDirtyFlag();
-#endif
         mManagementCallback.GetInteractionModelEngine()->ReleaseDataVersionFilterList(mpDataVersionFilterList);
     }
 
@@ -965,67 +921,6 @@ void ReadHandler::ClearStateFlag(ReadHandlerFlags aFlag)
     SetStateFlag(aFlag, false);
 }
 
-void ReadHandler::HandleDeviceConnected(void * context, Messaging::ExchangeManager & exchangeMgr,
-                                        const SessionHandle & sessionHandle)
-{
-    ReadHandler * const _this = static_cast<ReadHandler *>(context);
-
-    _this->mSessionHandle.Grab(sessionHandle);
-
-    _this->SetStateFlag(ReadHandlerFlags::ActiveSubscription);
-
-    auto * appCallback = _this->mManagementCallback.GetAppCallback();
-    if (appCallback)
-    {
-        appCallback->OnSubscriptionEstablished(*_this);
-    }
-    // Notify the observer that a subscription has been resumed
-    _this->mObserver->OnSubscriptionEstablished(_this);
-
-    _this->MoveToState(HandlerState::CanStartReporting);
-
-    SingleLinkedListNode<AttributePathParams> * attributePath = _this->mpAttributePathList;
-    while (attributePath)
-    {
-#if !defined(__USE_MATTER_DPM_APP__)
-        InteractionModelEngine::GetInstance()->GetReportingEngine().SetDirty(attributePath->mValue);
-#else
-        if (RM_PMGR_W_dpm_is_enabled()) {
-            if (RM_PMGR_W_dpm_is_wakeup()) {
-                RENES_LOG("[%s:%d] RM_PMGR_W_dpm_wakeup_type_get %d", __func__, __LINE__, RM_PMGR_W_dpm_wakeup_type_get(TRUE));
-                if (RM_PMGR_W_dpm_wakeup_type_get(TRUE) != DPM_PACKET_WAKEUP) {
-                    if (gMatRtmPtr) {
-                        gMatRtmPtr->uc_cmd_done = 1;
-                        _this->mObserver->OnBecameReportableAlt(_this);
-                    }
-                    else {
-                        RENES_LOG("[%s:%d] Matter RTM not allocated", __func__, __LINE__);
-                    }
-                }
-            }
-            else {
-               InteractionModelEngine::GetInstance()->GetReportingEngine().SetDirty(attributePath->mValue);
-           }
-      }
-        else {
-          InteractionModelEngine::GetInstance()->GetReportingEngine().SetDirty(attributePath->mValue);
-      }
-#endif
-
-        attributePath = attributePath->mpNext;
-    }
-}
-
-void ReadHandler::HandleDeviceConnectionFailure(void * context, const ScopedNodeId & peerId, CHIP_ERROR err)
-{
-    ReadHandler * const _this = static_cast<ReadHandler *>(context);
-    VerifyOrDie(_this != nullptr);
-
-    // TODO: Have a retry mechanism tied to wake interval for IC devices
-    ChipLogError(DataManagement, "Failed to establish CASE for subscription-resumption with error '%" CHIP_ERROR_FORMAT "'",
-                 err.Format());
-    _this->Close();
-}
 size_t ReadHandler::GetReportBufferMaxSize()
 {
     Transport::SecureSession * session = GetSession();

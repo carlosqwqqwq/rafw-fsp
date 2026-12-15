@@ -97,9 +97,6 @@ public:
      * @return CHIP_ERROR The result of session derivation
      */
     virtual CHIP_ERROR DeriveSecureSession(CryptoContext & session) = 0;
-#if defined(__USE_MATTER_DPM_APP__) //dpmwork
-	virtual CHIP_ERROR DeriveSecureSessionAlt(CryptoContext & session) = 0;
-#endif
 
     const ReliableMessageProtocolConfig & GetRemoteMRPConfig() const { return mRemoteSessionParams.GetMRPConfig(); }
     const SessionParameters & GetRemoteSessionParameters() const { return mRemoteSessionParams; }
@@ -129,10 +126,6 @@ protected:
 
     void Finish();
 
-#if defined(__USE_MATTER_DPM_APP__)
-    CHIP_ERROR ActivateSecureSessionAlt(const Transport::PeerAddress & peerAddress);
-	void FinishAlt();
-#endif
 
     void DiscardExchange(); // Clear our reference to our exchange context pointer so that it can close itself at some later time.
 

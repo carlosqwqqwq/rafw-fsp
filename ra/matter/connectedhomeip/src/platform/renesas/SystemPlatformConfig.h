@@ -28,12 +28,6 @@
 
 #include <stdint.h>
 
-namespace chip {
-namespace DeviceLayer {
-struct ChipDeviceEvent;
-} // namespace DeviceLayer
-} // namespace chip
-
 // ==================== Platform Adaptations ====================
 
 #define CHIP_SYSTEM_CONFIG_PLATFORM_PROVIDES_TIME 1

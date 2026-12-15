@@ -183,6 +183,10 @@ fsp_err_t R_WDOG_W_Open (wdt_ctrl_t * const p_ctrl, wdt_cfg_t const * const p_cf
     }
 #endif
 
+#if BSP_TZ_SECURE_BUILD
+    /* TrustZone: Initialize callback memory pointer for non-secure callbacks */
+    p_instance_ctrl->p_callback_memory = NULL;
+#endif
     p_instance_ctrl->p_cfg    = p_cfg;
     p_instance_ctrl->wdt_open = WDOG_W_OPEN;
 
@@ -378,6 +382,7 @@ fsp_err_t R_WDOG_W_CounterGet (wdt_ctrl_t * const p_ctrl, uint32_t * const p_cou
  *
  * @retval  FSP_SUCCESS                  Callback updated successfully.
  * @retval  FSP_ERR_ASSERTION            A required pointer is NULL.
+ * @retval  FSP_ERR_INVALID_POINTER      p_context is not in non-secure memory when p_callback is non-secure.
  * @retval  FSP_ERR_NOT_OPEN             The control block has not been opened.
  * @retval  FSP_ERR_NO_CALLBACK_MEMORY   p_callback is non-secure and p_callback_memory is either secure or NULL.
  **********************************************************************************************************************/
@@ -401,13 +406,15 @@ fsp_err_t R_WDOG_W_CallbackSet (wdt_ctrl_t * const          p_ctrl,
     bool callback_is_secure =
         (NULL == cmse_check_address_range((void *) p_callback, sizeof(void *), CMSE_AU_NONSECURE));
 
- #if WDOG_W_CFG_PARAM_CHECKING_ENABLE
+    if ((!callback_is_secure) && (NULL != p_context))
+    {
+        FSP_ERROR_RETURN(NULL != cmse_check_address_range(p_context, 1U, CMSE_AU_NONSECURE), FSP_ERR_INVALID_POINTER);
+    }
 
     /* In secure projects, p_callback_memory must be provided in non-secure space if p_callback is non-secure */
     wdt_callback_args_t * const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,
                                                                                       CMSE_AU_NONSECURE);
     FSP_ERROR_RETURN(callback_is_secure || (NULL != p_callback_memory_checked), FSP_ERR_NO_CALLBACK_MEMORY);
- #endif
 #endif
 
     /* Store callback and context */

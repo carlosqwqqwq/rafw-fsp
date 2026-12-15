@@ -26,9 +26,6 @@
 
 #include <lib/support/Base64.h>
 #include <lib/support/SafeInt.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 
 

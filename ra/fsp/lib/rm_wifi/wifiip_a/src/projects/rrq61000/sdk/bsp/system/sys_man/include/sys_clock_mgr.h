@@ -91,11 +91,6 @@ typedef		struct _clock_callback_t_ {
  */
 void cm_sys_clk_init(sys_clk_t type);
 
-/**
- * \brief Calibrate RCX
- */
-void cm_rcx_calibrate(void);
-
 #if (DEVICE_FAMILY == DA1468X)
 /**
  * \brief Set the system clock.
@@ -276,47 +271,6 @@ cpu_clk_t cm_cpu_clk_get(void);
 cpu_clk_t cm_cpu_clk_get_fromISR(void);
 
 /**
- * \brief Calibrate RC32K.
- */
-void cm_calibrate_rc32k(void);
-
-#ifdef OS_FREERTOS
-#if (DEVICE_FAMILY == DA1468X)
-/**
- * \brief Start RCX calibration.
- */
-__RETAINED_CODE void cm_calibrate_rcx_start(void);
-
-/**
- * \brief Get RCX calibration results and update environment variables.
- *
- * \return True, if calibration has finished, else false.
- */
-bool cm_calibrate_rcx_update(void);
-#endif
-/**
- * \brief Converts usec to RCX cycles.
- *
- * \return The number of RCX cycles for the given time period.
- *
- * \warning Maximum time period is 4.095msec.
- */
-__RETAINED_CODE uint32_t cm_rcx_us_2_lpcycles(uint32_t usec);
-
-/**
- * \brief Converts time to RCX cycles.
- *
- * \return The number of RCX cycles for the given time period.
- *
- * \warning This is a low accuracy function. To have good accuracy, the minimum time period should
- *        be 1msec and the maximum 200msec. Above 200msec, the function calculates more RCX cycles
- *        than necessary.
- */
-uint32_t cm_rcx_us_2_lpcycles_low_acc(uint32_t usec);
-
-#endif
-
-/**
  * \brief Block until the fast XTAL clock (XTALxxM) is ready. If the fast XTAL clock (XTALxxM) is
  *        running then the function exits immediately.
  *
@@ -325,19 +279,6 @@ uint32_t cm_rcx_us_2_lpcycles_low_acc(uint32_t usec);
 void cm_wait_xtalm_ready(void);
 
 #ifdef OS_FREERTOS
-#if ((DEVICE_FAMILY == DA1469X) || (DEVICE_FAMILY == DA1487X) || (DEVICE_FAMILY == DA1640X))
-#if (BSP_CFG_LP_CLOCK_SOURCE == BSP_CLOCKS_SOURCE_LP_CLK_RCX)
-/**
- * \brief Initialize the RCX calibration task.
- */
-void cm_rcx_calibration_task_init(void);
-
-/**
- * \brief Trigger RCX calibration.
- */
-void cm_rcx_trigger_calibration(void);
-#endif
-#endif
 /**
  * \brief Initialize the Low Power clock.
  *

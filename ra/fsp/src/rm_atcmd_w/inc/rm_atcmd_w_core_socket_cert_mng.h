@@ -11,9 +11,11 @@
 #define RM_ATCMD_W_CORE_SOCKET_CERT_MNG_H
 
 #include "FreeRTOS.h"
-#include "rm_wifi.h"
-
 #include "task.h"
+
+#if CFG_WIFI
+#include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "lwip/sockets.h"
 #include "lwip/netdb.h"
@@ -169,5 +171,4 @@ void                         atcmd_cm_set_malloc_free(void * (*malloc_func)(size
  * There is also a corresponding FSP_HEADER
  * macro at the top of this file. */
 FSP_FOOTER
-
 #endif                                 // RM_ATCMD_W_CORE_SOCKET_CERT_MNG_H

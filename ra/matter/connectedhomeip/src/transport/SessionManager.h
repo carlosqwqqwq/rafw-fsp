@@ -388,9 +388,6 @@ public:
     CHIP_ERROR ExpireAllSessionsOnLogicalFabric(FabricIndex fabricIndex);
 
     void ExpireAllPASESessions();
-#if defined(__USE_MATTER_DPM_APP__)
-    bool IsAnyActiveSession();
-#endif
 
 
     /**

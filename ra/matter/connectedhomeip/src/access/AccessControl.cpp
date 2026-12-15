@@ -22,11 +22,6 @@
 #include <app/AppConfig.h>
 
 #include "AccessControl.h"
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#include <Globals.h>
-#include <credentials/FabricTable.h>
-#endif
 
 #include <lib/core/Global.h>
 
@@ -451,16 +446,6 @@ CHIP_ERROR AccessControl::CheckACL(const SubjectDescriptor & subjectDescriptor, 
                         subjectMatched = true;
                         break;
                     }
-#if defined(__USE_MATTER_DPM_APP__) // bypassing CATS
-                    else
-                    {
-                        CASEAuthTag catFromSubject = CASEAuthTagFromNodeId(subject);
-                        if(gCATsTable[subjectDescriptor.subject].Contains(catFromSubject)) {
-                            subjectMatched = true;
-                            break;
-                        }
-                    }
-#endif
                 }
                 else if (IsGroupId(subject))
                 {

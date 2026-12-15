@@ -8,7 +8,6 @@
 #define RM_ATCMD_W_CORE_OTA_UPDATE_H
 
 #include <stdio.h>
-#include "sys_app_defs.h"
 #include "rm_atcmd_w_core_common.h"
 #include "ra6w1_image.h"
 

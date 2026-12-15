@@ -34,7 +34,10 @@
 #define _APP_AWS_USER_CONF_H_
 
 #include "FreeRTOS.h"
+
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 /* Referring Feature for AWS-IOT-W */
 #include "rm_awsiot_w_cfg.h"

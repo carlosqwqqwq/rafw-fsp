@@ -85,6 +85,8 @@ typedef struct i2c_master_w_clock_settings
 {
     uint16_t scl_hcnt;                 ///< I2C clock (SCL) high count
     uint16_t scl_lcnt;                 ///< I2C clock (SCL) low count
+    uint16_t sda_hold_tx_counts;       ///< SDA hold time in counts of source clock periods when transmitting
+    uint16_t sda_hold_rx_counts;       ///< SDA hold time in counts of source clock periods when receiving
 } i2c_master_w_clock_settings_t;
 
 /** I2C control structure. DO NOT INITIALIZE. */

@@ -82,35 +82,6 @@ struct CATValues
         return count;
     }
 
-#if defined(__USE_MATTER_DPM_APP__)
-    CHIP_ERROR AddTag(CASEAuthTag tag)
-    {
-        for (size_t idx = 0; idx < size(); ++idx)
-        {
-            if (values[idx] == kUndefinedCAT)
-            {
-                values[idx] = tag;
-                return CHIP_NO_ERROR;
-            }
-        }
-        return CHIP_ERROR_INVALID_ARGUMENT;
-    }
-
-    CHIP_ERROR AddTagWithIndex(CASEAuthTag tag, size_t index)
-    {
-        if (index >= size())
-        {
-            return CHIP_ERROR_INVALID_ARGUMENT;
-        }
-        if (values[index] != kUndefinedCAT)
-        {
-            return CHIP_ERROR_BAD_REQUEST;
-        }
-        values[index] = tag;
-        return CHIP_NO_ERROR;
-    }
-#endif
-
     /**
      * @return true if `tag` is in the set exactly, false otherwise.
      */

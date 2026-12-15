@@ -57,9 +57,6 @@ uint32_t atcmd_set_startup_atcmd_event_callback(void * const        p_ctrl,
 void     atcmd_print_initdone_softap_mode(void);
 uint32_t atcmd_set_initdone_resp(char * p_out, size_t outlen, int is_startup);
 
-void atcmd_set_init_done_msg_to_mcu_on_softap(unsigned int flag);
-int  atcmd_get_init_done_msg_to_mcu_on_softap(void);
-
 uint8_t rm_atcmd_w_core_mcuwudone_is_received(atcmd_w_core_instance_t * p_at_core_instance);
 uint8_t rm_atcmd_w_core_sleep_block_is_received(atcmd_w_core_instance_t * p_at_core_instance);
 uint8_t rm_atcmd_w_core_sleep_block_received_set(atcmd_w_core_instance_t * p_at_core_instance, uint8_t flag);

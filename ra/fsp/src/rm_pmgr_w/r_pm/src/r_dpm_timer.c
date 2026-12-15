@@ -498,7 +498,9 @@ static BSP_PLACE_CODE_IN_RAM uint64_t r_dpm_get_remain_time (void)
 
     uint64_t now = R_BSP_SystemRtcCountGet();
 
-    return R_BSP_SystemRtcDiff(wakeup, now);
+    /* Deadline-aware distance: returns 0 once the programmed wakeup has passed, and stays correct across the
+     * 36-bit RTC rollover for still-future deadlines. */
+    return R_BSP_SystemRtcRemain(now, wakeup);
 }
 
 static dpm_timer_id_t r_dpm_check_id (dpm_timer_id_t id)
@@ -603,11 +605,19 @@ static void r_dpm_timer_callback (void)
 
     if (gCurIdx != DPM_TIMER_ERR)
     {
-        // uint64_t diff = CLK2US(R_BSP_SystemRtcDiff(isr_gap, R_BSP_SystemRtcCountGet()));
-        // gtimer[gCurIdx].time = gtimer[gCurIdx].time > diff ? gtimer[gCurIdx].time - diff : 0;
-        gtimer[gCurIdx].time -= CLK2US(R_BSP_SystemRtcDiff(isr_gap, R_BSP_SystemRtcCountGet()));
+        uint64_t elapsed_us   = CLK2US(R_BSP_SystemRtcDiff(isr_gap, R_BSP_SystemRtcCountGet()));
+        uint64_t remaining_us = (gtimer[gCurIdx].time > elapsed_us) ? (gtimer[gCurIdx].time - elapsed_us) : 0;
 
-        // TODO: check gtimer[gCurIdx].time is not 'negative', and above minimal time slice?
+        /* Floor the re-arm interval to MINIMUM_TIME_SLICE. A smaller value - including a sub-tick
+         * residual that US2CLK() truncates to 0 - programs EXP_TH = now, which a crossing-based
+         * comparator may miss until the 36-bit RTC counter wraps. */
+        if (remaining_us < MINIMUM_TIME_SLICE)
+        {
+            remaining_us = MINIMUM_TIME_SLICE;
+        }
+
+        gtimer[gCurIdx].time = remaining_us;
+
         r_dpm_timer_active(gCurIdx);
     }
 }
@@ -772,6 +782,14 @@ static int r_dpm_timerStart (uint64_t count, dpm_timer_callback_type_t * cb)
     clear_exp_timer(true);
     enable_exp_timer_interrupt(true);
 
+    /* count is in RTC ticks; US2CLK() can truncate sub-tick intervals to 0, which would program
+     * EXP_TH = now - a past threshold a crossing-based comparator may miss until the 36-bit counter
+     * wraps. Guarantee a strictly-future threshold for every arming path. */
+    if (count == 0)
+    {
+        count = 1;
+    }
+
     return set_exp_timer(count + R_BSP_SystemRtcCountGet(), cb);
 }
 
@@ -783,8 +801,11 @@ static int r_dpm_timerStop (uint64_t * remain)
     clear_exp_timer(true);
     temp  = RTC->RTC_EXP_TH0_REG_b.RTC_EXP_TH0;
     temp |= ((uint64_t) (RTC->RTC_EXP_TH1_REG_b.RTC_EXP_TH1) << 32);
-    uint64_t rtc  = R_BSP_SystemRtcCountGet();
-    uint64_t diff = R_BSP_SystemRtcDiff(rtc, temp);
+    uint64_t rtc = R_BSP_SystemRtcCountGet();
+
+    /* temp is a programmed expiry threshold; clamp to 0 if it has already passed so an expired timer does not
+     * report a near-full-period "remaining" value that would be added to the next timer. */
+    uint64_t diff = R_BSP_SystemRtcRemain(rtc, temp);
     *remain = diff;
 
     return (int) (diff != 0);

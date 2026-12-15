@@ -29,7 +29,7 @@
 //matterwork[[::
 #include <app/server/Server.h>
 #include "platform/renesas/RnConfig.h"
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 #if __SUPPORT_MATTER_FSP_MODULE__
 #else
 #include "nvedit.h"
@@ -40,6 +40,7 @@ extern void matter_init_nvram(void);
 //]]matterwork
 #include <stdio.h>
 #include <string.h>
+#include "task.h"
 
 using namespace ::chip;
 using namespace ::chip::Crypto;
@@ -52,15 +53,17 @@ namespace chip {
 namespace DeviceLayer {
 namespace PersistedStorage {
 
-KeyValueStoreManagerImpl KeyValueStoreManagerImpl::sInstance;
+namespace {
 uint16_t mKvsKeyMap[KeyValueStoreManagerImpl::kMaxEntries] = { 0 };
+}
+
+KeyValueStoreManagerImpl KeyValueStoreManagerImpl::sInstance;
 
 CHIP_ERROR KeyValueStoreManagerImpl::Init(void)
 {
-    CHIP_ERROR err;
-    err = RnConfig::Init();
-    SuccessOrExit(err);
+    ReturnErrorOnFailure(RnConfig::Init());
 
+    CHIP_ERROR err;
     size_t outLen;
 
     memset(mKvsKeyMap, 0, sizeof(mKvsKeyMap));
@@ -72,7 +75,6 @@ CHIP_ERROR KeyValueStoreManagerImpl::Init(void)
         err = CHIP_NO_ERROR;
     }
 
-exit:
     return err;
 }
 
@@ -86,7 +88,7 @@ uint16_t KeyValueStoreManagerImpl::hashKvsKeyString(const char * key) const
     uint8_t hash256[Crypto::kSHA256_Hash_Length] = { 0 };
     Crypto::Hash_SHA256(reinterpret_cast<const uint8_t *>(key), strlen(key), hash256);
 
-    uint16_t hash16, i = 0;
+    uint16_t hash16 = 0, i = 0;
 
     while (!hash16 && (i < (Crypto::kSHA256_Hash_Length - 1)))
     {
@@ -120,7 +122,13 @@ CHIP_ERROR KeyValueStoreManagerImpl::MapKvsKeyToNvram(const char * key, uint16_t
             // Collision prevention
             // Read the data from NVRAM it should be prefixed by the kvsString
             // else we will look for another matching hash in the map
-            RnConfig::ReadConfigValueBin(tempNvramkey, reinterpret_cast<uint8_t *>(strPrefix), length, readCount, 0);
+            err = RnConfig::ReadConfigValueBin(tempNvramkey, reinterpret_cast<uint8_t *>(strPrefix), length, readCount, 0);
+            if (err == CHIP_DEVICE_ERROR_CONFIG_NOT_FOUND)
+            {
+                // No steps to be taken
+                ChipLogError(DeviceLayer, "Key Hash with no associated NVM entry - potential Shadow key detected");
+            }
+
             if (strcmp(key, strPrefix) == 0)
             {
                 // String matches we have confirmed the hash pointed us the right key data
@@ -285,7 +293,7 @@ void KeyValueStoreManagerImpl::ScheduleKeyMapSave(void)
 
 #ifdef _PROC_EXCEPT_
 	if (curFabCount <= 0) {
-CHK_MAP:
+//CHK_MAP:
         uint16_t keyIndex = 0;
         uint16_t countTrash = 0;
 		uint16_t startIndex = 9;

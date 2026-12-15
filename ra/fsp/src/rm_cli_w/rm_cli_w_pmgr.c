@@ -29,12 +29,13 @@
  *
  ****************************************************************************************
  */
-
 #include "bsp_api.h"
 
 #if CFG_PMGR
 #include "FreeRTOS.h"
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include <stdlib.h>
 #include <stdbool.h>
@@ -618,7 +619,7 @@ static bool cmd_pmgr_force(int argc, char *argv[])
         if (lld_state == PMGR_LLD_POWER_MODE_DPM)
         {
             uint8_t const_cnt = 0, i;          
-
+#if CFG_WIFI
             if (get_run_mode() != 0 /* station mode */)
             {
                 PRINTF("cmd_pmgr_force: PMGR_LLD_POWER_MODE_DPM is only valid in STA only mode \n");
@@ -630,6 +631,7 @@ static bool cmd_pmgr_force(int argc, char *argv[])
                 PRINTF("cmd_pmgr_force: PMGR_LLD_POWER_MODE_DPM is only valid with active wifi connection in place \n");
                 return true;
             }
+#endif /* CFG_WIFI */
 
             RM_PMGR_W_get_sleep_constraint_counter(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_POWER_RETENTION, &const_cnt);
             if (const_cnt != 1)
@@ -671,6 +673,7 @@ static bool cmd_pmgr_force(int argc, char *argv[])
     return (err == FSP_SUCCESS)? true : false;
 }
 
+#if CFG_WIFI
 static bool cmd_dpm_ip_condition(int argc, char *argv[])
 {
     fsp_err_t err = FSP_SUCCESS;
@@ -706,6 +709,7 @@ static bool cmd_dpm_ip_condition(int argc, char *argv[])
 
     return pdTRUE;
 }
+#endif /* CFG_WIFI */
 
 #if PMGR_DPM_DEBUG_CLI
 #include "r_pm_if.h"
@@ -882,20 +886,29 @@ static bool cmd_sleep(int argc, const char *argv[])
 /**
  * command for multicast address filter in TIM as white list
  */
+#if CFG_WIFI
 static bool cmd_set_mc_filter(int argc, char *argv[])
 {
     extern int select_ipaddr_type_from_str(char* str, struct sockaddr_storage *ipaddr);
 
     struct sockaddr_storage valid_ip = {0,};
     ip4_addr_t tmp_addr4;
+#if defined ( __SUPPORT_IPV6__ )
     ip6_addr_t tmp_addr6;
+#endif /* __SUPPORT_IPV6__ */
 
     unsigned long mc_filter_addr = 0;
     int ip_type = 0;
 
     if (argc < 2) {
+#if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_IPV6__)
         PRINTF("- Usage : set_mc  [IPv4|IPv6(mc addr)]\n");
-        return false;
+#elif defined(__SUPPORT_IPV4__)
+        PRINTF("- Usage : set_mc  [IPv4(mc addr)]\n");
+#elif defined(__SUPPORT_IPV6__)
+        PRINTF("- Usage : set_mc  [IPv6(mc addr)]\n");
+#endif /* __SUPPORT_IPV4__ && __SUPPORT_IPV6__*/
+        return true;
     }
 
     ip_type = select_ipaddr_type_from_str(argv[1], &valid_ip);
@@ -910,18 +923,27 @@ static bool cmd_set_mc_filter(int argc, char *argv[])
 #endif // __SUPPORT_IPV6__
        )
     {
+#if defined(__SUPPORT_IPV4__) && defined(__SUPPORT_IPV6__)
         PRINTF("- Usage : set_mc  [IPv4|IPv6(mc addr)]\n");
-        return false;
+#elif defined(__SUPPORT_IPV4__)
+        PRINTF("- Usage : set_mc  [IPv4(mc addr)]\n");
+#elif defined(__SUPPORT_IPV6__)
+        PRINTF("- Usage : set_mc  [IPv6(mc addr)]\n");
+#endif /* __SUPPORT_IPV4__ && __SUPPORT_IPV6__*/
+        return true;
     }
 
     if (ip_type == IPADDR_TYPE_V4) {
         ip4addr_aton(argv[1], &tmp_addr4);
         mc_filter_addr = lwip_htonl(ip4_addr_get_u32(&tmp_addr4)) & 0xffffffff;
         RM_WIFI_dpm_ptim_mc_filter_set(mc_filter_addr);
-    } else if (ip_type == IPADDR_TYPE_V6) {
+    }
+#if defined ( __SUPPORT_IPV6__ )
+    else if (ip_type == IPADDR_TYPE_V6) {
         ip6addr_aton(argv[1], &tmp_addr6);
         RM_WIFI_dpm_ptim_mcv6_filter_set((uint16_t *)tmp_addr6.addr);
     }
+#endif /* __SUPPORT_IPV6__ */
 
     return true;
 }
@@ -981,6 +1003,7 @@ static bool cmd_udpd(int argc, char *argv[])
 
     return pdTRUE;
 }
+#endif /* CFG_WIFI */
 
 static const debug_handler_t pmgr_handlers[] = {
     { "status"           ,"PMGR show status",                     (debug_callback_t)cmd_pmgr_info              },
@@ -991,7 +1014,9 @@ static const debug_handler_t pmgr_handlers[] = {
     { "force"            ,"PMGR force [state] [sleep_time_sec] where [sleep_time_sec] is optional", (debug_callback_t)cmd_pmgr_force},
     { "enable_debug"     ,"PMGR enable debug ram constraints counter cause", (debug_callback_t)cmd_pmgr_enable_debug},
     { "disable_debug"    ,"PMGR disable debug ram constraints counter cause", (debug_callback_t)cmd_pmgr_disable_debug},
+#if CFG_WIFI
     { "ip_cond",         "IPv4/6 condition check for entering PMGR_LLD_POWER_MODE_DPM", (debug_callback_t)cmd_dpm_ip_condition},
+#endif /* CFG_WIFI */
 #if PMGR_DPM_DEBUG_CLI   
     { "dpm_sleep"        ,"timer [id] [msec]",                    (debug_callback_t)cmd_dpm_sleep_test       },
     { "dpm_timer"        ,"timer [id] [sec]",                     (debug_callback_t)cmd_dpm_timer_test       },
@@ -1001,9 +1026,11 @@ static const debug_handler_t pmgr_handlers[] = {
     { "pm_sleep",        "timer [id] [second]",                   (debug_callback_t)cmd_sleep                },
     { "udphm",           "udp hole punching multi-session debug", (debug_callback_t)cmd_dpm_udphm },
 #endif /* PMGR_DPM_DEBUG_CLI */
+#if CFG_WIFI
     { "set_mc",  		"set_mc [mc_ip] ",             			  (debug_callback_t)cmd_set_mc_filter          },
     { "tcpd",    		"TCP Dest Port",               			  (debug_callback_t)cmd_tcpd                   },
     { "udpd",    		"UDP Dest Port",               			  (debug_callback_t)cmd_udpd                   },
+#endif /* CFG_WIFI */    
     { NULL },
 };
 

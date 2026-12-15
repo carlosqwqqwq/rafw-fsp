@@ -368,6 +368,9 @@ void romac4rtos_handle_arp_reply(uint32_t ip);
 
 int32_t romac4rtos_get_rtos_drift_us_from_rtm(void);
 
+void romac4rtos_set_package_type(uint8_t package);
+void romac4rtos_set_country_code(uint32_t country_code);
+
 #endif /* CLI_ROMAC4RTOS_H_ */
 
 /**

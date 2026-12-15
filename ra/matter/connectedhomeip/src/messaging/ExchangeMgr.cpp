@@ -34,10 +34,6 @@
 #include <messaging/ExchangeContext.h>
 #include <messaging/ExchangeMgr.h>
 #include <protocols/Protocols.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#include "RnDPMManager.h"
-#endif
 
 
 using namespace chip::Encoding;
@@ -195,18 +191,6 @@ void ExchangeManager::OnMessageReceived(const PacketHeader & packetHeader, const
                                         System::PacketBufferHandle && msgBuf)
 {
     UnsolicitedMessageHandlerSlot * matchingUMH = nullptr;
-#if defined(__USE_MATTER_DPM_APP__)
-     if (packetHeader.GetMessageCounter())
-     {
-        auto * msgTypeName  = Protocols::GetMessageTypeName(payloadHeader.GetProtocolID(), payloadHeader.GetMessageType());
-        chip::app::RnDPMManager* MatDpmMgr = chip::app::RnDPMManager::getInstance();
-
-        if (payloadHeader.GetAckMessageCounter().HasValue())
-            MatDpmMgr->SetDPMStatus(payloadHeader.GetExchangeID(), packetHeader.GetMessageCounter(), payloadHeader.GetAckMessageCounter().Value(), msgTypeName);
-        else
-            MatDpmMgr->SetDPMStatus(payloadHeader.GetExchangeID(), packetHeader.GetMessageCounter(), 0, msgTypeName);
-     }
-#endif
 
 #if CHIP_PROGRESS_LOGGING
     auto * protocolName = Protocols::GetProtocolName(payloadHeader.GetProtocolID());

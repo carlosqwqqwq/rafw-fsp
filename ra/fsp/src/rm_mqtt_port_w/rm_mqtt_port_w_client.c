@@ -1275,10 +1275,17 @@ static int rm_mqtt_client_mqtt_client_config_initialize (void)
     set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_WILL_QOS, MQTT_CONFIG_QOS_DEF);
     set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_AUTO, 0);
     set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_PING_PERIOD, MQTT_CONFIG_PING_DEF);
+    set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_CLEAN_SESSION, MQTT_CONFIG_CLEAN_SESSION_DEF);
     set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_SAMPLE, 0);
     set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_VER311, MQTT_CONFIG_VER311_DEF);
+    set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_TLS_AUTHMODE, MQTT_CONFIG_TLS_AUTHMODE_DEF);
+    set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_TLS_INCOMING, MQTT_CONFIG_TLS_INCOMING_DEF);
+    set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_TLS_OUTGOING, MQTT_CONFIG_TLS_OUTGOING_DEF);
     set_mqtt_param_str(RRQ61X_CONF_STR_MQTT_SUB_CLIENT_ID, NULL);
     set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_TLS_VERSION, MQTT_CONFIG_TLS_VERSION_DEF);
+#if (ATCMD_IF_SUPPORT == 1)
+    set_mqtt_param_int(RRQ61X_CONF_INT_MQTT_AT_MSGFMT_VER, MQTT_CONFIG_AT_MSGFMT_VER_DEF);
+#endif                                /* ATCMD_IF_SUPPORT == 1 */
 
     rm_mqtt_client_mqtt_client_delete_sub_topics();
 

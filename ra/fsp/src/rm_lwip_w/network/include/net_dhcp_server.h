@@ -41,10 +41,6 @@
 #include "iface_defs.h"
 #include "common_def.h"
 
-#ifdef DPM_PORT
-#include "user_dpm.h"
-#endif	/*DPM_PORT*/
-
 #include "net_common.h"
 
 /* Default Configuration */
@@ -68,28 +64,14 @@ extern void PRINTF_ATCMD(const char *fmt, ...);
 //
 // Global functions
 //
-unsigned int run_thread_dhcp_server(unsigned int iface, unsigned int state, unsigned int ver);
-unsigned int get_current_ip_info(const unsigned int intf);
-unsigned int get_current_dns_ipaddr(ULONG *dns_ipaddr, const unsigned int intf);
-unsigned int set_start_ip_address(char *value, int ver);
-unsigned int set_end_ip_address(char *value, int ver);
-unsigned int set_range_ip_address_list(char *start, char *end, int ver);
-unsigned int get_range_ip_address_list(ULONG *start_ipaddr, ULONG *end_ipaddr);
-unsigned int set_response_delay(int value);
-unsigned int set_lease_time(int value, int ver);
-unsigned int get_lease_time(int *value);
-unsigned int set_dns_information(char *value, int ver);
-unsigned int get_dns_information(ULONG *value, const unsigned int intf);
-
 unsigned int is_dhcp_server_running(void);
-
 void usage_dhcpd(void);
-unsigned int dhcp_server_lease_table(unsigned int print_unassign);
+unsigned int dhcp_server_get_current_dns_ipaddr(unsigned long *dns_ipaddr, const unsigned int iface);
+unsigned int dhcp_server_get_dns_information(unsigned long *value, const unsigned int iface);
 int setDHCPServerBootStart(int flag);
 int getDHCPServerBootStart(void);
 unsigned int get_dhcp_server_state(unsigned int iface, unsigned int ver);
-
-unsigned int get_current_dns_ipaddr(unsigned long *dns_ipaddr, const unsigned int iface);
+void dhcps_stop_server(void);
 
 #endif	/* __NET_DHCP_SERVER_H__ */
 

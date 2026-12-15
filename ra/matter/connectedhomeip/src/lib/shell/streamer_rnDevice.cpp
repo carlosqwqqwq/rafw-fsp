@@ -30,7 +30,7 @@
 #endif
 #include <stdio.h>
 #include <string.h>
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 
 #if defined (ENABLE_CHIP_SHELL) // for matter_shell
 extern QueueHandle_t shell_queue;

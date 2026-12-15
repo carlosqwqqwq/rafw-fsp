@@ -7,10 +7,15 @@
 /***********************************************************************************************************************
  * Includes
  **********************************************************************************************************************/
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
+
 #include <stdio.h>
 #include <string.h>
 
+#if CFG_WIFI
 #include "rm_wifi.h"                  /* Socket and WiFi interface includes. */
+#endif /* CFG_WIFI */
+
 #include "rm_awsiot_w.h"
 #include "iface_defs.h"
 #include "common_def.h"
@@ -66,11 +71,12 @@ fsp_err_t RM_AWSIOT_W_Open (awsiot_w_ctrl_t * const p_ctrl, rm_awsiot_w_app_cfg_
     rm_awsiot_w_app_instance_ctrl_t * p_instance_ctrl = (rm_awsiot_w_app_instance_ctrl_t *) p_ctrl;
     gp_awsiot_w_app_instance = p_instance_ctrl;
     p_instance_ctrl->p_cfg        = p_cfg;
-
+#if CFG_WIFI
     if (0 == wait_supplicant_done(100))
     {
         err = FSP_ERR_WIFI_FAILED;
     }
+#endif /* CFG_WIFI */
 
     FSP_ERROR_RETURN(FSP_SUCCESS == err, err);
     

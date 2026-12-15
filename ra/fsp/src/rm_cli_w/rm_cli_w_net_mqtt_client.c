@@ -31,6 +31,7 @@
  */
 
 #include "FreeRTOS.h"
+#if CFG_WIFI
 #include "rm_wifi.h"
 
 #if defined (__SUPPORT_MQTT__)
@@ -179,3 +180,4 @@ bool cmd_mqtt_client(int argc, char *argv[])
     return pdTRUE;
 }
 #endif /* __SUPPORT_MQTT__ */
+#endif                                 /* CFG_WIFI */

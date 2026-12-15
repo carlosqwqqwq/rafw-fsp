@@ -193,6 +193,8 @@ static u8_t tcp_timer;
 static u8_t tcp_timer_ctr;
 static u16_t tcp_new_port(void);
 
+volatile uint32_t tcp_snd_buf_bytes = TCP_SND_BUF_DEFAULT;
+
 static err_t tcp_close_shutdown_fin(struct tcp_pcb *pcb);
 #if LWIP_TCP_PCB_NUM_EXT_ARGS
 static void tcp_ext_arg_invoke_callbacks_destroyed(struct tcp_pcb_ext_args *ext_args);
@@ -1301,6 +1303,7 @@ static bool dpm_tcpka_timeout(struct tcp_pcb *pcb)
 
   for (int i = 0 ; i < DPM_SOCK_MAX_TCP_SESS ; i++) 
   {
+#if CFG_WIFI
 #if LWIP_TCP_KEEPALIVE
     if (romac4rtos_get_tcpka_probes_sent_n(i) >= pcb->keep_cnt)
 #else
@@ -1310,10 +1313,13 @@ static bool dpm_tcpka_timeout(struct tcp_pcb *pcb)
       /* Added in RM_PMGR_W_socket_dpm_tcpka_update_pcb() */
       RM_PMGR_W_remove_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_POWER_RAM);
     }
+#endif /* CFG_WIFI */
   }
 
   return (RM_PMGR_W_dpm_is_wakeup()) &&
+#if CFG_WIFI
          (RM_WIFI_dpm_ptim_event_get() == RTOS4DPM_ST_TCP_KA_TIMEOUT) &&
+#endif /* CFG_WIFI */
          (pcb->tmr <= 1) &&
 #if LWIP_TCP_KEEPALIVE
          (pcb->keep_cnt_sent >= pcb->keep_cnt);
@@ -1436,10 +1442,16 @@ tcp_slowtmr_start:
               u8_t backoff_idx = LWIP_MIN(pcb->nrtx, sizeof(tcp_backoff) - 1);
 #if defined(FIXED_RETRANSMIT_TIMEOUT)
               int calc_rto = (TCP_RETRANSMISSION_TIMEOUT / TCP_SLOW_INTERVAL) << tcp_backoff[backoff_idx];
+#elif TCP_RTO_CLAMP_ENABLE
+              /* Back off from the *clamped* base, otherwise the first
+               * retransmit saturates the ceiling immediately and exponential
+               * backoff is lost entirely. See lwipopts_freertos.h. */
+              int calc_rto = (int)TCP_RTO_CLAMP((s16_t)((pcb->sa >> 3) + pcb->sv))
+                             << tcp_backoff[backoff_idx];
 #else
               int calc_rto = ((pcb->sa >> 3) + pcb->sv) << tcp_backoff[backoff_idx];
 #endif /* FIXED_RETRANSMIT_TIMEOUT */
-              pcb->rto = (s16_t)LWIP_MIN(calc_rto, 0x7FFF);
+              pcb->rto = TCP_RTO_BACKOFF_CLAMP((s16_t)LWIP_MIN(calc_rto, 0x7FFF));
             }
 
             /* Reset the retransmission timer. */
@@ -2096,7 +2108,7 @@ tcp_alloc(u8_t prio)
     /* zero out the whole pcb, so there is no need to initialize members to zero */
     memset(pcb, 0, sizeof(struct tcp_pcb));
     pcb->prio = prio;
-    pcb->snd_buf = TCP_SND_BUF;
+    pcb->snd_buf = TCP_SND_BUF_RT;
     /* Start with a window that does not need scaling. When window scaling is
        enabled and used, the window is enlarged when both sides agree on scaling. */
     pcb->rcv_wnd = pcb->rcv_ann_wnd = TCPWND_MIN16(TCP_WND);
@@ -2149,7 +2161,7 @@ static struct tcp_pcb *tcp_init_pcb(struct tcp_pcb *pcb, char *name, u8_t prio)
   memset(pcb, 0, sizeof(struct tcp_pcb));
   bsp_safe_strcpy(pcb->name, name, sizeof(pcb->name));
   pcb->prio = prio;
-  pcb->snd_buf = TCP_SND_BUF;
+  pcb->snd_buf = TCP_SND_BUF_RT;
   /* Start with a window that does not need scaling. When window scaling is
      enabled and used, the window is enlarged when both sides agree on scaling. */
   pcb->rcv_wnd = pcb->rcv_ann_wnd = TCPWND_MIN16(TCP_WND);

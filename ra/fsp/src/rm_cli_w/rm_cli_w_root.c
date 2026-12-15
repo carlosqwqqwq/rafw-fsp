@@ -38,7 +38,6 @@
 #include "rm_cli_w_debug_utils.h"
 #include "sdk_defs.h"
 #include "bsp_dump_mem.h"
-#include "sys_clock_mgr.h"
 #if CFG_WIFI
 #include "net_network_main.h"
 #endif
@@ -73,7 +72,7 @@
 #include "rm_pmgr_w_instance.h"
 #endif /* CFG_PMGR */
 
-#ifdef __SUPPORT_EASY_SETUP__
+#if CFG_WIFI
 #include "rm_cli_w_easysetup.h"
 #endif
 #include "r_rtc_w.h"
@@ -436,23 +435,28 @@ void print_version(void)
 #if CFG_WIFI
     printf("\t* - SKU Type        : 0x%lx, %s\n", rm_wifi_otp_sku_id_get(), rm_wifi_otp_sku_id_get_str());
 #endif
-#if (BSP_CFG_RADIO_CLOCK_MGR_ENABLE == 1) && defined (CFG_RTC_W)
     printf("\t* - CPU Type        : Cortex-M33 ");
 
-    if ((int)cm_cpu_clk_get() == 2) {
-        printf("(2.5MHz)\n");
-    } else {
-        printf("(%dMHz)\n", (int)cm_cpu_clk_get());
-    }
-#endif
+    printf("(%lu.%03luMHz)\n", SystemCoreClock / 1000000,  (SystemCoreClock % 1000000) / 1000);
+
     printf("\t* - Kernel Version  : FreeRTOS %s\n", tskKERNEL_VERSION_NUMBER);
-#if defined ( RENESAS_AT25SL_8MB_OTA ) || defined ( RENESAS_AT25SL_8MB )
-    printf("\t* - SFLASH Type     : 8 MB (Renesas AT25SL)\n");
-#elif defined ( NORMAL_4MB_OTA ) || defined ( NORMAL_4MB )
-    printf("\t* - SFLASH Type     : 4 MB\n");
-#elif defined ( NORMAL_8MB_OTA ) || defined ( NORMAL_8MB )
+#if (BSP_CFG_CUSTOM_FLASH_MAP_SUPPORT == 1)
+ #if (SF_END == 0x00800000U)
     printf("\t* - SFLASH Type     : 8 MB\n");
-#endif //
+ #elif (SF_END == 0x01000000U)
+    printf("\t* - SFLASH Type     :16 MB\n");
+ #elif (SF_END == 0x02000000U)
+    printf("\t* - SFLASH Type     :32 MB\n");
+ #endif
+#else
+ #if defined ( RENESAS_AT25SL_8MB_OTA ) || defined ( RENESAS_AT25SL_8MB )
+    printf("\t* - SFLASH Type     : 8 MB (Renesas AT25SL)\n");
+ #elif defined ( NORMAL_4MB_OTA ) || defined ( NORMAL_4MB )
+    printf("\t* - SFLASH Type     : 4 MB\n");
+ #elif defined ( NORMAL_8MB_OTA ) || defined ( NORMAL_8MB )
+    printf("\t* - SFLASH Type     : 8 MB\n");
+ #endif //
+#endif
 
 #ifdef SIGMA_TEST_ENABLE
     printf("\t* - SDK Version     : V%s\n", SIGMA_SDK_VERSION);
@@ -532,9 +536,9 @@ static bool cmd_factory_reset(int argc, char *argv[])
     {
         printf("\n" ANSI_COLOR_LIGHT_RED "Start Factory-Reset ...\n" ANSI_COLOR_DEFULT);
 
-#if defined (__SUPPORT_EASY_SETUP__) && defined (CFG_WIFI)
+#if CFG_WIFI
         easy_setup_suspend();
-#endif /* __SUPPORT_EASY_SETUP__ */
+#endif /* CFG_WIFI */
 
 #if defined (__SUPPORT_USR_NVRAM__)
         api_usr_nvram_bank_reset(0);
@@ -579,7 +583,8 @@ static bool cmd_reboot(int argc, char *argv[])
 # if (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH)
 static void display_sflash_map(void)
 {
-#if defined ( RENESAS_AT25SL_8MB_OTA )    // ====================================
+ #if (BSP_CFG_CUSTOM_FLASH_MAP_SUPPORT == 0)
+  #if defined ( RENESAS_AT25SL_8MB_OTA )    // ====================================
 
     printf("\n");
     printf(" --- SFLASH map (AT25SL 8MB) w/ OTA -----------------------\n");
@@ -593,10 +598,10 @@ static void display_sflash_map(void)
 
     printf(" .. 3 MB ...........................................\n");
     printf("\n");
-#if (0)
+   #if (0)
     printf("    NVRAM_AREA          = 0x%08x (%d KB)\n", SF_NVRAM_AREA, SF_NVRAM_SIZE/1024);
     printf("    NVRAM_BACKUP_AREA   = 0x%08x (%d KB)\n", SF_NVRAM_BACKUP_AREA, (SF_NVRAM_SIZE*(AD_NVMS_VES_MULTIPLIER-1))/1024);
-#endif
+   #endif
     printf("\n");
 
     if (CERT_WPA_ENT_USED == 1)
@@ -644,7 +649,7 @@ static void display_sflash_map(void)
     printf("\n");
     printf(" ...8 MB ...........................................\n");
 
-#elif defined ( RENESAS_AT25SL_8MB )    // ====================================
+  #elif defined ( RENESAS_AT25SL_8MB )    // ====================================
 
     printf("\n");
     printf(" --- SFLASH map (AT25SL 8MB) w/o OTA -----------------------\n");
@@ -682,7 +687,7 @@ static void display_sflash_map(void)
     printf("\n");
     printf(" .. 8 MB ...........................................\n");
 
-#elif defined ( NORMAL_4MB_OTA ) // ===================================================
+  #elif defined ( NORMAL_4MB_OTA ) // ===================================================
 
     printf("\n");
     printf(" --- SFLASH map (4MB) w/ OTA -----------------------\n");
@@ -738,7 +743,7 @@ static void display_sflash_map(void)
     printf("\n");
     printf(" ---------------------------------------------------\n");
 
-#elif defined ( NORMAL_4MB ) // ===================================================
+  #elif defined ( NORMAL_4MB ) // ===================================================
 
     printf("\n");
     printf(" --- SFLASH map (4MB) w/o OTA ----------------------\n");
@@ -794,7 +799,288 @@ static void display_sflash_map(void)
     printf("\n");
     printf(" ---------------------------------------------------\n");
 
-#endif // --- ---
+  #endif // --- ---
+ #else
+    printf("\n");
+    #if (SF_END == 0x00800000U)
+    printf(" --- SFLASH map (8MB) ");
+  #elif (SF_END == 0x01000000U)
+    printf(" --- SFLASH map (16MB) ");
+  #elif (SF_END == 0x02000000U)
+    printf(" --- SFLASH map (32MB) ");
+  #endif
+    printf("w/ OTA -----------------------\n");
+    printf("\n");
+    printf("    PRODUCT_HDR         = 0x%08x (%d KB)\n", SF_PRODUCT_HDR, SF_PRODUCT_HDR_SIZE/1024);
+    printf("    PRODUCT_HDR_BACKUP  = 0x%08x (%d KB)\n", SF_PRODUCT_HDR_BACKUP, SF_PRODUCT_HDR_SIZE/1024);
+    printf("\n");
+    printf("    RTOS_0              = 0x%08x (%d KB)\n", SF_RTOS_0, SF_RTOS_SIZE/1024);
+    printf("    RTOS_0_END          = 0x%08x        \n", SF_RTOS_0_END);
+    printf("\n");
+
+  #define GT_NVRAM ((SF_NVRAM_AREA > SF_TLS_CERT_BASE_ADDR) + (SF_NVRAM_AREA > SF_RTOS_1) + (SF_NVRAM_AREA > SF_USER_AREA))
+  #define GT_TLS   ((SF_TLS_CERT_BASE_ADDR > SF_NVRAM_AREA) + (SF_TLS_CERT_BASE_ADDR > SF_RTOS_1) + (SF_TLS_CERT_BASE_ADDR > SF_USER_AREA))
+  #define GT_RTOS  ((SF_RTOS_1 > SF_NVRAM_AREA) + (SF_RTOS_1 > SF_TLS_CERT_BASE_ADDR) + (SF_RTOS_1 > SF_USER_AREA))
+  #define GT_USER  ((SF_USER_AREA > SF_NVRAM_AREA) + (SF_USER_AREA > SF_TLS_CERT_BASE_ADDR) + (SF_USER_AREA > SF_RTOS_1))
+
+  #if (GT_NVRAM == 0)
+    printf("    NVRAM_AREA          = 0x%08x (%d KB)\n", SF_NVRAM_AREA, (SF_NVRAM_SIZE * SF_NVRAM_SEG_NUM)/1024);
+    printf("    NVRAM_AREA_END      = 0x%08x        \n", SF_NVRAM_AREA_END);
+  #elif (GT_TLS == 0)
+   #if (CERT_WPA_ENT_USED == 1)
+    printf("    TLS_CERT_WPA_ENT    = 0x%08x (%d KB)\n", SF_TLS_CERT_WPA_ENT,   (SF_TLS_CERT_OTA       - SF_TLS_CERT_WPA_ENT)/1024);
+   #endif
+   #if (CERT_OTA_USED == 1)
+    printf("    TLS_CERT_OTA        = 0x%08x (%d KB)\n", SF_TLS_CERT_OTA,       (SF_TLS_CERT_HTTPS_CLI - SF_TLS_CERT_OTA)/1024);
+   #endif
+   #if (CERT_HTTPS_CLI_USED == 1)
+    printf("    TLS_CERT_HTTPS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_CLI, (SF_TLS_CERT_HTTPS_SVR - SF_TLS_CERT_HTTPS_CLI)/1024);
+   #endif
+   #if (CERT_HTTPS_SVR_USED == 1)
+    printf("    TLS_CERT_HTTPS_SVR  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_SVR, (SF_TLS_CERT_MQTTS_CLI - SF_TLS_CERT_HTTPS_SVR)/1024);
+   #endif
+   #if (CERT_MQTTS_CLI_USED == 1)
+    printf("    TLS_CERT_MQTTS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_MQTTS_CLI, (SF_TLS_CERT_ATCMD     - SF_TLS_CERT_MQTTS_CLI)/1024);
+   #endif
+   #if (CERT_ATCMD_USED == 1)
+    printf("    TLS_CERT_ATCMD      = 0x%08x (%d KB)\n", SF_TLS_CERT_ATCMD,     (SF_TLS_CERT_AWS       - SF_TLS_CERT_ATCMD)/1024);
+   #endif
+   #if (CERT_AWS_USED == 1)
+    printf("    TLS_CERT_AWS        = 0x%08x (%d KB)\n", SF_TLS_CERT_AWS,       (SF_TLS_CERT_MATTER    - SF_TLS_CERT_AWS)/1024);
+   #endif
+   #if (CERT_MATTER_USED == 1)
+    printf("    TLS_CERT_MATTER     = 0x%08x (%d KB)\n", SF_TLS_CERT_MATTER,    (SF_TLS_CERT_MISC1     - SF_TLS_CERT_MATTER)/1024);
+   #endif
+   #if (CERT_MISC1_USED == 1)
+    printf("    TLS_CERT_MISC1      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC1,     (SF_TLS_CERT_MISC2     - SF_TLS_CERT_MISC1)/1024);
+   #endif
+   #if (CERT_MISC2_USED == 1)
+    printf("    TLS_CERT_MISC2      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC2,     (SF_TLS_CERT_MISC3     - SF_TLS_CERT_MISC2)/1024);
+   #endif
+   #if (CERT_MISC3_USED == 1)
+    printf("    TLS_CERT_MISC3      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC3,     (SF_TLS_CERT_MISC4     - SF_TLS_CERT_MISC3)/1024);
+   #endif
+   #if (CERT_MISC4_USED == 1)
+    printf("    TLS_CERT_MISC4      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC4,     (SF_TLS_CERT_MISC5     - SF_TLS_CERT_MISC4)/1024);
+   #endif
+   #if (CERT_MISC5_USED == 1)
+    printf("    TLS_CERT_MISC5      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC5,     (SF_TLS_CERT_MISC6     - SF_TLS_CERT_MISC5)/1024);
+   #endif
+   #if (CERT_MISC6_USED == 1)
+    printf("    TLS_CERT_MISC6      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC6,     (SF_TLS_CERT_MISC7     - SF_TLS_CERT_MISC6)/1024);
+   #endif
+   #if (CERT_MISC7_USED == 1)
+    printf("    TLS_CERT_MISC7      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC7,     (SF_TLS_CERT_MISC8     - SF_TLS_CERT_MISC7)/1024);
+   #endif
+   #if (CERT_MISC8_USED == 1)
+    printf("    TLS_CERT_MISC8      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC8,     (SF_SYS_TLS_ADD_CERT_SIZE)/1024);
+   #endif
+   #if (SF_TLS_CERT_WPA_ENT != SF_TLS_CERT_MISC8)
+    printf("    TLS_CERT_END        = 0x%08x        \n", SF_TLS_CERT_BASE_ADDR_END);
+   #endif
+  #elif (GT_RTOS == 0)
+    printf("    RTOS_1              = 0x%08x (%d KB)\n", SF_RTOS_1, SF_RTOS_SIZE/1024);
+    printf("    RTOS_1_END          = 0x%08x        \n", SF_RTOS_1_END);
+  #else
+    printf("    USER_AREA           = 0x%08x (%d KB)\n", SF_USER_AREA, SF_USER_AREA_SIZE/1024);
+    printf("    USER_AREA_END       = 0x%08x        \n", SF_USER_AREA_END);
+  #endif
+    printf("\n");
+
+  #if (GT_NVRAM == 1)
+    printf("    NVRAM_AREA          = 0x%08x (%d KB)\n", SF_NVRAM_AREA, (SF_NVRAM_SIZE * SF_NVRAM_SEG_NUM)/1024);
+    printf("    NVRAM_AREA_END      = 0x%08x        \n", SF_NVRAM_AREA_END);
+  #elif (GT_TLS == 1)
+   #if (CERT_WPA_ENT_USED == 1)
+    printf("    TLS_CERT_WPA_ENT    = 0x%08x (%d KB)\n", SF_TLS_CERT_WPA_ENT,   (SF_TLS_CERT_OTA       - SF_TLS_CERT_WPA_ENT)/1024);
+   #endif
+   #if (CERT_OTA_USED == 1)
+    printf("    TLS_CERT_OTA        = 0x%08x (%d KB)\n", SF_TLS_CERT_OTA,       (SF_TLS_CERT_HTTPS_CLI - SF_TLS_CERT_OTA)/1024);
+   #endif
+   #if (CERT_HTTPS_CLI_USED == 1)
+    printf("    TLS_CERT_HTTPS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_CLI, (SF_TLS_CERT_HTTPS_SVR - SF_TLS_CERT_HTTPS_CLI)/1024);
+   #endif
+   #if (CERT_HTTPS_SVR_USED == 1)
+    printf("    TLS_CERT_HTTPS_SVR  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_SVR, (SF_TLS_CERT_MQTTS_CLI - SF_TLS_CERT_HTTPS_SVR)/1024);
+   #endif
+   #if (CERT_MQTTS_CLI_USED == 1)
+    printf("    TLS_CERT_MQTTS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_MQTTS_CLI, (SF_TLS_CERT_ATCMD     - SF_TLS_CERT_MQTTS_CLI)/1024);
+   #endif
+   #if (CERT_ATCMD_USED == 1)
+    printf("    TLS_CERT_ATCMD      = 0x%08x (%d KB)\n", SF_TLS_CERT_ATCMD,     (SF_TLS_CERT_AWS       - SF_TLS_CERT_ATCMD)/1024);
+   #endif
+   #if (CERT_AWS_USED == 1)
+    printf("    TLS_CERT_AWS        = 0x%08x (%d KB)\n", SF_TLS_CERT_AWS,       (SF_TLS_CERT_MATTER    - SF_TLS_CERT_AWS)/1024);
+   #endif
+   #if (CERT_MATTER_USED == 1)
+    printf("    TLS_CERT_MATTER     = 0x%08x (%d KB)\n", SF_TLS_CERT_MATTER,    (SF_TLS_CERT_MISC1     - SF_TLS_CERT_MATTER)/1024);
+   #endif
+   #if (CERT_MISC1_USED == 1)
+    printf("    TLS_CERT_MISC1      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC1,     (SF_TLS_CERT_MISC2     - SF_TLS_CERT_MISC1)/1024);
+   #endif
+   #if (CERT_MISC2_USED == 1)
+    printf("    TLS_CERT_MISC2      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC2,     (SF_TLS_CERT_MISC3     - SF_TLS_CERT_MISC2)/1024);
+   #endif
+   #if (CERT_MISC3_USED == 1)
+    printf("    TLS_CERT_MISC3      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC3,     (SF_TLS_CERT_MISC4     - SF_TLS_CERT_MISC3)/1024);
+   #endif
+   #if (CERT_MISC4_USED == 1)
+    printf("    TLS_CERT_MISC4      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC4,     (SF_TLS_CERT_MISC5     - SF_TLS_CERT_MISC4)/1024);
+   #endif
+   #if (CERT_MISC5_USED == 1)
+    printf("    TLS_CERT_MISC5      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC5,     (SF_TLS_CERT_MISC6     - SF_TLS_CERT_MISC5)/1024);
+   #endif
+   #if (CERT_MISC6_USED == 1)
+    printf("    TLS_CERT_MISC6      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC6,     (SF_TLS_CERT_MISC7     - SF_TLS_CERT_MISC6)/1024);
+   #endif
+   #if (CERT_MISC7_USED == 1)
+    printf("    TLS_CERT_MISC7      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC7,     (SF_TLS_CERT_MISC8     - SF_TLS_CERT_MISC7)/1024);
+   #endif
+   #if (CERT_MISC8_USED == 1)
+    printf("    TLS_CERT_MISC8      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC8,     (SF_SYS_TLS_ADD_CERT_SIZE)/1024);
+   #endif
+   #if (SF_TLS_CERT_WPA_ENT != SF_TLS_CERT_MISC8)
+    printf("    TLS_CERT_END        = 0x%08x        \n", SF_TLS_CERT_BASE_ADDR_END);
+   #endif
+  #elif (GT_RTOS == 1)
+    printf("    RTOS_1              = 0x%08x (%d KB)\n", SF_RTOS_1, SF_RTOS_SIZE/1024);
+    printf("    RTOS_1_END          = 0x%08x        \n", SF_RTOS_1_END);
+  #else
+    printf("    USER_AREA           = 0x%08x (%d KB)\n", SF_USER_AREA, SF_USER_AREA_SIZE/1024);
+    printf("    USER_AREA_END       = 0x%08x        \n", SF_USER_AREA_END);
+  #endif
+    printf("\n");
+
+  #if (GT_NVRAM == 2)
+    printf("    NVRAM_AREA          = 0x%08x (%d KB)\n", SF_NVRAM_AREA, (SF_NVRAM_SIZE * SF_NVRAM_SEG_NUM)/1024);
+    printf("    NVRAM_AREA_END      = 0x%08x        \n", SF_NVRAM_AREA_END);
+  #elif (GT_TLS == 2)
+   #if (CERT_WPA_ENT_USED == 1)
+    printf("    TLS_CERT_WPA_ENT    = 0x%08x (%d KB)\n", SF_TLS_CERT_WPA_ENT,   (SF_TLS_CERT_OTA       - SF_TLS_CERT_WPA_ENT)/1024);
+   #endif
+   #if (CERT_OTA_USED == 1)
+    printf("    TLS_CERT_OTA        = 0x%08x (%d KB)\n", SF_TLS_CERT_OTA,       (SF_TLS_CERT_HTTPS_CLI - SF_TLS_CERT_OTA)/1024);
+   #endif
+   #if (CERT_HTTPS_CLI_USED == 1)
+    printf("    TLS_CERT_HTTPS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_CLI, (SF_TLS_CERT_HTTPS_SVR - SF_TLS_CERT_HTTPS_CLI)/1024);
+   #endif
+   #if (CERT_HTTPS_SVR_USED == 1)
+    printf("    TLS_CERT_HTTPS_SVR  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_SVR, (SF_TLS_CERT_MQTTS_CLI - SF_TLS_CERT_HTTPS_SVR)/1024);
+   #endif
+   #if (CERT_MQTTS_CLI_USED == 1)
+    printf("    TLS_CERT_MQTTS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_MQTTS_CLI, (SF_TLS_CERT_ATCMD     - SF_TLS_CERT_MQTTS_CLI)/1024);
+   #endif
+   #if (CERT_ATCMD_USED == 1)
+    printf("    TLS_CERT_ATCMD      = 0x%08x (%d KB)\n", SF_TLS_CERT_ATCMD,     (SF_TLS_CERT_AWS       - SF_TLS_CERT_ATCMD)/1024);
+   #endif
+   #if (CERT_AWS_USED == 1)
+    printf("    TLS_CERT_AWS        = 0x%08x (%d KB)\n", SF_TLS_CERT_AWS,       (SF_TLS_CERT_MATTER    - SF_TLS_CERT_AWS)/1024);
+   #endif
+   #if (CERT_MATTER_USED == 1)
+    printf("    TLS_CERT_MATTER     = 0x%08x (%d KB)\n", SF_TLS_CERT_MATTER,    (SF_TLS_CERT_MISC1     - SF_TLS_CERT_MATTER)/1024);
+   #endif
+   #if (CERT_MISC1_USED == 1)
+    printf("    TLS_CERT_MISC1      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC1,     (SF_TLS_CERT_MISC2     - SF_TLS_CERT_MISC1)/1024);
+   #endif
+   #if (CERT_MISC2_USED == 1)
+    printf("    TLS_CERT_MISC2      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC2,     (SF_TLS_CERT_MISC3     - SF_TLS_CERT_MISC2)/1024);
+   #endif
+   #if (CERT_MISC3_USED == 1)
+    printf("    TLS_CERT_MISC3      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC3,     (SF_TLS_CERT_MISC4     - SF_TLS_CERT_MISC3)/1024);
+   #endif
+   #if (CERT_MISC4_USED == 1)
+    printf("    TLS_CERT_MISC4      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC4,     (SF_TLS_CERT_MISC5     - SF_TLS_CERT_MISC4)/1024);
+   #endif
+   #if (CERT_MISC5_USED == 1)
+    printf("    TLS_CERT_MISC5      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC5,     (SF_TLS_CERT_MISC6     - SF_TLS_CERT_MISC5)/1024);
+   #endif
+   #if (CERT_MISC6_USED == 1)
+    printf("    TLS_CERT_MISC6      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC6,     (SF_TLS_CERT_MISC7     - SF_TLS_CERT_MISC6)/1024);
+   #endif
+   #if (CERT_MISC7_USED == 1)
+    printf("    TLS_CERT_MISC7      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC7,     (SF_TLS_CERT_MISC8     - SF_TLS_CERT_MISC7)/1024);
+   #endif
+   #if (CERT_MISC8_USED == 1)
+    printf("    TLS_CERT_MISC8      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC8,     (SF_SYS_TLS_ADD_CERT_SIZE)/1024);
+   #endif
+   #if (SF_TLS_CERT_WPA_ENT != SF_TLS_CERT_MISC8)
+    printf("    TLS_CERT_END        = 0x%08x        \n", SF_TLS_CERT_BASE_ADDR_END);
+   #endif
+  #elif (GT_RTOS == 2)
+    printf("    RTOS_1              = 0x%08x (%d KB)\n", SF_RTOS_1, SF_RTOS_SIZE/1024);
+    printf("    RTOS_1_END          = 0x%08x        \n", SF_RTOS_1_END);
+  #else
+    printf("    USER_AREA           = 0x%08x (%d KB)\n", SF_USER_AREA, SF_USER_AREA_SIZE/1024);
+    printf("    USER_AREA_END       = 0x%08x        \n", SF_USER_AREA_END);
+  #endif
+    printf("\n");
+
+  #if (GT_NVRAM == 3)
+    printf("    NVRAM_AREA          = 0x%08x (%d KB)\n", SF_NVRAM_AREA, (SF_NVRAM_SIZE * SF_NVRAM_SEG_NUM)/1024);
+    printf("    NVRAM_AREA_END      = 0x%08x        \n", SF_NVRAM_AREA_END);
+  #elif (GT_TLS == 3)
+   #if (CERT_WPA_ENT_USED == 1)
+    printf("    TLS_CERT_WPA_ENT    = 0x%08x (%d KB)\n", SF_TLS_CERT_WPA_ENT,   (SF_TLS_CERT_OTA       - SF_TLS_CERT_WPA_ENT)/1024);
+   #endif
+   #if (CERT_OTA_USED == 1)
+    printf("    TLS_CERT_OTA        = 0x%08x (%d KB)\n", SF_TLS_CERT_OTA,       (SF_TLS_CERT_HTTPS_CLI - SF_TLS_CERT_OTA)/1024);
+   #endif
+   #if (CERT_HTTPS_CLI_USED == 1)
+    printf("    TLS_CERT_HTTPS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_CLI, (SF_TLS_CERT_HTTPS_SVR - SF_TLS_CERT_HTTPS_CLI)/1024);
+   #endif
+   #if (CERT_HTTPS_SVR_USED == 1)
+    printf("    TLS_CERT_HTTPS_SVR  = 0x%08x (%d KB)\n", SF_TLS_CERT_HTTPS_SVR, (SF_TLS_CERT_MQTTS_CLI - SF_TLS_CERT_HTTPS_SVR)/1024);
+   #endif
+   #if (CERT_MQTTS_CLI_USED == 1)
+    printf("    TLS_CERT_MQTTS_CLI  = 0x%08x (%d KB)\n", SF_TLS_CERT_MQTTS_CLI, (SF_TLS_CERT_ATCMD     - SF_TLS_CERT_MQTTS_CLI)/1024);
+   #endif
+   #if (CERT_ATCMD_USED == 1)
+    printf("    TLS_CERT_ATCMD      = 0x%08x (%d KB)\n", SF_TLS_CERT_ATCMD,     (SF_TLS_CERT_AWS       - SF_TLS_CERT_ATCMD)/1024);
+   #endif
+   #if (CERT_AWS_USED == 1)
+    printf("    TLS_CERT_AWS        = 0x%08x (%d KB)\n", SF_TLS_CERT_AWS,       (SF_TLS_CERT_MATTER    - SF_TLS_CERT_AWS)/1024);
+   #endif
+   #if (CERT_MATTER_USED == 1)
+    printf("    TLS_CERT_MATTER     = 0x%08x (%d KB)\n", SF_TLS_CERT_MATTER,    (SF_TLS_CERT_MISC1     - SF_TLS_CERT_MATTER)/1024);
+   #endif
+   #if (CERT_MISC1_USED == 1)
+    printf("    TLS_CERT_MISC1      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC1,     (SF_TLS_CERT_MISC2     - SF_TLS_CERT_MISC1)/1024);
+   #endif
+   #if (CERT_MISC2_USED == 1)
+    printf("    TLS_CERT_MISC2      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC2,     (SF_TLS_CERT_MISC3     - SF_TLS_CERT_MISC2)/1024);
+   #endif
+   #if (CERT_MISC3_USED == 1)
+    printf("    TLS_CERT_MISC3      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC3,     (SF_TLS_CERT_MISC4     - SF_TLS_CERT_MISC3)/1024);
+   #endif
+   #if (CERT_MISC4_USED == 1)
+    printf("    TLS_CERT_MISC4      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC4,     (SF_TLS_CERT_MISC5     - SF_TLS_CERT_MISC4)/1024);
+   #endif
+   #if (CERT_MISC5_USED == 1)
+    printf("    TLS_CERT_MISC5      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC5,     (SF_TLS_CERT_MISC6     - SF_TLS_CERT_MISC5)/1024);
+   #endif
+   #if (CERT_MISC6_USED == 1)
+    printf("    TLS_CERT_MISC6      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC6,     (SF_TLS_CERT_MISC7     - SF_TLS_CERT_MISC6)/1024);
+   #endif
+   #if (CERT_MISC7_USED == 1)
+    printf("    TLS_CERT_MISC7      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC7,     (SF_TLS_CERT_MISC8     - SF_TLS_CERT_MISC7)/1024);
+   #endif
+   #if (CERT_MISC8_USED == 1)
+    printf("    TLS_CERT_MISC8      = 0x%08x (%d KB)\n", SF_TLS_CERT_MISC8,     (SF_SYS_TLS_ADD_CERT_SIZE)/1024);
+   #endif
+   #if (SF_TLS_CERT_WPA_ENT != SF_TLS_CERT_MISC8)
+    printf("    TLS_CERT_END        = 0x%08x        \n", SF_TLS_CERT_BASE_ADDR_END);
+   #endif
+  #elif (GT_RTOS == 3)
+    printf("    RTOS_1              = 0x%08x (%d KB)\n", SF_RTOS_1, SF_RTOS_SIZE/1024);
+    printf("    RTOS_1_END          = 0x%08x        \n", SF_RTOS_1_END);
+  #else
+    printf("    USER_AREA           = 0x%08x (%d KB)\n", SF_USER_AREA, SF_USER_AREA_SIZE/1024);
+    printf("    USER_AREA_END       = 0x%08x        \n", SF_USER_AREA_END);
+  #endif
+    printf("\n");
+    printf("    PARTITION_TABLE     = 0x%08x (%d KB)\n", SF_PARTITION_TBL, SF_PARTITION_TBL_SIZE/1024);
+    printf("\n");
+ #endif
 }
 #endif
 
@@ -1091,7 +1377,7 @@ static bool cmd_setup(int argc, char *argv[])
     RA6W1_UNUSED_ARG(argv);
 
     vTaskSuspend(cli_handle_task);
-#if defined (__SUPPORT_APP_CONSOLE_INPUT__) && defined (CFG_WIFI)
+#if defined (__SUPPORT_APP_CONSOLE_INPUT__) && CFG_WIFI
     create_easy_setup_task(false);
 #else
     printf("\tUnsupport EasySetup\n");
@@ -1348,67 +1634,117 @@ static bool cmd_heap_size_read(int argc, const char **argv)
     return true;
 }
 
-#if 0
-static const struct  {
-     sleep_mode_t mode;
-     char *modestr;
-}  pm_mode_list[] = {
-    { pm_mode_active         , "active"      },
-    { pm_mode_idle           , "idle"        },
-    { pm_mode_snooze         , "snooze"      },
-    { pm_mode_extended_doze  , "doze"        },
-    { pm_mode_extended_sleep , "ext-sleep"   },
-    { pm_mode_deep_sleep     , "deep-sleep"  },
-    { pm_mode_hibernation    , "hibernation" },
-    { pm_mode_sleep_max      , "----"        },
-};
+#if DOT11D_AP_EMUL_TEST
+extern int  ap_cie_include_country_ie;
+extern int  ap_cie_include_wrong_cc;
+extern int  ap_cie_include_fixed_cc;
+extern char ap_cie_fixed_cc[3];
 
-static bool cmd_psleep(int argc, const char **argv)
+/* A country code is exactly two uppercase letters (ISO 3166-1 alpha-2), e.g. "US". */
+static bool is_valid_country_code (const char * p_cc)
 {
-    if(argc == 1)
+    if (strlen(p_cc) != 2)
     {
-#if (dg_configUSE_PM_STATISTICS == 1)
+        return false;
+    }
+
+    for (int i = 0; i < 2; i++)
+    {
+        if ((p_cc[i] < 'A') || (p_cc[i] > 'Z'))
         {
-            extern uint32_t pm_get_statistics_info(uint8_t **slp_cnt_table, sleep_mode_t *cur_usr_mode);
-            uint32_t slp_cnt_max, sidx;
-            uint8_t  *sleep_cnt_table;
-            sleep_mode_t cur_user_mode;
-
-            slp_cnt_max = pm_get_statistics_info(&sleep_cnt_table, &cur_user_mode);
-
-            for(sidx = 0; sidx < slp_cnt_max; sidx++){
-                printf("PM[%s] = %u\n", pm_mode_list[sidx].modestr, sleep_cnt_table[sidx]);
-            }
-            printf("PM-usr-mode:%s\n", pm_mode_list[cur_user_mode].modestr);
-        }
-#endif //(dg_configUSE_PM_STATISTICS == 1)
-    }else{
-        if (os_strcasecmp(argv[1], "doze") == 0) {
-            printf("Mode:Doze\r\n");
-            pm_sleep_mode_set(pm_mode_extended_doze);
-        }else if (os_strcasecmp(argv[1], "snooze") == 0) {
-            printf("Mode:Snooze\r\n");
-            pm_sleep_mode_set(pm_mode_snooze);
-        }
-
-        if(pm_sleep_mode_get() == pm_mode_active)
-        {
-            pm_sleep_mode_release(pm_mode_active);
-        }else{
-            printf("not available sleep\r\n");
+            return false;
         }
     }
+
     return true;
 }
 
-static bool cmd_pactive(int argc, const char **argv)
+bool cmd_softap_cie(int argc, char *argv[])
 {
-    (void) argc;
-    (void) argv;
+    /*
+        ap_cie [include] [w|f] [fixed_CC]
+    */
+    
+    int ret = 0;
 
-    //pm_sleep_mode_release(pm_mode_active);
-    //console_set_timeout();
-    return true;
+    if (argc > 1 && argc < 5) {
+
+        if (strcmp(argv[1], "1") == 0 || strcmp(argv[1], "0") == 0) {
+            ap_cie_include_country_ie = atoi(argv[1]);
+            
+            if (!(ap_cie_include_country_ie == 1 || ap_cie_include_country_ie == 0)) {
+                ap_cie_include_country_ie = 0;
+                ret = -1;
+                goto SOFTAP_CIE_END;
+            }
+        } else {
+            ret = -1;
+        }
+    }
+
+    if (argc == 4) {
+
+        /* ap_cie 1 f US */
+    
+        if (ap_cie_include_country_ie == 1 && strcmp(argv[2], "f") == 0 &&
+            is_valid_country_code(argv[3])) {
+            ap_cie_include_fixed_cc = 1;
+            bsp_safe_strcpy(ap_cie_fixed_cc, argv[3], sizeof(ap_cie_fixed_cc));
+        
+            ap_cie_include_wrong_cc = 0;    
+        } else {
+            ret = -1;
+        }
+        
+    } else if (argc == 3) {
+    
+        /* ap_cie 1 w */
+
+        if (ap_cie_include_country_ie == 1 && strcmp(argv[2], "w") == 0) {
+            ap_cie_include_wrong_cc = 1;
+            
+            ap_cie_include_fixed_cc = 0;
+            memset(ap_cie_fixed_cc, 0x00, 3);
+        } else {
+            ret = -1;
+        }
+        
+    } else if (argc == 2) {
+    
+        /* ap_cie 1|0 */
+    
+        ap_cie_include_wrong_cc = 0;
+        ap_cie_include_fixed_cc = 0;
+        memset(ap_cie_fixed_cc, 0x00, 3);
+        
+    } else if (argc == 1) {
+
+        /* ap_cie */
+
+        printf("\n << ap_cie status >> \n"
+           "\n            include : (%d) \n"
+             " wrong country code : (%d) \n"
+             " fixed country code : (%d) (%s) \n",
+             ap_cie_include_country_ie,
+             ap_cie_include_wrong_cc,
+             ap_cie_include_fixed_cc,
+             (ap_cie_fixed_cc[0] == '\0')? "empty" : ap_cie_fixed_cc);
+    }
+
+SOFTAP_CIE_END:
+
+    if (ret == -1) {
+        printf("\n ap_cie [include] [w|f] [fixed_CC] \n"
+               "\n ap_cie       : show status \n"
+                 " ap_cie 1     : include Country IE in SoftAP \n"
+                 " ap_cie 0     : does not include Country IE in SoftAP \n"
+                 " ap_cie 1 w   : include wrong Country IE (KK) in SoftAP \n"
+                 " ap_cie 1 f US: include fixed Country IE (US) in SoftAP \n");
+    } else {
+        printf("\n OK \n");
+    }
+
+    return pdTRUE;
 }
 #endif
 
@@ -1453,6 +1789,9 @@ static const debug_handler_t root_handlers[] = {
     { "rtm_info",       "print retention memory info", (debug_callback_t)cmd_rtm_info      },
 #endif	// dg_configUSE_RETENTION_MEM_INFO
 #endif /* CFG_PMGR */
+#if DOT11D_AP_EMUL_TEST
+    { "ap_cie",         "[include] [w|f] [fixed_CC]", (debug_callback_t)cmd_softap_cie     },
+#endif
     { NULL },
 };
 #else // # if (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH)

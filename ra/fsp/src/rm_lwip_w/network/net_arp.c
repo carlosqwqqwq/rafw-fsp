@@ -43,6 +43,7 @@
 #include "netif/ethernet.h"
 #include "clib.h"
 #include "rm_lwip_w_helper.h"
+#include "rm_etharp.h"
 #if CFG_PMGR
 #include "rm_pmgr_w_instance.h"
 #include "sleep_mgmt_regs.h"
@@ -56,15 +57,6 @@ extern int RM_WIFI_dpm_supp_is_connected(void);
 extern void RM_WIFI_dpm_arp_filter_set(unsigned long accept_addr, unsigned long subnet_addr);
 extern void dpm_accept_tim_arp_resp(unsigned long gw_ip, unsigned char *gw_mac);
 #endif /* CFG_PMGR */
-extern void etharp_print_arp_table(u32_t iface);
-
-err_t
-etharp_send(struct netif *netif, const struct eth_addr *ethsrc_addr,
-           const struct eth_addr *ethdst_addr,
-           const struct eth_addr *hwsrc_addr, const ip4_addr_t *ipsrc_addr,
-           const struct eth_addr *hwdst_addr, const ip4_addr_t *ipdst_addr,
-           const u16_t opcode);
-void etharping_init(void * param);
 
 struct cmd_arping_param * etharping_arg;
 
@@ -94,7 +86,6 @@ int arp_entry_delete(int iface)
 }
 
 
-extern err_t dhcp_etharp_request(struct netif *netif, const ip4_addr_t *ipaddr);
 int dhcp_arp_request(int iface, ULONG ipaddr)
 {
     struct netif *netif;
@@ -177,7 +168,7 @@ int arp_response(int iface, char *dst_ipaddr,  char *dst_macaddr)
     tmp_addr = pvPortMalloc(3);
     memset(tmp_addr, 0, 3);
     netif = netif_get_by_index(iface+2);
-    ipaddr_aton(dst_ipaddr, (ip_addr_t *)&sipaddr);
+    ip4addr_aton(dst_ipaddr, &sipaddr);
 
     if (len == 12 || len == 17) {
         for (idx = 0; idx < len; idx++) {
@@ -355,8 +346,6 @@ arping_help:
  * In DPM Abnormal routine, check the default gw field in the arp table
  * Success(Exist) Return 0  , Fail(Not exist) Return 1;
  */
-extern unsigned int ra6w1_network_main_check_ip_addr(unsigned char iface);
-
 UINT etharp_exist_defgw_addr(void)
 {
     const ip4_addr_t *gw_addr;
@@ -574,8 +563,9 @@ void do_set_dpm_ip_net(void)
         printf("[%s] gw ipaddr(%lx) is wrong\n", __func__ , ip_ulongaddr);
         return ;
     }
-
+#if CFG_WIFI
     RM_WIFI_dpm_arp_filter_set(ip_ulongaddr, netmask_ulong);
+#endif /* CFG_WIFI */
 }
 #endif /* CFG_PMGR */
 
@@ -659,7 +649,11 @@ int restore_arp_table(void)
             return -1;
         }
 
-        if (RM_PMGR_W_dpm_is_wakeup() == 1 && RM_WIFI_dpm_supp_is_connected() == 1) {
+        if (RM_PMGR_W_dpm_is_wakeup() == 1 
+#if CFG_WIFI
+        && RM_WIFI_dpm_supp_is_connected() == 1
+#endif /* CFG_WIFI */
+        ) {
 #ifdef RM_LWIP_W_CLEANED
             memcpy(arp_table, &_dpm_arp[0], ARP_ALLOC_SZ);
 #else

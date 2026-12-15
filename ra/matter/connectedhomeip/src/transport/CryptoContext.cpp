@@ -33,9 +33,6 @@
 #include <lib/support/BytesToHex.h>
 
 #include <string.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 namespace chip {
 
@@ -79,19 +76,6 @@ CHIP_ERROR CryptoContext::InitFromSecret(SessionKeystore & keystore, const ByteS
     // messages being transmitted. Otherwise, use the R2I key.
     auto & i2rKey = (role == SessionRole::kInitiator) ? mEncryptionKey : mDecryptionKey;
     auto & r2iKey = (role == SessionRole::kInitiator) ? mDecryptionKey : mEncryptionKey;
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		if (gMatRtmPtr) {
-            if(role == SessionRole::kResponder)
-                gMatRtmPtr->rResponder = 1;
-            if(role == SessionRole::kInitiator)
-                gMatRtmPtr->rInitiator = 1;
-		}
-		else {
-			RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-		}
-	}
-#endif
 
 #if CHIP_CONFIG_SECURITY_TEST_MODE
     ReturnErrorOnFailure(InitTestMode(keystore, i2rKey, r2iKey));
@@ -106,44 +90,6 @@ CHIP_ERROR CryptoContext::InitFromSecret(SessionKeystore & keystore, const ByteS
     return CHIP_NO_ERROR;
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-CHIP_ERROR CryptoContext::InitFromSecretAlt(SessionKeystore & keystore, const ByteSpan & secret, const ByteSpan & salt,
-                                         SessionInfoType infoType, SessionRole role)
-{
-    VerifyOrReturnError(mKeyAvailable == false, CHIP_ERROR_INCORRECT_STATE);
-	if (secret.size() <= 0) {
-		RENES_LOG("[%s:%d][dpmwork] secret.size() invalid", __func__, __LINE__);
-	}
-
-    ByteSpan info = (infoType == SessionInfoType::kSessionResumption) ? ByteSpan(RSEKeysInfo) : ByteSpan(SEKeysInfo);
-
-    // If the secure session is created by session initiator, use the I2R key to encrypt
-    // messages being transmitted. Otherwise, use the R2I key.
-    auto & i2rKey = (role == SessionRole::kInitiator) ? mEncryptionKey : mDecryptionKey;
-    auto & r2iKey = (role == SessionRole::kInitiator) ? mDecryptionKey : mEncryptionKey;
-
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		if (gMatRtmPtr) {
-		    if(role == SessionRole::kResponder)
-		        gMatRtmPtr->rResponder = 1;
-		    if(role == SessionRole::kInitiator)
-		        gMatRtmPtr->rInitiator = 1;
-		} else {
-			RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-		}
-	}
-#endif
-
-    ReturnErrorOnFailure(keystore.DeriveSessionKeysAlt(secret, salt, info, i2rKey, r2iKey, mAttestationChallenge));
-
-    mKeyAvailable = true;
-    mSessionRole  = role;
-    mKeystore     = &keystore;
-
-    return CHIP_NO_ERROR;
-}
-#endif
 
 CHIP_ERROR CryptoContext::InitFromSecret(Crypto::SessionKeystore & keystore, const Crypto::HkdfKeyHandle & hkdfKey,
                                          const ByteSpan & salt, SessionInfoType infoType, SessionRole role)

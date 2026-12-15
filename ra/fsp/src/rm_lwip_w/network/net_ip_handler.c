@@ -48,7 +48,6 @@
 #include "rm_pmgr_w_instance.h"
 #endif /* CFG_PMGR */
 #include "rm_lwip_w_helper.h"
-#include "rm_vee_flash_w_rrq_nvram.h"
 #ifdef RM_MAP_PERSISTANT_W
 #include "rm_map_persistant_w.h"
 #endif
@@ -56,16 +55,10 @@
 #pragma GCC diagnostic ignored "-Wconversion"
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 
-//extern functions
-#if defined ( __SUPPORT_MULTI_IP_IF__ )
-extern int get_netinit_state(void);
-#endif	// __SUPPORT_MULTI_IP_IF__
 #if CFG_PMGR
 extern void RM_WIFI_dpm_arp_filter_set(unsigned long accept_addr, unsigned long subnet_addr);
 #endif /* CFG_PMGR */
-#if 0 // Need to add this function for next item...
-extern void sys_app_ip_change_notify(void);
-#endif // 0
+
 #ifdef RRQ61XX_CUSTOM_FIXES
 extern void dhcp_not_release_and_stop(struct netif * netif);
 #endif /* RRQ61XX_CUSTOM_FIXES */
@@ -190,12 +183,12 @@ int ip_change(UINT iface, char * ipaddress, char * netmask, char * gateway, UCHA
             set_netmode(iface, STATIC_IP, save);
         }
 
-#if CFG_PMGR
+#if CFG_PMGR && CFG_WIFI
 
         if (RM_PMGR_W_dpm_is_enabled() == 1)
         {
-            user_dpm_supp_ip_info_t * p_dpm_ip_info = NULL;
-            user_dpm_supp_net_info_t * p_dpm_netinfo = NULL;
+            pmgr_w_dpm_supp_ip_info_t * p_dpm_ip_info = NULL;
+            pmgr_w_dpm_supp_net_info_t * p_dpm_netinfo = NULL;
 
             RM_PMGR_W_dpm_job_name_clear(NET_IFCONFIG);
 
@@ -235,7 +228,7 @@ int ip_change(UINT iface, char * ipaddress, char * netmask, char * gateway, UCHA
             }
         }
 
-#endif /* CFG_PMGR */
+#endif /* CFG_PMGR && CFG_WIFI */
 
 #if defined __SUPPORT_MULTI_IP_IF__
 
@@ -276,10 +269,6 @@ int ip_change(UINT iface, char * ipaddress, char * netmask, char * gateway, UCHA
         }
 
 #endif // __SUPPORT_MULTI_IP_IF__
-
-#if 0 // Need to add this function for next item...
-        sys_app_ip_change_notify();
-#endif // 0
     }
 
 #endif // __SUPPORT_IPV4__

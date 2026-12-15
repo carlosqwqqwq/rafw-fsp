@@ -62,7 +62,7 @@
 /* "UART" in ASCII.  Used to determine if the control block is open. */
 #define UART_W_OPEN                     (0x55655A5AU)
 #if BSP_MCU_GROUP_RA6W1
- #if CFG_PMGR == 1
+ #if (CFG_PMGR == 1)
   #define UART_W_SLEEP                  (0xAAAAAAAAU)
  #endif
 #endif
@@ -146,6 +146,14 @@ static void r_uart_w_handle_incoming_data(uart_w_instance_ctrl_t * const p_ctrl)
 static void r_uart_w_handle_incoming_frame(uart_w_instance_ctrl_t * const p_ctrl);
 static void r_uart_w_stop_rx(uart_w_instance_ctrl_t * const p_ctrl);
 
+#if BSP_MCU_GROUP_RA6W1
+static bool r_uart_w_write_revalidation_is_current(bool     is_open,
+                                                   uint32_t current_generation,
+                                                   uint32_t write_generation,
+                                                   bool     tx_in_progress);
+
+#endif
+
 #if !BSP_MCU_GROUP_RA6W1
 void                      hw_clk_enable_uart_w_clk(uint8_t channel);
 void                      hw_clk_disable_uart_w_clk(uint8_t channel);
@@ -155,7 +163,7 @@ static uart_event_t       r_uart_w_get_line_error(uart_w_instance_ctrl_t * const
 #else
 static uart_event_t r_uart_w_get_line_error(uint32_t uart_intr_flag);
 
- #if CFG_PMGR
+ #if (CFG_PMGR == 1)
 static fsp_err_t     r_uart_w_enter_sleep(r_uart_w_pmgr_context_t * p_context);
 static fsp_err_t     r_uart_w_wakeup(r_uart_w_pmgr_context_t * p_context);
 static void          r_uart_w_pmgr_callback(pmgr_callback_args_t * args); \
@@ -194,17 +202,23 @@ const uart_api_t g_uart_on_uart_w =
 
 #if BSP_MCU_GROUP_RA6W1
  #if (CFG_PMGR == 1)
-  #define R_UART_W_MAX_CHANNELS                       __builtin_popcount(BSP_FEATURE_UART_W_VALID_CHANNEL_MASK)
+  #define R_UART_W_MAX_CHANNELS      __builtin_popcount(BSP_FEATURE_UART_W_VALID_CHANNEL_MASK)
 
 // Min time possible is 1 rtos tic ~ 2ms
-  #define R_UART_W_TX_TIME_MIN_MS                     2
+  #define R_UART_W_TX_TIME_MIN_MS    2
 
 /* Keep UART PMGR context here */
 static r_uart_w_pmgr_context_t g_uart_pmgr_context[R_UART_W_MAX_CHANNELS];
+static StaticTimer_t           g_uart_tx_done_timer_buffers[R_UART_W_MAX_CHANNELS];
+static TimerHandle_t           g_uart_tx_done_timers[R_UART_W_MAX_CHANNELS];
 
   #define UART_TX_DONE_TIMER_NAME                     "UART_TX_DONE"
   #define UART_TX_DONE_TIMER_DEFAULT_TIMEOUT_TICKS    pdMS_TO_TICKS(50)
  #endif
+
+/* Simultaneous RX and TX normally complete in two iterations. Allow 32 iterations so sustained high-baud-rate RX
+ * traffic can be drained while still bounding ISR residency. Any remaining valid Soft TI is re-pended. */
+ #define UART_W_ISR_MAX_LOOPS                         (32U)
 #endif
 
 /*******************************************************************************************************************//**
@@ -253,11 +267,6 @@ fsp_err_t R_UART_W_Open (uart_ctrl_t * const p_api_ctrl, uart_cfg_t const * cons
                      FSP_ERR_IP_CHANNEL_NOT_PRESENT);
     FSP_ASSERT(p_cfg->rxi_irq >= 0);
 
- #if BSP_MCU_GROUP_RA6W3
-    FSP_ASSERT(p_cfg->txi_irq >= 0);
-    FSP_ASSERT(((uart_w_extended_cfg_t *) p_cfg->p_extend)->gen_irq >= 0);
- #endif
-
  #if UART_W_DMA_SUPPORT_ENABLE == 1
     if (p_cfg->p_transfer_tx)
     {
@@ -291,15 +300,21 @@ fsp_err_t R_UART_W_Open (uart_ctrl_t * const p_api_ctrl, uart_cfg_t const * cons
     p_ctrl->p_rx_dest         = NULL;
     p_ctrl->rx_dest_bytes     = 0;
 
+#if BSP_MCU_GROUP_RA6W1
+    p_ctrl->tx_stir_flag       = false;
+    p_ctrl->tx_in_progress     = false;
+    p_ctrl->tx_generation      = 0U;
+    p_ctrl->tx_stir_generation = 0U;
+
+ #if (CFG_PMGR == 1)
+    p_ctrl->tx_done_timer_callback_active = false;
+ #endif
+#endif
+
     /* Configure the interrupts. */
     r_uart_w_irq_cfg(p_ctrl, p_cfg->rxi_ipl, p_cfg->rxi_irq);
 #if !BSP_MCU_GROUP_RA6W1
     r_uart_w_irq_cfg(p_ctrl, p_cfg->txi_ipl, p_cfg->txi_irq);
-#endif
-
-#if BSP_MCU_GROUP_RA6W3
-    r_uart_w_irq_cfg(p_ctrl, ((uart_w_extended_cfg_t *) p_cfg->p_extend)->gen_ipl,
-                     ((uart_w_extended_cfg_t *) p_cfg->p_extend)->gen_irq);
 #endif
 
     hw_clk_enable_uart_w_clk(p_cfg->channel);
@@ -315,11 +330,24 @@ fsp_err_t R_UART_W_Open (uart_ctrl_t * const p_api_ctrl, uart_cfg_t const * cons
 
 #if BSP_MCU_GROUP_RA6W1
  #if (CFG_PMGR == 1)
-    p_ctrl->uart_tx_done_timer = xTimerCreate(UART_TX_DONE_TIMER_NAME,
-                                              UART_TX_DONE_TIMER_DEFAULT_TIMEOUT_TICKS,
-                                              pdFALSE,
-                                              (void *) p_ctrl,
-                                              r_uart_w_tx_done_timer_cb);
+    TimerHandle_t uart_tx_done_timer = g_uart_tx_done_timers[p_cfg->channel];
+    if (NULL == uart_tx_done_timer)
+    {
+        /* Auto-reload lets the callback retry nonblocking timer commands if the timer queue is full. */
+        uart_tx_done_timer = xTimerCreateStatic(UART_TX_DONE_TIMER_NAME,
+                                                UART_TX_DONE_TIMER_DEFAULT_TIMEOUT_TICKS,
+                                                pdTRUE,
+                                                (void *) p_ctrl,
+                                                r_uart_w_tx_done_timer_cb,
+                                                &g_uart_tx_done_timer_buffers[p_cfg->channel]);
+        g_uart_tx_done_timers[p_cfg->channel] = uart_tx_done_timer;
+    }
+    else
+    {
+        vTimerSetTimerID(uart_tx_done_timer, (void *) p_ctrl);
+    }
+
+    p_ctrl->uart_tx_done_timer = uart_tx_done_timer;
     FSP_ASSERT(p_ctrl->uart_tx_done_timer);
     r_uart_w_subscribe_for_pmgr_notifications((uart_w_instance_ctrl_t *) p_ctrl);
  #endif
@@ -337,41 +365,106 @@ fsp_err_t R_UART_W_Open (uart_ctrl_t * const p_api_ctrl, uart_cfg_t const * cons
  * @retval  FSP_SUCCESS              Channel successfully closed.
  * @retval  FSP_ERR_ASSERTION        Pointer to UART control block is NULL.
  * @retval  FSP_ERR_NOT_OPEN         The control block has not been opened
+ * @retval  FSP_ERR_INVALID_MODE     Close was called from an ISR or the timer service task when PMGR is enabled.
+ * @retval  FSP_ERR_TIMEOUT          The TX-done timer callback did not finish before the timeout.
  **********************************************************************************************************************/
 fsp_err_t R_UART_W_Close (uart_ctrl_t * const p_api_ctrl)
 {
     uart_w_instance_ctrl_t * p_ctrl = (uart_w_instance_ctrl_t *) p_api_ctrl;
+    FSP_CRITICAL_SECTION_DEFINE;
 
 #if (UART_W_CFG_PARAM_CHECKING_ENABLE)
     FSP_ASSERT(p_ctrl);
     FSP_ERROR_RETURN(UART_W_OPEN == p_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
 
-    /* Mark the channel not open so other APIs cannot use it. */
-    p_ctrl->open = 0U;
+#if BSP_MCU_GROUP_RA6W1
+ #if (CFG_PMGR == 1)
+    FSP_ERROR_RETURN(!xPortIsInsideInterrupt(), FSP_ERR_INVALID_MODE);
+    FSP_ERROR_RETURN(xTaskGetCurrentTaskHandle() != xTimerGetTimerDaemonTaskHandle(), FSP_ERR_INVALID_MODE);
 
-    p_ctrl->fifo_depth = 0;
+    TickType_t callback_wait_ticks = UART_TX_DONE_TIMER_DEFAULT_TIMEOUT_TICKS;
+    while (true)
+    {
+        bool callback_active;
+        FSP_CRITICAL_SECTION_ENTER;
+        callback_active = p_ctrl->tx_done_timer_callback_active;
+        if (!callback_active)
+        {
+            /* Prevent the timer callback from starting after the idle check. */
+            p_ctrl->open = 0U;
+        }
+
+        FSP_CRITICAL_SECTION_EXIT;
+
+        if (!callback_active)
+        {
+            break;
+        }
+
+        FSP_ERROR_RETURN(0U != callback_wait_ticks, FSP_ERR_TIMEOUT);
+        callback_wait_ticks--;
+        vTaskDelay(1U);
+    }
+
+ #else
+    p_ctrl->open = 0U;
+ #endif
+#else
+    p_ctrl->open       = 0U;
+    p_ctrl->fifo_depth = 0U;
+#endif
 
 #if BSP_MCU_GROUP_RA6W1
  #if (CFG_PMGR == 1)
     r_uart_w_unsubscribe_from_pmgr_notifications((uart_w_instance_ctrl_t *) p_ctrl);
-    xTimerDelete(p_ctrl->uart_tx_done_timer, 0);
+
+    FSP_CRITICAL_SECTION_ENTER;
+    if (p_ctrl->tx_onging_flag)
+    {
+        p_ctrl->tx_onging_flag = false;
+        RM_PMGR_W_remove_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
+    }
+
+    FSP_CRITICAL_SECTION_EXIT;
+
+    /* Keep the static timer for reuse; delete commands could run against a timer recreated by the next Open. */
+    if (p_ctrl->uart_tx_done_timer != NULL)
+    {
+        /* Wait for the timer command queue to accept the stop command if it is full. */
+        (void) xTimerStop(p_ctrl->uart_tx_done_timer, portMAX_DELAY);
+    }
  #endif
 #endif
 
     /* Disable  irq. */
-    R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
 
-#if BSP_MCU_GROUP_RA6W3
-    R_BSP_IrqDisable(p_ctrl->p_cfg->txi_irq);
-    R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
+#if BSP_MCU_GROUP_RA6W1
+
+    /* Invalidate any software-triggered TX interrupt left over from the write. */
+    FSP_CRITICAL_SECTION_ENTER;
+    p_ctrl->tx_stir_flag = false;
+    p_ctrl->tx_generation++;
+    p_ctrl->tx_in_progress = false;
+    FSP_CRITICAL_SECTION_EXIT;
 #endif
 
     FSP_HARDWARE_REGISTER_WAIT(p_ctrl->p_reg->UART_FR_REG_b.BUSY, 0);
 
-    FSP_CRITICAL_SECTION_DEFINE;
+#if BSP_MCU_GROUP_RA6W1
+    R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
+#endif
+
     FSP_CRITICAL_SECTION_ENTER;
     p_ctrl->p_reg->UART_CR_REG_b.UARTEN = 0;
+#if BSP_MCU_GROUP_RA6W1
+    R_BSP_IrqClearPending(p_ctrl->p_cfg->rxi_irq);
+    p_ctrl->fifo_depth = 0U;
+#endif
+    p_ctrl->p_tx_src      = NULL;
+    p_ctrl->p_rx_dest     = NULL;
+    p_ctrl->tx_src_bytes  = 0U;
+    p_ctrl->rx_dest_bytes = 0U;
     FSP_CRITICAL_SECTION_EXIT;
 
     hw_clk_disable_uart_w_clk(p_ctrl->p_cfg->channel);
@@ -385,8 +478,11 @@ fsp_err_t R_UART_W_Close (uart_ctrl_t * const p_api_ctrl)
  * @retval  FSP_SUCCESS                  Data transmission finished successfully.
  * @retval  FSP_ERR_ASSERTION            Pointer to UART control block is NULL.
  *                                       Number of transfers outside the max or min boundary when transfer instance used
- * @retval  FSP_ERR_NOT_OPEN             The control block has not been opened
- * @retval  FSP_ERR_IN_USE               A UART transmission is in progress
+ * @retval  FSP_ERR_NOT_OPEN             The control block is not open, or was closed while starting the write.
+ * @retval  FSP_ERR_ABORTED              The write was aborted before completion could be scheduled. Some bytes may
+ *                                       have already been transmitted.
+ * @retval  FSP_ERR_INTERNAL             The TX-done timer command could not be queued; no data was transmitted.
+ * @retval  FSP_ERR_IN_USE               A UART transfer is active or the TX-done timer callback is updating timer state.
  * @return                       See @ref RENESAS_ERROR_CODES or functions called by this function for other possible
  *                               return codes. This function calls:
  *                               * @ref transfer_api_t::reconfigure
@@ -394,11 +490,14 @@ fsp_err_t R_UART_W_Close (uart_ctrl_t * const p_api_ctrl)
 fsp_err_t R_UART_W_Write (uart_ctrl_t * const p_api_ctrl, uint8_t const * const p_src, uint32_t const bytes)
 {
     uart_w_instance_ctrl_t * p_ctrl = (uart_w_instance_ctrl_t *) p_api_ctrl;
+    FSP_CRITICAL_SECTION_DEFINE;
 #if UART_W_CFG_PARAM_CHECKING_ENABLE
     fsp_err_t err = FSP_SUCCESS;
 #endif
 #if BSP_MCU_GROUP_RA6W1
- #if CFG_PMGR
+    uint32_t write_generation;
+    bool     tx_data_remaining;
+ #if (CFG_PMGR == 1)
     uint32_t expected_tx_time_ms;
  #endif
 #endif
@@ -406,11 +505,55 @@ fsp_err_t R_UART_W_Write (uart_ctrl_t * const p_api_ctrl, uint8_t const * const 
 #if (UART_W_CFG_PARAM_CHECKING_ENABLE)
     err = r_uart_w_read_write_param_check(p_ctrl, p_src, bytes);
     FSP_ERROR_RETURN(FSP_SUCCESS == err, err);
-    FSP_ERROR_RETURN(0U == p_ctrl->tx_src_bytes, FSP_ERR_IN_USE);
 #endif
+    fsp_err_t write_err = FSP_SUCCESS;
+#if BSP_MCU_GROUP_RA6W1
+    FSP_CRITICAL_SECTION_ENTER;
+    if ((p_ctrl->tx_src_bytes != 0U) || p_ctrl->tx_in_progress)
+    {
+        write_err = FSP_ERR_IN_USE;
+    }
 
-    p_ctrl->tx_src_bytes = bytes;
-    p_ctrl->p_tx_src     = p_src;
+ #if (CFG_PMGR == 1)
+
+    /* Do not start a Write while the callback may queue a stop/rearm for the previous TX state. */
+    else if (p_ctrl->tx_done_timer_callback_active)
+    {
+        write_err = FSP_ERR_IN_USE;
+    }
+ #endif
+    else
+    {
+        p_ctrl->tx_in_progress = true;
+
+        p_ctrl->tx_generation++;
+        write_generation = p_ctrl->tx_generation;
+
+        p_ctrl->tx_src_bytes = bytes;
+        p_ctrl->p_tx_src     = p_src;
+    }
+
+    FSP_CRITICAL_SECTION_EXIT;
+    if (FSP_SUCCESS != write_err)
+    {
+        FSP_RETURN(write_err);
+    }
+
+#else
+    FSP_CRITICAL_SECTION_ENTER;
+    if (p_ctrl->tx_src_bytes != 0U)
+    {
+        write_err = FSP_ERR_IN_USE;
+    }
+    else
+    {
+        p_ctrl->tx_src_bytes = bytes;
+        p_ctrl->p_tx_src     = p_src;
+    }
+
+    FSP_CRITICAL_SECTION_EXIT;
+    FSP_ERROR_RETURN(FSP_SUCCESS == write_err, write_err);
+#endif
 
 #if UART_W_DMA_SUPPORT_ENABLE == 1
 
@@ -422,15 +565,127 @@ fsp_err_t R_UART_W_Write (uart_ctrl_t * const p_api_ctrl, uint8_t const * const 
     else
 #endif
     {
-#if BSP_MCU_GROUP_RA6W3
-        R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-        p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 0;
-        R_BSP_IrqEnable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
+#if BSP_MCU_GROUP_RA6W1
+ #if (CFG_PMGR == 1)
+        expected_tx_time_ms = r_uart_w_get_expected_tx_time_ms(p_ctrl, bytes);
+
+        FSP_CRITICAL_SECTION_ENTER;
+        if (!p_ctrl->tx_onging_flag)
+        {
+            RM_PMGR_W_add_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
+        }
+
+        p_ctrl->tx_onging_flag = true;
+        FSP_CRITICAL_SECTION_EXIT;
+
+        BaseType_t timer_command_status;
+        if (xPortIsInsideInterrupt())
+        {
+            BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+            timer_command_status =
+                xTimerChangePeriodFromISR(p_ctrl->uart_tx_done_timer,
+                                          pdMS_TO_TICKS(expected_tx_time_ms),
+                                          &xHigherPriorityTaskWoken);
+            portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+        }
+        else
+        {
+            timer_command_status =
+                xTimerChangePeriod(p_ctrl->uart_tx_done_timer, pdMS_TO_TICKS(expected_tx_time_ms), 0U);
+            if ((pdPASS != timer_command_status) &&
+                (xTaskGetCurrentTaskHandle() != xTimerGetTimerDaemonTaskHandle()))
+            {
+                timer_command_status = xTimerChangePeriod(p_ctrl->uart_tx_done_timer,
+                                                          pdMS_TO_TICKS(expected_tx_time_ms),
+                                                          portMAX_DELAY);
+            }
+        }
+
+        if (pdPASS != timer_command_status)
+        {
+            bool remove_sleep_constraint = false;
+
+            FSP_CRITICAL_SECTION_ENTER;
+            if ((p_ctrl->tx_generation == write_generation) && p_ctrl->tx_in_progress)
+            {
+                p_ctrl->tx_src_bytes   = 0U;
+                p_ctrl->p_tx_src       = NULL;
+                p_ctrl->tx_in_progress = false;
+                p_ctrl->tx_generation++;
+                remove_sleep_constraint = p_ctrl->tx_onging_flag;
+                p_ctrl->tx_onging_flag  = false;
+            }
+
+            FSP_CRITICAL_SECTION_EXIT;
+
+            if (remove_sleep_constraint)
+            {
+                RM_PMGR_W_remove_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
+            }
+
+            FSP_RETURN(FSP_ERR_INTERNAL);
+        }
+ #endif
+
+        FSP_CRITICAL_SECTION_ENTER;
+        if (!r_uart_w_write_revalidation_is_current((UART_W_OPEN == p_ctrl->open), p_ctrl->tx_generation,
+                                                    write_generation, p_ctrl->tx_in_progress))
+        {
+            write_err = (UART_W_OPEN == p_ctrl->open) ? FSP_ERR_ABORTED : FSP_ERR_NOT_OPEN;
+        }
+        else
+        {
+            p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 0;
+
+            /* If the fifo is not used the first write will be done from this function. Subsequent writes will be done
+             * from uart isr. */
+            uint32_t cnt = 1;
+            if (p_ctrl->p_reg->UART_LCR_H_REG_b.FEN)
+            {
+                cnt = (p_ctrl->tx_src_bytes > p_ctrl->fifo_depth) ? p_ctrl->fifo_depth : p_ctrl->tx_src_bytes;
+            }
+
+            r_uart_w_fill_tx_fifo(p_ctrl, cnt);
+
+            tx_data_remaining = (0U != p_ctrl->tx_src_bytes);
+            if (tx_data_remaining)
+            {
+                p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 1;
+            }
+        }
+
+        FSP_CRITICAL_SECTION_EXIT;
+        FSP_ERROR_RETURN(FSP_SUCCESS == write_err, write_err);
+
+        if (!tx_data_remaining)
+        {
+            FSP_CRITICAL_SECTION_ENTER;
+            if (!r_uart_w_write_revalidation_is_current((UART_W_OPEN == p_ctrl->open), p_ctrl->tx_generation,
+                                                        write_generation, p_ctrl->tx_in_progress))
+            {
+                write_err = (UART_W_OPEN == p_ctrl->open) ? FSP_ERR_ABORTED : FSP_ERR_NOT_OPEN;
+            }
+            else
+            {
+                /* Trigger interrupt from software when FIFO is enabled. */
+                if (p_ctrl->p_reg->UART_LCR_H_REG_b.FEN)
+                {
+                    p_ctrl->tx_stir_generation = write_generation;
+                    p_ctrl->tx_stir_flag       = true;
+                    R_BSP_IrqSetPending(p_ctrl->p_cfg->rxi_irq);
+                }
+                else
+                {
+                    /* Enable TXI when FIFO is disabled. */
+                    p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 1;
+                }
+            }
+
+            FSP_CRITICAL_SECTION_EXIT;
+        }
+
 #else
-        R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
         p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 0;
-        R_BSP_IrqEnable(p_ctrl->p_cfg->rxi_irq);
-#endif
 
         /* If the fifo is not used the first write will be done from this function. Subsequent writes will be done
          * from uart isr. */
@@ -442,47 +697,19 @@ fsp_err_t R_UART_W_Write (uart_ctrl_t * const p_api_ctrl, uint8_t const * const 
             cnt = p_ctrl->tx_src_bytes > p_ctrl->fifo_depth ? p_ctrl->fifo_depth : p_ctrl->tx_src_bytes;
         }
 
-#if BSP_MCU_GROUP_RA6W1
- #if (CFG_PMGR == 1)
-        if (p_ctrl->tx_onging_flag == false)
-        {
-            RM_PMGR_W_add_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
-        }
-        p_ctrl->tx_onging_flag = true;
- #endif
-#endif
         r_uart_w_fill_tx_fifo(p_ctrl, cnt);
 
         if (!p_ctrl->tx_src_bytes)
         {
-#if BSP_MCU_GROUP_RA6W1
- #if (CFG_PMGR == 1)
-            expected_tx_time_ms = r_uart_w_get_expected_tx_time_ms(p_ctrl, bytes);
-            if (xTimerIsTimerActive(p_ctrl->uart_tx_done_timer) == pdFALSE)
-            {
-                xTimerChangePeriod(p_ctrl->uart_tx_done_timer, pdMS_TO_TICKS(expected_tx_time_ms), portMAX_DELAY);
-                xTimerStart(p_ctrl->uart_tx_done_timer, portMAX_DELAY);
-            }
- #endif
-#endif
             if (p_ctrl->p_callback)
             {
                 r_uart_w_call_callback(p_ctrl, 0U, UART_EVENT_TX_COMPLETE);
             }
         }
-        else
-        {
-#if BSP_MCU_GROUP_RA6W3
-            R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-            p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 1;
-            R_BSP_IrqEnableNoClear(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-#else
-            R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
-            p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 1;
-            R_BSP_IrqEnableNoClear(p_ctrl->p_cfg->rxi_irq);
 #endif
-        }
     }
+
+    FSP_ERROR_RETURN(FSP_SUCCESS == write_err, write_err);
 
     return FSP_SUCCESS;
 }
@@ -503,6 +730,7 @@ fsp_err_t R_UART_W_Read (uart_ctrl_t * const p_api_ctrl, uint8_t * const p_dest,
 {
     uart_w_instance_ctrl_t * p_ctrl = (uart_w_instance_ctrl_t *) p_api_ctrl;
     fsp_err_t                err    = FSP_SUCCESS;
+    FSP_CRITICAL_SECTION_DEFINE;
 
 #if (UART_W_CFG_PARAM_CHECKING_ENABLE)
     err = r_uart_w_read_write_param_check(p_ctrl, p_dest, bytes);
@@ -511,8 +739,10 @@ fsp_err_t R_UART_W_Read (uart_ctrl_t * const p_api_ctrl, uint8_t * const p_dest,
 #endif
 
     /* Save the destination address and size for use in rxi_isr. */
+    FSP_CRITICAL_SECTION_ENTER;
     p_ctrl->p_rx_dest     = p_dest;
     p_ctrl->rx_dest_bytes = bytes;
+    FSP_CRITICAL_SECTION_EXIT;
 
 #if UART_W_DMA_SUPPORT_ENABLE == 1
 
@@ -520,15 +750,9 @@ fsp_err_t R_UART_W_Read (uart_ctrl_t * const p_api_ctrl, uint8_t * const p_dest,
     if (p_ctrl->p_cfg->p_transfer_rx)
     {
         r_uart_w_dma_rx_config(p_ctrl);
- #if BSP_MCU_GROUP_RA6W3
-        R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-        p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = 0;
-        R_BSP_IrqEnable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
- #else
         R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
         p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = 0;
         R_BSP_IrqEnable(p_ctrl->p_cfg->rxi_irq);
- #endif
     }
     else
 #endif
@@ -539,15 +763,9 @@ fsp_err_t R_UART_W_Read (uart_ctrl_t * const p_api_ctrl, uint8_t * const p_dest,
         if (p_ctrl->p_reg->UART_LCR_H_REG_b.FEN && (r_uart_w_get_fifo_trigger_len(p_ctrl, p_extend->rx_fifo_trigger) >
                                                     p_ctrl->rx_dest_bytes))
         {
-#if BSP_MCU_GROUP_RA6W3
-            R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-            p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = 1;
-            R_BSP_IrqEnableNoClear(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-#else
             R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
             p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = 1;
             R_BSP_IrqEnableNoClear(p_ctrl->p_cfg->rxi_irq);
-#endif
         }
     }
 
@@ -559,7 +777,7 @@ fsp_err_t R_UART_W_Read (uart_ctrl_t * const p_api_ctrl, uint8_t * const p_dest,
  *
  * @warning This terminates any in-progress transmission.
  *
- * @retval  FSP_SUCCESS                  Uart been reconfiugred was successfully changed.
+ * @retval  FSP_SUCCESS                  UART being reconfigured was successfully changed.
  * @retval  FSP_ERR_ASSERTION            Pointer to UART control block is NULL or the UART is not configured to use the
  *                                       internal clock.
  * @retval  FSP_ERR_NOT_OPEN             The control block has not been opened
@@ -623,6 +841,7 @@ fsp_err_t R_UART_W_BaudSet (uart_ctrl_t * const p_api_ctrl, void const * const p
     uart_w_instance_ctrl_t * p_ctrl = (uart_w_instance_ctrl_t *) p_api_ctrl;
     uart_w_baud_setting_t  * p_baud = (uart_w_baud_setting_t *) p_baud_setting;
 #if BSP_MCU_GROUP_RA6W1
+    FSP_CRITICAL_SECTION_DEFINE;
     uint32_t lcr_h_reg_b_fen;
     uint32_t RS485EN_REG;
     uint32_t UART_IFLS_REG;
@@ -658,7 +877,6 @@ fsp_err_t R_UART_W_BaudSet (uart_ctrl_t * const p_api_ctrl, void const * const p
     UART_CR_REG                = p_ctrl->p_reg->UART_CR_REG;
     p_ctrl->p_reg->UART_CR_REG = UART_CR_REG;
 
-    FSP_CRITICAL_SECTION_DEFINE;
     FSP_CRITICAL_SECTION_ENTER;
     p_ctrl->p_reg->UART_CR_REG_b.UARTEN = 1;
     FSP_CRITICAL_SECTION_EXIT;
@@ -677,6 +895,7 @@ fsp_err_t R_UART_W_BaudSet (uart_ctrl_t * const p_api_ctrl, void const * const p
  * @retval  FSP_ERR_ASSERTION            Pointer to UART control block is NULL.
  * @retval  FSP_ERR_NOT_OPEN             The control block has not been opened.
  * @retval  FSP_ERR_UNSUPPORTED          The requested Abort direction is unsupported.
+ * @retval  FSP_ERR_INTERNAL             Failed to send the TX-done timer stop command to the timer command queue.
  *
  * @return                       See @ref RENESAS_ERROR_CODES or functions called by this function for other possible
  *                               return codes. This function calls: @ref transfer_api_t::disable
@@ -685,6 +904,16 @@ fsp_err_t R_UART_W_Abort (uart_ctrl_t * const p_api_ctrl, uart_dir_t communicati
 {
     uart_w_instance_ctrl_t * p_ctrl = (uart_w_instance_ctrl_t *) p_api_ctrl;
     fsp_err_t                err    = FSP_ERR_UNSUPPORTED;
+    fsp_err_t                tx_err = FSP_ERR_UNSUPPORTED;
+    fsp_err_t                rx_err = FSP_ERR_UNSUPPORTED;
+    FSP_CRITICAL_SECTION_DEFINE;
+#if BSP_MCU_GROUP_RA6W1
+ #if (CFG_PMGR == 1)
+    BaseType_t timer_status               = pdPASS;
+    BaseType_t xHigherPriorityTaskWoken   = pdFALSE;
+    bool       remove_tx_sleep_constraint = false;
+ #endif
+#endif
 
 #if (UART_W_CFG_PARAM_CHECKING_ENABLE)
     FSP_ASSERT(p_ctrl);
@@ -693,54 +922,108 @@ fsp_err_t R_UART_W_Abort (uart_ctrl_t * const p_api_ctrl, uart_dir_t communicati
 
     if (UART_DIR_TX & communication_to_abort)
     {
-        err = FSP_SUCCESS;
-        p_ctrl->tx_src_bytes = 0U;
-#if BSP_MCU_GROUP_RA6W3
-        R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-        p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 0;
-        R_BSP_IrqEnable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-#else
+        tx_err = FSP_SUCCESS;
+
         R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
         p_ctrl->p_reg->UART_IMSC_REG_b.TXIM = 0;
-        R_BSP_IrqEnable(p_ctrl->p_cfg->rxi_irq);
+        p_ctrl->p_reg->UART_ICR_REG_b.TXIC  = 1;
+
+#if BSP_MCU_GROUP_RA6W1
+        FSP_CRITICAL_SECTION_ENTER;
+        p_ctrl->tx_src_bytes   = 0U;
+        p_ctrl->p_tx_src       = NULL;
+        p_ctrl->tx_in_progress = false;
+
+        p_ctrl->tx_generation++;
+
+        p_ctrl->tx_stir_flag = false;
+        FSP_CRITICAL_SECTION_EXIT;
+#else
+        p_ctrl->tx_src_bytes = 0U;
+        p_ctrl->p_tx_src     = NULL;
 #endif
 
-#if UART_W_DMA_SUPPORT_ENABLE == 1
-        if (NULL != p_ctrl->p_cfg->p_transfer_rx)
-        {
-            p_ctrl->p_reg->UART_DMACR_REG_b.TXDMAE = 0;
-
-            err = p_ctrl->p_cfg->p_transfer_rx->p_api->disable(p_ctrl->p_cfg->p_transfer_rx->p_ctrl);
-        }
-#endif
-        FSP_ERROR_RETURN(FSP_SUCCESS == err, err);
-    }
-
-    if (UART_DIR_RX & communication_to_abort)
-    {
-        err = FSP_SUCCESS;
-        p_ctrl->rx_dest_bytes = 0U;
+        R_BSP_IrqEnableNoClear(p_ctrl->p_cfg->rxi_irq);
 
 #if UART_W_DMA_SUPPORT_ENABLE == 1
         if (NULL != p_ctrl->p_cfg->p_transfer_tx)
         {
+            p_ctrl->p_reg->UART_DMACR_REG_b.TXDMAE = 0;
+
+            tx_err = p_ctrl->p_cfg->p_transfer_tx->p_api->disable(p_ctrl->p_cfg->p_transfer_tx->p_ctrl);
+        }
+#endif
+
+#if BSP_MCU_GROUP_RA6W1
+ #if (CFG_PMGR == 1)
+        FSP_CRITICAL_SECTION_ENTER;
+        remove_tx_sleep_constraint = p_ctrl->tx_onging_flag;
+        p_ctrl->tx_onging_flag     = false;
+        FSP_CRITICAL_SECTION_EXIT;
+
+        if (p_ctrl->uart_tx_done_timer != NULL)
+        {
+            if (xPortIsInsideInterrupt())
+            {
+                timer_status = xTimerStopFromISR(p_ctrl->uart_tx_done_timer, &xHigherPriorityTaskWoken);
+                portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+            }
+            else
+            {
+                timer_status = xTimerStop(p_ctrl->uart_tx_done_timer, portMAX_DELAY);
+            }
+        }
+
+        if (remove_tx_sleep_constraint)
+        {
+            RM_PMGR_W_remove_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
+        }
+
+        if (pdPASS != timer_status)
+        {
+            tx_err = FSP_ERR_INTERNAL;
+        }
+ #endif
+#endif
+    }
+
+    if (UART_DIR_RX & communication_to_abort)
+    {
+        rx_err = FSP_SUCCESS;
+
+        FSP_CRITICAL_SECTION_ENTER;
+        p_ctrl->p_rx_dest     = NULL;
+        p_ctrl->rx_dest_bytes = 0U;
+        FSP_CRITICAL_SECTION_EXIT;
+
+#if UART_W_DMA_SUPPORT_ENABLE == 1
+        if (NULL != p_ctrl->p_cfg->p_transfer_rx)
+        {
             p_ctrl->p_reg->UART_DMACR_REG_b.RXDMAE = 0;
- #if BSP_MCU_GROUP_RA6W3
-            R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-            p_ctrl->p_reg->UART_IMSC_REG_b.RXIM = 1;
-            R_BSP_IrqEnableNoClear(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
- #else
             R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
             p_ctrl->p_reg->UART_IMSC_REG_b.RXIM = 1;
             R_BSP_IrqEnableNoClear(p_ctrl->p_cfg->rxi_irq);
- #endif
-
-            err = p_ctrl->p_cfg->p_transfer_tx->p_api->disable(p_ctrl->p_cfg->p_transfer_tx->p_ctrl);
+            rx_err = p_ctrl->p_cfg->p_transfer_rx->p_api->disable(p_ctrl->p_cfg->p_transfer_rx->p_ctrl);
         }
 #endif
     }
 
-    return err;
+    if (UART_DIR_RX_TX & communication_to_abort)
+    {
+        err = FSP_SUCCESS;
+        if ((UART_DIR_TX & communication_to_abort) && (FSP_SUCCESS != tx_err))
+        {
+            err = tx_err;
+        }
+        else if ((UART_DIR_RX & communication_to_abort) && (FSP_SUCCESS != rx_err))
+        {
+            err = rx_err;
+        }
+    }
+
+    FSP_ERROR_RETURN(FSP_SUCCESS == err, err);
+
+    return FSP_SUCCESS;
 }
 
 /*******************************************************************************************************************//**
@@ -809,14 +1092,17 @@ fsp_err_t R_UART_W_CallbackSet (uart_ctrl_t * const          p_api_ctrl,
 fsp_err_t R_UART_W_ReadStop (uart_ctrl_t * const p_api_ctrl, uint32_t * remaining_bytes)
 {
     uart_w_instance_ctrl_t * p_ctrl = (uart_w_instance_ctrl_t *) p_api_ctrl;
+    FSP_CRITICAL_SECTION_DEFINE;
 
 #if (UART_W_CFG_PARAM_CHECKING_ENABLE)
     FSP_ASSERT(p_ctrl);
     FSP_ERROR_RETURN(UART_W_OPEN == p_ctrl->open, FSP_ERR_NOT_OPEN);
 #endif
 
+    FSP_CRITICAL_SECTION_ENTER;
     *remaining_bytes      = p_ctrl->rx_dest_bytes;
     p_ctrl->rx_dest_bytes = 0U;
+    FSP_CRITICAL_SECTION_EXIT;
 #if UART_W_DMA_SUPPORT_ENABLE == 1
     if (NULL != p_ctrl->p_cfg->p_transfer_rx)
     {
@@ -912,7 +1198,7 @@ fsp_err_t R_UART_W_ReceiveResume (uart_ctrl_t * const p_api_ctrl)
     R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
     p_ctrl->p_reg->UART_IMSC_REG_b.RXIM = 1;
     p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = !!p_ctrl->p_reg->UART_LCR_H_REG_b.FEN;
-    R_BSP_IrqEnable(p_ctrl->p_cfg->rxi_irq);
+    R_BSP_IrqEnableNoClear(p_ctrl->p_cfg->rxi_irq);
 
     return FSP_SUCCESS;
  #else
@@ -941,27 +1227,16 @@ fsp_err_t R_UART_W_BaudCalculate (uint32_t baudrate, uart_w_baud_setting_t * con
     FSP_ERROR_RETURN((0U != baudrate), FSP_ERR_INVALID_ARGUMENT);
 #endif
 
-#if !BSP_MCU_GROUP_RA6W3
     uint64_t frac_coeff = COEFFICIENT_1000;
-#endif
     uint64_t div_fraction_part;
     uint64_t freq_hz;
     uint64_t div_integer_part;
     uint64_t frac_hz;
 
-    freq_hz          = R_FSP_SystemClockHzGet(FSP_PRIV_CLOCK_UART);
-    div_integer_part = freq_hz / (16 * baudrate);
-    frac_hz          = freq_hz - div_integer_part * 16 * baudrate;
-#if !BSP_MCU_GROUP_RA6W3
+    freq_hz           = R_FSP_SystemClockHzGet(FSP_PRIV_CLOCK_UART);
+    div_integer_part  = freq_hz / (16 * baudrate);
+    frac_hz           = freq_hz - div_integer_part * 16 * baudrate;
     div_fraction_part = (((frac_hz * frac_coeff) / (16 * baudrate)) * 64 + 5 * frac_coeff / 10) / frac_coeff;
-#else
-    div_fraction_part = (frac_hz * 64U + (16U * baudrate) / 2U) / (16U * baudrate);
-    if (div_fraction_part >= 64U)
-    {
-        div_fraction_part = 0U;
-        div_integer_part++;
-    }
-#endif
 
     p_baud_setting->fra_baud = div_fraction_part & UART_W_FRA_MASK;
     p_baud_setting->int_baud = div_integer_part & UART_W_INT_MASK;
@@ -998,9 +1273,10 @@ bool R_UART_W_IsOpened (uart_ctrl_t * const p_api_ctrl)
  */
 void hw_clk_enable_uart_w_clk (uint8_t channel)
 {
+    FSP_CRITICAL_SECTION_DEFINE;
+
     // CRG_TOP->CLK_AMBA_REG_b.PERI_CLK_ENABLE = 1;
 
-    FSP_CRITICAL_SECTION_DEFINE;
     FSP_CRITICAL_SECTION_ENTER;
 
     switch (channel)
@@ -1041,6 +1317,7 @@ void hw_clk_enable_uart_w_clk (uint8_t channel)
 void hw_clk_disable_uart_w_clk (uint8_t channel)
 {
     FSP_CRITICAL_SECTION_DEFINE;
+
     FSP_CRITICAL_SECTION_ENTER;
 
     switch (channel)
@@ -1078,6 +1355,29 @@ void hw_clk_disable_uart_w_clk (uint8_t channel)
 /***********************************************************************************************************************
  * Private Functions
  **********************************************************************************************************************/
+#if BSP_MCU_GROUP_RA6W1
+
+/*******************************************************************************************************************//**
+ * Checks whether a write operation is still current after asynchronous processing.
+ *
+ * @param[in] is_open             Whether the UART channel is open
+ * @param[in] current_generation  Current TX generation
+ * @param[in] write_generation    TX generation captured when the write started
+ * @param[in] tx_in_progress      Whether a TX operation is in progress
+ *
+ * @retval true   The write operation is still current
+ * @retval false  The write operation was aborted, closed, or superseded
+ **********************************************************************************************************************/
+static bool r_uart_w_write_revalidation_is_current (bool     is_open,
+                                                    uint32_t current_generation,
+                                                    uint32_t write_generation,
+                                                    bool     tx_in_progress)
+{
+    return is_open && (current_generation == write_generation) && tx_in_progress;
+}
+
+#endif
+
 #if (UART_W_CFG_PARAM_CHECKING_ENABLE)
 
 /*******************************************************************************************************************//**
@@ -1234,6 +1534,11 @@ static void r_uart_w_call_callback (uart_w_instance_ctrl_t * p_ctrl, uint32_t da
 {
     uart_callback_args_t args;
 
+    if (0U == p_ctrl->open)
+    {
+        return;
+    }
+
     /* Store callback arguments in memory provided by user if available.  This allows callback arguments to be
      * stored in non-secure memory so they can be accessed by a non-secure callback function. */
     uart_callback_args_t * p_args = p_ctrl->p_callback_memory;
@@ -1307,15 +1612,9 @@ void uart_w_dma_handler (dmac_callback_args_t * p_args)
             }
 
             p_ctrl->p_reg->UART_DMACR_REG_b.RXDMAE = 0;
- #if BSP_MCU_GROUP_RA6W3
-            R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-            p_ctrl->p_reg->UART_IMSC_REG_b.RXIM = 1;
-            R_BSP_IrqEnableNoClear(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
- #else
             R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
             p_ctrl->p_reg->UART_IMSC_REG_b.RXIM = 1;
             R_BSP_IrqEnableNoClear(p_ctrl->p_cfg->rxi_irq);
- #endif
         }
     }
 
@@ -1326,6 +1625,9 @@ void uart_w_dma_handler (dmac_callback_args_t * p_args)
         {
             p_transfer_tx->p_api->disable(p_transfer_tx->p_ctrl);
             p_ctrl->tx_src_bytes = 0;
+ #if BSP_MCU_GROUP_RA6W1
+            p_ctrl->tx_in_progress = false;
+ #endif
             if (NULL != p_ctrl->p_callback)
             {
                 r_uart_w_call_callback(p_ctrl, 0U, UART_EVENT_TX_COMPLETE);
@@ -1350,95 +1652,115 @@ void uart_w_isr (void)
 
     /* Recover ISR context saved in open. */
     uart_w_instance_ctrl_t * p_ctrl         = (uart_w_instance_ctrl_t *) R_FSP_IsrContextGet(irq);
-    volatile uint32_t        uart_intr_flag = (p_ctrl->p_reg->UART_MIS_REG & UART_W_INTR_MASK);
+    uint32_t                 uart_intr_flag = (p_ctrl->p_reg->UART_MIS_REG & UART_W_INTR_MASK);
     UART_Type              * p_uart_reg     = p_ctrl->p_reg;
 
 #if BSP_MCU_GROUP_RA6W1
- #if CFG_PMGR
+    FSP_CRITICAL_SECTION_DEFINE;
+ #if (CFG_PMGR == 1)
     uart_w_extended_cfg_t * p_extend = (uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
     uint32_t                expected_tx_time_ms;
-    BaseType_t              xHigherPriorityTaskWoken = pdFALSE;
+
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
  #endif
-#endif
-#if BSP_MCU_GROUP_RA6W3
-    volatile uint32_t * ielsrn_reg = ICU_IELSRn_REG(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
+    bool     sw_ti_pending;
+    uint32_t sw_ti_generation;
+    uint32_t isr_loop_count = 0U;
 
-    /* Clear pending IRQ to make sure it doesn't fire again after exiting. */
-    R_BSP_IrqStatusClear(irq);
+    FSP_CRITICAL_SECTION_ENTER;
+    sw_ti_pending        = p_ctrl->tx_stir_flag;
+    sw_ti_generation     = p_ctrl->tx_stir_generation;
+    p_ctrl->tx_stir_flag = false;
+    FSP_CRITICAL_SECTION_EXIT;
 #endif
 
-    while (UART_W_INTR_ID_NO_PEND != uart_intr_flag)
+#if BSP_MCU_GROUP_RA6W1
+
+    /* Software triggered interrupt ?*/
+    if ((true == sw_ti_pending) && (sw_ti_generation == p_ctrl->tx_generation))
+    {
+        uart_intr_flag |= UART_W_INTR_ID_TI;
+    }
+#endif
+
+    while ((UART_W_INTR_ID_NO_PEND != uart_intr_flag)
+#if BSP_MCU_GROUP_RA6W1
+           && (isr_loop_count++ < UART_W_ISR_MAX_LOOPS)
+#endif
+           )
     {
         if ((UART_W_INTR_ID_RDI | UART_W_INTR_ID_TIMEOUT) & uart_intr_flag)
         {
             r_uart_w_handle_incoming_data(p_ctrl);
 
             p_uart_reg->UART_ICR_REG = (UART_UART_ICR_REG_RXIC_Msk | UART_UART_ICR_REG_RTIC_Msk);
-#if BSP_MCU_GROUP_RA6W3
-            switch (p_ctrl->p_cfg->channel)
-            {
-                case UART1_CHANNEL_NUM:
-                {
-                    FSP_REG_VAR_FIELD_SET(ICU, ICU_IELSR0_REG, ICU_IELS, *ielsrn_reg, ICU_EVENT_UARTWB1_IRQ);
-                    break;
-                }
-
-                case UART2_CHANNEL_NUM:
-                {
-                    FSP_REG_VAR_FIELD_SET(ICU, ICU_IELSR0_REG, ICU_IELS, *ielsrn_reg, ICU_EVENT_UARTWB2_IRQ);
-                    break;
-                }
-
-                case UART3_CHANNEL_NUM:
-                {
-                    FSP_REG_VAR_FIELD_SET(ICU, ICU_IELSR0_REG, ICU_IELS, *ielsrn_reg, ICU_EVENT_UARTWB3_IRQ);
-                    break;
-                }
-
-                case UART4_CHANNEL_NUM:
-                {
-                    FSP_REG_VAR_FIELD_SET(ICU, ICU_IELSR0_REG, ICU_IELS, *ielsrn_reg, ICU_EVENT_UARTWB4_IRQ);
-                    break;
-                }
-            }
-#endif
         }
         else if (UART_W_INTR_ID_TI & uart_intr_flag)
         {
             uint32_t cnt = 1;          /* The data sent should be at least 1 */
+#if BSP_MCU_GROUP_RA6W1
+            bool software_ti = false;
+#endif
 
+#if BSP_MCU_GROUP_RA6W1
+
+            /* Consume a Soft TI once it reaches the TI branch. A valid Soft TI is a
+             * completion event, not a request to refill the FIFO. */
+            software_ti = sw_ti_pending &&
+                          (sw_ti_generation == p_ctrl->tx_generation);
+            sw_ti_pending = false;
+#endif
             p_uart_reg->UART_ICR_REG_b.TXIC = 1;
 
-            /* Is FIFO enabled for the channel */
-            if (p_uart_reg->UART_LCR_H_REG_b.FEN)
+            /* Remaining data to be sent ? */
+#if BSP_MCU_GROUP_RA6W1
+            if (!software_ti && (p_ctrl->tx_src_bytes != 0))
+#else
+            if (p_ctrl->tx_src_bytes != 0)
+#endif
             {
-                cnt = p_ctrl->tx_src_bytes > p_ctrl->fifo_depth / 2 ? p_ctrl->fifo_depth / 2 : p_ctrl->tx_src_bytes;
+                /* Is FIFO enabled for the channel */
+                if (p_uart_reg->UART_LCR_H_REG_b.FEN)
+                {
+                    cnt = p_ctrl->tx_src_bytes > p_ctrl->fifo_depth / 2 ? p_ctrl->fifo_depth / 2 : p_ctrl->tx_src_bytes;
+                }
+
+                r_uart_w_fill_tx_fifo(p_ctrl, cnt);
             }
 
-            r_uart_w_fill_tx_fifo(p_ctrl, cnt);
-
-            if (!p_ctrl->tx_src_bytes)
+            if (0 == p_ctrl->tx_src_bytes)
             {
                 p_uart_reg->UART_IMSC_REG_b.TXIM = 0;
 #if BSP_MCU_GROUP_RA6W1
- #if CFG_PMGR
+ #if (CFG_PMGR == 1)
                 expected_tx_time_ms =
                     r_uart_w_get_expected_tx_time_ms(p_ctrl,
                                                      r_uart_w_get_fifo_trigger_len(p_ctrl, p_extend->rx_fifo_trigger));
                 if (xTimerIsTimerActive(p_ctrl->uart_tx_done_timer) == pdFALSE)
                 {
-                    xTimerChangePeriodFromISR(p_ctrl->uart_tx_done_timer,
-                                              pdMS_TO_TICKS(expected_tx_time_ms),
-                                              &xHigherPriorityTaskWoken);
-                    xTimerStartFromISR(p_ctrl->uart_tx_done_timer, &xHigherPriorityTaskWoken);
+                    /* If FreeRTOS does not accept this update, the initial deadline queued by Write() remains as the
+                     * fallback. */
+                    (void) xTimerChangePeriodFromISR(p_ctrl->uart_tx_done_timer,
+                                                     pdMS_TO_TICKS(expected_tx_time_ms),
+                                                     &xHigherPriorityTaskWoken);
                 }
                 portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
  #endif
-#endif
+                if (p_ctrl->tx_in_progress)
+                {
+                    p_ctrl->tx_in_progress = false;
+                    if (NULL != p_ctrl->p_callback)
+                    {
+                        r_uart_w_call_callback(p_ctrl, 0U, UART_EVENT_TX_COMPLETE);
+                    }
+                }
+
+#else
                 if (NULL != p_ctrl->p_callback)
                 {
                     r_uart_w_call_callback(p_ctrl, 0U, UART_EVENT_TX_COMPLETE);
                 }
+#endif
             }
         }
         else if (UART_W_INTR_ID_RLSI & uart_intr_flag)
@@ -1487,7 +1809,34 @@ void uart_w_isr (void)
         }
 
         uart_intr_flag = (p_ctrl->p_reg->UART_MIS_REG & UART_W_INTR_MASK);
+
+#if BSP_MCU_GROUP_RA6W1
+
+        /* Remain Software triggered interrupt? */
+        if ((true == sw_ti_pending) && (sw_ti_generation == p_ctrl->tx_generation))
+        {
+            /* Recover software-triggered TX event and consume it once. */
+            uart_intr_flag |= UART_W_INTR_ID_TI;
+        }
+#endif
     }
+
+#if BSP_MCU_GROUP_RA6W1
+    if (UART_W_INTR_ID_NO_PEND != uart_intr_flag)
+    {
+        FSP_CRITICAL_SECTION_ENTER;
+        if (sw_ti_pending && (sw_ti_generation == p_ctrl->tx_generation))
+        {
+            /* Bound ISR residency under sustained RX load and resume through the shared IRQ. */
+            p_ctrl->tx_stir_generation = sw_ti_generation;
+            p_ctrl->tx_stir_flag       = true;
+
+            R_BSP_IrqSetPending(p_ctrl->p_cfg->rxi_irq);
+        }
+
+        FSP_CRITICAL_SECTION_EXIT;
+    }
+#endif
 
     /* Restore context if RTOS is used */
     FSP_CONTEXT_RESTORE;
@@ -1512,6 +1861,7 @@ static void r_uart_w_clear_tx_fifo_intr (uart_w_instance_ctrl_t * const p_ctrl)
 static void r_uart_w_config_set (uart_w_instance_ctrl_t * const p_ctrl, uart_cfg_t const * const p_cfg)
 {
     uart_w_extended_cfg_t * p_extend = (uart_w_extended_cfg_t *) p_cfg->p_extend;
+    FSP_CRITICAL_SECTION_DEFINE;
 #if BSP_MCU_GROUP_RA6W1
     uint32_t data_bits = (uint32_t) p_cfg->data_bits;
 #else
@@ -1577,29 +1927,17 @@ static void r_uart_w_config_set (uart_w_instance_ctrl_t * const p_ctrl, uart_cfg
                                   ((uint32_t) p_extend->flow_control << UART_UART_CR_REG_RTSEn_Pos) |
                                   ((uint32_t) p_extend->flow_control << UART_UART_CR_REG_CTSEn_Pos));
 
-    FSP_CRITICAL_SECTION_DEFINE;
     FSP_CRITICAL_SECTION_ENTER;
     p_ctrl->p_reg->UART_CR_REG_b.UARTEN = 1;
     FSP_CRITICAL_SECTION_EXIT;
 
 #if !UART_W_DMA_SUPPORT_ENABLE
- #if BSP_MCU_GROUP_RA6W3
-
-    /* Enable RX and line status interrupts */
-    R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-    p_ctrl->p_reg->UART_IMSC_REG |= (UART_UART_IMSC_REG_FEIM_Msk | UART_UART_IMSC_REG_PEIM_Msk | \
-                                     UART_UART_IMSC_REG_BEIM_Msk | UART_UART_IMSC_REG_OEIM_Msk | \
-                                     UART_UART_IMSC_REG_RXIM_Msk);
-    p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = !!p_ctrl->p_reg->UART_LCR_H_REG_b.FEN;
-    R_BSP_IrqEnable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
- #else
     R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
     p_ctrl->p_reg->UART_IMSC_REG |= (UART_UART_IMSC_REG_FEIM_Msk | UART_UART_IMSC_REG_PEIM_Msk | \
                                      UART_UART_IMSC_REG_BEIM_Msk | UART_UART_IMSC_REG_OEIM_Msk | \
                                      UART_UART_IMSC_REG_RXIM_Msk);
     p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = !!p_ctrl->p_reg->UART_LCR_H_REG_b.FEN;
     R_BSP_IrqEnable(p_ctrl->p_cfg->rxi_irq);
- #endif
 #endif
 }
 
@@ -1811,15 +2149,9 @@ static void r_uart_w_handle_incoming_data (uart_w_instance_ctrl_t * const p_ctrl
     {
         if (r_uart_w_get_fifo_trigger_len(p_ctrl, p_extend->rx_fifo_trigger) > p_ctrl->rx_dest_bytes)
         {
-#if BSP_MCU_GROUP_RA6W3
-            R_BSP_IrqDisable(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-            p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = 1;
-            R_BSP_IrqEnableNoClear(((uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend)->gen_irq);
-#else
             R_BSP_IrqDisable(p_ctrl->p_cfg->rxi_irq);
             p_ctrl->p_reg->UART_IMSC_REG_b.RTIM = 1;
             R_BSP_IrqEnableNoClear(p_ctrl->p_cfg->rxi_irq);
-#endif
         }
     }
 }
@@ -1832,6 +2164,11 @@ static void r_uart_w_handle_incoming_data (uart_w_instance_ctrl_t * const p_ctrl
 static void r_uart_w_handle_incoming_frame (uart_w_instance_ctrl_t * const p_ctrl)
 {
     uint8_t data = (*(volatile uint8_t *) &p_ctrl->p_reg->UART_DR_REG);
+
+    if (0U == p_ctrl->open)
+    {
+        return;
+    }
 
     /* No pending RX flow. Calling user callback with  UART_EVENT_RX_CHAR code */
     if (0 == p_ctrl->rx_dest_bytes)
@@ -1884,7 +2221,7 @@ static void r_uart_w_stop_rx (uart_w_instance_ctrl_t * const p_ctrl)
 }
 
 #if BSP_MCU_GROUP_RA6W1
- #if CFG_PMGR == 1
+ #if (CFG_PMGR == 1)
 
 /*******************************************************************************************************************/ /**
  * Prepare UART for sleep mode 4/5
@@ -2029,36 +2366,99 @@ static uint32_t r_uart_w_get_expected_tx_time_ms (uart_w_instance_ctrl_t * p_ctr
 
 static void r_uart_w_tx_done_timer_cb (TimerHandle_t xTimer)
 {
-    uart_w_instance_ctrl_t * p_ctrl   = (uart_w_instance_ctrl_t *) pvTimerGetTimerID(xTimer);
-    uart_w_extended_cfg_t  * p_extend = (uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
+    uart_w_instance_ctrl_t * p_ctrl = (uart_w_instance_ctrl_t *) pvTimerGetTimerID(xTimer);
     uint32_t                 uart_expected_time_ms;
+    uint32_t                 tx_generation;
+    bool tx_busy = false;
+    bool tx_timer_update_required = false;
 
     vPortEnterCritical();
-    if (R_UART_W_IsWritting(p_ctrl) == false)
+    if ((p_ctrl->open != UART_W_OPEN) ||
+        (p_ctrl->uart_tx_done_timer != xTimer))
     {
-        if (p_ctrl->tx_onging_flag)
+        vPortExitCritical();
+
+        /* If FreeRTOS does not accept this stop command, the active auto-reload timer calls back again to retry. */
+        (void) xTimerStop(xTimer, 0U);
+
+        return;
+    }
+
+    p_ctrl->tx_done_timer_callback_active = true;
+    tx_generation = p_ctrl->tx_generation;
+
+    if (p_ctrl->tx_onging_flag)
+    {
+        tx_busy = R_UART_W_IsWritting(p_ctrl);
+        if (!tx_busy)
+        {
+            p_ctrl->tx_onging_flag = false;
+            RM_PMGR_W_remove_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
+        }
+    }
+
+    if (tx_busy)
+    {
+        uart_w_extended_cfg_t * p_extend = (uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
+        uart_expected_time_ms =
+            r_uart_w_get_expected_tx_time_ms(p_ctrl, r_uart_w_get_fifo_trigger_len(p_ctrl, p_extend->rx_fifo_trigger));
+    }
+
+    vPortExitCritical();
+
+    if (tx_busy)
+    {
+        /* If FreeRTOS does not accept this update, the active auto-reload deadline calls back again to retry. */
+        (void) xTimerChangePeriod(xTimer, pdMS_TO_TICKS(uart_expected_time_ms), 0U);
+    }
+    else
+    {
+        /* If FreeRTOS does not accept this stop command, auto-reload retries it; the sleep constraint is already removed. */
+        (void) xTimerStop(xTimer, 0U);
+    }
+
+    vPortEnterCritical();
+    if ((p_ctrl->open == UART_W_OPEN) && (p_ctrl->uart_tx_done_timer == xTimer) &&
+        (p_ctrl->tx_generation != tx_generation))
+    {
+        tx_generation            = p_ctrl->tx_generation;
+        tx_timer_update_required = true;
+        tx_busy = p_ctrl->tx_onging_flag && R_UART_W_IsWritting(p_ctrl);
+
+        if (p_ctrl->tx_onging_flag && !tx_busy)
         {
             p_ctrl->tx_onging_flag = false;
             RM_PMGR_W_remove_sleep_constraint(RM_PMGR_W_get_ctrl(), PMGR_CONSTRAINT_SLEEP_PROHIBITED);
         }
 
-        vPortExitCritical();
-    }
-    else
-    {
-        vPortExitCritical();
-
-        // Uart still busy wait for next timer cb
-        uart_expected_time_ms =
-            r_uart_w_get_expected_tx_time_ms(p_ctrl, r_uart_w_get_fifo_trigger_len(p_ctrl, p_extend->rx_fifo_trigger));
-
-        if (xTimerIsTimerActive(xTimer) == pdFALSE)
+        if (tx_busy)
         {
-            xTimerChangePeriod(xTimer, pdMS_TO_TICKS(uart_expected_time_ms), portMAX_DELAY);
-
-            xTimerStart(xTimer, portMAX_DELAY);
+            uart_w_extended_cfg_t * p_extend = (uart_w_extended_cfg_t *) p_ctrl->p_cfg->p_extend;
+            uart_expected_time_ms =
+                r_uart_w_get_expected_tx_time_ms(p_ctrl,
+                                                 r_uart_w_get_fifo_trigger_len(p_ctrl, p_extend->rx_fifo_trigger));
         }
     }
+
+    vPortExitCritical();
+
+    if (tx_timer_update_required)
+    {
+        if (tx_busy)
+        {
+            /* If FreeRTOS does not accept this update, the deadline queued by the new Write remains as fallback. */
+            (void) xTimerChangePeriod(xTimer, pdMS_TO_TICKS(uart_expected_time_ms), 0U);
+        }
+        else
+        {
+            /* If FreeRTOS does not accept this stop command, auto-reload retries it; the sleep constraint is already removed. */
+            (void) xTimerStop(xTimer, 0U);
+        }
+    }
+
+    vPortEnterCritical();
+    p_ctrl->tx_done_timer_callback_active = false;
+    vPortExitCritical();
 }
 
  #endif

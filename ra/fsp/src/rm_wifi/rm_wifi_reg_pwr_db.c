@@ -42,6 +42,9 @@
 #ifndef WIFI_CFG_REGDOM_KC_OVERRIDE_ENABLE
  #define WIFI_CFG_REGDOM_KC_OVERRIDE_ENABLE   (1)
 #endif
+#ifndef WIFI_CFG_REGDOM_WW_OVERRIDE_ENABLE
+ #define WIFI_CFG_REGDOM_WW_OVERRIDE_ENABLE   (1)
+#endif
 
 /* ---- FCC / NCC / IC / ANATEL override defaults (test-friendly seed) ------ */
 #ifndef WIFI_CFG_REGDOM_FCC_2GL_OFDM
@@ -183,6 +186,77 @@
  #define WIFI_CFG_REGDOM_KC_5G_UNII4_2   0x7f,0x7f
 #endif
 
+/* ---- World-Wide (WW) override defaults (test-friendly seed) ------------------- */
+#ifndef WIFI_CFG_REGDOM_WW_2GL_OFDM
+ #define WIFI_CFG_REGDOM_WW_2GL_OFDM     0x10,0x10,0x10,0x10,0x10,0x10,0x10,0x10,0x10,0x10,0x10
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_2GL_OFDM_FLAGS
+ #define WIFI_CFG_REGDOM_WW_2GL_OFDM_FLAGS 0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_2GH_OFDM
+ #define WIFI_CFG_REGDOM_WW_2GH_OFDM     0x10,0x10,0x10
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_2GH_OFDM_FLAGS
+ #define WIFI_CFG_REGDOM_WW_2GH_OFDM_FLAGS 0x2,0x2,0x2
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_2GL_DSSS
+ #define WIFI_CFG_REGDOM_WW_2GL_DSSS     0x16,0x16,0x16,0x16,0x16,0x16,0x16,0x16,0x16,0x16,0x16
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_2GL_DSSS_FLAGS
+ #define WIFI_CFG_REGDOM_WW_2GL_DSSS_FLAGS     0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_2GH_DSSS
+ #define WIFI_CFG_REGDOM_WW_2GH_DSSS     0x16,0x16,0x16
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_2GH_DSSS_FLAGS
+ #define WIFI_CFG_REGDOM_WW_2GH_DSSS_FLAGS     0x2,0x2,0x2
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII1
+ #define WIFI_CFG_REGDOM_WW_5G_UNII1     0x0f,0x0f,0x0f,0x0c
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII1_FLAGS
+ #define WIFI_CFG_REGDOM_WW_5G_UNII1_FLAGS 0x2
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII2
+ #define WIFI_CFG_REGDOM_WW_5G_UNII2     0x0e,0x0e,0x0e,0x0e
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII2_FLAGS
+ #define WIFI_CFG_REGDOM_WW_5G_UNII2_FLAGS 0xa
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII2E
+ #define WIFI_CFG_REGDOM_WW_5G_UNII2E    0x0f,0x0f,0x0f,0x0f,0x0f,0x0f,0x0f,0x0f,0x0e,0x0e,0x0e,0x0e
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII2E_FLAGS
+ #define WIFI_CFG_REGDOM_WW_5G_UNII2E_FLAGS 0xa
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII3
+ #define WIFI_CFG_REGDOM_WW_5G_UNII3     0x0e,0x0e,0x0e,0x0e
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII3_FLAGS
+ #define WIFI_CFG_REGDOM_WW_5G_UNII3_FLAGS 0x2
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_ISM
+ #define WIFI_CFG_REGDOM_WW_5G_ISM       0x0b
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_ISM_FLAGS
+ #define WIFI_CFG_REGDOM_WW_5G_ISM_FLAGS 0x2
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII4_1
+ #define WIFI_CFG_REGDOM_WW_5G_UNII4_1   0x7f
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII4_1_FLAGS
+ #define WIFI_CFG_REGDOM_WW_5G_UNII4_1_FLAGS 0x2
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII4_2
+ #define WIFI_CFG_REGDOM_WW_5G_UNII4_2   0x7f,0x7f
+#endif
+#ifndef WIFI_CFG_REGDOM_WW_5G_UNII4_2_FLAGS
+ #define WIFI_CFG_REGDOM_WW_5G_UNII4_2_FLAGS 0x2
+#endif
+
+#define WIFI_CFG_REGDOM_DEF_2GL_FLAGS     0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0,0x0
+#define WIFI_CFG_REGDOM_DEF_2GH_FLAGS     0x0,0x0,0x0
+
 /*
  * Regulatory and Tx Power Table
  */
@@ -198,54 +272,65 @@
 /* CH 1 ~ 11, all CH pwr lvl == 0x1f, default_1 */
 /*                                                                            1    2      3     4     5     6     7     8     9    10    11 */
 /* Country code = KC */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_def1 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_def1 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* CH 1 ~ 11, all CH pwr lvl == 0x1f except CH 11 == 0xe, default_2 */
 /* Country code = FCC/NCC/IC/ANATEL */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_def2 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0x9, 0x9, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_def2 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0x9, 0x9, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* CH 1 ~ 11, all CH pwr lvl == 0x4 default_3 */
 /* Country code = ETSI */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_def3 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0xd, 0xd, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_def3 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0xd, 0xd, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* CH 1 ~ 11, all CH pwr lvl == 0x1f, default_4 */                                                                       
 /* Country code = JP */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_def4 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0xd, 0xd, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_def4 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0xd, 0xd, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
+/* Country code = WW */
+const struct pwr_lvl_2g_l pl_2gl_ofdm_def5 = {RRQ61X_BND_GRP_2G_OFDM, 11, {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
+
 // custom (per-RegDom override rows; see WIFI_CFG_REGDOM_* macros at top of file)
 /* Country code = custom (FCC/NCC/IC/ANATEL override) */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_cust      = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_FCC_2GL_OFDM}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_cust      = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_FCC_2GL_OFDM}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* Country code = custom (ETSI override) */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_cust_etsi = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_ETSI_2GL_OFDM}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_cust_etsi = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_ETSI_2GL_OFDM}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* Country code = custom (Telec/JP override) */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_cust_jp   = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_JP_2GL_OFDM}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_cust_jp   = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_JP_2GL_OFDM}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* Country code = custom (KC override) */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_cust_kc   = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_KC_2GL_OFDM}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_cust_kc   = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_KC_2GL_OFDM}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
+/* Country code = custom (WW override) */
+const struct pwr_lvl_2g_l pl_2gl_ofdm_cust_ww   = {RRQ61X_BND_GRP_2G_OFDM, 11, {WIFI_CFG_REGDOM_WW_2GL_OFDM}, {WIFI_CFG_REGDOM_WW_2GL_OFDM_FLAGS}};
 // zz (for debug)
 /* Country code = zz(for debug) */
-const struct pwr_lvl_2g_l pl_2gl_ofdm_zz  =  {RRQ61X_BND_GRP_2G_OFDM, 11, {0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f}};
+const struct pwr_lvl_2g_l pl_2gl_ofdm_zz  =  {RRQ61X_BND_GRP_2G_OFDM, 11, {0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 
 /* CH 12 ~ 14, all CH pwr lvl == 0x1f, CH14 = disabled, default_1 */
 /*                                                                          12    13    14   */
 /* Country code = KC/ */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_def1 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0x10, 0x10, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_def1 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0x10, 0x10, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* CH 12 ~ 14, all CH pwr lvl == 0x4, CH14 = disabled, default_2 */
 /* Country code = FCC/NCC/IC/ANATEL */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_def2 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0x7f, 0x7f, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_def2 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0x7f, 0x7f, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* CH 12 ~ 14, all CH pwr lvl == 0x1f, default_3 */
 /* Country code = ETSI */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_def3 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0xd, 0xd, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_def3 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0xd, 0xd, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* CH 12 ~ 14, all CH pwr lvl == 0x1f, CH14 = disabled, default_4 */
 /* Country code = JP */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_def4 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0xd, 0xd, 0xa}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_def4 = {RRQ61X_BND_GRP_2G_OFDM, 2, {0xd, 0xd, 0xa}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
+/* Country code = WW */
+const struct pwr_lvl_2g_h pl_2gh_ofdm_def5 = {RRQ61X_BND_GRP_2G_OFDM, 3, {0x10, 0x10, 0x10}, 
+                                                                         {RRQ61X_REG_FLAG_NO_IR, RRQ61X_REG_FLAG_NO_IR, RRQ61X_REG_FLAG_NO_IR}};
+
 // custom (per-RegDom override rows)
 /* Country code = custom (FCC/NCC/IC/ANATEL override) */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_cust      = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_FCC_2GH_OFDM}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_cust      = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_FCC_2GH_OFDM}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* Country code = custom (ETSI override) */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_cust_etsi = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_ETSI_2GH_OFDM}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_cust_etsi = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_ETSI_2GH_OFDM}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* Country code = custom (Telec/JP override) */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_cust_jp   = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_JP_2GH_OFDM}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_cust_jp   = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_JP_2GH_OFDM}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* Country code = custom (KC override) */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_cust_kc   = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_KC_2GH_OFDM}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_cust_kc   = {RRQ61X_BND_GRP_2G_OFDM, 2, {WIFI_CFG_REGDOM_KC_2GH_OFDM}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
+/* Country code = custom (WW override) */
+const struct pwr_lvl_2g_h pl_2gh_ofdm_cust_ww   = {RRQ61X_BND_GRP_2G_OFDM, 3, {WIFI_CFG_REGDOM_WW_2GH_OFDM}, {WIFI_CFG_REGDOM_WW_2GH_OFDM_FLAGS}};
 // zz (for debug)
 /* Country code = zz(for debug) */
-const struct pwr_lvl_2g_h pl_2gh_ofdm_zz   = {RRQ61X_BND_GRP_2G_OFDM, 2, {0x1f, 0x1f, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_ofdm_zz   = {RRQ61X_BND_GRP_2G_OFDM, 2, {0x1f, 0x1f, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 
 /*****************************************************************************************
 *** RRQ61X_BND_GRP_2G_DSSS ***************************************************************
@@ -256,54 +341,65 @@ const struct pwr_lvl_2g_h pl_2gh_ofdm_zz   = {RRQ61X_BND_GRP_2G_OFDM, 2, {0x1f, 
 */
 
 /* Country code = KC/ */
-const struct pwr_lvl_2g_l pl_2gl_dsss_def1 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_def1 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* CH 1 ~ 11, all CH pwr lvl == 0x1f except CH 11 == 0xe, default_2 */
 /* Country code = FCC/NCC/IC/ANATEL */
-const struct pwr_lvl_2g_l pl_2gl_dsss_def2 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0xc, 0xc, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_def2 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0xc, 0xc, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* CH 1 ~ 11, all CH pwr lvl == 0x4 default_3 */
 /* Country code = ETSI */
-const struct pwr_lvl_2g_l pl_2gl_dsss_def3 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0x10, 0x10, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_def3 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0x10, 0x10, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* CH 1 ~ 11, all CH pwr lvl == 0x1f, default_4 */
 /* Country code = JP */
-const struct pwr_lvl_2g_l pl_2gl_dsss_def4 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0xe, 0xe, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_def4 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0xe, 0xe, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
+/* Country code = WW */
+const struct pwr_lvl_2g_l pl_2gl_dsss_def5 = {RRQ61X_BND_GRP_2G_DSSS, 11, {0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16, 0x16}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
+
 // custom (per-RegDom override rows)
 /* Country code = custom (FCC/NCC/IC/ANATEL override) */
-const struct pwr_lvl_2g_l pl_2gl_dsss_cust      = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_FCC_2GL_DSSS}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_cust      = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_FCC_2GL_DSSS}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* Country code = custom (ETSI override) */
-const struct pwr_lvl_2g_l pl_2gl_dsss_cust_etsi = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_ETSI_2GL_DSSS}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_cust_etsi = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_ETSI_2GL_DSSS}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* Country code = custom (Telec/JP override) */
-const struct pwr_lvl_2g_l pl_2gl_dsss_cust_jp   = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_JP_2GL_DSSS}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_cust_jp   = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_JP_2GL_DSSS}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 /* Country code = custom (KC override) */
-const struct pwr_lvl_2g_l pl_2gl_dsss_cust_kc   = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_KC_2GL_DSSS}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_cust_kc   = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_KC_2GL_DSSS}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
+/* Country code = custom (WW override) */
+const struct pwr_lvl_2g_l pl_2gl_dsss_cust_ww   = {RRQ61X_BND_GRP_2G_DSSS, 11, {WIFI_CFG_REGDOM_WW_2GL_DSSS}, {WIFI_CFG_REGDOM_WW_2GL_DSSS_FLAGS}};
 // zz (for debug)
 /* Country code = zz(for debug) */
-const struct pwr_lvl_2g_l pl_2gl_dsss_zz   = {RRQ61X_BND_GRP_2G_DSSS, 11, {0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f}};
+const struct pwr_lvl_2g_l pl_2gl_dsss_zz   = {RRQ61X_BND_GRP_2G_DSSS, 11, {0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f}, {WIFI_CFG_REGDOM_DEF_2GL_FLAGS}};
 
 /* CH 12 ~ 14, all CH pwr lvl == 0x1f, CH14 = disabled, default_1 */
 /*                                                                          12    13    14   */
 /* Country code = KC/ */
-const struct pwr_lvl_2g_h pl_2gh_dsss_def1 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x16, 0x16, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_def1 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x16, 0x16, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* CH 12 ~ 14, all CH pwr lvl == 0x4, CH14 = disabled, default_2 */
 /* Country code = FCC/NCC/IC/ANATEL */
-const struct pwr_lvl_2g_h pl_2gh_dsss_def2 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x7f, 0x7f, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_def2 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x7f, 0x7f, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* CH 12 ~ 14, all CH pwr lvl == 0x1f, default_3 */
 /* Country code = ETSI */
-const struct pwr_lvl_2g_h pl_2gh_dsss_def3 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0xc, 0xc, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_def3 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0xc, 0xc, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* CH 12 ~ 14, all CH pwr lvl == 0x1f, CH14 = disabled, default_4 */
 /* Country code = JP */
-const struct pwr_lvl_2g_h pl_2gh_dsss_def4 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x10, 0x10, 0xA}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_def4 = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x10, 0x10, 0xA}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
+/* Country code = WW */
+const struct pwr_lvl_2g_h pl_2gh_dsss_def5 = {RRQ61X_BND_GRP_2G_DSSS, 3, {0x10, 0x10, 0x10},
+                                                                         {RRQ61X_REG_FLAG_NO_IR, RRQ61X_REG_FLAG_NO_IR, RRQ61X_REG_FLAG_NO_IR}};
+
 // custom (per-RegDom override rows)
 /* Country code = custom (FCC/NCC/IC/ANATEL override) */
-const struct pwr_lvl_2g_h pl_2gh_dsss_cust      = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_FCC_2GH_DSSS}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_cust      = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_FCC_2GH_DSSS}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* Country code = custom (ETSI override) */
-const struct pwr_lvl_2g_h pl_2gh_dsss_cust_etsi = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_ETSI_2GH_DSSS}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_cust_etsi = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_ETSI_2GH_DSSS}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* Country code = custom (Telec/JP override) */
-const struct pwr_lvl_2g_h pl_2gh_dsss_cust_jp   = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_JP_2GH_DSSS}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_cust_jp   = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_JP_2GH_DSSS}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 /* Country code = custom (KC override) */
-const struct pwr_lvl_2g_h pl_2gh_dsss_cust_kc   = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_KC_2GH_DSSS}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_cust_kc   = {RRQ61X_BND_GRP_2G_DSSS, 2, {WIFI_CFG_REGDOM_KC_2GH_DSSS}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
+/* Country code = custom (WW override) */
+const struct pwr_lvl_2g_h pl_2gh_dsss_cust_ww   = {RRQ61X_BND_GRP_2G_DSSS, 3, {WIFI_CFG_REGDOM_WW_2GH_DSSS}, {WIFI_CFG_REGDOM_WW_2GH_DSSS_FLAGS}};
 // zz (for debug)
 /* Country code = zz(for debug) */
-const struct pwr_lvl_2g_h pl_2gh_dsss_zz  = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x1f, 0x1f, 0x7f}};
+const struct pwr_lvl_2g_h pl_2gh_dsss_zz  = {RRQ61X_BND_GRP_2G_DSSS, 2, {0x1f, 0x1f, 0x7f}, {WIFI_CFG_REGDOM_DEF_2GH_FLAGS}};
 
 /*****************************************************************************************
 *** RRQ61X_BND_GRP_5G_I *******************************************************************
@@ -323,11 +419,15 @@ const struct pwr_lvl_5g_m pl_5g_i_def2 = {RRQ61X_BND_GRP_5G_I, 4, 0,            
 const struct pwr_lvl_5g_m pl_5g_i_def3 = {RRQ61X_BND_GRP_5G_I, 4, 0,                     {0xb, 0xb, 0xb, 0xc}};
 /* Country code = JP */
 const struct pwr_lvl_5g_m pl_5g_i_def4 = {RRQ61X_BND_GRP_5G_I, 4, 0,                     {0xa, 0xa, 0xa, 0x4}};
+/* Country code = WW */                                                                   
+const struct pwr_lvl_5g_m pl_5g_i_def5 = {RRQ61X_BND_GRP_5G_I, 4, RRQ61X_REG_FLAG_NO_IR, {0xf, 0xf, 0xf, 0xc}};
+
 // custom (per-RegDom override rows)
 const struct pwr_lvl_5g_m pl_5g_i_cust      = {RRQ61X_BND_GRP_5G_I, 4, 0,                  {WIFI_CFG_REGDOM_FCC_5G_UNII1}};
 const struct pwr_lvl_5g_m pl_5g_i_cust_etsi = {RRQ61X_BND_GRP_5G_I, 4, 0,                  {WIFI_CFG_REGDOM_ETSI_5G_UNII1}};
 const struct pwr_lvl_5g_m pl_5g_i_cust_jp   = {RRQ61X_BND_GRP_5G_I, 4, 0,                  {WIFI_CFG_REGDOM_JP_5G_UNII1}};
 const struct pwr_lvl_5g_m pl_5g_i_cust_kc   = {RRQ61X_BND_GRP_5G_I, 4, 0,                  {WIFI_CFG_REGDOM_KC_5G_UNII1}};
+const struct pwr_lvl_5g_m pl_5g_i_cust_ww   = {RRQ61X_BND_GRP_5G_I, 4, WIFI_CFG_REGDOM_WW_5G_UNII1_FLAGS, {WIFI_CFG_REGDOM_WW_5G_UNII1}};
 // zz (for debug)
 const struct pwr_lvl_5g_m pl_5g_i_zz   = {RRQ61X_BND_GRP_5G_I, 4, 0,                     {0x1f, 0x1f, 0x1f, 0x1f}};
 
@@ -349,11 +449,15 @@ const struct pwr_lvl_5g_m pl_5g_ii_def2 = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_F
 const struct pwr_lvl_5g_m pl_5g_ii_def3 = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_FLAG_DFS,   {0xb, 0xb, 0xb, 0xb}};
 /* Country code = JP */
 const struct pwr_lvl_5g_m pl_5g_ii_def4 = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_FLAG_DFS,   {0x4, 0xa, 0xa, 0x9}};
+/* Country code = WW */                                                                      
+const struct pwr_lvl_5g_m pl_5g_ii_def5 = {RRQ61X_BND_GRP_5G_II, 4, (RRQ61X_REG_FLAG_NO_IR | RRQ61X_REG_FLAG_DFS), {0xe, 0xe, 0xe, 0xe}};
+
 // custom (per-RegDom override rows; flags preserved from stock def for matching RegDom)
 const struct pwr_lvl_5g_m pl_5g_ii_cust      = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_FCC_5G_UNII2}};
 const struct pwr_lvl_5g_m pl_5g_ii_cust_etsi = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_ETSI_5G_UNII2}};
 const struct pwr_lvl_5g_m pl_5g_ii_cust_jp   = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_JP_5G_UNII2}};
 const struct pwr_lvl_5g_m pl_5g_ii_cust_kc   = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_KC_5G_UNII2}};
+const struct pwr_lvl_5g_m pl_5g_ii_cust_ww   = {RRQ61X_BND_GRP_5G_II, 4, WIFI_CFG_REGDOM_WW_5G_UNII2_FLAGS, {WIFI_CFG_REGDOM_WW_5G_UNII2}};
 // zz (for debug)
 const struct pwr_lvl_5g_m pl_5g_ii_zz   = {RRQ61X_BND_GRP_5G_II, 4, RRQ61X_REG_FLAG_DFS,   {0x1f, 0x1f, 0x1f, 0x1f}};
 
@@ -375,11 +479,15 @@ const struct pwr_lvl_5g_l pl_5g_iie_def2 = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_R
 const struct pwr_lvl_5g_l pl_5g_iie_def3 = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_REG_FLAG_DFS, {0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb}};
 /* Country code = JP */
 const struct pwr_lvl_5g_l pl_5g_iie_def4 = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_REG_FLAG_DFS, {0xa, 0xa, 0xa, 0xa, 0xa, 0xa, 0xa, 0xa, 0xa, 0xa, 0x7, 0x7}};
+/* Country code = WW */                                                                       
+const struct pwr_lvl_5g_l pl_5g_iie_def5 = {RRQ61X_BND_GRP_5G_II_E, 12, (RRQ61X_REG_FLAG_NO_IR | RRQ61X_REG_FLAG_DFS), {0xf, 0xf, 0xf, 0xf, 0xf, 0xf, 0xf, 0xf, 0xe, 0xe, 0xe, 0xe}};
+
 // custom (per-RegDom override rows; flags preserved from stock def for matching RegDom)
 const struct pwr_lvl_5g_l pl_5g_iie_cust      = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_FCC_5G_UNII2E}};
 const struct pwr_lvl_5g_l pl_5g_iie_cust_etsi = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_ETSI_5G_UNII2E}};
 const struct pwr_lvl_5g_l pl_5g_iie_cust_jp   = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_JP_5G_UNII2E}};
 const struct pwr_lvl_5g_l pl_5g_iie_cust_kc   = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_REG_FLAG_DFS, {WIFI_CFG_REGDOM_KC_5G_UNII2E}};
+const struct pwr_lvl_5g_l pl_5g_iie_cust_ww   = {RRQ61X_BND_GRP_5G_II_E, 12, WIFI_CFG_REGDOM_WW_5G_UNII2E_FLAGS, {WIFI_CFG_REGDOM_WW_5G_UNII2E}};
 // zz (for debug)
 const struct pwr_lvl_5g_l pl_5g_iie_zz   = {RRQ61X_BND_GRP_5G_II_E, 12, RRQ61X_REG_FLAG_DFS, {0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f}};
 
@@ -401,11 +509,15 @@ const struct pwr_lvl_5g_m pl_5g_iii_def2 = {RRQ61X_BND_GRP_5G_III, 4, 0, {0xa, 0
 const struct pwr_lvl_5g_m pl_5g_iii_def3 = {RRQ61X_BND_GRP_5G_III, 4, 0, {0x9, 0x9, 0x9, 0x9}};
 /* Country code = JP */
 const struct pwr_lvl_5g_m pl_5g_iii_def4 = {RRQ61X_BND_GRP_5G_III, 4, 0, {0x7f, 0x7f, 0x7f, 0x7f}};
+/* Country code = WW */                                                   
+const struct pwr_lvl_5g_m pl_5g_iii_def5 = {RRQ61X_BND_GRP_5G_III, 4, RRQ61X_REG_FLAG_NO_IR, {0xe, 0xe, 0xe, 0xe}};
+
 // custom (per-RegDom override rows)
 const struct pwr_lvl_5g_m pl_5g_iii_cust      = {RRQ61X_BND_GRP_5G_III, 4, 0, {WIFI_CFG_REGDOM_FCC_5G_UNII3}};
 const struct pwr_lvl_5g_m pl_5g_iii_cust_etsi = {RRQ61X_BND_GRP_5G_III, 4, 0, {WIFI_CFG_REGDOM_ETSI_5G_UNII3}};
 const struct pwr_lvl_5g_m pl_5g_iii_cust_jp   = {RRQ61X_BND_GRP_5G_III, 4, 0, {WIFI_CFG_REGDOM_JP_5G_UNII3}};
 const struct pwr_lvl_5g_m pl_5g_iii_cust_kc   = {RRQ61X_BND_GRP_5G_III, 4, 0, {WIFI_CFG_REGDOM_KC_5G_UNII3}};
+const struct pwr_lvl_5g_m pl_5g_iii_cust_ww   = {RRQ61X_BND_GRP_5G_III, 4, WIFI_CFG_REGDOM_WW_5G_UNII3_FLAGS, {WIFI_CFG_REGDOM_WW_5G_UNII3}};
 // zz (for debug)
 const struct pwr_lvl_5g_m pl_5g_iii_zz   = {RRQ61X_BND_GRP_5G_III, 4, 0, {0x1f, 0x1f, 0x1f, 0x1f}};
 
@@ -427,11 +539,15 @@ const struct pwr_lvl_5g_s pl_5g_ism_def2 = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {0xc, 0
 const struct pwr_lvl_5g_s pl_5g_ism_def3 = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {0x9, 0x7f}};
 /* Country code = JP */
 const struct pwr_lvl_5g_s pl_5g_ism_def4 = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {0x7f, 0x7f}};
+/* Country code = WW */                                                   
+const struct pwr_lvl_5g_s pl_5g_ism_def5 = {RRQ61X_BND_GRP_5G_ISM, 1, RRQ61X_REG_FLAG_NO_IR, {0xb, 0x7f}};
+
 // custom (per-RegDom override rows; pad slot stays 0x7f)
 const struct pwr_lvl_5g_s pl_5g_ism_cust      = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {WIFI_CFG_REGDOM_FCC_5G_ISM,  0x7f}};
 const struct pwr_lvl_5g_s pl_5g_ism_cust_etsi = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {WIFI_CFG_REGDOM_ETSI_5G_ISM, 0x7f}};
 const struct pwr_lvl_5g_s pl_5g_ism_cust_jp   = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {WIFI_CFG_REGDOM_JP_5G_ISM,   0x7f}};
 const struct pwr_lvl_5g_s pl_5g_ism_cust_kc   = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {WIFI_CFG_REGDOM_KC_5G_ISM,   0x7f}};
+const struct pwr_lvl_5g_s pl_5g_ism_cust_ww   = {RRQ61X_BND_GRP_5G_ISM, 1, WIFI_CFG_REGDOM_WW_5G_ISM_FLAGS, {WIFI_CFG_REGDOM_WW_5G_ISM,   0x7f}};
 // zz (for debug)
 const struct pwr_lvl_5g_s pl_5g_ism_zz   = {RRQ61X_BND_GRP_5G_ISM, 1, 0, {0x1f, 0x7f}};
 
@@ -453,11 +569,15 @@ const struct pwr_lvl_5g_s pl_5g_iv1_def2 = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {0x7f,
 const struct pwr_lvl_5g_s pl_5g_iv1_def3 = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {0x7f, 0x7f}};
 /* Country code = JP */
 const struct pwr_lvl_5g_s pl_5g_iv1_def4 = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {0x7f, 0x7f}};
+/* Country code = WW */                                                    
+const struct pwr_lvl_5g_s pl_5g_iv1_def5 = {RRQ61X_BND_GRP_5G_IV_1, 1, RRQ61X_REG_FLAG_NO_IR, {0x7f, 0x7f}};
+
 // custom (per-RegDom override rows; pad slot stays 0x7f)
 const struct pwr_lvl_5g_s pl_5g_iv1_cust      = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {WIFI_CFG_REGDOM_FCC_5G_UNII4_1,  0x7f}};
 const struct pwr_lvl_5g_s pl_5g_iv1_cust_etsi = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {WIFI_CFG_REGDOM_ETSI_5G_UNII4_1, 0x7f}};
 const struct pwr_lvl_5g_s pl_5g_iv1_cust_jp   = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {WIFI_CFG_REGDOM_JP_5G_UNII4_1,   0x7f}};
 const struct pwr_lvl_5g_s pl_5g_iv1_cust_kc   = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {WIFI_CFG_REGDOM_KC_5G_UNII4_1,   0x7f}};
+const struct pwr_lvl_5g_s pl_5g_iv1_cust_ww   = {RRQ61X_BND_GRP_5G_IV_1, 1, WIFI_CFG_REGDOM_WW_5G_UNII4_1_FLAGS, {WIFI_CFG_REGDOM_WW_5G_UNII4_1,   0x7f}};
 // zz (for debug)
 const struct pwr_lvl_5g_s pl_5g_iv1_zz   = {RRQ61X_BND_GRP_5G_IV_1, 1, 0, {0x1f, 0x7f}};
 
@@ -479,11 +599,15 @@ const struct pwr_lvl_5g_s pl_5g_iv2_def2 = {RRQ61X_BND_GRP_5G_IV_2, 1, 0,  {0x7f
 const struct pwr_lvl_5g_s pl_5g_iv2_def3 = {RRQ61X_BND_GRP_5G_IV_2, 2, 0,  {0x7f, 0x7f}};
 /* Country code = JP */
 const struct pwr_lvl_5g_s pl_5g_iv2_def4 = {RRQ61X_BND_GRP_5G_IV_2, 2, 0,  {0x7f, 0x7f}};
+/* Country code = WW */                                                    
+const struct pwr_lvl_5g_s pl_5g_iv2_def5 = {RRQ61X_BND_GRP_5G_IV_2, 2, RRQ61X_REG_FLAG_NO_IR,  {0x7f, 0x7f}};
+
 // custom (per-RegDom override rows)
 const struct pwr_lvl_5g_s pl_5g_iv2_cust      = {RRQ61X_BND_GRP_5G_IV_2, 2, 0,  {WIFI_CFG_REGDOM_FCC_5G_UNII4_2}};
 const struct pwr_lvl_5g_s pl_5g_iv2_cust_etsi = {RRQ61X_BND_GRP_5G_IV_2, 2, 0,  {WIFI_CFG_REGDOM_ETSI_5G_UNII4_2}};
 const struct pwr_lvl_5g_s pl_5g_iv2_cust_jp   = {RRQ61X_BND_GRP_5G_IV_2, 2, 0,  {WIFI_CFG_REGDOM_JP_5G_UNII4_2}};
 const struct pwr_lvl_5g_s pl_5g_iv2_cust_kc   = {RRQ61X_BND_GRP_5G_IV_2, 2, 0,  {WIFI_CFG_REGDOM_KC_5G_UNII4_2}};
+const struct pwr_lvl_5g_s pl_5g_iv2_cust_ww   = {RRQ61X_BND_GRP_5G_IV_2, 2, WIFI_CFG_REGDOM_WW_5G_UNII4_2_FLAGS,  {WIFI_CFG_REGDOM_WW_5G_UNII4_2}};
 // zz (for debug)
 const struct pwr_lvl_5g_s pl_5g_iv2_zz   = {RRQ61X_BND_GRP_5G_IV_2, 2, 0,  {0x1f, 0x1f}};
 
@@ -506,6 +630,7 @@ const struct cntry_reg_group_2g cc_regdb_2g_data_grp[REG_2G_GRP_SET_TOTAL_NUM] =
     {/* OTH_2G_GRP_SET_1    */ {&pl_2gl_ofdm_def1, &pl_2gl_dsss_def1}, {&pl_2gh_ofdm_def1, &pl_2gh_dsss_def1 }}, // 1,1,1,1
 
     {/* WR_2G_GRP_SET_1    */ {&pl_2gl_ofdm_def1, &pl_2gl_dsss_def1}, {&pl_2gh_ofdm_def1, &pl_2gh_dsss_def1 }}, // 1,1,1,1
+    {/* WR_2G_GRP_SET_2    */ {&pl_2gl_ofdm_def5, &pl_2gl_dsss_def5}, {&pl_2gh_ofdm_def5, &pl_2gh_dsss_def5 }}, // 5,5,5,5
 
     {/* OTH_2G_GRP_SET_4   */ {&pl_2gl_ofdm_zz,   &pl_2gl_dsss_zz },  {&pl_2gh_ofdm_zz,   &pl_2gh_dsss_zz   }},// 1,1,1,1
     {/* OTH_2G_GRP_SET_5 */ {&pl_2gl_ofdm_cust, &pl_2gl_dsss_cust}, {&pl_2gh_ofdm_cust, &pl_2gh_dsss_cust }},// 1,1,1,1 (alias of FCC_2G_GRP_SET_CUST)
@@ -514,7 +639,8 @@ const struct cntry_reg_group_2g cc_regdb_2g_data_grp[REG_2G_GRP_SET_TOTAL_NUM] =
     {/* FCC_2G_GRP_SET_CUST  */ {&pl_2gl_ofdm_cust,      &pl_2gl_dsss_cust     }, {&pl_2gh_ofdm_cust,      &pl_2gh_dsss_cust      }},
     {/* ETSI_2G_GRP_SET_CUST */ {&pl_2gl_ofdm_cust_etsi, &pl_2gl_dsss_cust_etsi}, {&pl_2gh_ofdm_cust_etsi, &pl_2gh_dsss_cust_etsi }},
     {/* JP_2G_GRP_SET_CUST   */ {&pl_2gl_ofdm_cust_jp,   &pl_2gl_dsss_cust_jp  }, {&pl_2gh_ofdm_cust_jp,   &pl_2gh_dsss_cust_jp   }},
-    {/* KC_2G_GRP_SET_CUST   */ {&pl_2gl_ofdm_cust_kc,   &pl_2gl_dsss_cust_kc  }, {&pl_2gh_ofdm_cust_kc,   &pl_2gh_dsss_cust_kc   }}
+    {/* KC_2G_GRP_SET_CUST   */ {&pl_2gl_ofdm_cust_kc,   &pl_2gl_dsss_cust_kc  }, {&pl_2gh_ofdm_cust_kc,   &pl_2gh_dsss_cust_kc   }},
+    {/* WW_2G_GRP_SET_CUST   */ {&pl_2gl_ofdm_cust_ww,   &pl_2gl_dsss_cust_ww  }, {&pl_2gh_ofdm_cust_ww,   &pl_2gh_dsss_cust_ww   }}
 };
 
 /*****************************************************************************************
@@ -542,6 +668,7 @@ const struct cntry_reg_group_5g cc_regdb_5g_data_grp[REG_5G_GRP_SET_TOTAL_NUM] =
     {/* ETSI_5G_GRP_SET_4  */ &pl_5g_i_def1, &pl_5g_ii_def1, 0,               0,               0,                0,               0              }, // 1,1,0,0,0,0,0
     {/* ETSI_5G_GRP_SET_5  */ &pl_5g_i_def1, &pl_5g_ii_def1, &pl_5g_iie_def3, &pl_5g_iii_def1, &pl_5g_ism_def1,  0,               0              }, // 1,1,3,1,1,0,0
     {/* ETSI_5G_GRP_SET_6  */ &pl_5g_i_def1, &pl_5g_ii_def1, &pl_5g_iie_def2, &pl_5g_iii_def1, 0,                0,               0              }, // 1,1,2,1,0,0,0
+    {/* ETSI_5G_GRP_SET_7  */ &pl_5g_i_def5, &pl_5g_ii_def5, &pl_5g_iie_def5, &pl_5g_iii_def5, &pl_5g_ism_def5,  &pl_5g_iv1_def5, &pl_5g_iv2_def5}, // 5,5,5,5,5,5,5
 
     /*                            unii-1         unii-2          unii-2e           unii-3          unii-ism          unii-4-1        unii-4-2 */
     {/* JP_5G_GRP_SET_1    */ 0,             0,              0,               &pl_5g_iii_def1, &pl_5g_ism_def1,  0,               0              }, // 0,0,0,1,1,0,0
@@ -566,7 +693,8 @@ const struct cntry_reg_group_5g cc_regdb_5g_data_grp[REG_5G_GRP_SET_TOTAL_NUM] =
     {/* FCC_5G_GRP_SET_CUST  */ &pl_5g_i_cust,      &pl_5g_ii_cust,      &pl_5g_iie_cust,      &pl_5g_iii_cust,      &pl_5g_ism_cust,      &pl_5g_iv1_cust,      &pl_5g_iv2_cust      },
     {/* ETSI_5G_GRP_SET_CUST */ &pl_5g_i_cust_etsi, &pl_5g_ii_cust_etsi, &pl_5g_iie_cust_etsi, &pl_5g_iii_cust_etsi, &pl_5g_ism_cust_etsi, &pl_5g_iv1_cust_etsi, &pl_5g_iv2_cust_etsi },
     {/* JP_5G_GRP_SET_CUST   */ &pl_5g_i_cust_jp,   &pl_5g_ii_cust_jp,   &pl_5g_iie_cust_jp,   &pl_5g_iii_cust_jp,   &pl_5g_ism_cust_jp,   &pl_5g_iv1_cust_jp,   &pl_5g_iv2_cust_jp   },
-    {/* KC_5G_GRP_SET_CUST   */ &pl_5g_i_cust_kc,   &pl_5g_ii_cust_kc,   &pl_5g_iie_cust_kc,   &pl_5g_iii_cust_kc,   &pl_5g_ism_cust_kc,   &pl_5g_iv1_cust_kc,   &pl_5g_iv2_cust_kc   }
+    {/* KC_5G_GRP_SET_CUST   */ &pl_5g_i_cust_kc,   &pl_5g_ii_cust_kc,   &pl_5g_iie_cust_kc,   &pl_5g_iii_cust_kc,   &pl_5g_ism_cust_kc,   &pl_5g_iv1_cust_kc,   &pl_5g_iv2_cust_kc   },
+    {/* WW_5G_GRP_SET_CUST   */ &pl_5g_i_cust_ww,   &pl_5g_ii_cust_ww,   &pl_5g_iie_cust_ww,   &pl_5g_iii_cust_ww,   &pl_5g_ism_cust_ww,   &pl_5g_iv1_cust_ww,   &pl_5g_iv2_cust_ww   }
 };
 
 /*****************************************************************************************
@@ -606,6 +734,14 @@ const struct cntry_reg_group_5g cc_regdb_5g_data_grp[REG_5G_GRP_SET_TOTAL_NUM] =
 #else
  #define WIFI_REGDOM_KC_2G_SET    OTH_2G_GRP_SET_1
  #define WIFI_REGDOM_KC_5G_SET    OTH_5G_GRP_SET_1
+#endif
+
+#if (WIFI_CFG_REGDOM_OVERRIDE_ENABLE) && (WIFI_CFG_REGDOM_WW_OVERRIDE_ENABLE)
+ #define WIFI_REGDOM_WW_2G_SET    WW_2G_GRP_SET_CUST
+ #define WIFI_REGDOM_WW_5G_SET    WW_5G_GRP_SET_CUST
+#else
+ #define WIFI_REGDOM_WW_2G_SET    WR_2G_GRP_SET_2
+ #define WIFI_REGDOM_WW_5G_SET    ETSI_5G_GRP_SET_7
 #endif
 
 /* idx = enum country_code */
@@ -787,6 +923,7 @@ const struct cntry_reg_group_table cc_regdb_data[CC_NUM] = {
     /* CNTRY_YT */	{ WR_2G_GRP_SET_1,	ETSI_5G_GRP_SET_2},
     /* CNTRY_ZA */	{ WR_2G_GRP_SET_1,	ETSI_5G_GRP_SET_2},
     /* CNTRY_ZW */	{ WR_2G_GRP_SET_1,	ETSI_5G_GRP_SET_2},
+    /* CNTRY_WW */	{WIFI_REGDOM_WW_2G_SET,	WIFI_REGDOM_WW_5G_SET},
 
     /* CNTRY_ZZ */   { OTH_2G_GRP_SET_4,	 OTH_5G_GRP_SET_4}
 };

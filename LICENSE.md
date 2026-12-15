@@ -30,9 +30,8 @@
 | [wpa_supplicant](https://w1.fi/wpa_supplicant/)       | Jouni Malinen / contributors       | BSD-3-Clause                                                                                |
 | [Mosquitto](https://github.com/eclipse/mosquitto)     | Eclipse Foundation                 | EPL-1.0 / EDL                                                                               |
 | ARM CryptoCell (Openable)                             | Arm Limited                        | BSD-3-Clause                                                                                |
-
-
-
+| [Apache Mynewt](https://github.com/apache/mynewt-core)| Apache Software Foundation         | Apache-2.0                                                                                  |
+| [mcumgr](https://github.com/apache/mynewt-mcumgr)     | Apache Software Foundation         | Apache-2.0                                                                                  |
 
 ## BSD 3-Clause License
 

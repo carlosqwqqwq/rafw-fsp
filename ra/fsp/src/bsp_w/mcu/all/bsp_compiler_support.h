@@ -27,21 +27,31 @@ extern "C" {
 
 /* The AC6 linker requires uninitialized code to be placed in a section that starts with ".bss." Without this, load
  * memory (ROM) is reserved unnecessarily. */
-  #define BSP_UNINIT_SECTION_PREFIX         ".bss"
+  #define BSP_UNINIT_SECTION_PREFIX    ".bss"
   #ifndef BSP_SECTION_HEAP
-   #define BSP_SECTION_HEAP                 BSP_UNINIT_SECTION_PREFIX ".heap"
+   #define BSP_SECTION_HEAP            BSP_UNINIT_SECTION_PREFIX ".heap"
   #endif
-  #define BSP_DONT_REMOVE
-  #define BSP_ATTRIBUTE_STACKLESS           __attribute__((naked))
-  #define BSP_FORCE_INLINE                  __attribute__((always_inline))
-  #define BSP_NO_INLINE                     __attribute__((noinline))
+  #define BSP_DONT_REMOVE              __attribute__((used))
+  #define BSP_RETAIN_SYMBOL            __attribute__((used))
+  #define BSP_ATTRIBUTE_STACKLESS      __attribute__((naked))
+  #define BSP_FORCE_INLINE             __attribute__((always_inline))
+  #define BSP_NO_INLINE                __attribute__((noinline))
   #define BSP_READ_ONLY
- #elif   defined(__GNUC__)             /* GCC compiler */
+ #elif   defined(__GNUC__)             /* GCC and LLVM/Clang compilers */
   #define BSP_UNINIT_SECTION_PREFIX
   #ifndef BSP_SECTION_HEAP
-   #define BSP_SECTION_HEAP                 ".heap"
+   #define BSP_SECTION_HEAP            ".heap"
   #endif
   #define BSP_DONT_REMOVE
+
+/* ld.lld --gc-sections drops a weak symbol that is only reached through a weak reference (e.g. a handler
+ * called from an assembly literal pool); 'retain' sets SHF_GNU_RETAIN to keep it. GCC/ld.bfd keeps such
+ * sections already and rejects 'retain' here, so it is only applied for Clang. */
+  #if defined(__clang__)
+   #define BSP_RETAIN_SYMBOL                __attribute__((used, retain))
+  #else
+   #define BSP_RETAIN_SYMBOL                __attribute__((used))
+  #endif
   #define BSP_ATTRIBUTE_STACKLESS           __attribute__((naked))
   #define BSP_FORCE_INLINE                  __attribute__((always_inline))
   #define BSP_NO_INLINE                     __attribute__((noinline))
@@ -52,6 +62,7 @@ extern "C" {
    #define BSP_SECTION_HEAP                 "HEAP"
   #endif
   #define BSP_DONT_REMOVE                   __root
+  #define BSP_RETAIN_SYMBOL                 __root
   #define BSP_ATTRIBUTE_STACKLESS           __stackless
   #define BSP_FORCE_INLINE                  _Pragma("inline=forced")
   #define BSP_NO_INLINE                     _Pragma("inline=never")
@@ -61,7 +72,7 @@ extern "C" {
  #ifndef BSP_SECTION_STACK
   #define BSP_SECTION_STACK                 BSP_UNINIT_SECTION_PREFIX ".stack"
  #endif
- 
+
  #define BSP_SECTION_NOINIT                 BSP_UNINIT_SECTION_PREFIX ".ram_noinit"
 
  #define BSP_SECTION_FIXED_VECTORS          ".fixed_vectors"
@@ -69,6 +80,7 @@ extern "C" {
  #define BSP_SECTION_INIT                   ".init_array"
  #define BSP_SECTION_APPLICATION_VECTORS    ".application_vectors"
  #define BSP_SECTION_CODE_IN_RAM            ".ram_code_from_flash"
+ #define BSP_SECTION_CODE_IN_QSPI           ".qspi_flash_code"
 
 /* #define BSP_SECTION_ROM_REGISTERS          ".rom_registers" */
 /* #define BSP_SECTION_ID_CODE                ".id_code" */
@@ -78,7 +90,16 @@ extern "C" {
 
  #define BSP_ALIGN_VARIABLE(x)      __attribute__((aligned(x)))
 
- #define BSP_PLACE_CODE_IN_RAM         BSP_PLACE_IN_SECTION(BSP_SECTION_CODE_IN_RAM)
+ #if defined(__clang__)
+
+/* Clang may inline functions even if they are placed in a section.
+ * To prevent this, the function must be marked as noinline. */
+  #define BSP_PLACE_CODE_IN_RAM        BSP_PLACE_IN_SECTION(BSP_SECTION_CODE_IN_RAM) BSP_NO_INLINE
+  #define BSP_PLACE_CODE_IN_QSPI       BSP_PLACE_IN_SECTION(BSP_SECTION_CODE_IN_QSPI) BSP_NO_INLINE
+ #else
+  #define BSP_PLACE_CODE_IN_RAM        BSP_PLACE_IN_SECTION(BSP_SECTION_CODE_IN_RAM)
+  #define BSP_PLACE_CODE_IN_QSPI       BSP_PLACE_IN_SECTION(BSP_SECTION_CODE_IN_QSPI)
+ #endif
 
 /* #define BSP_PACKED                    __attribute__((aligned(1))) // DEPRECATED */
 

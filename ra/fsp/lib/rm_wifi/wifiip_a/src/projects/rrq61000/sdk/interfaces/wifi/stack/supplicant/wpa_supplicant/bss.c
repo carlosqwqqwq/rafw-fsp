@@ -1617,7 +1617,50 @@ const u8 * wpa_bss_get_ie(const struct wpa_bss *bss, u8 ie)
  */
 const u8 * wpa_bss_get_ie_ext(const struct wpa_bss *bss, u8 ext)
 {
+#if 1 //FC9000		//MODIFY_SUPPLICANT_FOR_FREERTOS
+	/* BUGFIX: the original upstream implementation below reads IEs via
+	 * wpa_bss_ie_ptr(bss) (i.e. bss->ies[], the flexible array member at
+	 * the end of struct wpa_bss). That layout is only valid for the
+	 * classic "IEs copied right after the struct" storage model. This
+	 * SDK fork instead stores IEs via separate bss->ie / bss->beacon_ie
+	 * heap pointers (see wpa_bss_add() under CONFIG_SCAN_UMAC_HEAP_ALLOC
+	 * and CONFIG_SCAN_RESULT_OPTIMIZE), leaving bss->ies[] unpopulated.
+	 * wpa_bss_get_ie() was already patched to use bss->ie directly (see
+	 * above); wpa_bss_get_ie_ext() was missed, so any Extension-ID IE
+	 * lookup (HE Capabilities ext=35, EHT Capabilities ext=108, etc.)
+	 * always failed and returned NULL regardless of what the AP actually
+	 * advertised. Mirror the same bss->ie-based access here. */
+	const u8 *end = NULL, *pos = NULL;
+
+	if (!bss->ie)
+		return NULL;
+
+	if (bss->ie_len == 0)
+		return NULL;
+
+#ifdef CONFIG_SCAN_RESULT_OPTIMIZE
+	pos = (const u8 *) bss->ie;
+	if (pos == NULL)
+		return NULL;
+#else /* CONFIG_SCAN_RESULT_OPTIMIZE */
+	pos = (const u8 *) (bss + 1);
+#endif /* CONFIG_SCAN_RESULT_OPTIMIZE */
+	end = pos + bss->ie_len;
+
+	while ((end - pos) > 1) {
+		u8 len = pos[1];
+
+		if ((end - pos) < (2 + len))
+			break;
+		if (pos[0] == WLAN_EID_EXTENSION && len > 0 && pos[2] == ext)
+			return pos;
+		pos += 2 + pos[1];
+	}
+
+	return NULL;
+#else
 	return get_ie_ext(wpa_bss_ie_ptr(bss), bss->ie_len, ext);
+#endif	//MODIFY_SUPPLICANT_FOR_FREERTOS
 }
 
 

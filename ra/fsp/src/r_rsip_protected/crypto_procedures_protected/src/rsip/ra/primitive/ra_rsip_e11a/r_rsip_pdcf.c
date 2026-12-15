@@ -1,0 +1,210 @@
+/*
+* Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+*
+* SPDX-License-Identifier: BSD-3-Clause
+*/
+
+/***********************************************************************************************************************
+ * Includes
+ **********************************************************************************************************************/
+#include "r_rsip_primitive.h"
+#include "r_rsip_reg.h"
+#include "r_rsip_util.h"
+#include "r_rsip_sub_func.h"
+
+/***********************************************************************************************************************
+ * Functions
+ **********************************************************************************************************************/
+
+RSIP_PRV_PRIMITIVE_FUNC
+
+rsip_ret_t r_rsip_pdcf (const uint32_t InData_Cmd[],
+                        const uint32_t InData_MAC[],
+                        const uint32_t InData_length[],
+                        uint32_t       OutData_MAC[])
+{
+    uint32_t iLoop = 0U;
+
+    WR1_PROG(REG_00F4H, 0x00000100U);
+
+    WR1_PROG(REG_00F4H, 0x00000020U);
+
+    r_rsip_func_sub004(0x00001404U, 0x00c50021U);
+
+    r_rsip_func003();
+
+    WR1_PROG(REG_00F4H, 0x00000011U);
+
+    r_rsip_func002();
+
+    r_rsip_func_sub004(0x00001804U, 0x0143001dU);
+    WR1_PROG(REG_0000H, 0x00030005U);
+    WAIT_STS(REG_0004H, 30, 0);
+    WR1_PROG(REG_0040H, 0x00001800U);
+
+    WR1_PROG(REG_0014H, 0x000000a4U);
+    WAIT_STS(REG_0014H, 31, 1);
+    WR1_PROG(REG_002CH, bswap_32big(0x80000000U));
+
+    WR1_PROG(REG_0000H, 0x01400019U);
+    WAIT_STS(REG_0004H, 30, 0);
+    WR1_PROG(REG_0040H, 0x00001800U);
+
+    WR1_PROG(REG_0014H, 0x000001a4U);
+    WAIT_STS(REG_0014H, 31, 1);
+    WR2_PROG(REG_002CH, bswap_32big(0x00000000U), bswap_32big(0x000002E0U));
+
+    WAIT_STS(REG_00F8H, 2, 0);
+
+    WR1_PROG(REG_00F4H, 0x00000100U);
+
+    WR1_PROG(REG_0040H, 0x00001600U);
+
+    WR1_PROG(REG_0014H, 0x000000c7U);
+    WR1_PROG(REG_009CH, 0x80010000U);
+    WAIT_STS(REG_0014H, 31, 1);
+    WR1_PROG(REG_002CH, InData_Cmd[0]);
+    r_rsip_func_sub012(0x38000c00U, 0x00260000U);
+
+    static const uint32_t Param_pdcf_func100_001[] =
+    {
+        BSWAP_32BIG_C(0xdb11b37dU), BSWAP_32BIG_C(0x4eef3bedU), BSWAP_32BIG_C(0x1c59f6efU), BSWAP_32BIG_C(0x00b299b9U),
+    };
+    r_rsip_func100(Param_pdcf_func100_001);
+    WR1_PROG(REG_0040H, 0x00400000U);
+    WR1_PROG(REG_0024H, 0x00000000U);
+
+    if (CHCK_STS(REG_0040H, 22, 1))
+    {
+        static const uint32_t Param_pdcf_func100_002[] =
+        {
+            BSWAP_32BIG_C(0x829bd9d5U), BSWAP_32BIG_C(0x9807f29bU), BSWAP_32BIG_C(0x280f29d0U), BSWAP_32BIG_C(
+                0x68afe505U),
+        };
+        r_rsip_func100(Param_pdcf_func100_002);
+        WR1_PROG(REG_00F4H, 0x00000020U);
+
+        WR1_PROG(REG_0008H, 0x0000401eU);
+        WAIT_STS(REG_0008H, 30, 1);
+        RD7_ADDR(REG_002CH, &OutData_MAC[0]);
+        WR1_PROG(REG_0000H, 0x00050005U);
+        WAIT_STS(REG_0004H, 30, 0);
+        WR1_PROG(REG_0040H, 0x00001800U);
+
+        static const uint32_t Param_pdcf_func102_001[] =
+        {
+            BSWAP_32BIG_C(0xb70ec4ceU), BSWAP_32BIG_C(0x88734e0dU), BSWAP_32BIG_C(0x1753b098U), BSWAP_32BIG_C(
+                0xcce04d42U),
+        };
+        r_rsip_func102(Param_pdcf_func102_001);
+        WR1_PROG(REG_006CH, 0x00000040U);
+        WAIT_STS(REG_0020H, 12, 0);
+
+        return RSIP_RET_PASS;
+    }
+    else
+    {
+        WR1_PROG(REG_0014H, 0x000000c7U);
+        WR1_PROG(REG_009CH, 0x80010020U);
+        WAIT_STS(REG_0014H, 31, 1);
+        WR1_PROG(REG_002CH, InData_length[0]);
+        WR1_PROG(REG_0024H, 0x00000000U);
+
+        r_rsip_func_sub007(0x3420a820U, 0x00000004U, 0x00260000U);
+
+        r_rsip_func_sub007(0x3420a820U, 0x0000001dU, 0x00A60000U);
+
+        static const uint32_t Param_pdcf_func100_003[] =
+        {
+            BSWAP_32BIG_C(0x5f801900U), BSWAP_32BIG_C(0x20bafe67U), BSWAP_32BIG_C(0x9df2e07bU), BSWAP_32BIG_C(
+                0xba301272U),
+        };
+        r_rsip_func100(Param_pdcf_func100_003);
+        WR1_PROG(REG_0040H, 0x00400000U);
+        WR1_PROG(REG_0024H, 0x00000000U);
+
+        if (CHCK_STS(REG_0040H, 22, 1))
+        {
+            static const uint32_t Param_pdcf_func102_002[] =
+            {
+                BSWAP_32BIG_C(0xa1e6072bU), BSWAP_32BIG_C(0x41263709U), BSWAP_32BIG_C(0x77f6ef85U), BSWAP_32BIG_C(
+                    0x0f7e1b88U),
+            };
+            r_rsip_func102(Param_pdcf_func102_002);
+            WR1_PROG(REG_006CH, 0x00000040U);
+            WAIT_STS(REG_0020H, 12, 0);
+
+            return RSIP_RET_FAIL;
+        }
+        else
+        {
+            WR1_PROG(REG_0094H, 0x00000842U);
+            WR1_PROG(REG_009CH, 0x80870002U);
+
+            WR1_PROG(REG_00F4H, 0x00000020U);
+
+            WR1_PROG(REG_0000H, 0x0345001dU);
+            WAIT_STS(REG_0004H, 30, 0);
+            WR1_PROG(REG_0040H, 0x00001800U);
+            r_rsip_func_sub009(0x00050005U, 0x00000800U);
+            for (iLoop = 0U; iLoop < 32U; iLoop++)
+            {
+                r_rsip_func_sub016(0x3c002841U, 0x12003c02U, 0x00002c40U);
+            }
+
+            WR1_PROG(REG_00D0H, 0x08000045U);
+            WR1_PROG(REG_0094H, 0x00000842U);
+            r_rsip_func_sub003(0x81880002U, 0x00490011U);
+
+            r_rsip_func_sub006(0x08000055U, 0x00490011U);
+
+            WR1_PROG(REG_0014H, 0x000006c1U);
+            WR1_PROG(REG_00D0H, 0x9c000005U);
+            WAIT_STS(REG_0014H, 31, 1);
+            WR4_ADDR(REG_002CH, &InData_MAC[0]);
+
+            WR1_PROG(REG_00D0H, 0x9c100005U);
+            WAIT_STS(REG_0014H, 31, 1);
+            WR3_ADDR(REG_002CH, &InData_MAC[4]);
+            WR1_PROG(REG_0014H, 0x000000a1U);
+            WAIT_STS(REG_0014H, 31, 1);
+            WR1_PROG(REG_002CH, bswap_32big(0x00000000U));
+
+            static const uint32_t Param_pdcf_func100_004[] =
+            {
+                BSWAP_32BIG_C(0xa3518c3fU), BSWAP_32BIG_C(0x5586f692U), BSWAP_32BIG_C(0xdbda6c40U), BSWAP_32BIG_C(
+                    0x9c275541U),
+            };
+            r_rsip_func100(Param_pdcf_func100_004);
+            WR1_PROG(REG_0040H, 0x00400000U);
+            WR1_PROG(REG_0024H, 0x00000000U);
+
+            if (CHCK_STS(REG_0040H, 22, 1))
+            {
+                static const uint32_t Param_pdcf_func102_003[] =
+                {
+                    BSWAP_32BIG_C(0x57407552U), BSWAP_32BIG_C(0xb969a8d5U), BSWAP_32BIG_C(0xe3d254bdU), BSWAP_32BIG_C(
+                        0xd7e533c2U),
+                };
+                r_rsip_func102(Param_pdcf_func102_003);
+                WR1_PROG(REG_006CH, 0x00000040U);
+                WAIT_STS(REG_0020H, 12, 0);
+
+                return RSIP_RET_FAIL;
+            }
+            else
+            {
+                static const uint32_t Param_pdcf_func102_004[] =
+                {
+                    BSWAP_32BIG_C(0x88be2addU), BSWAP_32BIG_C(0x5c89ee74U), BSWAP_32BIG_C(0x531bb836U), BSWAP_32BIG_C(
+                        0x181ab5dfU),
+                };
+                r_rsip_func102(Param_pdcf_func102_004);
+                WR1_PROG(REG_006CH, 0x00000040U);
+                WAIT_STS(REG_0020H, 12, 0);
+
+                return RSIP_RET_PASS;
+            }
+        }
+    }
+}

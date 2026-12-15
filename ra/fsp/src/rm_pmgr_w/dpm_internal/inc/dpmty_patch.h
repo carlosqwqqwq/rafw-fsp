@@ -7,6 +7,8 @@
 #ifndef __DPMTY_PATCH_H__
 #define __DPMTY_PATCH_H__
 
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
+
 #if CFG_WIFI
 /**
  * @file     dpmty_patch.h

@@ -20,9 +20,6 @@
 #include <lib/support/BufferReader.h>
 
 #include <cstdint>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 
 namespace chip {
@@ -85,18 +82,6 @@ CHIP_ERROR RawKeySessionKeystore::DeriveSessionKeys(const ByteSpan & secret, con
                                           keyMaterial, sizeof(keyMaterial)));
 
     Encoding::LittleEndian::Reader reader(keyMaterial, sizeof(keyMaterial));
-#if defined(__USE_MATTER_DPM_APP__)
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        static bool flagFirst = false;
-        if (gMatRtmPtr) {
-            RENES_LOG("[%s:%d] save !!! keyMaterial[%d]", __func__, __LINE__, sizeof(keyMaterial));
-            memcpy(gMatRtmPtr->msg_salt, keyMaterial, sizeof(keyMaterial));
-        }
-        else {
-            RENES_LOG("[%s:%d] Matter RTM not allocated", __func__, __LINE__);
-        }
-    }
-#endif
 
     return reader.ReadBytes(i2rKey.AsMutable<Symmetric128BitsKeyByteArray>(), sizeof(Symmetric128BitsKeyByteArray))
         .ReadBytes(r2iKey.AsMutable<Symmetric128BitsKeyByteArray>(), sizeof(Symmetric128BitsKeyByteArray))
@@ -104,51 +89,6 @@ CHIP_ERROR RawKeySessionKeystore::DeriveSessionKeys(const ByteSpan & secret, con
         .StatusCode();
 }
 
-#if defined(__USE_MATTER_DPM_APP__)
-CHIP_ERROR RawKeySessionKeystore::DeriveSessionKeysAlt(const ByteSpan & secret, const ByteSpan & salt, const ByteSpan & info,
-                                                    Aes128KeyHandle & i2rKey, Aes128KeyHandle & r2iKey,
-                                                    AttestationChallenge & attestationChallenge)
-{
-    HKDF_sha_crypto hkdf;
-    uint8_t keyMaterial[2 *sizeof(Symmetric128BitsKeyByteArray) + AttestationChallenge::Capacity()];
-
-    Encoding::LittleEndian::Reader reader(keyMaterial, sizeof(keyMaterial));
-
-    if (RM_PMGR_W_dpm_is_enabled()) {
-        static bool flagFirst = false;
-        if (gMatRtmPtr) {
-            if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-                //commissioning (rResponder(1)) -> dpm wake up(rInitiator(1))=> need swapped msg_salt
-                if (gMatRtmPtr->rResponder && gMatRtmPtr->rInitiator)
-                {
-                    uint8_t tmpBuf[48] = {0,};
-                    memcpy(tmpBuf, gMatRtmPtr->msg_salt, sizeof(gMatRtmPtr->msg_salt));
-                    memcpy(&tmpBuf[0], &gMatRtmPtr->msg_salt[16], 16);
-                    memcpy(&tmpBuf[16], &gMatRtmPtr->msg_salt[0], 16);
-                    memcpy(gMatRtmPtr->msg_salt, tmpBuf, sizeof(tmpBuf));
-                    gMatRtmPtr->rInitiator = 0;
-                    gMatRtmPtr->rResponder = 0;
-                }
-                memcpy(keyMaterial, gMatRtmPtr->msg_salt, sizeof(keyMaterial));
-                RENES_LOG("[%s:%d] applied !!! keyMaterial[%d] ----> ", __func__, __LINE__, sizeof(keyMaterial));
-
-                flagFirst = true;
-            }
-            else {
-                RENES_LOG("[%s:%d] saving not supported keyMaterial[%d]", __func__, __LINE__, sizeof(keyMaterial));
-            }
-        }
-        else {
-            RENES_LOG("[%s:%d] Matter RTM not allocated", __func__, __LINE__);
-        }
-    }
-
-    return reader.ReadBytes(i2rKey.AsMutable<Symmetric128BitsKeyByteArray>(), sizeof(Symmetric128BitsKeyByteArray))
-        .ReadBytes(r2iKey.AsMutable<Symmetric128BitsKeyByteArray>(), sizeof(Symmetric128BitsKeyByteArray))
-        .ReadBytes(attestationChallenge.Bytes(), AttestationChallenge::Capacity())
-        .StatusCode();
-}
-#endif
 
 CHIP_ERROR RawKeySessionKeystore::DeriveSessionKeys(const HkdfKeyHandle & hkdfKey, const ByteSpan & salt, const ByteSpan & info,
                                                     Aes128KeyHandle & i2rKey, Aes128KeyHandle & r2iKey,

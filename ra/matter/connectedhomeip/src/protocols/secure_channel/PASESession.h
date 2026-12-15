@@ -129,9 +129,6 @@ public:
      * @return CHIP_ERROR The result of session derivation
      */
     CHIP_ERROR DeriveSecureSession(CryptoContext & session) override;
-#if defined(__USE_MATTER_DPM_APP__)
-	CHIP_ERROR DeriveSecureSessionAlt(CryptoContext & session) override;
-#endif
 
 
     // TODO: remove Clear, we should create a new instance instead reset the old instance.

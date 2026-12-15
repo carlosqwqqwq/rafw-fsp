@@ -1286,7 +1286,8 @@ tcp_receive(struct tcp_pcb *pcb)
 #if defined(FIXED_RETRANSMIT_TIMEOUT)
       pcb->rto = (TCP_RETRANSMISSION_TIMEOUT / TCP_SLOW_INTERVAL);
 #else
-      pcb->rto = (s16_t)((pcb->sa >> 3) + pcb->sv);
+      /* Clamped, see TCP_RTO_CLAMP in lwipopts_freertos.h */
+      pcb->rto = TCP_RTO_CLAMP((s16_t)((pcb->sa >> 3) + pcb->sv));
 #endif /* FIXED_RETRANSMIT_TIMEOUT */
 
       /* Record how much data this ACK acks */
@@ -1405,7 +1406,8 @@ tcp_receive(struct tcp_pcb *pcb)
 #if defined(FIXED_RETRANSMIT_TIMEOUT)
       pcb->rto = (TCP_RETRANSMISSION_TIMEOUT / TCP_SLOW_INTERVAL);
 #else
-      pcb->rto = (s16_t)((pcb->sa >> 3) + pcb->sv);
+      /* Clamped, see TCP_RTO_CLAMP in lwipopts_freertos.h */
+      pcb->rto = TCP_RTO_CLAMP((s16_t)((pcb->sa >> 3) + pcb->sv));
 #endif /* FIXED_RETRANSMIT_TIMEOUT */
 
       LWIP_DEBUGF(TCP_RTO_DEBUG, ("tcp_receive: RTO %"U16_F" (%"U16_F" milliseconds)\n",

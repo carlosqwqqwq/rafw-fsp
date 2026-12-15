@@ -13,7 +13,7 @@
  * Includes
  **********************************************************************************************************************/
 #include "rm_pmgr_w_instance.h"
- #include "fsp_common_api.h"
+#include "fsp_common_api.h"
 
 /***********************************************************************************************************************
  * Macro definitions
@@ -261,6 +261,10 @@ fsp_err_t RM_PMGR_W_rtm_static_set(int key, long value_l, unsigned long long val
         case RTM_STATIC_KEY_RTC_OLD_TIME:
             RTM_FLAG_PTR->time_params.rtc_oldtime = value_ull;
             break;
+
+        case RTM_STATIC_KEY_SKIP_11D:
+            RTM_FLAG_PTR->dpm_dot11d_skip = (unsigned char) ((value_l != 0) ? 1 : 0);
+            break;          
      
         default:
             return FSP_ERR_NOT_FOUND;
@@ -270,136 +274,109 @@ fsp_err_t RM_PMGR_W_rtm_static_set(int key, long value_l, unsigned long long val
     return FSP_SUCCESS;
 }
 
+/* Serves one key of RM_PMGR_W_rtm_static_get() below : names the output parameter the key is
+ * answered through, checks it, writes it and returns. Undefined after the function. */
+#define RTM_STATIC_GET(p_dest, value)       \
+    do {                                    \
+        if ((p_dest) == NULL) {             \
+            return FSP_ERR_INVALID_POINTER; \
+        }                                   \
+        *(p_dest) = (value);                \
+        return FSP_SUCCESS;                 \
+    } while (0)
+
 fsp_err_t RM_PMGR_W_rtm_static_get(int key, long * p_value_l, unsigned long long * p_value_ull, void ** pp_ptr)
 {
-    if (p_value_l == NULL && p_value_ull == NULL && pp_ptr == NULL) {
-        return FSP_ERR_INVALID_POINTER;
+    /* Every failure path leaves the caller's outputs cleared. */
+    if (p_value_l != NULL) {
+        *p_value_l = 0;
+    }
+
+    if (p_value_ull != NULL) {
+        *p_value_ull = 0;
+    }
+
+    if (pp_ptr != NULL) {
+        *pp_ptr = NULL;
+    }
+
+    if (RM_PMGR_W_rtm_exist() == pdFALSE) {
+        return FSP_ERR_NOT_ENABLED;
     }
 
     switch (key) {
+        /* Signed keys. */
+        case RTM_STATIC_KEY_TIMEZONE:
+            RTM_STATIC_GET(p_value_l, RTM_FLAG_PTR->time_params.__timezone);
+
+        case RTM_STATIC_KEY_SKIP_11D:
+            RTM_STATIC_GET(p_value_l, (long)RTM_FLAG_PTR->dpm_dot11d_skip);
+
+        /* Unsigned keys : kept in the RTM flag area, readable without RTM retention. */
         case RTM_STATIC_KEY_SNTP_TIMEOUT:
-            *p_value_ull = RTM_FLAG_PTR->dpm_sntp_timeout;
-            break;
+            RTM_STATIC_GET(p_value_ull, RTM_FLAG_PTR->dpm_sntp_timeout);
 
         case RTM_STATIC_KEY_SNTP_PERIOD:
-            *p_value_ull = RTM_FLAG_PTR->dpm_sntp_period;
-            break;
+            RTM_STATIC_GET(p_value_ull, RTM_FLAG_PTR->dpm_sntp_period);
 
         case RTM_STATIC_KEY_SNTP_USE:
-            *p_value_ull = (UINT)RTM_FLAG_PTR->dpm_sntp_use;
-            break;
-
-        case RTM_STATIC_KEY_TIMEZONE:
-            *p_value_l = RTM_FLAG_PTR->time_params.__timezone;
-            break;
+            RTM_STATIC_GET(p_value_ull, RTM_FLAG_PTR->dpm_sntp_use);
 
         case RTM_STATIC_KEY_RTC_OLD_TIME:
-            *p_value_ull = (unsigned long long)(RTM_FLAG_PTR->time_params.rtc_oldtime);
-            break;
+            RTM_STATIC_GET(p_value_ull, RTM_FLAG_PTR->time_params.rtc_oldtime);
 
         case RTM_STATIC_KEY_SYS_TIME_OFFSET:
-            *p_value_ull = (unsigned long long)RTM_FLAG_PTR->time_params.systime_offset;
-            break;
+            RTM_STATIC_GET(p_value_ull, RTM_FLAG_PTR->time_params.systime_offset);
 
+        case RTM_STATIC_KEY_HTTP_SVR_ENABLE_FLAG:
+            RTM_STATIC_GET(p_value_ull, RTM_FLAG_PTR->dpm_http_svr_enable);
+
+        case RTM_STATIC_KEY_DPM_KEEPALIVE:
+            RTM_STATIC_GET(p_value_ull, (unsigned int)RTM_FLAG_PTR->dpm_keepalive_time_msec);
+
+        /* Pointer keys : only valid while the RTM area is retained. */
         case RTM_STATIC_KEY_SUPPL_NET_INFO_PTR:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_SUPP_NET_INFO_PTR;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_SUPP_NET_INFO_PTR);
 
         case RTM_STATIC_KEY_SUPPL_KEY_INFO_PTR:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_SUPP_KEY_INFO_PTR;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_SUPP_KEY_INFO_PTR);
 
         case RTM_STATIC_KEY_SUPPL_IP_INFO_PTR:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_SUPP_IP_INFO_PTR;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_SUPP_IP_INFO_PTR);
 
         case RTM_STATIC_KEY_SUPPL_CONN_INFO_PTR:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_SUPP_CONN_INFO_PTR;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_SUPP_CONN_INFO_PTR);
 
         case RTM_STATIC_KEY_RTC_TIMER_PTR:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_RTC_TIMER_PTR;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_RTC_TIMER_PTR);
 
         case RTM_STATIC_KEY_ARP_INFO_PTR:
 #if defined (__SUPPORT_IPV4__)
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_ARP_PTR;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_ARP_PTR);
 #else
-            *pp_ptr = NULL;
+            /* No IPv4 : there is no ARP table in the RTM area. */
+            RTM_STATIC_GET(pp_ptr, NULL);
 #endif /* __SUPPORT_IPV4__ */
-            break;
 
+#if defined __SUPPORT_IPV6__
         case RTM_STATIC_KEY_IPV6_INFO_PTR:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_SUPP_IPV6_INFO_PTR;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_SUPP_IPV6_INFO_PTR);
+#endif /* __SUPPORT_IPV6__ */
 
         case RTM_STATIC_KEY_DNS_CACHE_PTR:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = (void *)RTM_DNS_PTR;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_DNS_PTR);
 
         case RTM_STATIC_KEY_COUNTRY_CODE:
-            if (RM_PMGR_W_rtm_exist() == pdFAIL) {
-                /* Unsupport RTM */
-                *pp_ptr = NULL;
-            }
-
-            *pp_ptr = RTM_SUPP_NET_INFO_PTR->country;
-            break;
-
-        case RTM_STATIC_KEY_HTTP_SVR_ENABLE_FLAG:
-            *p_value_ull = (UINT)RTM_FLAG_PTR->dpm_http_svr_enable;
-            break;
-
-        case RTM_STATIC_KEY_DPM_KEEPALIVE:
-            *p_value_ull = (unsigned int)RTM_FLAG_PTR->dpm_keepalive_time_msec;
-            break;
+            RTM_STATIC_GET(pp_ptr, (void *)RTM_SUPP_NET_INFO_PTR->country);
 
         default:
-            return FSP_ERR_NOT_FOUND;
+            break;
     }
 
-    return FSP_SUCCESS;
+    return FSP_ERR_NOT_FOUND;
 }
+
+#undef RTM_STATIC_GET
 
 #endif /* CFG_WIFI */
 

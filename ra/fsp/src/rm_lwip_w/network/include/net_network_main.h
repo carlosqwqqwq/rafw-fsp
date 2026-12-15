@@ -41,32 +41,13 @@
 #include "common_def.h"
 #include "net_arp.h"
 
-#define RA6WX_PKT_SIZE         640
-#define RA6WX_MAX_PACKETS      64
-
-#define IP_PACKET_POOL_SIZE    (RA6WX_PKT_SIZE + sizeof(NX_PACKET)) * RA6WX_MAX_PACKETS
-
-/* 1K is enouph for IP layer stack and thread stack */
-#define RA6WX_IP_STACK         ((1 * KBYTE) + 384 )    // (1 * KBYTE)
-#define RA6WX_ARP_STACK        (512) /* (1*KBYTE) */
-#define RA6WX_BSD_SOCK_STACK   (2 * KBYTE)
-
 //
 // Extern functions
 //
 extern int wifi_netif_status(int intf);
+
+void clear_netInit_flag(void);
 int get_netmode(int iface);
-unsigned int set_netmode(UCHAR iface, UCHAR mode, UCHAR save);
-int getSysMode(void);
-int setSysMode(int mode);
-
-#ifdef    __TICKTIME__
-time_t tick_time(time_t *p);
-#endif    /* __TICKTIME__ */
-long get_time_zone(void);
-unsigned long set_time_zone(long timezone);
-
-
 long ra6w1_network_main_get_timezone(void);
 unsigned int ra6w1_network_main_set_timezone(long timezone);
 int ra6w1_network_main_get_netmode(int iface);
@@ -95,7 +76,9 @@ int ra6w1_network_main_get_wlaninit_mode(void);
 int ra6w1_network_main_is_wlaninit(void);
 int ra6w1_network_main_init_wlan_with_task(void);
 int ra6w1_network_main_init_wlan(void);
-void ra6w1_network_main_init_system_apps(int net_chk_flag);
+int ra6w1_network_main_get_interface (void);
+int ra6w1_network_main_init_p2p_netif(void);
+int ra6w1_network_main_setup_p2p_station_interfaces(void);
 #if defined (__SUPPORT_IPV6__)		// UDP_DPM_TEST
 int ra6w1_network_main_check_net_ipv6_status(int iface);
 #endif // __SUPPORT_IPV6__

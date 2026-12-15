@@ -3,15 +3,18 @@
 *
 * SPDX-License-Identifier: BSD-3-Clause
 */
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
+
 #include "rm_vee_flash_w_cfg.h"
 #ifdef RM_VEE_USE_CERT
 
 /***********************************************************************************************************************
  * Includes
  **********************************************************************************************************************/
- #include "rm_cert.h"
+#include "rm_cert.h"
+#if CFG_WIFI
  #include "rm_wifi.h" /* For __SUPPORT_ATCMD_TLS__ */
- 
+#endif /* CFG_WIFI */
  #include "r_ospi_w_cfg.h"             /* For RRQ61X_OSPI_W_ENABLED */
 
  #if defined(__SUPPORT_ATCMD_TLS__)
@@ -20,7 +23,9 @@
  #ifndef RRQ61X_OSPI_W_ENABLED
   #include "ad_flash.h"
  #else                                 /* RRQ61X_OSPI_W_ENABLED */
+ #if CFG_WIFI
   #include "util_api.h"
+ #endif /* CFG_WIFI */
  #endif /* RRQ61X_OSPI_W_ENABLED */
  #include "r_cc312_secureboot.h"
 
@@ -1631,7 +1636,7 @@ int RM_CERT_DeleteAll (void)
         printf("\n");
     }
 
- #if defined(__SUPPORT_ATCMD_TLS__)
+ #if defined(__SUPPORT_ATCMD_TLS__) && (CERT_ATCMD_USED == 1)
     for (i = 0; i < ATCMD_CM_MAX_CERT_NUM; i++)
     {
         err += atcmd_cm_clear_cert_by_idx(i);
@@ -1782,6 +1787,7 @@ static rm_cert_err_t rm_cert_write_by_addr (uint32_t addr, rm_cert_format_t form
     rm_cert_ptr = NULL;
 
  #ifdef RRQ61X_OSPI_W_ENABLED
+ #if CFG_WIFI
     if (util_sflash_write((int) addr, (char *) buf, FLASH_WRITE_LENGTH) == pdTRUE)
     {
         err = RM_CERT_ERR_OK;
@@ -1790,6 +1796,9 @@ static rm_cert_err_t rm_cert_write_by_addr (uint32_t addr, rm_cert_format_t form
     {
         err = RM_CERT_ERR_NOK;
     }
+ #else
+    err = RM_CERT_ERR_NOK;
+ #endif /* CFG_WIFI */
 
  #else                                 ///////////////////////////////////////////////////////////////
     ad_flash_init();
@@ -1924,7 +1933,12 @@ static rm_cert_err_t rm_cert_read_by_addr (uint32_t addr, rm_cert_format_t * for
 
     /* Read certificate */
  #ifdef RRQ61X_OSPI_W_ENABLED
+ #if CFG_WIFI
     util_sflash_read((int) addr, (uint8_t *) buf, FLASH_WRITE_LENGTH);
+ #else
+    err = RM_CERT_ERR_NOK;
+    goto end;
+ #endif /* CFG_WIFI */
  #else
     ad_flash_init();
 
@@ -2160,7 +2174,11 @@ static rm_cert_err_t rm_cert_delete_by_addr (uint32_t addr)
     RM_CERT_INFO("flash memory address(0x%x)\n", (unsigned int) addr);
 
  #ifdef RRQ61X_OSPI_W_ENABLED
+ #if CFG_WIFI
     err = util_sflash_erase((int) addr, FLASH_WRITE_LENGTH);
+ #else
+    err = false;
+ #endif /* CFG_WIFI */
  #else
     err = ad_flash_erase_region(addr, FLASH_WRITE_LENGTH);
  #endif                                /* RRQ61X_OSPI_W_ENABLED */

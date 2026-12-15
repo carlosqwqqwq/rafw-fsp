@@ -29,12 +29,16 @@
  *
  ****************************************************************************************
  */
+
 #if __has_include("rm_awsiot_w_cfg.h")
  #include "rm_awsiot_w_cfg.h"
 #endif
 #include "lwip/dns.h"
 #include "FreeRTOS.h"
+
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "common_utils.h"
 #include "common_def.h"
@@ -46,7 +50,6 @@
 #endif
 #include "rm_lwip_w_helper.h"
 #include "net_dns_client.h"
-#include "net_sntp_client.h"
 #include "rm_vee_flash_w_rrq_nvram.h"
 #ifdef RM_MAP_PERSISTANT_W
  #include "rm_map_persistant_w.h"

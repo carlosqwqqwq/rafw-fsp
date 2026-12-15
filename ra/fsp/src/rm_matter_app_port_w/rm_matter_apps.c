@@ -12,18 +12,18 @@
 /***********************************************************************************************************************
  * Macro definitions
  **********************************************************************************************************************/
-#define MATTER_WIFI_APPS_OPEN    (0X4D545452ULL)
+#define MATTER_WIFI_APPS_OPEN       (0X4D545452ULL)
 
 /***********************************************************************************************************************
  * Typedef definitions
  **********************************************************************************************************************/
-#define    MATTER_APP_STACK_SIZE        ((8 * 1024) / sizeof(StackType_t))
+#define    MATTER_APP_STACK_SIZE    ((8 * 1024) / sizeof(StackType_t))
 
 /***********************************************************************************************************************
  * External global functions
  **********************************************************************************************************************/
 extern unsigned int wait_supplicant_done(unsigned int timeout);
-extern void matter_app_main_start(void *arg);
+extern void         matter_app_main_start(void * arg);
 
 /***********************************************************************************************************************
  * Private function prototypes
@@ -37,15 +37,16 @@ TaskHandle_t xHandle;
 /***********************************************************************************************************************
  * Global variables
  **********************************************************************************************************************/
-rm_matter_app_instance_ctrl_t  const * gp_matter_app_instance;
+rm_matter_app_instance_ctrl_t const * gp_matter_app_instance;
 const matter_api_t g_rm_matter_on_rm_matter =
 {
-    .open        = RM_MATTER_WIFI_Open,
-    .close       = RM_MATTER_WIFI_Close,
+    .open  = RM_MATTER_WIFI_Open,
+    .close = RM_MATTER_WIFI_Close,
 };
 
 /*******************************************************************************************************************//**
- * @addtogroup MATTER_WIFI_APPS_LOCK_W
+ * @defgroup MATTER_WIFI_APPS_LOCK_W Matter WiFi Apps Lock
+ * @ingroup MATTER_APP_PORT_W
  * @{
  **********************************************************************************************************************/
 
@@ -65,9 +66,9 @@ const matter_api_t g_rm_matter_on_rm_matter =
  * @retval FSP_ERR_ASSERTION        Null pointer, or one or more configuration options is invalid.
  * @retval FSP_ERR_ALREADY_OPEN     Module is already open.  This module can only be opened once.
  **********************************************************************************************************************/
-fsp_err_t RM_MATTER_WIFI_Open(matter_ctrl_t * const p_ctrl, rm_matter_app_cfg_t const * const p_cfg)
+fsp_err_t RM_MATTER_WIFI_Open (matter_ctrl_t * const p_ctrl, rm_matter_app_cfg_t const * const p_cfg)
 {
-    fsp_err_t    err = FSP_SUCCESS;
+    fsp_err_t  err = FSP_SUCCESS;
     BaseType_t status;
     rm_matter_app_instance_ctrl_t * p_instance_ctrl = (rm_matter_app_instance_ctrl_t *) p_ctrl;
 
@@ -78,24 +79,33 @@ fsp_err_t RM_MATTER_WIFI_Open(matter_ctrl_t * const p_ctrl, rm_matter_app_cfg_t 
     FSP_ASSERT(NULL != p_cfg->p_flash_instance);
 #endif
 
+#if CFG_WIFI
     if (0 == wait_supplicant_done(100))
     {
         err = FSP_ERR_WIFI_FAILED;
     }
+#endif /* CFG_WIFI */
 
     FSP_ERROR_RETURN(FSP_SUCCESS == err, err);
 
     /* TODO This global pointer is tentative. */
     gp_matter_app_instance = p_instance_ctrl;
-    p_instance_ctrl->p_cfg        = p_cfg;
-    p_instance_ctrl->open = MATTER_WIFI_APPS_OPEN;
-    status = xTaskCreate(matter_app_main_start, "matter_task",
-                    MATTER_APP_STACK_SIZE, NULL,
-                    OS_TASK_PRIORITY_USER, &xHandle);
+    p_instance_ctrl->p_cfg = p_cfg;
+    p_instance_ctrl->open  = MATTER_WIFI_APPS_OPEN;
+    status                 = xTaskCreate(matter_app_main_start,
+                                         "matter_task",
+                                         MATTER_APP_STACK_SIZE,
+                                         NULL,
+                                         OS_TASK_PRIORITY_USER,
+                                         &xHandle);
     if (status == pdPASS)
+    {
         return FSP_SUCCESS;
-    else 
+    }
+    else
+    {
         return FSP_ERR_NOT_OPEN;
+    }
 }
 
 /*******************************************************************************************************************//**
@@ -110,7 +120,7 @@ fsp_err_t RM_MATTER_WIFI_Open(matter_ctrl_t * const p_ctrl, rm_matter_app_cfg_t 
  * @retval FSP_ERR_ASSERTION        Null pointer, or one or more configuration options is invalid.
  * @retval FSP_ERR_ALREADY_OPEN     Module is already open.  This module can only be opened once.
  **********************************************************************************************************************/
-fsp_err_t RM_MATTER_WIFI_Close(matter_ctrl_t * const p_ctrl)
+fsp_err_t RM_MATTER_WIFI_Close (matter_ctrl_t * const p_ctrl)
 {
     rm_matter_app_instance_ctrl_t * p_instance_ctrl = (rm_matter_app_instance_ctrl_t *) p_ctrl;
 
@@ -120,6 +130,7 @@ fsp_err_t RM_MATTER_WIFI_Close(matter_ctrl_t * const p_ctrl)
 #endif
 
     p_instance_ctrl->open = 0U;
+
     return FSP_SUCCESS;
 }
 

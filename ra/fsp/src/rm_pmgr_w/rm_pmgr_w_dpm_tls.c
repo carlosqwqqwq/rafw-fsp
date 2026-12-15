@@ -20,6 +20,9 @@
   #include "mbedtls/private_access.h"
   #include "mbedtls/platform.h"
   #include "mbedtls/ssl_misc.h"
+  #if defined(MBEDTLS_SSL_PROTO_TLS1_3)
+   #include "ssl_tls13_keys.h"
+  #endif
 
   #include "lwip/err.h"
 
@@ -70,6 +73,13 @@
  **********************************************************************************************************************/
   #if defined(PMGR_SSL_DPM_SUPPORT)
 
+typedef struct
+{
+    size_t context_data_len;
+    size_t session_data_len;
+    size_t transform_data_len;
+} RM_PMGR_W_DPM_TLS_SizeInfo_t;
+
 // internal function
 static int is_supported_tls_dpm ()
 {
@@ -83,60 +93,61 @@ static int is_supported_tls_dpm ()
     return pdTRUE;
 }
 
-static size_t cal_tls_session_size (mbedtls_ssl_context * ssl_ctx)
+static size_t cal_tls_session_size (mbedtls_ssl_context * ssl_ctx, RM_PMGR_W_DPM_TLS_SizeInfo_t * p_size_info)
 {
+    int    ret        = 0;
     size_t total_size = 0;
 
-    // calculate ssl context size
-    total_size += sizeof(mbedtls_ssl_context);
-    total_size += 13;
-    total_size += 13;
+    if (!p_size_info)
+    {
+        DPM_TLS_DBG_ERR("Invalid parameter\n");
+
+        return 0;
+    }
+
+    memset(p_size_info, 0x00, sizeof(RM_PMGR_W_DPM_TLS_SizeInfo_t));
+
+    /* Calculate ssl context size */
+    p_size_info->context_data_len += sizeof(mbedtls_ssl_context);
+    p_size_info->context_data_len += 13;
+    p_size_info->context_data_len += 13;
    #if defined(MBEDTLS_SSL_DTLS_HELLO_VERIFY)
     if (ssl_ctx->cli_id_len)
     {
-        total_size += ssl_ctx->cli_id_len;
+        p_size_info->context_data_len += ssl_ctx->cli_id_len;
     }
    #endif                              /* MBEDTLS_SSL_DTLS_HELLO_VERIFY */
 
-    DPM_TLS_DBG_INFO("sizeof(mbedtls_ssl_context):%d, sizeof(mbedtls_ssl_session):%d\n",
-                     sizeof(mbedtls_ssl_context),
-                     sizeof(mbedtls_ssl_session));
-
-    DPM_TLS_DBG_INFO("total size after adding ssl_context(%d)\n", total_size);
-
-    // calculate ssl session size
-    total_size += sizeof(mbedtls_ssl_session);
-   #if !defined(RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT)
-    #if defined(MBEDTLS_X509_CRT_PARSE_C)
-    if (ssl_ctx->session->peer_cert)
+    /* Calculate ssl session size */
+    ret = mbedtls_ssl_session_save(ssl_ctx->session, NULL, 0, &p_size_info->session_data_len);
+    if (((ret != 0) && (ret != MBEDTLS_ERR_SSL_BUFFER_TOO_SMALL)) || (p_size_info->session_data_len == 0))
     {
-        total_size += ssl_ctx->session->peer_cert->raw.len;
-    }
-    total_size += 4;
-    #endif                             /* MBEDTLS_X509_CRT_PARSE_C */
-    #if defined(MBEDTLS_SSL_SESSION_TICKETS) && defined(MBEDTLS_SSL_CLI_C)
-    if (ssl_ctx->session->ticket_len)
-    {
-        total_size += ssl_ctx->session->ticket_len;
-    }
-    #endif                             /* MBEDTLS_SSL_SESSION_TICKETS && MBEDTLS_SSL_CLI_C */
-   #endif                              /* RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT */
+        DPM_TLS_DBG_ERR("Failed to calculate session length(0x%02x:%d)\n",
+                        (unsigned int) -ret,
+                        p_size_info->session_data_len);
 
-    DPM_TLS_DBG_INFO("total size after adding mbedtls_ssl_session(%d)\n", total_size);
+        return 0;
+    }
 
-    // calculate ssl transform size
+    p_size_info->session_data_len += sizeof(size_t);
+
+    /* Calculate ssl transform size */
     if (ssl_ctx->tls_version == MBEDTLS_SSL_VERSION_TLS1_2)
     {
-        total_size += sizeof(ssl_ctx->transform->keyblk);
+        p_size_info->transform_data_len = sizeof(ssl_ctx->transform->keyblk);
     }
     else if (ssl_ctx->tls_version == MBEDTLS_SSL_VERSION_TLS1_3)
     {
-        total_size += sizeof(ssl_ctx->transform_application->keyblk);
+        p_size_info->transform_data_len = sizeof(ssl_ctx->transform_application->keyblk);
     }
 
-    DPM_TLS_DBG_INFO("total size after adding mbedtls_ssl_transform(%d)\n", total_size);
+    total_size = p_size_info->context_data_len + p_size_info->session_data_len + p_size_info->transform_data_len;
 
-    DPM_TLS_DBG_INFO("expected tls session size(%d)\n", total_size);
+    DPM_TLS_DBG_INFO("Expected tls session size(%d=%d+%d+%d)\n",
+                     total_size,
+                     p_size_info->context_data_len,
+                     p_size_info->session_data_len,
+                     p_size_info->transform_data_len);
 
     return total_size;
 }
@@ -220,13 +231,9 @@ static int save_ssl_context (mbedtls_ssl_context * ssl_ctx, unsigned char ** msg
 
 static int save_ssl_session (mbedtls_ssl_session * session, unsigned char ** msgpos, unsigned char * end)
 {
+    int             ret             = 0;
     unsigned char * pos             = *msgpos;
-    size_t          ssl_session_len = sizeof(mbedtls_ssl_session);
-   #if !defined(RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT)
-    #if defined(MBEDTLS_X509_CRT_PARSE_C)
-    size_t cert_len = 0;
-    #endif                             /* MBEDTLS_X509_CRT_PARSE_C */
-   #endif                              /* RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT */
+    size_t          ssl_session_len = 0;
 
     if (!session)
     {
@@ -235,55 +242,32 @@ static int save_ssl_session (mbedtls_ssl_session * session, unsigned char ** msg
         return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
     }
 
-    if (ssl_session_len > (unsigned int) (end - pos))
+    if ((size_t) (end - pos) <= sizeof(size_t))
     {
-        DPM_TLS_DBG_ERR("buffer is not enough(%d:%zu)\n", end - pos, ssl_session_len);
+        DPM_TLS_DBG_ERR("Buffer is not enough\n");
 
         return MBEDTLS_ERR_SSL_BUFFER_TOO_SMALL;
     }
 
-    memcpy(pos, session, ssl_session_len);
-    pos += ssl_session_len;
+    ssl_session_len = ((end - pos) - sizeof(size_t));
 
-   #if !defined(RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT)
-    #if defined(MBEDTLS_X509_CRT_PARSE_C)
-    if (session->peer_cert)
+    ret = mbedtls_ssl_session_save(session, (pos + sizeof(size_t)), ssl_session_len, &ssl_session_len);
+    if (ret != 0)
     {
-        cert_len = session->peer_cert->raw.len;
+        DPM_TLS_DBG_ERR("Failed to save session(0x%02x)\n", (unsigned int) -ret);
+
+        return ret;
     }
-    else
+    else if (ssl_session_len == 0)
     {
-        cert_len = 0;
-    }
+        DPM_TLS_DBG_ERR("Failed to save session(%d)\n", ssl_session_len);
 
-    if (4 + cert_len > (unsigned int) (end - pos))
-    {
-        DPM_TLS_DBG_ERR("buffer is not enough(%ld:%ld)\n", end - pos, 3 + cert_len);
-
-        return MBEDTLS_ERR_SSL_BUFFER_TOO_SMALL;
+        return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
     }
 
-    *pos++ = (unsigned char) (cert_len >> 24 & 0xFF);
-    *pos++ = (unsigned char) (cert_len >> 16 & 0xFF);
-    *pos++ = (unsigned char) (cert_len >> 8 & 0xFF);
-    *pos++ = (unsigned char) (cert_len & 0xFF);
+    memcpy(pos, (const void *) &ssl_session_len, sizeof(size_t));
 
-    if (session->peer_cert)
-    {
-        memcpy(pos, session->peer_cert->raw.p, cert_len);
-    }
-    pos += cert_len;
-    #endif                             /* MBEDTLS_X509_CRT_PARSE_C */
-
-    // TODO: maybe it's not required. it's setup by user call.
-    #if defined(MBEDTLS_SSL_SESSION_TICKETS) && defined(MBEDTLS_SSL_CLI_C)
-    if (session->ticket_len)
-    {
-        memcpy(pos, session->ticket, session->ticket_len);
-        pos += session->ticket_len;
-    }
-    #endif                             /* MBEDTLS_SSL_SESSION_TICKETS && MBEDTLS_SSL_CLI_C */
-   #endif                              /* RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT */
+    pos += (sizeof(ssl_session_len) + ssl_session_len);
 
     DPM_TLS_DBG_INFO("ssl session size(%d)\n", pos - *msgpos);
 
@@ -295,13 +279,19 @@ static int save_ssl_session (mbedtls_ssl_session * session, unsigned char ** msg
 static int save_ssl_transform (mbedtls_ssl_transform * transform, unsigned char ** msgpos, unsigned char * end)
 {
     unsigned char * pos = *msgpos;
-    FSP_PARAMETER_NOT_USED(end);
 
     if (!transform)
     {
         DPM_TLS_DBG_ERR("transform is null\n");
 
         return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
+    }
+
+    if (sizeof(transform->keyblk) > (size_t) (end - pos))
+    {
+        DPM_TLS_DBG_ERR("Buffer is not enough\n");
+
+        return MBEDTLS_ERR_SSL_BUFFER_TOO_SMALL;
     }
 
     memcpy(pos, &transform->keyblk, sizeof(transform->keyblk));
@@ -418,17 +408,22 @@ static int restore_ssl_context (mbedtls_ssl_context * dst, unsigned char ** msgp
     return 0;
 }
 
-// TODO: Release allocated memory of previous session, dst
 static int restore_ssl_session (mbedtls_ssl_session * dst, unsigned char ** msgpos, unsigned char * end)
 {
-    unsigned char * pos = *msgpos;
-   #if !defined(RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT)
-    #if defined(MBEDTLS_X509_CRT_PARSE_C)
-    size_t cert_len = 0;
-    int    ret      = 0;
-    #endif                             /* MBEDTLS_X509_CRT_PARSE_C */
-   #endif                              /* RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT */
-    size_t ssl_session_len = sizeof(mbedtls_ssl_session);
+    unsigned char * pos             = *msgpos;
+    int             ret             = 0;
+    size_t          ssl_session_len = 0;
+
+    if ((size_t) (end - pos) < sizeof(size_t))
+    {
+        DPM_TLS_DBG_ERR("Invalid session size\n");
+
+        return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
+    }
+
+    memcpy(&ssl_session_len, pos, sizeof(size_t));
+
+    pos += sizeof(size_t);
 
     if (pos + ssl_session_len > end)
     {
@@ -437,107 +432,15 @@ static int restore_ssl_session (mbedtls_ssl_session * dst, unsigned char ** msgp
         return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
     }
 
-    memcpy(dst, pos, ssl_session_len);
+    ret = mbedtls_ssl_session_load(dst, pos, ssl_session_len);
+    if (ret)
+    {
+        DPM_TLS_DBG_ERR("Failed to load ssl session(%d)\n", -ret);
+
+        return ret;
+    }
+
     pos += ssl_session_len;
-
-    /* The memcpy above copied stale pre-sleep heap pointers into the restored
-     * session. Every pointer that mbedtls_ssl_session_free() will free must be
-     * cleared here (mirroring mbedtls_ssl_session_copy()); otherwise the first
-     * disconnect frees a dangling pointer -> heap_5.c ASSERT / Hard Fault.
-     * peer_cert and ticket are repopulated below; the rest must stay NULL. */
-   #if defined(MBEDTLS_X509_CRT_PARSE_C)
-    #if defined(MBEDTLS_SSL_KEEP_PEER_CERTIFICATE)
-    dst->peer_cert = NULL;
-    #else
-    dst->peer_cert_digest = NULL;
-    #endif
-   #endif
-   #if defined(MBEDTLS_SSL_SESSION_TICKETS) && defined(MBEDTLS_SSL_CLI_C)
-    dst->ticket = NULL;
-    #if defined(MBEDTLS_SSL_PROTO_TLS1_3) && defined(MBEDTLS_SSL_SERVER_NAME_INDICATION)
-    dst->hostname = NULL;
-    #endif
-   #endif
-   #if defined(MBEDTLS_SSL_SRV_C) && defined(MBEDTLS_SSL_ALPN) && defined(MBEDTLS_SSL_EARLY_DATA)
-    dst->ticket_alpn = NULL;
-   #endif
-
-   #if !defined(RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT)
-    #if defined(MBEDTLS_X509_CRT_PARSE_C)
-    if (pos + 4 > end)
-    {
-        DPM_TLS_DBG_ERR("Invalid cert size\n");
-
-        return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
-    }
-
-    cert_len = (pos[0] << 24) | (pos[1] << 16) | (pos[2] << 8) | pos[3];
-    pos     += 4;
-
-    if (cert_len == 0)
-    {
-        dst->peer_cert = NULL;
-    }
-    else
-    {
-        if (pos + cert_len > end)
-        {
-            DPM_TLS_DBG_ERR("Invalid cert size\n");
-
-            return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
-        }
-
-        dst->peer_cert = mbedtls_calloc(1, sizeof(mbedtls_x509_crt));
-        if (!dst->peer_cert)
-        {
-            DPM_TLS_DBG_ERR("Failed to allocate memory\n");
-
-            return MBEDTLS_ERR_SSL_ALLOC_FAILED;
-        }
-
-        mbedtls_x509_crt_init(dst->peer_cert);
-
-        ret = mbedtls_x509_crt_parse_der(dst->peer_cert, pos, cert_len);
-        if (ret)
-        {
-            DPM_TLS_DBG_ERR("Failed to parse peer cert(0x%x)\n", -ret);
-
-            mbedtls_x509_crt_free(dst->peer_cert);
-            mbedtls_free(dst->peer_cert);
-            dst->peer_cert = NULL;
-
-            return ret;
-        }
-
-        pos += cert_len;
-    }
-    #endif                             /* MBEDTLS_X509_CRT_PARSE_C */
-
-    #if defined(MBEDTLS_SSL_SESSION_TICKETS) && defined(MBEDTLS_SSL_CLI_C)
-    if (dst->ticket_len)
-    {
-        dst->ticket = mbedtls_calloc(1, dst->ticket_len);
-        if (dst->ticket == NULL)
-        {
-            DPM_TLS_DBG_ERR("Failed to allocate session ticket\n");
-
-            return MBEDTLS_ERR_SSL_ALLOC_FAILED;
-        }
-
-        memcpy(dst->ticket, pos, dst->ticket_len);
-        pos += dst->ticket_len;
-    }
-    #endif                             /* MBEDTLS_SSL_SESSION_TICKETS && MBEDTLS_SSL_CLI_C */
-   #else /* RRQ61X_DPM_TLS_NOT_SAVE_PEER_CERT */
-    #if defined(MBEDTLS_X509_CRT_PARSE_C)
-    dst->peer_cert = NULL;
-    #endif                             /* MBEDTLS_X509_CRT_PARSE_C */
-
-    #if defined(MBEDTLS_SSL_SESSION_TICKETS) && defined(MBEDTLS_SSL_CLI_C)
-    dst->ticket_len = 0;
-    dst->ticket     = NULL;
-    #endif                             /* MBEDTLS_SSL_SESSION_TICKETS && MBEDTLS_SSL_CLI_C */
-   #endif                              /* RRQ61X_DPM_TLS_NOT_SAVE_PEER_CERT */
 
     *msgpos = pos;
 
@@ -946,37 +849,14 @@ end:
 
 static int restore_ssl_tls13_transform (mbedtls_ssl_context * dst, unsigned char ** msgpos, unsigned char * end)
 {
+    int ret = 0;
     mbedtls_ssl_transform * transform = dst->transform_application;
-    int endpoint    = dst->conf->endpoint;
-    int ciphersuite = dst->session->ciphersuite;
-
-   #if !defined(MBEDTLS_USE_PSA_CRYPTO)
-    int ret;
-    mbedtls_cipher_info_t const * cipher_info;
-   #endif                              /* MBEDTLS_USE_PSA_CRYPTO */
-    const mbedtls_ssl_ciphersuite_t * ciphersuite_info;
-    unsigned char const             * key_enc = NULL;
-    unsigned char const             * iv_enc  = NULL;
-    unsigned char const             * key_dec = NULL;
-    unsigned char const             * iv_dec  = NULL;
-
-   #if defined(MBEDTLS_USE_PSA_CRYPTO)
-    psa_key_type_t       key_type;
-    psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
-    psa_algorithm_t      alg;
-    size_t               key_bits;
-    psa_status_t         status = PSA_SUCCESS;
-   #endif                              /* MBEDTLS_USE_PSA_CRYPTO */
+    int                 endpoint      = dst->conf->endpoint;
+    int                 ciphersuite   = dst->session->ciphersuite;
+    mbedtls_ssl_key_set traffic_keys  = {0x00, };
 
     unsigned char * pos         = *msgpos;
-    size_t          keyset_size = sizeof(mbedtls_ssl_key_set);
-
-    if ((unsigned int) (end - pos) < keyset_size)
-    {
-        DPM_TLS_DBG_ERR("Failed to restore transform\n");
-
-        return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
-    }
+    size_t          keyset_size = sizeof(transform->keyblk);
 
     if (transform == NULL)
     {
@@ -985,141 +865,37 @@ static int restore_ssl_tls13_transform (mbedtls_ssl_context * dst, unsigned char
         return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
     }
 
-    ciphersuite_info = mbedtls_ssl_ciphersuite_from_id(ciphersuite);
-    if (ciphersuite_info == NULL)
+    if ((unsigned int) (end - pos) < keyset_size)
     {
-        DPM_TLS_DBG_ERR("[%s]ciphersuite info for %d not found\n", __func__, ciphersuite);
+        DPM_TLS_DBG_ERR("Failed to restore transform\n");
 
         return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
     }
-
-   #if !defined(MBEDTLS_USE_PSA_CRYPTO)
-    cipher_info = mbedtls_cipher_info_from_type(ciphersuite_info->cipher);
-    if (cipher_info == NULL)
-    {
-        DPM_TLS_DBG_ERR("cipher info for %u not found\n", ciphersuite_info->cipher);
-
-        return MBEDTLS_ERR_SSL_BAD_INPUT_DATA;
-    }
-
-    ret = mbedtls_cipher_setup(&transform->cipher_ctx_enc, cipher_info);
-    if (ret != 0)
-    {
-        DPM_TLS_DBG_ERR("mbedtls_cipher_setup(0x%x)\n", (unsigned int) (-ret));
-
-        return ret;
-    }
-
-    ret = mbedtls_cipher_setup(&transform->cipher_ctx_dec, cipher_info);
-    if (ret != 0)
-    {
-        DPM_TLS_DBG_ERR("mbedtls_cipher_setup(0x%x)\n", (unsigned int) (-ret));
-
-        return ret;
-    }
-   #endif                              /* MBEDTLS_USE_PSA_CRYPTO */
 
     memcpy(&transform->keyblk, pos, sizeof(transform->keyblk));
     pos += sizeof(transform->keyblk);
 
-   #if defined(MBEDTLS_SSL_SRV_C)
-    if (endpoint == MBEDTLS_SSL_IS_SERVER)
+    memcpy((void *) &traffic_keys, (const void *) &transform->keyblk.tlsv13, sizeof(traffic_keys));
+
+   #if defined(MBEDTLS_SSL_PROTO_TLS1_3)
+    ret = mbedtls_ssl_tls13_populate_transform(transform, endpoint, ciphersuite, &traffic_keys, dst);
+   #else
+    ret = MBEDTLS_ERR_SSL_FEATURE_UNAVAILABLE;
+   #endif
+
+    if (ret)
     {
-        key_enc = transform->keyblk.tlsv13.server_write_key;
-        key_dec = transform->keyblk.tlsv13.client_write_key;
-        iv_enc  = transform->keyblk.tlsv13.server_write_iv;
-        iv_dec  = transform->keyblk.tlsv13.client_write_iv;
+        DPM_TLS_DBG_ERR("Failed to populate transform(%d)\n", -ret);
+        goto exit;
     }
-    else
-   #endif                              /* MBEDTLS_SSL_SRV_C */
-   #if defined(MBEDTLS_SSL_CLI_C)
-    if (endpoint == MBEDTLS_SSL_IS_CLIENT)
-    {
-        key_enc = transform->keyblk.tlsv13.client_write_key;
-        key_dec = transform->keyblk.tlsv13.server_write_key;
-        iv_enc  = transform->keyblk.tlsv13.client_write_iv;
-        iv_dec  = transform->keyblk.tlsv13.server_write_iv;
-    }
-   #endif                              /* MBEDTLS_SSL_CLI_C */
-
-    memcpy(transform->iv_enc, iv_enc, transform->keyblk.tlsv13.iv_len);
-    memcpy(transform->iv_dec, iv_dec, transform->keyblk.tlsv13.iv_len);
-
-   #if !defined(MBEDTLS_USE_PSA_CRYPTO)
-    ret = mbedtls_cipher_setkey(&transform->cipher_ctx_enc, key_enc, cipher_info->key_bitlen, MBEDTLS_ENCRYPT);
-    if (ret != 0)
-    {
-        DPM_TLS_DBG_ERR("mbedtls_cipher_setkey(0x%x)\n", (unsigned int) (-ret));
-
-        return ret;
-    }
-
-    ret = mbedtls_cipher_setkey(&transform->cipher_ctx_dec, key_dec, cipher_info->key_bitlen, MBEDTLS_DECRYPT);
-    if (ret != 0)
-    {
-        DPM_TLS_DBG_ERR("mbedtls_cipher_setkey(0x%x)", (unsigned int) (-ret));
-
-        return ret;
-    }
-   #endif                              /* MBEDTLS_USE_PSA_CRYPTO */
-
-    if ((ciphersuite_info->flags & MBEDTLS_CIPHERSUITE_SHORT_TAG) != 0)
-    {
-        transform->taglen = 8;
-    }
-    else
-    {
-        transform->taglen = 16;
-    }
-
-    transform->ivlen       = transform->keyblk.tlsv13.iv_len;
-    transform->maclen      = 0;
-    transform->fixed_ivlen = transform->ivlen;
-    transform->tls_version = MBEDTLS_SSL_VERSION_TLS1_3;
-
-    transform->minlen =
-        transform->taglen + MBEDTLS_SSL_CID_TLS1_3_PADDING_GRANULARITY;
-
-   #if defined(MBEDTLS_USE_PSA_CRYPTO)
-    status = mbedtls_ssl_cipher_to_psa(ciphersuite_info->cipher, transform->taglen, &alg, &key_type, &key_bits);
-    if (status != PSA_SUCCESS)
-    {
-        DPM_TLS_DBG_ERR("mbedtls_ssl_cipher_to_psa(0x%x)\n", psa_ssl_status_to_mbedtls(status));
-
-        return psa_ssl_status_to_mbedtls(status);
-    }
-
-    transform->psa_alg = alg;
-
-    if (alg != MBEDTLS_SSL_NULL_CIPHER)
-    {
-        psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_ENCRYPT);
-        psa_set_key_algorithm(&attributes, alg);
-        psa_set_key_type(&attributes, key_type);
-
-        status = psa_import_key(&attributes, key_enc, PSA_BITS_TO_BYTES(key_bits), &transform->psa_key_enc);
-        if (status != PSA_SUCCESS)
-        {
-            DPM_TLS_DBG_ERR("psa_import_key(0x%x)\n", psa_ssl_status_to_mbedtls(status));
-
-            return psa_ssl_status_to_mbedtls(status);
-        }
-
-        psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_DECRYPT);
-
-        status = psa_import_key(&attributes, key_dec, PSA_BITS_TO_BYTES(key_bits), &transform->psa_key_dec);
-        if (status != PSA_SUCCESS)
-        {
-            DPM_TLS_DBG_ERR("psa_import_key(0x%x)\n", psa_ssl_status_to_mbedtls(status));
-
-            return psa_ssl_status_to_mbedtls(status);
-        }
-    }
-   #endif                              /* MBEDTLS_USE_PSA_CRYPTO */
 
     *msgpos = pos;
 
-    return 0;
+exit:
+
+    mbedtls_platform_zeroize(&traffic_keys, sizeof(traffic_keys));
+
+    return ret;
 }
 
 static int restore_ssl_transform (mbedtls_ssl_context * dst, unsigned char ** msgpos, unsigned char * end)
@@ -1151,6 +927,8 @@ int RM_PMGR_W_dpm_tls_session_set (const char * name, mbedtls_ssl_context * ssl_
     unsigned int  stored_size = 0;
     unsigned long wait_option = RRQ61X_DPM_TLS_DEF_TIMEOUT;
 
+    RM_PMGR_W_DPM_TLS_SizeInfo_t size_info = {0x00, };
+
     if (!is_supported_tls_dpm())
     {
         DPM_TLS_DBG_ERR("Not supported\n");
@@ -1174,7 +952,7 @@ int RM_PMGR_W_dpm_tls_session_set (const char * name, mbedtls_ssl_context * ssl_
     }
 
     // Calculate expected tls session size
-    expected_size = cal_tls_session_size(ssl_ctx);
+    expected_size = cal_tls_session_size(ssl_ctx, &size_info);
     if (expected_size == 0)
     {
         DPM_TLS_DBG_ERR("Failed to calculate tls session size\n");
@@ -1228,9 +1006,10 @@ int RM_PMGR_W_dpm_tls_session_set (const char * name, mbedtls_ssl_context * ssl_
     }
 
     memset(pos, 0x00, expected_size);
-    end = pos + expected_size;
 
-    // save ssl context
+    end = pos + size_info.context_data_len;;
+
+    /* Save ssl context */
     ret = save_ssl_context(ssl_ctx, &pos, end);
     if (ret)
     {
@@ -1238,7 +1017,9 @@ int RM_PMGR_W_dpm_tls_session_set (const char * name, mbedtls_ssl_context * ssl_
         goto fail;
     }
 
-    // save ssl session
+    end = pos + size_info.session_data_len;;
+
+    /* Save ssl session */
     ret = save_ssl_session(ssl_ctx->session, &pos, end);
     if (ret)
     {
@@ -1246,7 +1027,9 @@ int RM_PMGR_W_dpm_tls_session_set (const char * name, mbedtls_ssl_context * ssl_
         goto fail;
     }
 
-    // save ssl transform
+    end = pos + size_info.transform_data_len;
+
+    /* Save ssl transform */
     if (ssl_ctx->tls_version == MBEDTLS_SSL_VERSION_TLS1_2)
     {
         ret = save_ssl_transform(ssl_ctx->transform, &pos, end);
@@ -1292,7 +1075,7 @@ int RM_PMGR_W_dpm_tls_session_get (const char * name, mbedtls_ssl_context * ssl_
         return ER_NOT_SUPPORTED;
     }
 
-    // check initialization
+    /* Check initialization */
     if ((ssl_ctx == NULL) || (ssl_ctx->state != 0))
     {
         DPM_TLS_DBG_ERR("TLS session has to be initialized\n");
@@ -1300,7 +1083,7 @@ int RM_PMGR_W_dpm_tls_session_get (const char * name, mbedtls_ssl_context * ssl_
         return ER_INVALID_PARAMETERS;
     }
 
-    // get allocated rtm memory
+    /* Get allocated rtm memory */
     stored_size = RM_PMGR_W_user_rtm_get((char *) name, &pos);
     if (stored_size == 0)
     {
@@ -1311,16 +1094,15 @@ int RM_PMGR_W_dpm_tls_session_get (const char * name, mbedtls_ssl_context * ssl_
 
     end = pos + stored_size;
 
-    // restore ssl context
+    /* Restore ssl context */
     ret = restore_ssl_context(ssl_ctx, &pos, end);
     if (ret)
     {
         DPM_TLS_DBG_ERR("Failed to restore ssl context(0x%x)\n", -ret);
-
-        return ret;
+        goto err;
     }
 
-    // restore ssl session
+    /* Restore ssl session */
     ssl_ctx->session           = ssl_ctx->session_negotiate;
     ssl_ctx->session_in        = ssl_ctx->session;
     ssl_ctx->session_out       = ssl_ctx->session;
@@ -1330,11 +1112,10 @@ int RM_PMGR_W_dpm_tls_session_get (const char * name, mbedtls_ssl_context * ssl_
     if (ret)
     {
         DPM_TLS_DBG_ERR("Failed to restore ssl session(0x%x)\n", -ret);
-
-        return ret;
+        goto err;
     }
 
-    // restore ssl transform
+    /* Restore ssl transform */
     if (ssl_ctx->tls_version == MBEDTLS_SSL_VERSION_TLS1_2)
     {
         ssl_ctx->transform     = ssl_ctx->transform_negotiate;
@@ -1355,16 +1136,15 @@ int RM_PMGR_W_dpm_tls_session_get (const char * name, mbedtls_ssl_context * ssl_
     else
     {
         DPM_TLS_DBG_ERR("Invalid version(0x%x)\n", ssl_ctx->tls_version);
-
-        return -1;
+        ret = -1;
+        goto err;
     }
 
     ret = restore_ssl_transform(ssl_ctx, &pos, end);
     if (ret)
     {
         DPM_TLS_DBG_ERR("Failed to restore ssl transform(0x%x)\n", -ret);
-
-        return ret;
+        goto err;
     }
 
     mbedtls_ssl_update_in_pointers(ssl_ctx);
@@ -1372,6 +1152,12 @@ int RM_PMGR_W_dpm_tls_session_get (const char * name, mbedtls_ssl_context * ssl_
     mbedtls_ssl_update_out_pointers(ssl_ctx, ssl_ctx->transform_out);
 
     return 0;
+
+err:
+
+    mbedtls_ssl_session_reset(ssl_ctx);
+
+    return ret;
 }
 
 int RM_PMGR_W_dpm_tls_session_clear (const char * name)

@@ -33,20 +33,10 @@
 #ifndef RM_CLI_W_LMAC_H_
 #define RM_CLI_W_LMAC_H_
 
-#define LMAC_HW_IDLE 0
-#define LMAC_HW_DOZE 2
-#define LMAC_HW_ACTIVE 3
+#include "rm_cli_w_lmac_rf_test.h"
 
 bool lmac_command(int argc, const char *argv[], void *user_data);
-bool lmac_init(int argc, const char **argv);
-bool lmac_start(int argc, const char **argv);
 bool lmac_mib(int argc, const char **argv);
-bool cmd_lmac_rftx(int argc, const char **argv);
-bool lmac_cont_tx_start(int argc, char *argv[]);
-bool lmac_cont_tx_stop(int argc, char *argv[]);
-void rftx_stop();
-bool lmac_rfcw(int argc, const char **argv);
-int cmd_lmac_rftxpkt(int argc, const char ** argv);
 int cmd_lmac_scale_mode(int argc, const char ** argv);
 
 #endif /* RM_CLI_W_LMAC_H_ */

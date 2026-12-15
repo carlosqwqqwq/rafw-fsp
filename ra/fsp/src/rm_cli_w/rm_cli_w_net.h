@@ -41,9 +41,6 @@ bool net_command(int argc, const char *argv[], void *user_data);
 void print_separate_bar(unsigned char text, unsigned char loop_count, unsigned char CR_loop_count);
 
 UINT isVaildDomain(char *domain);
-#ifdef __SUPPORT_IPV4__
-int isvalidIPsubnetInterface(long ip, int iface);
-#endif /* __SUPPORT_IPV4__ */
 #if defined ( __SUPPORT_SNTP_CLIENT__ )
 bool cmd_network_sntp(int argc, char *argv[]);
 #endif /* __SUPPORT_SNTP_CLIENT__ */

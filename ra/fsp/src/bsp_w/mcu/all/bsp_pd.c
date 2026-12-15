@@ -17,7 +17,7 @@
  **********************************************************************************************************************/
 
 // Check if the RTC power domain exists in the MCU
-#if (BSP_MCU_GROUP_RA6B1) || (BSP_MCU_GROUP_RA6U1) || (BSP_MCU_GROUP_RA6B2) || (BSP_MCU_GROUP_RA6W3)
+#if (BSP_MCU_GROUP_RA6B1) || (BSP_MCU_GROUP_RA6U1) || (BSP_MCU_GROUP_RA6B2)
  #define PD_RTC_CHECK    (BSP_PD_RTC == power_domain) // All power domains use PMU_CTRL_REG, except RTC which uses PMU_AON_CTRL_REG
 #elif (BSP_MCU_GROUP_RA6W1)
  #define PD_RTC_CHECK    0

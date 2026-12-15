@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <limits.h>
 #include "rm_atcmd_w_api.h"
 #include "rm_atcmd_w_app.h"
 #include "FreeRTOS.h"
@@ -24,6 +25,9 @@
  #if CFG_WIFI
   #include "romac4rtos.h"
   #include "common_def.h"
+  #include "utils/includes.h"
+  #include "wpa_supplicant_i.h"
+  #include "ap/hostapd.h"
   #include "rm_wifi_helper.h"
   #if CFG_PMGR
    #include "rm_pmgr_w_instance.h"
@@ -48,8 +52,16 @@
 atcmd_w_core_instance_t g_at_core_instance = {0x0, };
 TaskHandle_t            atcmd_task_handler = NULL;
 #if ATCMD_IF_SUPPORT
-static void * gp_startup_atcmd_ctrl            = NULL;
-static int    atcmd_softap_init_done_sent_flag = pdFALSE;
+static void * gp_startup_atcmd_ctrl        = NULL;
+ #if CFG_WIFI
+static bool   atcmd_softap_ready           = false;
+static bool   atcmd_softap_init_pending    = false;
+static bool   atcmd_softap_init_sent       = false;
+ #endif
+#endif
+
+#if ATCMD_IF_SUPPORT && CFG_WIFI
+extern struct wpa_supplicant * WPA_S;
 #endif
 
 #if (ATCMD_TRANSPORT_UART_W == 1)
@@ -66,6 +78,30 @@ uart_w_baud_setting_t g_uart_baud_setting_app = {0};
 
 #if ATCMD_IF_SUPPORT
 static unsigned int (* gp_startup_atcmd_event_cb)(void * const p_ctrl, unsigned char * p_in, unsigned int inlen) = NULL;
+typedef unsigned int (*atcmd_startup_atcmd_event_callback_t)(void * const p_ctrl,
+                                                              unsigned char * p_in,
+                                                              unsigned int inlen);
+
+static bool atcmd_startup_callback_capture_locked(void ** pp_ctrl,
+                                                  atcmd_startup_atcmd_event_callback_t * pp_callback)
+{
+    *pp_ctrl     = gp_startup_atcmd_ctrl;
+    *pp_callback = gp_startup_atcmd_event_cb;
+
+    return (*pp_ctrl != NULL) && (*pp_callback != NULL);
+}
+
+static bool atcmd_startup_callback_get(void ** pp_ctrl, atcmd_startup_atcmd_event_callback_t * pp_callback)
+{
+    bool registered;
+
+    taskENTER_CRITICAL();
+    registered = atcmd_startup_callback_capture_locked(pp_ctrl, pp_callback);
+    taskEXIT_CRITICAL();
+
+    return registered;
+}
+
  #if CFG_PMGR
 static const char * atcmd_wakeup_state_txt(void);
  #endif // CFG_PMGR
@@ -75,7 +111,7 @@ fsp_err_t atcmd_w_core_init (atcmd_w_core_instance_t * p_at_core_instance)
 {
     fsp_err_t err = FSP_SUCCESS;
 
-    p_at_core_instance->at_conf.conf = g_at0_cfg;
+    p_at_core_instance->at_conf = g_at0_conf;
 
     memset((atcmd_w_tx_queue_t *) &p_at_core_instance->tx_queue, 0x00, sizeof(p_at_core_instance->tx_queue));
 
@@ -123,69 +159,91 @@ uint32_t atcmd_set_startup_atcmd_event_callback (void * const        p_ctrl,
                                                      unsigned char * p_in,
                                                      unsigned int    inlen))
 {
+    taskENTER_CRITICAL();
     gp_startup_atcmd_ctrl = p_ctrl;
 
     gp_startup_atcmd_event_cb = p_callback;
+ #if CFG_WIFI
+    /* A new AT session must not inherit the previous session's notification. */
+    atcmd_softap_init_pending = false;
+    atcmd_softap_init_sent    = false;
+    if (!p_callback)
+    {
+        /* Recompute readiness from the AP interface state on the next startup response. */
+        atcmd_softap_ready = false;
+    }
+ #endif
+    taskEXIT_CRITICAL();
 
     return FSP_SUCCESS;
 }
 
  #if CFG_WIFI
+static bool atcmd_has_startup_ap (void)
+{
+    const int mode = get_run_mode();
+
+    return (mode == WIFI_DEVICE_MODE_EXT_AP) || (mode == WIFI_DEVICE_MODE_EXT_P2P_GO) ||
+           (mode == WIFI_DEVICE_MODE_EXT_AP_STATION);
+}
+
+static bool atcmd_softap_is_ready (void)
+{
+    return (WPA_S != NULL) && (WPA_S->ap_iface != NULL) && (WPA_S->ap_iface->state == HAPD_IFACE_ENABLED);
+}
+
+static void atcmd_softap_initdone_try_send (void)
+{
+    bool                                notify     = false;
+    atcmd_startup_atcmd_event_callback_t p_callback = NULL;
+    void *                              p_ctrl     = NULL;
+
+    taskENTER_CRITICAL();
+    if (atcmd_softap_init_pending && atcmd_softap_ready && !atcmd_softap_init_sent)
+    {
+        notify = atcmd_startup_callback_capture_locked(&p_ctrl, &p_callback);
+        atcmd_softap_init_sent    = notify;
+        atcmd_softap_init_pending = false;
+    }
+    taskEXIT_CRITICAL();
+
+    if (notify && p_callback && p_ctrl)
+    {
+        char resp_str[64] = {0x00, };
+
+        snprintf(resp_str, sizeof(resp_str), "\r\n+INIT:DONE,%d\r\n", get_run_mode());
+        p_callback(p_ctrl, (unsigned char *) resp_str, strlen(resp_str));
+    }
+}
+
 void atcmd_print_initdone_softap_mode (void)
 {
-    char resp_str[64] = {0x00, };
-
-    if ((get_run_mode() == WIFI_DEVICE_MODE_EXT_AP) &&
-        atcmd_get_init_done_msg_to_mcu_on_softap())
+    if (!atcmd_has_startup_ap())
     {
-        sprintf(resp_str, "\r\n+INIT:DONE,%d\r\n", get_run_mode());
-
-        if (gp_startup_atcmd_ctrl && gp_startup_atcmd_event_cb)
-        {
-            gp_startup_atcmd_event_cb(gp_startup_atcmd_ctrl, (unsigned char *) resp_str, strlen(resp_str));
-        }
-
-        atcmd_set_init_done_msg_to_mcu_on_softap(pdTRUE);
+        return;
     }
+
+    /* AP setup may finish before the AT transport and callback are registered. */
+    taskENTER_CRITICAL();
+    atcmd_softap_ready = true;
+    taskEXIT_CRITICAL();
+
+    atcmd_softap_initdone_try_send();
 }
 
 uint32_t atcmd_set_initdone_resp (char * p_out, size_t outlen, int is_startup)
 {
 #if CFG_PMGR
-#if defined(__SUPPORT_DPM_ABNORM_MSG__)
-    int abn_type = get_last_abnormal_act();
-  #endif
     const char * p_wakeup_state_txt = atcmd_wakeup_state_txt();
 
     if (!RM_PMGR_W_dpm_is_wakeup())
     {
-  #if defined(__SUPPORT_DPM_ABNORM_MSG__)
-        if (abn_type != 0)
-        {
-            snprintf(p_out, outlen, "\r\n+INIT:WAKEUP,ABNORM_%d\r\n", abn_type);
-        }
-        else
-  #endif                               // __SUPPORT_DPM_ABNORM_MSG__
-        {
 #endif // CFG_PMGR
-            if (is_startup)
-            {
-                if (!rm_wifi_is_in_softap_acs_mode())
-                {
-                    snprintf(p_out, outlen, "\r\n+INIT:DONE,%d\r\n", get_run_mode());
-
-                    if (get_run_mode() == WIFI_DEVICE_MODE_EXT_AP)
-                    {
-                        atcmd_set_init_done_msg_to_mcu_on_softap(pdTRUE);
-                    }
-                }
-            }
-            else
-            {
-                snprintf(p_out, outlen, "\r\n+INIT:DONE,%d\r\n", get_run_mode());
-            }
-#if CFG_PMGR
+        if (!is_startup || !rm_wifi_is_in_softap_acs_mode())
+        {
+            snprintf(p_out, outlen, "\r\n+INIT:DONE,%d\r\n", get_run_mode());
         }
+#if CFG_PMGR
     }
     else
     {
@@ -198,16 +256,7 @@ uint32_t atcmd_set_initdone_resp (char * p_out, size_t outlen, int is_startup)
    #endif                              // __SUPPORT_NOTIFY_RTC_WAKEUP__
             )
         {
-   #if defined(__SUPPORT_DPM_ABNORM_MSG__)
-            if ((strcmp(p_wakeup_state_txt, "UNDEFINED") == 0) && (abn_type != 0))
-            {
-                snprintf(p_out, outlen, "\r\n+INIT:WAKEUP,ABNORM_%d\r\n", abn_type);
-            }
-            else
-   #endif                              // (__SUPPORT_DPM_ABNORM_MSG__)
-            {
-                snprintf(p_out, outlen, "\r\n+INIT:WAKEUP,%s\r\n", p_wakeup_state_txt);
-            }
+            snprintf(p_out, outlen, "\r\n+INIT:WAKEUP,%s\r\n", p_wakeup_state_txt);
         }
   #endif                               // (__DPM_WAKEUP_NOTICE_ADDITIONAL__)
     }
@@ -261,13 +310,6 @@ static const char * atcmd_wakeup_state_txt(void)
     {
         return "EXT";
     }
-
-   #if defined(__SUPPORT_DPM_ABNORM_MSG__)
-    else if (CHK_PTIM_STATUS_UNDEF(wakeup_src))
-    {
-        return "UNDEFINED";
-    }
-   #endif                              // __SUPPORT_DPM_ABNORM_MSG__
    #if defined(__DPM_WAKEUP_NOTICE_ADDITIONAL__)
     else if ((CHK_PTIM_STATUS(wakeup_src, RTOS4DPM_ST_FROM_FAST) || CHK_PTIM_STATUS_UNDEF(wakeup_src)) &&
              (RM_PMGR_W_dpm_wakeup_src_get() == (BSP_WAKEUP_COUNTER_WITH_RETENTION)))
@@ -302,16 +344,6 @@ static const char * atcmd_wakeup_state_txt (void)
 #endif // (dg_configCODE_LOCATION == NON_VOLATILE_IS_FLASH)
 #endif // CFG_PMGR
 
-
-void atcmd_set_init_done_msg_to_mcu_on_softap (unsigned int flag)
-{
-    atcmd_softap_init_done_sent_flag = flag;
-}
-
-int atcmd_get_init_done_msg_to_mcu_on_softap (void)
-{
-    return atcmd_softap_init_done_sent_flag;
-}
 
  #endif                                /* CFG_WIFI */
 #endif
@@ -422,6 +454,8 @@ uint32_t atcmd_print_initdone_resp (void)
     uint32_t res = 0;
  #if CFG_WIFI
     char resp_str[64] = {0x00, };
+    void * p_startup_ctrl = NULL;
+    atcmd_startup_atcmd_event_callback_t p_startup_callback = NULL;
 
     res = atcmd_set_initdone_resp(resp_str, sizeof(resp_str), 0);
     if ((res == 0) && (strlen(resp_str) > 0))
@@ -434,10 +468,69 @@ uint32_t atcmd_print_initdone_resp (void)
             int      pmgr_is_add_constraint_wait_condition = pdFALSE;
   #endif                               /* CFG_PMGR */
 
-            if (get_run_mode() == WIFI_DEVICE_MODE_EXT_AP)
+            if (!atcmd_startup_callback_get(&p_startup_ctrl, &p_startup_callback))
             {
-                /* After wpas_ap_configured_cb() it will send "+INIT:DONE,1" */
-                atcmd_set_init_done_msg_to_mcu_on_softap(pdTRUE);
+                printf("AT startup callback is not registered.\n");
+                rm_atcmd_w_core_init_rsp_evt_set(ATCMD_W_CORE_EVT_INIT_RSP_SENT_DONE);
+                return FSP_ERR_NOT_OPEN;
+            }
+
+            if (atcmd_has_startup_ap())
+            {
+                bool configured          = true;
+                bool supplicant_starting = false;
+
+                /* Fixed P2P GO creates its AP asynchronously after supplicant startup. */
+                if (get_run_mode() != WIFI_DEVICE_MODE_EXT_P2P_GO)
+                {
+                    res = rm_wifi_softap_configured_get(&configured);
+                    if (res == FSP_ERR_TIMEOUT)
+                    {
+                        /* Re-evaluate the AP profile after supplicant startup. */
+                        printf("SoftAP startup configuration is not ready yet.\n");
+                        supplicant_starting = true;
+                        configured          = true;
+                    }
+                    else if (res != FSP_SUCCESS)
+                    {
+                        printf("Cannot determine SoftAP startup configuration: %lu\n", (unsigned long) res);
+                        /* Release parser startup gate on error to prevent blocking */
+                        rm_atcmd_w_core_init_rsp_evt_set(ATCMD_W_CORE_EVT_INIT_RSP_SENT_DONE);
+                        return res;
+                    }
+                }
+
+                taskENTER_CRITICAL();
+                atcmd_softap_init_pending = true;
+                atcmd_softap_ready = !supplicant_starting && (!configured || atcmd_softap_is_ready());
+                taskEXIT_CRITICAL();
+
+                atcmd_softap_initdone_try_send();
+
+                /* Do not hold the parser for AP setup; it may fail without an AP completion notification. */
+                rm_atcmd_w_core_init_rsp_evt_set(ATCMD_W_CORE_EVT_INIT_RSP_SENT_DONE);
+
+                if (supplicant_starting)
+                {
+                    /* AT commands are already available; wait up to 5 seconds for supplicant startup. */
+                    if (!wait_supplicant_done(500))
+                    {
+                        printf("Supplicant startup timed out.\n");
+                    }
+
+                    res = rm_wifi_softap_configured_get(&configured);
+                    if ((res == FSP_SUCCESS) && !configured)
+                    {
+                        taskENTER_CRITICAL();
+                        if (atcmd_softap_init_pending)
+                        {
+                            atcmd_softap_ready = true;
+                        }
+                        taskEXIT_CRITICAL();
+
+                        atcmd_softap_initdone_try_send();
+                    }
+                }
             }
             else
             {
@@ -447,10 +540,16 @@ uint32_t atcmd_print_initdone_resp (void)
                     pmgr_is_mcu_wu_done_condition = pdTRUE;
                 }
   #endif                               /* CFG_PMGR */
-                gp_startup_atcmd_event_cb(gp_startup_atcmd_ctrl, (unsigned char *) resp_str, strlen(resp_str));
-            }
+                if (!atcmd_startup_callback_get(&p_startup_ctrl, &p_startup_callback))
+                {
+                    printf("AT startup callback is not registered.\n");
+                    rm_atcmd_w_core_init_rsp_evt_set(ATCMD_W_CORE_EVT_INIT_RSP_SENT_DONE);
+                    return FSP_ERR_NOT_OPEN;
+                }
 
-            rm_atcmd_w_core_init_rsp_evt_set(ATCMD_W_CORE_EVT_INIT_RSP_SENT_DONE);
+                p_startup_callback(p_startup_ctrl, (unsigned char *) resp_str, strlen(resp_str));
+                rm_atcmd_w_core_init_rsp_evt_set(ATCMD_W_CORE_EVT_INIT_RSP_SENT_DONE);
+            }
 
   #if CFG_PMGR
             if (pmgr_is_mcu_wu_done_condition)

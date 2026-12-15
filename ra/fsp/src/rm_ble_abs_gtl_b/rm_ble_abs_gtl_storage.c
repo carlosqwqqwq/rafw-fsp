@@ -117,6 +117,10 @@ static void rm_ble_gtl_free (void * p_mem)
 
             // Init the reference sector data
             memset(dummy_boot_data, ZERO_VALUE, sizeof(rm_ble_abs_gtl_strg_boot));
+
+            /* Stamp the magic number now so the record is valid right after formatting */
+            ((rm_ble_abs_gtl_strg_boot *) dummy_boot_data)->sec_data_mng_info.magic_num = BLE_ABS_SECURE_DATA_MAGIC_NUMBER;
+
             err = RM_MAP_PERSISTANT_W_Write_BIN(RM_MAP_PERSISTANT_W_get_ctrl(), BLE_SEC_AREA, 0, dummy_boot_data);
 
             if (FSP_SUCCESS != err)
@@ -169,35 +173,39 @@ fsp_err_t rm_ble_abs_gtl_read_bond_data (uint8_t num_of_entries, uint8_t ** addr
 
         return FSP_ERR_INVALID_ARGUMENT;
     }
-
-    for (uint32_t rec_id = 1; rec_id <= num_of_entries; rec_id++)
+    uint8_t found_entries = 0;
+    for (uint32_t rec_id = 1; rec_id <= BLE_ABS_CFG_NUMBER_BONDING; rec_id++)
     {
         err = RM_MAP_PERSISTANT_W_Read_BIN(RM_MAP_PERSISTANT_W_get_ctrl(), BLE_SEC_AREA, rec_id, (uint8_t **) &p_record_data);
  
         if (FSP_SUCCESS == err)
         {
- #ifdef CRYPTO_ENABLED
+#ifdef CRYPTO_ENABLED
 
             // The bond data len cannot exceed 254 bytes.
             err = rm_ble_abs_gtl_aes_env.decrypt_func(decrypted,
                                                       sizeof(decrypted),
                                                       (uint8_t *) p_record_data,
-                                                      out_len,
+                                                      out_len + AES_BLOCK_SIZE, // This Read Flash function does not return the actual read bytes so we add manually IV size.
+                                                                                // Need to add because the last 16 bytes are ignored.
                                                       usr_key);
 
-            memcpy(p_ref_data, decrypted, out_len); //IV is discarded by the copy
- #else
+            memcpy(p_ref_data, decrypted, out_len); // IV is discarded by the copy
+#else
             memcpy(p_ref_data, p_record_data, out_len);
- #endif
-            p_ref_data += out_len;
-            *data_size += (uint16_t) out_len; // Update the total length of data read
-        }
-        else
-        {
-            rm_ble_gtl_free(p_ref_data);
-            p_ref_data_start = NULL;
+#endif
+            /* Count/use only valid bonded field values: 1..7 (first byte). (sec__rel)*/
+            if ((p_ref_data[0] >= 1U) && (p_ref_data[0] <= 7U))
+            {
+                p_ref_data += out_len;
+                *data_size += (uint16_t)out_len;
+                found_entries++;
+            }
 
-            return err;
+            if (found_entries >= num_of_entries)
+            {
+                break;
+            }
         }
     }
 
@@ -319,15 +327,16 @@ fsp_err_t rm_ble_abs_gtl_storage_update_bond_num (uint8_t act_num_bond)
  *  @retval       fsp_err_t   Status of the operation.
  **********************************************************************************************************************/
 fsp_err_t rm_ble_abs_gtl_storage_rem_all_bond_data (void)
- {
+{
     fsp_err_t err                           = FSP_SUCCESS;
     rm_ble_abs_gtl_strg_boot boot_data      = { 0 };
     uint8_t ref_data_write[REF_DATA_SIZE]   = { 0 };
     uint8_t *p_ref_data_read                = NULL;
+    uint8_t empty_bond[BOND_DATA_SINGLE]    = { 0 };
 
     err = RM_MAP_PERSISTANT_W_Read_BIN(RM_MAP_PERSISTANT_W_get_ctrl(), BLE_SEC_AREA, 0, (uint8_t**) &p_ref_data_read);
 
-    if ((FSP_SUCCESS != err) && (FSP_ERR_ALREADY_OPEN != err))
+    if (FSP_SUCCESS != err)
     {
         return err;
     }
@@ -338,22 +347,27 @@ fsp_err_t rm_ble_abs_gtl_storage_rem_all_bond_data (void)
     /* Update the bond count */
     boot_data.sec_data_mng_info.bond_cnt = ZERO_VALUE;
 
-    /* Format the flash */
-    err = RM_MAP_PERSISTANT_W_Erase_GROUP(RM_MAP_PERSISTANT_W_get_ctrl(), BLE_SEC_AREA);
-
-    if ((FSP_SUCCESS != err) && (FSP_ERR_ALREADY_OPEN != err))
-    {
-        return err;
-    }
-
-    /* Write the updated boot data back to flash */
+    /* Write the updated boot data back to flash. */
     memcpy(&ref_data_write, &boot_data, REF_DATA_SIZE);
 
     err = RM_MAP_PERSISTANT_W_Write_BIN(RM_MAP_PERSISTANT_W_get_ctrl(), BLE_SEC_AREA, 0, ref_data_write);
 
-    if ((FSP_SUCCESS != err) && (FSP_ERR_ALREADY_OPEN != err))
+    if (FSP_SUCCESS != err)
     {
         return err;
+    }
+
+    /* Invalidate each bond slot individually */
+    memset(empty_bond, 0xFF, sizeof(empty_bond));
+
+    for (uint8_t idx = 1U; idx <= BLE_ABS_CFG_NUMBER_BONDING; idx++)
+    {
+        err = rm_ble_abs_gtl_storage_write_bond_data(idx, empty_bond, sizeof(empty_bond));
+
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
     }
 
     return err;

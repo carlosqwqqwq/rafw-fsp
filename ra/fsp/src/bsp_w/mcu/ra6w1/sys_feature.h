@@ -33,7 +33,19 @@
 #ifndef __SYS_FEATURE_H__
 #define __SYS_FEATURE_H__
 
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
+
+#if CFG_WIFI
+#include "rm_wifi_config.h"
+#endif /* CFG_WIFI */
+
+#define COUNTRY_CODE_DEFAULT_NON_11D  "KR"
+#if WIFI_CFG_802_11D_ENABLE
+#define COUNTRY_CODE_DEFAULT          "WW"
+#else
 #define COUNTRY_CODE_DEFAULT          "KR"
+#endif /* WIFI_CFG_802_11D_ENABLE */
+
 #define CHANNEL_AUTO                  0
 #define CHANNEL_DEFAULT               CHANNEL_AUTO
 #define REPLY_FAIL                    "FAIL"

@@ -79,8 +79,6 @@ namespace chip {
 #ifndef CHIP_CONFIG_MRP_LOCAL_IDLE_RETRY_INTERVAL
 #if CHIP_ENABLE_OPENTHREAD && !CHIP_DEVICE_LAYER_TARGET_LINUX
 #define CHIP_CONFIG_MRP_LOCAL_IDLE_RETRY_INTERVAL (2000_ms32)
-#elif __USE_MATTER_DPM_APP__
-#define CHIP_CONFIG_MRP_LOCAL_IDLE_RETRY_INTERVAL (3600000_ms32)  // 60 min — aligns with kSubscriptionMaxIntervalPublisherLimit (Matter-spec maximum publisher MaxInterval)
 #else
 #define CHIP_CONFIG_MRP_LOCAL_IDLE_RETRY_INTERVAL (500_ms32)
 #endif

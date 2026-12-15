@@ -249,9 +249,9 @@ void	R_CC312_SetCryptoCoreClkGating(uint32_t mode)
 #define TRNG_MODE_80090B                       2
 
 /* error code definition */
+/* CC_TRNG_INVALID_PARAM_SAMPLE_CNT is declared in r_cc312_crypto.h, part of the public API contract */
 #define CC_TRNG_INVALID_PARAM_TRNG_MODE        (-1)
 #define CC_TRNG_INVALID_PARAM_ROSC_LEN         (-2)
-#define CC_TRNG_INVALID_PARAM_SAMPLE_CNT       (-3)
 #define CC_TRNG_INVALID_PARAM_BUF_SIZE         (-4)
 #define CC_TRNG_INVALID_PARAM_NULL_PTR         (-5)
 #define CC_TRNG_SAMPLE_LOST                    0x1
@@ -314,13 +314,17 @@ int R_CC312_Crypto_TRNG(uint32_t sampleCount, uint32_t buffSize, uint8_t *pRndWo
         uint32_t pRndWorkBuffidx = 0;
 
         uint32_t TRNGMode = TRNG_MODE_80090B;
-        uint32_t roscLength = 3; //TRNG_ROSC_MAX_LENGTH
+        /* TRNG_CONFIG=2 selects ROSC2 (LLF_RND_HW_TRNG_ROSC2_NUM, rosc bit 0x4), which the qualified
+         * CC312 TRNG driver pairs with sub-sampling ratio CC_CONFIG_SAMPLE_CNT_ROSC_3
+         * (R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT = 500); ROSC3 (rosc bit 0x8) is excluded because its
+         * SubSamplingRatio4 is 0, i.e. unallowed. */
+        uint32_t roscLength = 2;
 
         /* ............... validate inputs .................................... */
 
-        if (sampleCount < 1)
+        if (sampleCount < R_CC312_CRYPTO_TRNG_MIN_SAMPLE_CNT)
         {
-                sampleCount = 1;
+                return CC_TRNG_INVALID_PARAM_SAMPLE_CNT;
         }
 
         if ((buffSize < MIN_BUFFER_LENGTH) || (buffSize>= MAX_BUFFER_LENGTH))
@@ -456,7 +460,7 @@ int R_CC312_Crypto_TRNG(uint32_t sampleCount, uint32_t buffSize, uint8_t *pRndWo
                 */
                 for (j=0; j<EhrSizeInWords; j++)
                 {
-                        *(dataBuff_ptr++) = CC_HAL_READ_REGISTER(DX_EHR_DATA_0_REG_OFFSET + (i * sizeof(uint32_t)));
+                        *(dataBuff_ptr++) = CC_HAL_READ_REGISTER(DX_EHR_DATA_0_REG_OFFSET + (j * sizeof(uint32_t)));
                 }
 
                 memcpy(&(pRndWorkBuff[pRndWorkBuffidx]), dataArray, EHR_SIZE_IN_BYTES);

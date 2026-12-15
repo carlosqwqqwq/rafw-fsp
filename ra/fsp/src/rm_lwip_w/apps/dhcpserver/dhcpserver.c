@@ -19,7 +19,8 @@
 
 #include "lwipopts.h"
 
-#if defined ( __SUPPORT_DHCP_SVR__ )
+/* Also built for Wi-Fi Direct so a Group Owner can lease addresses without the Soft-AP DHCP server */
+#if defined ( __SUPPORT_DHCP_SVR__ ) || defined ( __SUPPORT_P2P__ )
 
 #include <stdlib.h>
 #include <string.h>
@@ -786,6 +787,7 @@ static char* dhcps_msg_type_2_str(u16_t type)
 static u8_t parse_options(u8_t *optptr, s16_t len, struct dhcps_pool *pdhcps_pool)
 {
     ip4_addr_t client;
+    ip4_addr_t req_ip;
     bool is_dhcp_parse_end = false;
     struct dhcps_state s;
 
@@ -809,26 +811,26 @@ static u8_t parse_options(u8_t *optptr, s16_t len, struct dhcps_pool *pdhcps_poo
                 break;
 
             case DHCP_OPTION_REQ_IPADDR://50
-                DHCPS_LOG("dhcps: offer addr %s\n", ipaddr_ntoa((const ip_addr_t *) &client));
-                DHCPS_LOG("dhcps: request addr %s\n", ipaddr_ntoa((const ip_addr_t *) (optptr+2)));
+                if (((end - optptr) < 6) || (optptr[1] != sizeof(req_ip.addr))) {
+                    return DHCPS_STATE_IDLE;
+                }
+                memcpy(&req_ip.addr, optptr + 2, sizeof(req_ip.addr));
+                DHCPS_LOG("dhcps: offer addr %s\n", ip4addr_ntoa(&client));
+                DHCPS_LOG("dhcps: request addr %s\n", ip4addr_ntoa(&req_ip));
 
                 if (memcmp((char *) &client.addr, (char *) optptr + 2, 4) == 0) {
                     DHCPS_LOG("dhcps: DHCP_OPTION_REQ_IPADDR = 0 ok\n");
                     s.state = DHCPS_STATE_ACK;
                 } else {
                     DHCPS_LOG("dhcps: DHCP_OPTION_REQ_IPADDR != 0 err\n");
-                    //Check IP pool - Requested IP is available or not.
-                    //If requested IP is available, assign the IP. But it's not, send NAK.
-                    ip4_addr_t req_ip;
-                    char * opt_ip = ipaddr_ntoa((const ip_addr_t *)(optptr+2));
-                    ipaddr_aton(opt_ip, (ip_addr_t *)&req_ip);
-
+                    // Check whether the requested IP is available in the lease pool.
+                    // Set ACK and update the pool entry if accepted; otherwise, set NAK.
                     if(check_ip_pool(req_ip) == pdTRUE) {
                     	DHCPS_LOG("dhcps: Request IP is available\n");
 						DHCPS_LOG("dhcps: record_cnt=%d, msg_type=%d, pool_addr_alloc=%s \n", 
 										ip_lease_tbl_entry_cnt, 
 										type,
-										ipaddr_ntoa((ip_addr_t *) &pdhcps_pool->ip));
+										ip4addr_ntoa(&pdhcps_pool->ip));
 
 						if (ip_lease_tbl_entry_cnt == 1 && 
 							type == DHCPREQUEST 		&&
@@ -1044,7 +1046,7 @@ POOL_CHECK:
 
         DHCPS_LOG("dhcps: xid changed\n");
         DHCPS_LOG("dhcps: client_address.addr = %lx\n", client_address.addr);
-        DHCPS_LOG("dhcps: client_address.addr = %s\n", ipaddr_ntoa((ip_addr_t *) &client_address));
+        DHCPS_LOG("dhcps: client_address.addr = %s\n", ip4addr_ntoa(&client_address));
 		if (pdhcps_pool != NULL) {
         	DHCPS_LOG("dhcps: client_address.name = %s\n", pdhcps_pool->client_name);
 		}
@@ -1467,7 +1469,7 @@ struct dhcps_pool * dhcps_search_ip_pool(ip4_addr_t ip) {
             p = p->pnext;
 
             if(ip4_addr_cmp(&ip, &pdhcps_pool->ip)) {
-            	DHCPS_LOG("IP:%s Assigned\n", ipaddr_ntoa((ip_addr_t *) &pdhcps_pool->ip));
+            	DHCPS_LOG("IP:%s Assigned\n", ip4addr_ntoa(&pdhcps_pool->ip));
             	return pdhcps_pool;
             }
         }
@@ -1516,7 +1518,7 @@ void dhcps_print_lease_pool(u8_t is_print_assigned)
 					pdhcps_pool->mac[3],
 					pdhcps_pool->mac[4],
 					pdhcps_pool->mac[5]);
-				printf("%s\t", ipaddr_ntoa((const ip_addr_t *)&pdhcps_pool->ip));
+				printf("%s\t", ip4addr_ntoa(&pdhcps_pool->ip));
 				printf("    %d\t\t", 1);
 				printf("    %ld\t", pdhcps_pool->lease_timer);
 				printf("%s\n", pdhcps_pool->client_name);
@@ -1524,7 +1526,7 @@ void dhcps_print_lease_pool(u8_t is_print_assigned)
 				count++;
 			} else {
 				printf("%02X:%02X:%02X:%02X:%02X:%02X\t", 0,0,0,0,0,0);
-				printf("%s\t", ipaddr_ntoa((const ip_addr_t *)&tempip));
+				printf("%s\t", ip4addr_ntoa(&tempip));
 				printf("    %d\t\t", 0);
 				printf("    %d\n", 0);
 			}
@@ -1544,7 +1546,7 @@ void dhcps_print_lease_pool(u8_t is_print_assigned)
 					pdhcps_pool->mac[3],
 					pdhcps_pool->mac[4],
 					pdhcps_pool->mac[5]);
-				printf("%s\t", ipaddr_ntoa((const ip_addr_t *)&pdhcps_pool->ip));
+				printf("%s\t", ip4addr_ntoa(&pdhcps_pool->ip));
 				printf("    %ld\t", pdhcps_pool->lease_timer);
 				printf("%s\n", pdhcps_pool->client_name);
 				p = p->pnext;
@@ -1586,10 +1588,10 @@ void dhcps_get_info(void)
 
 	struct netif * netif = netif_get_by_index(WLAN1_IFACE+2);
 #ifdef __SUPPORT_MESH__
-	ip_addr_t dnsaddr = dhcps_dns_getserver();
+	ip4_addr_t dnsaddr = dhcps_dns_getserver();
 #endif	//__SUPPORT_MESH__
-#ifdef RM_MAP_PERSISTANT_W
     char * netmask = NULL;
+#ifdef RM_MAP_PERSISTANT_W
     RM_MAP_PERSISTANT_W_Read_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_SYSCFG, NVR_KEY_NETMASK_1, &netmask);
 #endif
 
@@ -1601,9 +1603,9 @@ void dhcps_get_info(void)
 		printf("\tStatus\t\t\t:\tRunning\n");
 		printf("\tDHCP Server IP Address\t:\t%s\n", ipaddr_ntoa(&dhcps_netif->ip_addr));
 #ifdef __SUPPORT_MESH__
-		printf("\tDNS Server\t\t:\t%s\n", ipaddr_ntoa(&dnsaddr));
+		printf("\tDNS Server\t\t:\t%s\n", ip4addr_ntoa(&dnsaddr));
 #endif // __SUPPORT_MESH__
-		printf("\tSubnet mask\t\t:\t%s\n",  ipaddr_ntoa((const ip_addr_t *)&s_dhcps_mask));
+		printf("\tSubnet mask\t\t:\t%s\n",  ip4addr_ntoa(&s_dhcps_mask));
 #if LWIP_IPV4 && LWIP_IPV6
         if (!ip4_addr_isany_val(dhcps_netif->gw.u_addr.ip4))
 #elif LWIP_IPV4
@@ -1616,7 +1618,7 @@ void dhcps_get_info(void)
 		printf("\tStatus\t\t\t:\tStop\n");
 		printf("\tDHCP Server IP Address\t:\t%s\n", ipaddr_ntoa(&netif->ip_addr));
 #ifdef __SUPPORT_MESH__
-		printf("\tDNS Server\t\t:\t%s\n", ipaddr_ntoa(&dnsaddr));
+		printf("\tDNS Server\t\t:\t%s\n", ip4addr_ntoa(&dnsaddr));
 #endif // __SUPPORT_MESH__
 		printf("\tSubnet mask\t\t:\t%s\n",  netmask);
 #if LWIP_IPV4 && LWIP_IPV6
@@ -1629,14 +1631,14 @@ void dhcps_get_info(void)
 		}
 	}
 
-	printf("\tRange of IP Address\t:\t%s ~ ", ipaddr_ntoa((const ip_addr_t *)&dhcps_poll.start_ip));
-	printf("%s\n", ipaddr_ntoa((const ip_addr_t *)&dhcps_poll.end_ip));
+	printf("\tRange of IP Address\t:\t%s ~ ", ip4addr_ntoa(&dhcps_poll.start_ip));
+	printf("%s\n", ip4addr_ntoa(&dhcps_poll.end_ip));
 	printf("\tLease Time\t\t:\t%ld\n",  dhcps_lease_time);
 }
 
 static void dhcps_thread(void *arg)
 {
-    dhcps_time_t lease_time;
+    dhcps_time_t lease_time = DEFAULT_DHCP_SERVER_LEASE_TIME;
     /* Lease IP Range */
     char * startip = NULL;
     char * endip = NULL;
@@ -1686,9 +1688,11 @@ static void dhcps_thread(void *arg)
 	if (get_run_mode() == WIFI_DEVICE_MODE_EXT_MESH_POINT
 		|| get_run_mode() == WIFI_DEVICE_MODE_EXT_MESH_PORTAL)
 	{
+		ip4_addr_t dnsaddr4 = {0};
+
 		/* DNS */
 		if (dhcps_param->dns.addr != 0) {
-			ip4_addr_copy(dnsaddr, dhcps_param->dns);
+			ip4_addr_copy(dnsaddr4, dhcps_param->dns);
 		} else {
 			char * dns;
 #ifdef __ENABLE_UNUSED__
@@ -1705,11 +1709,12 @@ static void dhcps_thread(void *arg)
 #endif
 
 			if (dns != NULL) {
-				ip4addr_aton(dns, &dnsaddr);
+				ip4addr_aton(dns, &dnsaddr4);
 			} else {
-				ip4addr_aton(DEFAULT_DNS_WLAN1, &dnsaddr);
+				ip4addr_aton(DEFAULT_DNS_WLAN1, &dnsaddr4);
 			}
 		}
+		ip_addr_copy_from_ip4(dnsaddr, dnsaddr4);
 	}
 #endif // __SUPPORT_MESH__
 
@@ -1791,7 +1796,7 @@ static void dhcps_thread(void *arg)
 
 	dhcps_set_new_lease_cb(dhcps_lease_cb);
     /* Netmask */
-    dhcps_set_option_info(SUBNET_MASK, &dhcps_netif->netmask, sizeof(ip_addr_t));
+    dhcps_set_option_info(SUBNET_MASK, ip_2_ip4(&dhcps_netif->netmask), sizeof(ip4_addr_t));
     dhcps_set_option_info(REQUESTED_IP_ADDRESS, &dhcps_lease, sizeof(dhcps_lease_t));
     dhcps_set_option_info(IP_ADDRESS_LEASE_TIME, &lease_time, sizeof(dhcps_time_t));
 #ifdef __SUPPORT_MESH__
@@ -1818,8 +1823,8 @@ static void dhcps_thread(void *arg)
 #endif // __SUPPORT_MESH__
 
 	DHCPS_LOG("  Netmask  : %s\n", ipaddr_ntoa((const ip_addr_t *)&dhcps_netif->netmask));
-	DHCPS_LOG("  START IP : %s\n", ipaddr_ntoa((const ip_addr_t *)&dhcps_lease.start_ip));
-	DHCPS_LOG("  END IP   : %s\n", ipaddr_ntoa((const ip_addr_t *)&dhcps_lease.end_ip));
+	DHCPS_LOG("  START IP : %s\n", ip4addr_ntoa(&dhcps_lease.start_ip));
+	DHCPS_LOG("  END IP   : %s\n", ip4addr_ntoa(&dhcps_lease.end_ip));
 	DHCPS_LOG("  Leasetime: %lu sec.\n", lease_time);
 
 	for ( ; ; ) {
@@ -1827,6 +1832,22 @@ static void dhcps_thread(void *arg)
 
         	dhcps_coarse_tmr();
     	}
+}
+
+void dhcps_stop_server(void)
+{
+	if (dhcpsTaskHandle != NULL) {
+		if (dhcps_netif != NULL) {
+			dhcps_stop(dhcps_netif);
+			dhcps_netif = NULL;
+		}
+
+		vTaskDelete(dhcpsTaskHandle);
+		dhcpsTaskHandle = NULL;
+		printf("\nDHCP Server stopped.\n");
+	} else {
+		printf("\nINFO: DHCP Server is not running.\n");
+	}
 }
 
 void dhcps_run(void * arg)
@@ -1848,18 +1869,7 @@ void dhcps_run(void * arg)
 		}
 
 	} else if (dhcps_param->cmd == DHCP_SERVER_STATE_STOP) {
-		if (dhcpsTaskHandle != NULL) {
-			if (dhcps_netif != NULL) {
-				dhcps_stop(dhcps_netif);
-				dhcps_netif = NULL;
-			}
-
-			vTaskDelete(dhcpsTaskHandle);
-			dhcpsTaskHandle = NULL;
-			printf("\nDHCP Server stopped.\n");
-		} else {
-			printf("\nINFO: DHCP Server is not running.\n");
-		}
+		dhcps_stop_server();
 	}
 
 	if (dhcps_param != NULL) {
@@ -1869,7 +1879,7 @@ void dhcps_run(void * arg)
 }
 
 #endif // LWIP_IPV4
-#endif // __SUPPORT_DHCP_SVR__
+#endif // __SUPPORT_DHCP_SVR__ || __SUPPORT_P2P__
 
 /*EOF*/
 

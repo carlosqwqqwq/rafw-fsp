@@ -31,15 +31,18 @@
  */
 
 #include "FreeRTOS.h"
-#include "rm_wifi.h"
 
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
 #include <strings.h>
 #include <stdio.h>
+#include <unistd.h>
+
+#include "sdk_defs.h"
 
 #if CFG_WIFI
+#include "rm_wifi.h"
 #include "rm_cli_w_utils.h"
 #include "rm_cli_w_debug_utils.h"
 #include "sdk_defs.h"
@@ -68,7 +71,6 @@
 #include "net_dns_client.h"
 #include "net_ip_handler.h"
 
-#include "net_sntp_client.h"
 #include "rm_cli_w.h"
 #include "rm_cli_w_net.h"
 #include "net_dhcp_server.h"
@@ -93,9 +95,6 @@
 #include "lwiperf3.h"
 #endif //(__SUPPORT_IPERF3__)
 
-#if (TCP_CLIENT_APP_START == 1)
-#include "tcp_client.h"
-#endif
 #include "rm_dhcp.h"
 #ifdef RM_MAP_PERSISTANT_W
 #include "rm_map_persistant_w.h"
@@ -107,7 +106,6 @@
 #define CMD_SETOTPMAC        "setotpmac"
 #define CMD_MACSPOOFING      "macspoofing"
 
-extern fsp_err_t rm_stdio_w_locked_write(const char * p_str);
 extern int get_ent_cert_verify_flags(void);
 extern bool cmd_dns2cache(int argc, char *argv[]);
 #if (SUPPORT_FSP_RM_OTA_W == 1)
@@ -520,7 +518,7 @@ static bool cmd_tg_setprofile(int argc, char *argv[])
 
     session->config.profile.direction = atoi(argv[3]);
 
-    ipaddr_aton(argv[4], (ip_addr_t *)&tmp_addr);
+    ip4addr_aton(argv[4], &tmp_addr);
     if (is_in_valid_ip_class(argv[4]) || ip4_addr_ismulticast(&tmp_addr)) {    /* IP */
         ip4addr_aton(argv[4], (ip4_addr_t *)&session->config.profile.d_ipaddr);
     } else {
@@ -1004,39 +1002,6 @@ msg_error:
     return pdTRUE;
 }
 
-
-#ifdef __SUPPORT_IPV4__
-/* Validation check the local subnet of defined interface */
-int isvalidIPsubnetInterface(long ip, int iface)
-{
-    int     status;
-    char    ipstr[16];
-    char    smstr[16];
-    ip_addr_t tmp_addr;
-    unsigned long ip_val, sm_val;
-    
-    
-    /* IP Address */
-    if (!get_ip_info(iface, GET_IPADDR, ipstr)) {
-        return pdFAIL;
-    }
-
-    /* Subnet */
-    if (!get_ip_info(iface, GET_SUBNET, smstr)) {
-        return pdFAIL;
-    }
-
-    ipaddr_aton(ipstr, &tmp_addr);
-    ip_val = lwip_htonl(ip4_addr_get_u32(ip_2_ip4(&tmp_addr)));
-    memset(&tmp_addr, 0x00, sizeof(ip_addr_t));
-
-    ipaddr_aton(smstr, &tmp_addr);
-    sm_val = lwip_htonl(ip4_addr_get_u32(ip_2_ip4(&tmp_addr)));
-
-    status = isvalidIPsubnetRange(ip, ip_val, sm_val);
-    return status;
-}
-#endif // __SUPPORT_IPV4__
 
 #if defined (__SUPPORT_IPERF__)
 static bool  cmd_iperf_cli(int argc, char *argv[])
@@ -1964,7 +1929,7 @@ arp_help:
         if (argc == 4) {
             int find_result = 0;
             char * input_ip_str = argv[3];
-            ip_addr_t input_ip;
+            ip4_addr_t input_ip;
             uint8_t _mac_addr[6] = {0,};
             
             if (strcasecmp(argv[1], "WLAN0") == 0) {
@@ -1975,9 +1940,11 @@ arp_help:
                 is_err = 1;
             }
 
-            ipaddr_aton(input_ip_str, &input_ip);
+            if (!ip4addr_aton(input_ip_str, &input_ip)) {
+                goto arp_help;
+            }
 
-            find_result = etharp_get_mac_from_ip(iface, (ip4_addr_t *)(&input_ip), &_mac_addr[0]);
+            find_result = etharp_get_mac_from_ip(iface, &input_ip, &_mac_addr[0]);
             
             if (find_result) {
                 printf("Search result = %d, ip_addr = %s, mac_addr = %u:%u:%u:%u:%u:%u\n", 
@@ -2004,6 +1971,7 @@ arp_help:
 extern bool cmd_arping(int argc, char *argv[]);
 #endif //LWIP_ARP
 
+#ifdef __SUPPORT_NSLOOKUP__
 bool cmd_nslookup(int argc, char *argv[])
 {
     LWIP_UNUSED_ARG(argv);
@@ -2057,6 +2025,7 @@ bool cmd_nslookup(int argc, char *argv[])
 #endif // __SUPPORT_IPV6__
 #endif    /*LWIP_DNS*/
 }
+#endif    /* __SUPPORT_NSLOOKUP__ */
 
 #if LWIP_ARP
 /* arprequset, arpresponse, garpsend */
@@ -2100,7 +2069,7 @@ static bool cmd_arp_send(int argc, char *argv[])
         } else if (strncmp(argv[0], "arpsend", 6) == 0 &&  argc == 2 && is_in_valid_ip_class(argv[1])) {
             /* ARP Request */
             ip4_addr_t ipaddr;
-            ipaddr_aton(argv[1], &ipaddr);
+            ip4addr_aton(argv[1], &ipaddr);
             status = arp_request(ipaddr, WLAN0_IFACE);
         } else if (strncmp(argv[0], "dhcp_arp", 8) == 0 && ( argc == 1 || (argc == 2 && is_in_valid_ip_class(argv[1])))) {
             /* DHCP ARP Request */
@@ -2125,7 +2094,7 @@ static bool cmd_arp_send(int argc, char *argv[])
         } else if (strncmp(argv[0], "arpsend", 6) == 0 &&  argc == 3 && is_in_valid_ip_class(argv[2])) {
             /* ARP Request */
             ip4_addr_t ipaddr;
-            ipaddr_aton(argv[2], (ip_addr_t *)&ipaddr);
+            ip4addr_aton(argv[2], &ipaddr);
             status = arp_request(ipaddr, *(argv[1] + 4) - 0x30);
         } else if (strncmp(argv[0], "dhcp_arp", 8) == 0 && (argc == 2 || (argc == 3 && is_in_valid_ip_class(argv[2])))) {
             /* DHCP ARP Request */
@@ -2221,7 +2190,7 @@ bool cmd_network_sntp(int argc, char *argv[])
                 goto sntp_help;
             }
 
-            status = (UINT)set_sntp_server((UCHAR *)argv[2], svr_addr_idx);
+            status = (UINT) sntp_set_server((char *)argv[2], svr_addr_idx);
             printf("%sSNTP Server %d: %s\n", status ? "":"Error: ", svr_addr_idx+1, (UCHAR *)argv[2]);
 
             return pdTRUE;
@@ -2237,7 +2206,7 @@ bool cmd_network_sntp(int argc, char *argv[])
 
             i = ctoi(argv[2]);
 
-            status = set_sntp_period((int)i);
+            status = (UINT) sntp_set_period(i);
             printf("%sSNTP period %d\n", status ? "":"Error: ", i);
             return pdTRUE;
         } else {
@@ -2266,21 +2235,30 @@ bool cmd_network_sntp(int argc, char *argv[])
             printf("SNTP use: Disabled\n");
             return pdTRUE;
         } else if (strcasecmp("STATUS", argv[1]) == 0) {
-            char sntp_addr_str[32] = {0, };
+            char * p_sntp_addr_str = NULL;
 
-            printf("SNTP Status : %s\n", get_sntp_use() ? "Enabled" : "Disabled");
+            printf("SNTP Status : %s\n", sntp_get_use() ? "Enabled" : "Disabled");
 
-            if (get_sntp_use() == pdTRUE) {
-                get_sntp_server(sntp_addr_str, 0);
-                printf("\tServer_1 : %s\n", sntp_addr_str);
+            if (sntp_get_use() == pdTRUE) {
+                p_sntp_addr_str = sntp_get_server(SNTP_SVR_0);
+                if (p_sntp_addr_str) {
+                    printf("\tServer_1 : %s\n", p_sntp_addr_str);
+                    OS_FREE(p_sntp_addr_str);
+                }
 
-                get_sntp_server(sntp_addr_str, 1);
-                printf("\tServer_2 : %s\n", sntp_addr_str);
+                p_sntp_addr_str = sntp_get_server(SNTP_SVR_1);
+                if (p_sntp_addr_str) {
+                    printf("\tServer_2 : %s\n", p_sntp_addr_str);
+                    OS_FREE(p_sntp_addr_str);
+                }
 
-                get_sntp_server(sntp_addr_str, 2);
-                printf("\tServer_3 : %s\n", sntp_addr_str);
+                p_sntp_addr_str = sntp_get_server(SNTP_SVR_2);
+                if (p_sntp_addr_str) {
+                    printf("\tServer_3 : %s\n", p_sntp_addr_str);
+                    OS_FREE(p_sntp_addr_str);
+                }
 
-                printf("\tPeriod   : %d sec.\n", get_sntp_period());
+                printf("\tPeriod   : %d sec.\n", sntp_get_period());
             }
 
             return pdTRUE;
@@ -2408,6 +2386,7 @@ dhcp_hostname_help :
 #endif    // __USER_DHCP_HOSTNAME__
 
 #if defined (__SUPPORT_IPV4__)
+#ifdef __SUPPORT_DHCP_SVR__
 extern struct netif   *dhcps_netif;
 static bool cmd_network_dhcpd(int argc, char *argv[])
 {
@@ -2457,12 +2436,6 @@ not_support :
         usage_dhcpd();
         return pdTRUE;
     }
-#ifndef __SUPPORT_DHCP_SVR__
-    else {
-        printf(">> Doesn't support DHCP server !!!\n");
-        return pdTRUE;
-    }
-#endif
 
     if (argc < 2) {
         status = ERR_ARG;
@@ -2609,12 +2582,14 @@ not_support :
                 && (get_run_mode() == WIFI_DEVICE_MODE_EXT_MESH_PORTAL || get_run_mode() == WIFI_DEVICE_MODE_EXT_MESH_POINT)) {
                 if (is_in_valid_ip_class(argv[n+1])) {
                     ip4_addr_t dns_addr;
+                    ip_addr_t dnsserver;
                     ip4addr_aton(argv[n+1], &dns_addr);
+                    ip_addr_copy_from_ip4(dnsserver, dns_addr);
 #ifdef RM_MAP_PERSISTANT_W
                     RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_SYSCFG, DHCP_SERVER_DNS, argv[n+1]);
 #endif
 
-                    dhcps_dns_setserver(&dns_addr);
+                    dhcps_dns_setserver(&dnsserver);
                 } else {
                     PRINTF("DHCP DNS address invalid.\n");
                     status = ERR_ARG;
@@ -2732,6 +2707,18 @@ dhcpd_help:
 
     return pdTRUE;
 }
+#else
+static bool cmd_network_dhcpd(int argc, char *argv[])
+{
+    if (argc == 2 && strcasecmp(argv[1], "HELP") == 0) {
+        usage_dhcpd();
+    } else {
+        printf(">> Doesn't support DHCP server !!!\n");
+    }
+
+    return pdTRUE;
+}
+#endif /* __SUPPORT_DHCP_SVR__ */
 #endif // __SUPPORT_IPV4__
 
 static bool cmd_network_config(int argc, char *argv[])
@@ -2871,18 +2858,21 @@ help:
         case 4: {
             /* ifconfig [wlan0|wlan1|eth0] [dns] [DNS Server IP]     */
             ip4_addr_t ipaddr;
+            ip_addr_t dnsaddr;
 
             if (strcasecmp(argv[2], "DNS") == 0) {
-                ipaddr_aton(argv[3], (ip_addr_t *)&ipaddr);
-                dns_setserver(0, (ip_addr_t *)&ipaddr);
+                ip4addr_aton(argv[3], &ipaddr);
+                ip_addr_copy_from_ip4(dnsaddr, ipaddr);
+                dns_setserver(0, &dnsaddr);
 
 #ifdef RM_MAP_PERSISTANT_W
                 RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, iface == 0 ? WIFI_PROFILE_DNSSVR_0 : WIFI_PROFILE_DNSSVR_1 , argv[3]);
 #endif
                 printf("DNS:%s \n", argv[3]);
             } else if (strcasecmp(argv[2], "DNS2") == 0) {
-                ipaddr_aton(argv[3], (ip_addr_t *)&ipaddr);
-                dns_setserver(1, (ip_addr_t *)&ipaddr);
+                ip4addr_aton(argv[3], &ipaddr);
+                ip_addr_copy_from_ip4(dnsaddr, ipaddr);
+                dns_setserver(2, &dnsaddr);
 #ifdef RM_MAP_PERSISTANT_W
                 RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFIPROFILE, iface == 0 ? WIFI_PROFILE_DNSSVR_2ND_0 : WIFI_PROFILE_DNSSVR_2ND_1, argv[3]);
 #endif /* SET DNS */
@@ -3453,31 +3443,41 @@ int cert_rwds(char action, char dest)
     if (action == ACT_STATUS || action == ACT_READ) {
         rm_cert_format_t format = RM_CERT_FORMAT_NONE;
         size_t outlen = CERT_MAX_LENGTH;
-        buffer = pvPortMalloc(CERT_MAX_LENGTH);
+        /* Room for a leading and a trailing '\n' around the certificate */
+        buffer = pvPortMalloc(CERT_MAX_LENGTH + 2);
         if (buffer == NULL) {
             printf("[%s] Failed to allocate memory to read certificate\n", __func__);
             return pdFALSE;
         }
-        memset(buffer, 0xff, CERT_MAX_LENGTH);
+        memset(buffer, 0xff, CERT_MAX_LENGTH + 2);
 
         status = RM_CERT_Read(RM_CERT_GetModule(sflash_addr[(int)dest]), 
                          RM_CERT_GetType(sflash_addr[(int)dest]), 
-                         &format, (unsigned char *)buffer, &outlen);
+                         &format, (unsigned char *)(buffer + 1), &outlen);
         
-        if ((UCHAR)(buffer[0]) != 0xFF && status == 0) {
+        if ((UCHAR)(buffer[1]) != 0xFF && status == 0) {
             if (action == ACT_READ) {
-#if defined(__SUPPORT_APP_CONSOLE_INPUT__) & CFG_CLI
+#if defined(__SUPPORT_APP_CONSOLE_INPUT__)
                 app_request_console_input_access();
 #endif
 
-                rm_stdio_w_locked_write(buffer);
+                /* PEM outlen includes the NUL terminator, which is replaced by the trailing '\n'. */
+                size_t print_len = (buffer[outlen] == '\0') ? outlen : (outlen + 1);
+                buffer[0] = '\n';
+                buffer[print_len] = '\n';
 
-#if defined(__SUPPORT_APP_CONSOLE_INPUT__) & CFG_CLI
+                /* A single write() keeps the certificate in one UART transfer (serialized by the comms tx mutex),
+                 * unlike printf() which splits it into BUFSIZ chunks. (write) bypasses lwIP's write() -> lwip_write() macro. */
+                if ((write)(STDOUT_FILENO, buffer, print_len + 1) != (ssize_t) (print_len + 1)) {
+                    printf("[%s] Failed to print certificate\n", __func__);
+                }
+
+#if defined(__SUPPORT_APP_CONSOLE_INPUT__)
                 app_release_console_input_access();
 #endif
             }
 
-            memset(buffer, 0, CERT_MAX_LENGTH);
+            memset(buffer, 0, CERT_MAX_LENGTH + 2);
             vPortFree(buffer);
             buffer = NULL;
             return pdPASS;
@@ -3486,7 +3486,7 @@ int cert_rwds(char action, char dest)
                 printf("Empty\n");
             }
 
-            memset(buffer, 0, CERT_MAX_LENGTH);
+            memset(buffer, 0, CERT_MAX_LENGTH + 2);
             vPortFree(buffer);
             buffer = NULL;
             return pdFAIL;
@@ -3939,7 +3939,7 @@ help:
             printf("  - DH Parameter: %s\n", cert_rwds(ACT_STATUS, DH_PARAM4) == pdTRUE ? "Found" : "Empty");
         }
    
-#if defined (__SUPPORT_ATCMD_TLS__)
+#if defined (__SUPPORT_ATCMD_TLS__) && (CERT_ATCMD_USED == 1)
         printf("\n#5:TLS_CERT for ATCMD\n");
 
         {
@@ -4132,6 +4132,39 @@ extern bool cmd_ping_client(int argc, char *argv[]);
 
 extern int get_sta_signal_poll(void);
 
+/* Send buffer given to new TCP pcbs; takes effect on the next connection. */
+static bool cmd_tcp_snd_buf(int argc, char *argv[])
+{
+    if (argc > 2) {
+        goto cmd_tcp_snd_buf_usage;
+    }
+
+    if (argc == 2) {
+        if (strcasecmp(argv[1], "default") == 0) {
+            tcp_snd_buf_bytes = TCP_SND_BUF_DEFAULT;
+        } else {
+            char *endptr = NULL;
+            unsigned long mss = strtoul(argv[1], &endptr, 10);
+            if ((endptr == argv[1]) || (*endptr != '\0') ||
+                (mss < (TCP_SND_BUF_MIN / TCP_MSS)) || (mss > (TCP_SND_BUF / TCP_MSS))) {
+                goto cmd_tcp_snd_buf_usage;
+            }
+            tcp_snd_buf_bytes = (uint32_t)(mss * TCP_MSS);
+        }
+    }
+
+    printf("tcpsndbuf: %u MSS (%u bytes), max %u MSS, default %u MSS\n",
+           (unsigned)(tcp_snd_buf_bytes / TCP_MSS), (unsigned)tcp_snd_buf_bytes,
+           (unsigned)(TCP_SND_BUF / TCP_MSS), (unsigned)(TCP_SND_BUF_DEFAULT / TCP_MSS));
+    return pdTRUE;
+
+cmd_tcp_snd_buf_usage:
+    printf("Usage: tcpsndbuf [mss | default]\n"
+           "  mss : send buffer in segments of %u bytes, %u..%u (applies to new connections)\n",
+           (unsigned)TCP_MSS, (unsigned)(TCP_SND_BUF_MIN / TCP_MSS), (unsigned)(TCP_SND_BUF / TCP_MSS));
+    return pdFALSE;
+}
+
 #ifdef SIGMA_TEST_ENABLE
 bool get_rssi(void)
 {
@@ -4176,6 +4209,7 @@ static const debug_handler_t net_handlers[] = {
 #endif // __SUPPORT_IPV4__
     { "ifconfig",       "?",                                            (debug_callback_t)cmd_network_config  },
     { "stats",          "network statistics",                           (debug_callback_t)cmd_netstats        },
+    { "tcpsndbuf",      "tcpsndbuf [mss | default]",                    (debug_callback_t)cmd_tcp_snd_buf     },
     
     { "ping",           "-help",                                        (debug_callback_t)cmd_ping_client     },
 #ifdef    __SUPPORT_SNTP_CLIENT__
@@ -4230,9 +4264,6 @@ static const debug_handler_t net_handlers[] = {
     { "tg_test",        "traffic generator start/stop command",         (debug_callback_t)cmd_tg_test         },
     { "tg_ping",        "traffic generator for ping",                   (debug_callback_t)cmd_tg_ping         },
     { "get_rssi",        "Read current rssi",                           (debug_callback_t)get_rssi         },
-#endif
-#if (TCP_CLIENT_APP_START == 1)
-    { "tcpc_conf",      "TCP client's configuration",                   (debug_callback_t)cmd_tcpc_conf       },
 #endif
     { NULL },
 };

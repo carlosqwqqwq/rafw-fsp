@@ -43,7 +43,6 @@ FSP_HEADER
  #define MAX_DPM_INFO_ARRAY            32
  #define MAX_DPM_NAME_LEN              20
  #define MSEC_TO_SEC(ms)    (ms / 1000)
- #define RRQ61X_DPM_TLS_NOT_SAVE_PERR_CERT
  #define RRQ61X_DPM_TLS_DEF_TIMEOUT    100
 #endif                                 /* CFG_WIFI */
 
@@ -193,6 +192,7 @@ typedef enum e_pmgr_w_dpm_event
     PMGR_W_DPM_EVENT_ABNORMAL_NO_DATA,                       ///< No data for 5 seconds and DPM is ready
     PMGR_W_DPM_EVENT_ABNORMAL_DPM_APP_FAIL,                  ///< DPM application fail
 } pmgr_w_dpm_event_t;
+
 #endif /*CFG_WIFI*/
 
 /**********************************************************************************************************************

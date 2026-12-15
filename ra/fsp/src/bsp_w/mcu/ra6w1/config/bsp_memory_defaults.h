@@ -42,9 +42,6 @@
 #ifndef BSP_MEMORY_DEFAULTS_H_
 #define BSP_MEMORY_DEFAULTS_H_
 
-#define PARTITION2(...)
-#include "partition_table.h"
-#undef PARTITION2
 
 /* ---------------------------------------------------------------------------------------------- */
 

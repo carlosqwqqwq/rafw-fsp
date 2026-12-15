@@ -11,10 +11,12 @@
 #include "net_dns_client.h"
 #if CFG_WIFI
 
+ #include "net_dhcp_server.h"
  #include "rm_atcmd_w_core_network_parse.h"
  #include "rm_atcmd_w_core_basic_parse.h"
  #include "rm_atcmd_w_core_err_code.h"
  #include "rm_atcmd_w_core.h"
+ #include "net_sntp_client.h"
  #include "ctype.h"
  #include "strings.h"
  #include "FreeRTOS.h"
@@ -30,12 +32,14 @@
  #include "rm_wifi_helper.h"
  #include "rm_vee_flash_w_rrq_nvram.h"
  #include "dhcpserver.h"
+ #include "rm_sntp.h"
 
  #include "rm_cert.h"
  #include "lwip/ip_addr.h"
  #include "lwip/netif.h"
  #include "lwip/apps/dhcpserver_options.h"
  #include "lwip/dhcp.h"
+ #include "lwip/netifapi.h"
 
  #ifdef RM_MAP_PERSISTANT_W
   #include "rm_map_persistant_w.h"
@@ -120,6 +124,10 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHCHNDEL);
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHCHNDEL);
 RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHCHNDEL);
 
+RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHCREL);
+RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHCREL);
+RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHCREL);
+
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHR);
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHR);
 RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHR);
@@ -185,6 +193,15 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(CERT);
 /* Secure channel needs fixed parse */
 uint32_t RM_ATCMD_W_CORE_NETWORK_CERT_fixed_cmd_cb(atcmd_w_ctrl_t * const p_at_ctrl, int argc, char * argv[]);
 
+ #endif
+
+ #ifdef __SUPPORT_SNTP_CLIENT__
+static fsp_err_t rm_atcmd_w_core_network_get_sntp_server(sntp_svr_t index, char * p_out, size_t outlen);
+static fsp_err_t rm_atcmd_w_core_network_set_sntp_server(sntp_svr_t index, const char * p_in);
+static fsp_err_atcmd_err_code rm_atcmd_w_core_network_run_sns(atcmd_w_ctrl_t * const p_at_ctrl,
+                                                              int argc, char * argv[], sntp_svr_t index);
+static fsp_err_atcmd_err_code rm_atcmd_w_core_network_run_sntp(atcmd_w_ctrl_t * const p_at_ctrl,
+                                                               int argc, char * argv[], sntp_svr_t index);
  #endif
 
 /***********************************************************************************************************************
@@ -265,6 +282,15 @@ const atcmd_w_core_module_t at_core_network_module[] =
         RM_ATCMD_W_CORE_NETWORK_ATCMD_CB_P(DHCHNDEL),
         RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB_P(DHCHNDEL),
         RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB_P(DHCHNDEL),
+    },
+    {
+        RM_ATCMD_W_CORE_NETWORK_ATCMD_CODE(DHCREL),
+        ATCMD_W_TYPE_A,
+        0,
+        0,
+        RM_ATCMD_W_CORE_NETWORK_ATCMD_CB_P(DHCREL),
+        RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB_P(DHCREL),
+        RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB_P(DHCREL),
     },
     {
         RM_ATCMD_W_CORE_NETWORK_ATCMD_CODE(DHR),
@@ -1707,8 +1733,76 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHCHNDEL)
     return p_description;
 }
 
+RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHCREL)
+{
+    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+
+ #if LWIP_DHCP
+  #ifdef __SUPPORT_IPV4__
+    extern struct netif * netif_get_by_index(u8_t idx);
+    extern int get_netmode(int iface);
+
+    struct netif * netif = NULL;
+
+    if (argc != 1)
+    {
+        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+        goto end;
+    }
+
+    netif = netif_get_by_index(WLAN0_IFACE + 2);
+
+    if (netif == NULL)
+    {
+        err = FSP_ERR_AT_CMD_ERR_NW_NET_IF_NOT_INITIALIZE;
+        goto end;
+    }
+
+    /* dhcp_release_and_stop() wipes the netif address unconditionally, so skip it when the address isn't DHCP-supplied (e.g. static IP) */
+    if ((get_netmode(WLAN0_IFACE) != DHCPCLIENT) || !dhcp_supplied_address(netif))
+    {
+        err = FSP_ERR_AT_CMD_ERR_NW_DHCPC_NOT_ACTIVE;
+        goto end;
+    }
+
+    /* Send DHCPRELEASE to release the DHCP lease before disconnect.
+     * dhcp_release_and_stop() is void, so this only reports failure to dispatch to the tcpip thread, not a DHCP-level failure. */
+    if (netifapi_dhcp_release_and_stop(netif) != ERR_OK)
+    {
+        err = FSP_ERR_AT_CMD_ERR_SYS_BUSY;
+    }
+
+end:
+  #else
+    err = FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+  #endif                               /* __SUPPORT_IPV4__ */
+ #else
+    err = FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                /* LWIP_DHCP */
+
+    return err;
+}
+
+RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHCREL)
+{
+    const char * p_usage = "";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHCREL)
+{
+    const char * p_description =
+        "Release DHCP client lease (sends DHCP RELEASE to the server). "
+        "In DPM builds, if the interface stays Wi-Fi connected the DPM RTC renew timer may "
+        "silently re-acquire a lease on wakeup; disconnect promptly after this command to avoid that";
+
+    return p_description;
+}
+
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHR)
 {
+ #ifdef __SUPPORT_DHCP_SVR__
     extern struct netif * netif_get_by_index(u8_t idx);
     extern int            ra6w1_network_main_get_sysmode(void);
 
@@ -1736,10 +1830,10 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHR)
         /* AT+NWDHR=? */
         char s_ip[16] = {0, }, e_ip[16] = {0, };
         iprange = dhcps_get_ip_range();
-        sprintf(s_ip, ipaddr_ntoa((const ip_addr_t *) &iprange.start_ip));
+        sprintf(s_ip, "%s", ip4addr_ntoa(&iprange.start_ip));
 
         iprange = dhcps_get_ip_range();
-        sprintf(e_ip, ipaddr_ntoa((const ip_addr_t *) &iprange.end_ip));
+        sprintf(e_ip, "%s", ip4addr_ntoa(&iprange.end_ip));
 
         sprintf(result_str, "%s,%s", s_ip, e_ip);
         at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
@@ -1905,6 +1999,13 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHR)
 end:
 
     return err;
+ #else
+    FSP_PARAMETER_NOT_USED(p_at_ctrl);
+    FSP_PARAMETER_NOT_USED(argc);
+    FSP_PARAMETER_NOT_USED(argv);
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHR)
@@ -1923,6 +2024,7 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHR)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHLT)
 {
+ #ifdef __SUPPORT_DHCP_SVR__
     extern int ra6w1_network_main_get_sysmode(void);
 
     int tmp         = 0;
@@ -1996,6 +2098,13 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHLT)
 end:
 
     return err;
+ #else
+    FSP_PARAMETER_NOT_USED(p_at_ctrl);
+    FSP_PARAMETER_NOT_USED(argc);
+    FSP_PARAMETER_NOT_USED(argv);
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHLT)
@@ -2014,6 +2123,7 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHLT)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHS)
 {
+ #ifdef __SUPPORT_DHCP_SVR__
     extern struct netif * netif_get_by_index(u8_t idx);
     extern int            ra6w1_network_main_get_sysmode(void);
 
@@ -2071,10 +2181,10 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHS)
  #endif                                // __SUPPORT_MESH__
 
             iprange = dhcps_get_ip_range();
-            sprintf(s_ip, ipaddr_ntoa((const ip_addr_t *) &iprange.start_ip));
+            sprintf(s_ip, "%s", ip4addr_ntoa(&iprange.start_ip));
 
             iprange = dhcps_get_ip_range();
-            sprintf(e_ip, ipaddr_ntoa((const ip_addr_t *) &iprange.end_ip));
+            sprintf(e_ip, "%s", ip4addr_ntoa(&iprange.end_ip));
 
  #ifdef RM_MAP_PERSISTANT_W
             RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_SYSCFG, DHCP_SERVER_LEASE_TIME,
@@ -2093,13 +2203,23 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHS)
             sprintf(result_str, "%s,%s,%s,%d", dhcps_use_val, s_ip, e_ip, result_int);
 
  #ifdef __SUPPORT_MESH__
-            ULONG utmp;
+            ULONG utmp = 0;
 
-            get_dns_information(&utmp, 1);
-            sprintf(tmp_ip, "%lu.%lu.%lu.%lu", (utmp >> 24) & 0x0ff, (utmp >> 16) & 0x0ff, (utmp >> 8) & 0x0ff,
+            if (dhcp_server_get_dns_information(&utmp, 1) != ERR_OK)
+            {
+                strcpy(tmp_ip, "0.0.0.0");
+            }
+            else
+            {
+                sprintf(tmp_ip, "%lu.%lu.%lu.%lu", (utmp >> 24) & 0x0ff, (utmp >> 16) & 0x0ff, (utmp >> 8) & 0x0ff,
                     (utmp >> 0) & 0x0ff);
+            }
             sprintf(result_str, "%s,%s", result_str, tmp_ip);
  #endif                                // __SUPPORT_MESH__
+        }
+        else
+        {
+            sprintf(result_str, "%s", dhcps_use_val);
         }
 
         at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
@@ -2398,6 +2518,13 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHS)
 end:
 
     return err;
+ #else
+    FSP_PARAMETER_NOT_USED(p_at_ctrl);
+    FSP_PARAMETER_NOT_USED(argc);
+    FSP_PARAMETER_NOT_USED(argv);
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHS)
@@ -2416,6 +2543,7 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHS)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHIP)
 {
+ #ifdef __SUPPORT_DHCP_SVR__
     extern int ra6w1_network_main_get_sysmode(void);
 
     int at_resp_len = 0;
@@ -2495,7 +2623,7 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(DHIP)
 
             strcat(dyn_mem, tmp);
             strcat(dyn_mem, ",");
-            strcat(dyn_mem, ipaddr_ntoa((ip_addr_t *) &pdhcps_pool->ip));
+            strcat(dyn_mem, ip4addr_ntoa(&pdhcps_pool->ip));
 
             p = p->pnext;
             count_assigned++;
@@ -2529,6 +2657,13 @@ end:
     }
 
     return err;
+ #else
+    FSP_PARAMETER_NOT_USED(p_at_ctrl);
+    FSP_PARAMETER_NOT_USED(argc);
+    FSP_PARAMETER_NOT_USED(argv);
+
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif                                /* __SUPPORT_DHCP_SVR__ */
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(DHIP)
@@ -2547,39 +2682,11 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(DHIP)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNS)
 {
-    extern void get_sntp_server(char * svraddr, unsigned int index);
-
-    int at_resp_len = 0;
-
-    char result_str[64] = {0, };
-    char at_resp[210]   = {0, };
-
-    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
-    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
-
-    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
-    {
-        /* AT+NWSNS=? */
-        get_sntp_server(result_str, 0);
-        at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
-        RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
-    }
-    else if (argc == 2)
-    {
-        /* AT+NWSNS=<server_ip> */
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                         ENV_GROUP_SYSCFG,
-                                         NVR_KEY_SNTP_SERVER_DOMAIN,
-                                         argv[1]);
+ #ifdef __SUPPORT_SNTP_CLIENT__
+    return rm_atcmd_w_core_network_run_sns(p_at_ctrl, argc, argv, SNTP_SVR_0);
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
  #endif
-    }
-    else
-    {
-        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
-    }
-
-    return err;
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(SNS)
@@ -2598,39 +2705,11 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(SNS)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNS1)
 {
-    extern void get_sntp_server(char * svraddr, unsigned int index);
-
-    int at_resp_len = 0;
-
-    char result_str[64] = {0, };
-    char at_resp[210]   = {0, };
-
-    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
-    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
-
-    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
-    {
-        /* AT+NWSNS1=? */
-        get_sntp_server(result_str, 1);
-        at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
-        RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
-    }
-    else if (argc == 2)
-    {
-        /* AT+NWSNS1=<server_ip> */
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                         ENV_GROUP_SYSCFG,
-                                         NVR_KEY_SNTP_SERVER_DOMAIN_1,
-                                         argv[1]);
+ #ifdef __SUPPORT_SNTP_CLIENT__
+    return rm_atcmd_w_core_network_run_sns(p_at_ctrl, argc, argv, SNTP_SVR_1);
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
  #endif
-    }
-    else
-    {
-        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
-    }
-
-    return err;
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(SNS1)
@@ -2649,39 +2728,11 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(SNS1)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNS2)
 {
-    extern void get_sntp_server(char * svraddr, unsigned int index);
-
-    int at_resp_len = 0;
-
-    char result_str[64] = {0, };
-    char at_resp[210]   = {0, };
-
-    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
-    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
-
-    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
-    {
-        /* AT+NWSNS1=? */
-        get_sntp_server(result_str, 2);
-        at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
-        RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
-    }
-    else if (argc == 2)
-    {
-        /* AT+NWSNS1=<server_ip> */
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                         ENV_GROUP_SYSCFG,
-                                         NVR_KEY_SNTP_SERVER_DOMAIN_2,
-                                         argv[1]);
+ #ifdef __SUPPORT_SNTP_CLIENT__
+    return rm_atcmd_w_core_network_run_sns(p_at_ctrl, argc, argv, SNTP_SVR_2);
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
  #endif
-    }
-    else
-    {
-        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
-    }
-
-    return err;
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(SNS2)
@@ -2700,14 +2751,10 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(SNS2)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNUP)
 {
-    extern int sntp_get_period(void);
-
-    int tmp_int1    = 0;
-    int result_int  = 0;
-    int at_resp_len = 0;
-
-    char result_str[64] = {0, };
-    char at_resp[210]   = {0, };
+ #ifdef __SUPPORT_SNTP_CLIENT__
+    int period       = 0;
+    int at_resp_len  = 0;
+    char at_resp[32] = {0, };
 
     fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
     atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
@@ -2715,37 +2762,25 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNUP)
     if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
     {
         /* AT+NWSNUP=? */
-        result_int = sntp_get_period();
-        sprintf(result_str, "%d", result_int);
-        at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
+        period = sntp_get_period();
+        at_resp_len = sprintf(at_resp, "\r\n%s:%d", rm_atcmd_w_core_common_strupr(argv[0] + 2), period);
         RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
     }
     else if (argc == 2)
     {
         /* AT+NWSNUP=<period> */
-        if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
+        if (rm_atcmd_w_core_common_stoi(argv[1], &period, POL_1) != 0)
         {
             err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_TYPE;
             goto end;
         }
-        else if (rm_atcmd_w_core_common_is_in_valid_range(tmp_int1, 60, 129600) == pdFALSE)
+        else if (rm_atcmd_w_core_common_is_in_valid_range(period, 60, 129600) == pdFALSE)
         {
             err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_RANGE;
             goto end;
         }
 
-        if (tmp_int1 <= 0)
-        {
-            err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_RANGE;
-            goto end;
-        }
-
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                      ENV_GROUP_SYSCFG,
-                                      NVR_KEY_SNTP_SYNC_PERIOD,
-                                      tmp_int1);
- #endif
+        sntp_set_period(period);
     }
     else
     {
@@ -2755,6 +2790,9 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNUP)
 end:
 
     return err;
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+ #endif
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(SNUP)
@@ -2773,126 +2811,11 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(SNUP)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNTP)
 {
-    extern int          sntp_get_period(void);
-    extern unsigned int get_sntp_use(void);
-    extern unsigned int set_sntp_use(int use);
-    extern u8_t         sntp_get_use(void);
-    extern void         get_sntp_server(char * svraddr, unsigned int index);
-
-    int tmp_int1, tmp_int2 = 0;
-    int result_int  = 0;
-    int at_resp_len = 0;
-
-    char result_str[64] = {0, };
-    char at_resp[210]   = {0, };
-
-    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
-    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
-
-    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
-    {
-        char sntp_use_val[4] = {0, };
-
-        /* AT+NWSNTP=? */
-        result_int = sntp_get_use();
-        sprintf(sntp_use_val, "%d", result_int);
-
-        if (result_int == 1)
-        {
-            char tmp_ip[16] = {0, };
-
-            get_sntp_server(tmp_ip, 0);
-            result_int = sntp_get_period();
-            sprintf(result_str, "%s,%s,%d", sntp_use_val, tmp_ip, result_int);
-            at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
-            RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
-        }
-    }
-    else if (argc == 2)
-    {
-        /* AT+NWSNTP=<sntp> */
-        if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
-            goto end;
-        }
-
-        if ((tmp_int1 != CC_VAL_ENABLE) && (tmp_int1 != CC_VAL_DISABLE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
-        if ((tmp_int1 == CC_VAL_ENABLE) && (get_sntp_use() == 1))
-        {
-            goto end;
-        }
-
-        /* Set run flag and start */
-        set_sntp_use(tmp_int1);
-    }
-    else if (argc > 2)
-    {
-        /* AT+NWSNTP=<sntp(=1)>,<server_ip>(,<period>) */
-        if (atoi(argv[1]) != 1)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                         ENV_GROUP_SYSCFG,
-                                         NVR_KEY_SNTP_SERVER_DOMAIN,
-                                         argv[2]);
+ #ifdef __SUPPORT_SNTP_CLIENT__
+    return rm_atcmd_w_core_network_run_sntp(p_at_ctrl, argc, argv, SNTP_SVR_0);
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
  #endif
-
-        if (argc == 4)
-        {
-            if (rm_atcmd_w_core_common_stoi(argv[3], &tmp_int2, POL_1) != 0)
-            {
-                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_TYPE;
-                goto end;
-            }
-
-            if (tmp_int2 <= 0)
-            {
-                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_RANGE;
-                goto end;
-            }
-
- #ifdef RM_MAP_PERSISTANT_W
-            RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                          ENV_GROUP_SYSCFG,
-                                          NVR_KEY_SNTP_SYNC_PERIOD,
-                                          tmp_int2);
- #endif
-        }
-
-        if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
-            goto end;
-        }
-
-        if ((tmp_int1 != CC_VAL_ENABLE) && (tmp_int1 != CC_VAL_DISABLE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
-        if ((tmp_int1 == CC_VAL_ENABLE) && (get_sntp_use() == 1))
-        {
-            return err;
-        }
-
-        /* Set run flag and start */
-        set_sntp_use(tmp_int1);
-    }
-
-end:
-
-    return err;
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(SNTP)
@@ -2911,126 +2834,11 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(SNTP)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNTP1)
 {
-    extern int          sntp_get_period(void);
-    extern unsigned int get_sntp_use(void);
-    extern unsigned int set_sntp_use(int use);
-    extern u8_t         sntp_get_use(void);
-    extern void         get_sntp_server(char * svraddr, unsigned int index);
-
-    int tmp_int1, tmp_int2 = 0;
-    int result_int  = 0;
-    int at_resp_len = 0;
-
-    char result_str[64] = {0, };
-    char at_resp[210]   = {0, };
-
-    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
-    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
-
-    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
-    {
-        /* AT+NWSNTP1=? */
-        char sntp_use_val[4] = {0, };
-
-        result_int = sntp_get_use();
-        sprintf(sntp_use_val, "%d", result_int);
-
-        if (result_int == 1)
-        {
-            char tmp_ip[16] = {0, };
-
-            get_sntp_server(tmp_ip, 1);
-            result_int = sntp_get_period();
-            sprintf(result_str, "%s,%s,%d", sntp_use_val, tmp_ip, result_int);
-            at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
-            RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
-        }
-    }
-    else if (argc == 2)
-    {
-        /* AT+NWSNTP1=<sntp> */
-        if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
-            goto end;
-        }
-
-        if ((tmp_int1 != CC_VAL_ENABLE) && (tmp_int1 != CC_VAL_DISABLE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
-        if ((tmp_int1 == CC_VAL_ENABLE) && (get_sntp_use() == 1))
-        {
-            return err;
-        }
-
-        /* Set run flag and start */
-        set_sntp_use(tmp_int1);
-    }
-    else if (argc > 2)
-    {
-        /* AT+NWSNTP1=<sntp(=1)>,<server_ip>(,<period>) */
-        if (atoi(argv[1]) != 1)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                         ENV_GROUP_SYSCFG,
-                                         NVR_KEY_SNTP_SERVER_DOMAIN_1,
-                                         argv[2]);
+ #ifdef __SUPPORT_SNTP_CLIENT__
+    return rm_atcmd_w_core_network_run_sntp(p_at_ctrl, argc, argv, SNTP_SVR_1);
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
  #endif
-
-        if (argc == 4)
-        {
-            if (rm_atcmd_w_core_common_stoi(argv[3], &tmp_int2, POL_1) != 0)
-            {
-                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_TYPE;
-                goto end;
-            }
-
-            if (tmp_int2 <= 0)
-            {
-                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_RANGE;
-                goto end;
-            }
-
- #ifdef RM_MAP_PERSISTANT_W
-            RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                          ENV_GROUP_SYSCFG,
-                                          NVR_KEY_SNTP_SYNC_PERIOD,
-                                          tmp_int2);
- #endif
-        }
-
-        if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
-            goto end;
-        }
-
-        if ((tmp_int1 != CC_VAL_ENABLE) && (tmp_int1 != CC_VAL_DISABLE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
-        if ((tmp_int1 == CC_VAL_ENABLE) && (get_sntp_use() == 1))
-        {
-            return err;
-        }
-
-        /* Set run flag and start */
-        set_sntp_use(tmp_int1);
-    }
-
-end:
-
-    return err;
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(SNTP1)
@@ -3049,125 +2857,11 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(SNTP1)
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_CB(SNTP2)
 {
-    extern int          sntp_get_period(void);
-    extern unsigned int get_sntp_use(void);
-    extern unsigned int set_sntp_use(int use);
-    extern u8_t         sntp_get_use(void);
-    extern void         get_sntp_server(char * svraddr, unsigned int index);
-
-    int at_resp_len = 0;
-    int tmp_int1, tmp_int2 = 0;
-    int result_int = 0;
-
-    char result_str[64] = {0, };
-    char at_resp[210]   = {0, };
-
-    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
-    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
-
-    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
-    {
-        /* AT+NWSNTP2=? */
-        char sntp_use_val[4] = {0, };
-
-        result_int = sntp_get_use();
-        sprintf(sntp_use_val, "%d", result_int);
-
-        if (result_int == 1)
-        {
-            char tmp_ip[16] = {0, };
-            get_sntp_server(tmp_ip, 2);
-            result_int = sntp_get_period();
-            sprintf(result_str, "%s,%s,%d", sntp_use_val, tmp_ip, result_int);
-            at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
-            RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
-        }
-    }
-    else if (argc == 2)
-    {
-        /* AT+NWSNTP2=<sntp> */
-        if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
-            goto end;
-        }
-
-        if ((tmp_int1 != CC_VAL_ENABLE) && (tmp_int1 != CC_VAL_DISABLE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
-        if ((tmp_int1 == CC_VAL_ENABLE) && (get_sntp_use() == 1))
-        {
-            goto end;
-        }
-
-        /* Set run flag and start */
-        set_sntp_use(tmp_int1);
-    }
-    else if (argc > 2)
-    {
-        /* AT+NWSNTP2=<sntp(=1)>,<server_ip>(,<period>) */
-        if (atoi(argv[1]) != 1)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
- #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                         ENV_GROUP_SYSCFG,
-                                         NVR_KEY_SNTP_SERVER_DOMAIN_2,
-                                         argv[2]);
+ #ifdef __SUPPORT_SNTP_CLIENT__
+    return rm_atcmd_w_core_network_run_sntp(p_at_ctrl, argc, argv, SNTP_SVR_2);
+ #else
+    return FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
  #endif
-
-        if (argc == 4)
-        {
-            if (rm_atcmd_w_core_common_stoi(argv[3], &tmp_int2, POL_1) != 0)
-            {
-                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_TYPE;
-                goto end;
-            }
-
-            if (tmp_int2 <= 0)
-            {
-                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_RANGE;
-                goto end;
-            }
-
- #ifdef RM_MAP_PERSISTANT_W
-            RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                          ENV_GROUP_SYSCFG,
-                                          NVR_KEY_SNTP_SYNC_PERIOD,
-                                          tmp_int2);
- #endif
-        }
-
-        if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
-            goto end;
-        }
-
-        if ((tmp_int1 != CC_VAL_ENABLE) && (tmp_int1 != CC_VAL_DISABLE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
-            goto end;
-        }
-
-        if ((tmp_int1 == CC_VAL_ENABLE) && (get_sntp_use() == 1))
-        {
-            goto end;
-        }
-
-        /* Set run flag and start */
-        set_sntp_use(tmp_int1);
-    }
-
-end:
-
-    return err;
 }
 
 RM_ATCMD_W_CORE_NETWORK_ATCMD_FORMAT_CB(SNTP2)
@@ -4286,4 +3980,216 @@ RM_ATCMD_W_CORE_NETWORK_ATCMD_BRIEF_CB(CERT)
 
     return p_description;
 }
+
+ #ifdef __SUPPORT_SNTP_CLIENT__
+static fsp_err_t rm_atcmd_w_core_network_get_sntp_server(sntp_svr_t index, char * p_out, size_t outlen)
+{
+    char * p_addr = NULL;
+    fsp_err_t err = FSP_SUCCESS;
+
+    if (!p_out)
+    {
+        return FSP_ERR_INVALID_ARGUMENT;
+    }
+
+    p_addr = sntp_get_server(index);
+    if (!p_addr)
+    {
+        return FSP_ERR_NOT_OPEN;
+    }
+
+    if (strlen(p_addr) < outlen)
+    {
+        bsp_safe_strcpy(p_out, p_addr, outlen);
+    }
+    else
+    {
+        err = FSP_ERR_OUT_OF_MEMORY;
+    }
+
+    OS_FREE(p_addr);
+    p_addr = NULL;
+
+    return err;
+}
+
+static fsp_err_t rm_atcmd_w_core_network_set_sntp_server(sntp_svr_t index, const char * p_in)
+{
+    const char * name;
+
+    if (!p_in)
+    {
+        return FSP_ERR_INVALID_ARGUMENT;
+    }
+
+    switch (index)
+    {
+        case SNTP_SVR_0:
+            name = NVR_KEY_SNTP_SERVER_DOMAIN;
+            break;
+        case SNTP_SVR_1:
+            name = NVR_KEY_SNTP_SERVER_DOMAIN_1;
+            break;
+        case SNTP_SVR_2:
+            name = NVR_KEY_SNTP_SERVER_DOMAIN_2;
+            break;
+        default:
+            return FSP_ERR_INVALID_ARGUMENT;
+    }
+
+ #ifdef RM_MAP_PERSISTANT_W
+    RM_MAP_PERSISTANT_W_Write_STRING(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_SYSCFG, name, p_in);
+ #endif
+
+    return FSP_SUCCESS;
+}
+
+static fsp_err_atcmd_err_code rm_atcmd_w_core_network_run_sns(atcmd_w_ctrl_t * const p_at_ctrl,
+                                                              int argc, char * argv[], sntp_svr_t index)
+{
+    int at_resp_len = 0;
+
+    char result_str[SNTP_SERVER_ADDR_MAX_LEN] = {0, };
+    char at_resp[144]    = {0, };
+
+    fsp_err_t fsp_err                     = FSP_SUCCESS;
+    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
+    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
+
+    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
+    {
+        fsp_err = rm_atcmd_w_core_network_get_sntp_server(index, result_str, sizeof(result_str));
+        if (fsp_err == FSP_SUCCESS)
+        {
+            at_resp_len = snprintf(at_resp, sizeof(at_resp), "\r\n%s:%s",
+                                   rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
+
+            RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
+        }
+        else
+        {
+            err = FSP_ERR_AT_CMD_ERR_UNKNOWN;
+        }
+    }
+    else if (argc == 2)
+    {
+        rm_atcmd_w_core_network_set_sntp_server(index, argv[1]);
+    }
+    else
+    {
+        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+    }
+
+    return err;
+}
+
+static fsp_err_atcmd_err_code rm_atcmd_w_core_network_run_sntp(atcmd_w_ctrl_t * const p_at_ctrl,
+                                                               int argc, char * argv[], sntp_svr_t index)
+{
+    int used              = 0;
+    int period            = 0;
+    char server_addr[128] = {0, };
+
+    int at_resp_len       = 0;
+    char at_resp[210]     = {0, };
+
+    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
+    atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
+
+    if ((argc == 1) || rm_atcmd_w_core_network_is_query_arg(argc, argv[1]))
+    {
+        used = sntp_get_use();
+
+        if (used == CC_VAL_ENABLE)
+        {
+            if (rm_atcmd_w_core_network_get_sntp_server(index, server_addr, sizeof(server_addr)) == FSP_SUCCESS)
+            {
+                period = sntp_get_period();
+
+                at_resp_len = snprintf(at_resp, sizeof(at_resp), "\r\n%s:%d,%s,%d",
+                                       rm_atcmd_w_core_common_strupr(argv[0] + 2), used, server_addr, period);
+
+                RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
+            }
+        }
+    }
+    else if (argc == 2)
+    {
+        if (rm_atcmd_w_core_common_stoi(argv[1], &used, POL_1) != 0)
+        {
+            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
+            goto end;
+        }
+
+        if ((used != CC_VAL_ENABLE) && (used != CC_VAL_DISABLE))
+        {
+            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
+            goto end;
+        }
+
+        if ((used == CC_VAL_ENABLE) && (sntp_get_use() == CC_VAL_ENABLE))
+        {
+            return err;
+        }
+
+        /* Set run flag and start */
+        sntp_set_use(used);
+    }
+    else if (argc > 2)
+    {
+        if (atoi(argv[1]) != 1)
+        {
+            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
+            goto end;
+        }
+
+        rm_atcmd_w_core_network_set_sntp_server(index, argv[2]);
+
+        if (argc == 4)
+        {
+            if (rm_atcmd_w_core_common_stoi(argv[3], &period, POL_1) != 0)
+            {
+                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_TYPE;
+                goto end;
+            }
+
+            if (period <= 0)
+            {
+                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_RANGE;
+                goto end;
+            }
+
+            if (!sntp_set_period(period))
+            {
+                err = FSP_ERR_AT_CMD_ERR_NW_SNTP_PERIOD_RANGE;
+                goto end;
+            }
+        }
+
+        if (rm_atcmd_w_core_common_stoi(argv[1], &used, POL_1) != 0)
+        {
+            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_TYPE;
+            goto end;
+        }
+
+        if ((used != CC_VAL_ENABLE) && (used != CC_VAL_DISABLE))
+        {
+            err = FSP_ERR_AT_CMD_ERR_NW_SNTP_FLAG_VAL;
+            goto end;
+        }
+
+        if ((used == CC_VAL_ENABLE) && (sntp_get_use() == CC_VAL_ENABLE))
+        {
+            return err;
+        }
+
+        /* Set run flag and start */
+        sntp_set_use(used);
+    }
+
+end:
+
+    return err;
+}
+#endif /* __SUPPORT_SNTP_CLIENT__ */
 #endif                                 /* CFG_WIFI */

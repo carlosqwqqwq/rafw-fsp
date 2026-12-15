@@ -2859,6 +2859,7 @@ static int p2p_ctrl_set(struct wpa_supplicant *wpa_s, char *cmd)
 
 	if (os_strcmp(cmd, "oper_channel") == 0) {
 		int channel = atoi(param);
+		int ret;
 
 		if (channel != 0 && channel != 1 &&
 		    channel != 6 && channel != 11 &&
@@ -2883,10 +2884,27 @@ static int p2p_ctrl_set(struct wpa_supplicant *wpa_s, char *cmd)
 		ra6wx_notice_prt(">>> Own operating channel: %d\n", channel);
 
 		if ((wpa_s->conf->p2p_oper_channel >= 0) && (wpa_s->conf->p2p_oper_channel <= 13)) {
-			return p2p_set_oper_channel(wpa_s->global->p2p, 81, channel, 1);
+			ret = p2p_set_oper_channel(wpa_s->global->p2p, 81, channel, 1);
 		} else if ((wpa_s->conf->p2p_oper_channel >= 36) && (wpa_s->conf->p2p_oper_channel <= 48)) {
-			return p2p_set_oper_channel(wpa_s->global->p2p, 115, channel, 1);
+			ret = p2p_set_oper_channel(wpa_s->global->p2p, 115, channel, 1);
+		} else {
+			goto oper_error;
 		}
+
+		/* Config-only update above doesn't move an already running fixed GO; recreate it on the new channel. */
+		if (ret == 0 && channel != 0 && wpa_s->current_ssid &&
+		    wpa_s->current_ssid->mode == WPAS_MODE_P2P_GO) {
+			int freq = (channel <= 13) ? (2407 + 5 * channel) : (5000 + 5 * channel);
+
+			if (wpa_s->current_ssid->frequency != freq) {
+				ra6wx_notice_prt(">>> Active P2P GO on channel %d (%d MHz)\n",
+						  channel, freq);
+				wpas_p2p_disconnect(wpa_s);
+				_wpas_p2p_group_add(wpa_s, 0, freq, 0, 0, 0, 0, 0, 0, false);
+			}
+		}
+
+		return ret;
 
 oper_error:
 		ra6wx_err_prt("Usage: net.cli p2p_set oper_channel "
@@ -3815,49 +3833,40 @@ write_status:
     			return pos - buf;
     		pos += ret;
 		}
-#ifdef CONFIG_P2P
- #ifdef CONFIG_P2P_CONCURRENT
-        if (get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_GO) {
-            int p2p_freq = 0;
-
-            if (wpa_s->global->p2p->cfg->op_channel >= 36) {
-                p2p_freq = i3ed11_ch_to_freq(wpa_s->global->p2p->cfg->op_channel, 1 /* IEEE80211_BAND_5GHZ */);
-            } else {
-                p2p_freq = i3ed11_ch_to_freq(wpa_s->global->p2p->cfg->op_channel, 0 /* IEEE80211_BAND_2GHZ */);
-            }
-
-            ret = os_snprintf(pos, end - pos, "freq=%u\n",
-                    p2p_freq);
-        }
-        else 
- #endif
-#endif
-        {
-            ret = os_snprintf(pos, end - pos, "freq=%u\n",
-                    wpa_s->assoc_freq);
-        }
+		/* Always report the actual connected frequency */
+		ret = os_snprintf(pos, end - pos, "freq=%u\n",
+				wpa_s->assoc_freq);
 
 		if (os_snprintf_error(end - pos, ret))
 			return pos - buf;
 		pos += ret;
 
-		if (wpa_s->wpa_state == WPA_COMPLETED ) {
+	if (wpa_s->wpa_state == WPA_COMPLETED) {
 #ifdef CONFIG_P2P
- #ifdef CONFIG_P2P_CONCURRENT
-            if (get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_GO) {
-                ret = os_snprintf(pos, end - pos, "p2p_oper_channel=%u\n", wpa_s->global->p2p->cfg->op_channel);
-            }
-			else 
- #endif
-#endif
-            {
-                ret = os_snprintf(pos, end - pos, "channel=%u\n", i3ed11_freq_to_ch(wpa_s->assoc_freq));
-            }
+#ifdef CONFIG_P2P_CONCURRENT
+		if (get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P || get_run_mode() == WIFI_DEVICE_MODE_EXT_P2P_GO) {
+			/* Report actual connected channel derived from assoc_freq */
+			ret = os_snprintf(pos, end - pos, "channel=%u\n",
+					i3ed11_freq_to_ch(wpa_s->assoc_freq));
+			if (os_snprintf_error(end - pos, ret))
+				return pos - buf;
+			pos += ret;
 
-            if (ret < 0 || ret >= end - pos)
-                return pos - buf;
-            pos += ret;
+			/* Separately report the local preferred P2P operating channel */
+			ret = os_snprintf(pos, end - pos, "p2p_oper_channel=%u\n",
+					wpa_s->global->p2p->cfg->op_channel);
+		} else
+#endif
+#endif
+		{
+			ret = os_snprintf(pos, end - pos, "channel=%u\n",
+					i3ed11_freq_to_ch(wpa_s->assoc_freq));
 		}
+
+		if (os_snprintf_error(end - pos, ret))
+			return pos - buf;
+		pos += ret;
+	}
 
 		if (ssid) {
 			u8 *_ssid = ssid->ssid;
@@ -4694,7 +4703,8 @@ static char * wpa_supplicant_wps_ie_txt(struct wpa_supplicant *wpa_s,
 /* Format one result on one text line into a buffer. */
 static int wpa_supplicant_ctrl_iface_scan_result(
 	struct wpa_supplicant *wpa_s,
-	const struct wpa_bss *bss, char *buf, size_t buflen)
+	const struct wpa_bss *bss, char *buf, size_t buflen,
+	int include_phy_tags)
 {
 	char *pos, *end;
 	int ret;
@@ -4848,6 +4858,91 @@ static int wpa_supplicant_ctrl_iface_scan_result(
 		pos += ret;
 	}
 
+	/* 802.11 PHY/standard generation tags, derived from the capability
+	 * IEs advertised by the BSS: HT->11n(Wi-Fi4), VHT->11ac(Wi-Fi5),
+	 * HE->11ax(Wi-Fi6), EHT->11be(Wi-Fi7). An AP is typically backward
+	 * compatible and advertises all of the IEs it supports up to its
+	 * highest generation, so more than one may apply; in that case they
+	 * are combined into a single bracketed, '+'-joined tag in ascending
+	 * (oldest-to-newest) generation order, e.g. "[11N+AC+AX]", mirroring
+	 * the existing "[WPA-PSK-CCMP][WPA2-PSK-CCMP]"-style oldest-first
+	 * convention used elsewhere in this flags column. If none of
+	 * HT/VHT/HE/EHT are present, fall back to legacy 802.11a/b/g,
+	 * distinguished via band (bss->freq) and, on 2.4 GHz, the presence
+	 * of the ERP Information element (EID 42, indicates 802.11g).
+	 *
+	 * For backward compatibility with existing scan_results parsers,
+	 * these tags are only appended when explicitly requested (e.g.
+	 * "wpa_cli scan phy" / "wpa_cli scan_results phy"); the default
+	 * output is unchanged. */
+	if (include_phy_tags) {
+		int has_ht = wpa_bss_get_ie(bss, WLAN_EID_HT_CAP) != NULL;
+		int has_vht = wpa_bss_get_ie(bss, WLAN_EID_VHT_CAP) != NULL;
+		int has_he = wpa_bss_get_ie_ext(bss, WLAN_EID_EXT_HE_CAPABILITIES) != NULL;
+		int has_eht = wpa_bss_get_ie_ext(bss, WLAN_EID_EXT_EHT_CAPABILITY) != NULL;
+
+		if (has_ht || has_vht || has_he || has_eht) {
+			int first = 1;
+
+			ret = os_snprintf(pos, end - pos, "[11");
+			if (os_snprintf_error(end - pos, ret))
+				return -1;
+			pos += ret;
+
+			if (has_ht) {
+				ret = os_snprintf(pos, end - pos, "N");
+				if (os_snprintf_error(end - pos, ret))
+					return -1;
+				pos += ret;
+				first = 0;
+			}
+			if (has_vht) {
+				ret = os_snprintf(pos, end - pos, "%sAC", first ? "" : "+");
+				if (os_snprintf_error(end - pos, ret))
+					return -1;
+				pos += ret;
+				first = 0;
+			}
+			if (has_he) {
+				ret = os_snprintf(pos, end - pos, "%sAX", first ? "" : "+");
+				if (os_snprintf_error(end - pos, ret))
+					return -1;
+				pos += ret;
+				first = 0;
+			}
+			if (has_eht) {
+				ret = os_snprintf(pos, end - pos, "%sBE", first ? "" : "+");
+				if (os_snprintf_error(end - pos, ret))
+					return -1;
+				pos += ret;
+			}
+
+			ret = os_snprintf(pos, end - pos, "]");
+			if (os_snprintf_error(end - pos, ret))
+				return -1;
+			pos += ret;
+		} else if (bss->freq >= 2400 && bss->freq < 2500) {
+			/* On 2.4 GHz, an AP advertising 802.11g (ERP Information
+			 * element present) is always backward compatible with
+			 * legacy 802.11b rates, so report the combined
+			 * "[11B+G]" tag (oldest-to-newest, same convention as
+			 * the modern combo above) rather than "[11G]" alone. */
+			int has_erp = wpa_bss_get_ie(bss, WLAN_EID_ERP_INFO) != NULL;
+
+			ret = os_snprintf(pos, end - pos, has_erp ? "[11B+G]" : "[11B]");
+			if (os_snprintf_error(end - pos, ret))
+				return -1;
+			pos += ret;
+		} else {
+			/* 5 GHz without HT/VHT/HE/EHT: legacy 802.11a only (no
+			 * 11b/11g exist on this band, so nothing to combine). */
+			ret = os_snprintf(pos, end - pos, "[11A]");
+			if (os_snprintf_error(end - pos, ret))
+				return -1;
+			pos += ret;
+		}
+	}
+
 #if 1 /* Renesas modified */
 	if (bss->ssid_len == 0) {
 		ret = os_snprintf(pos, end - pos, "\t%c", HIDDEN_SSID_DETECTION_CHAR); /* Hidden SSID */
@@ -4886,7 +4981,8 @@ static int wpa_supplicant_ctrl_iface_scan_result(
 
 
 //MODIFY_SUPPLICANT_FOR_FREERTOS
-int wpa_supplicant_ctrl_iface_scan_results(struct wpa_supplicant *wpa_s, char *buf, size_t buflen)
+int wpa_supplicant_ctrl_iface_scan_results(struct wpa_supplicant *wpa_s, char *buf, size_t buflen,
+					   int include_phy_tags)
 {
 	char *pos, *end;
 	struct wpa_bss *bss;
@@ -4901,7 +4997,7 @@ int wpa_supplicant_ctrl_iface_scan_results(struct wpa_supplicant *wpa_s, char *b
 	pos += ret;
 	dl_list_for_each(bss, &wpa_s->bss_id, struct wpa_bss, list_id) {
 		ret = wpa_supplicant_ctrl_iface_scan_result(wpa_s, bss, pos,
-							    end - pos);
+							    end - pos, include_phy_tags);
 		if (ret < 0 || ret >= end - pos)
 			return pos - buf;
 		pos += ret;
@@ -5100,19 +5196,61 @@ fail:
 #endif /* CONFIG_MESH */
 
 
+static int ctrl_iface_is_sta_profile(struct wpa_supplicant *wpa_s,
+				     const struct wpa_ssid *ssid)
+{
+	return ssid && ssid->id == FIXED_NETWORK_ID_STA &&
+		os_strcmp(wpa_s->ifname, STA_DEVICE_NAME) == 0;
+}
+
+static struct wpa_ssid *
+ctrl_iface_wildcard_sta_profile(struct wpa_supplicant *wpa_s)
+{
+	if (os_strcmp(wpa_s->ifname, STA_DEVICE_NAME) != 0)
+		return NULL;
+	return wpa_config_get_network(wpa_s->conf, FIXED_NETWORK_ID_STA);
+}
+
+static void ctrl_iface_mark_dhcp_restart(void)
+{
+	extern char set_enable_restart_dhcp_client(char flag);
+	set_enable_restart_dhcp_client(pdTRUE);
+}
+
+static int ctrl_iface_parse_network_id(const char *cmd, int allow_freq)
+{
+	char *end;
+	long id;
+
+	if (*cmd < '0' || *cmd > '9')
+		return -1;
+	id = strtol(cmd, &end, 10);
+	if (id < FIXED_NETWORK_ID_STA || id >= MAX_WPA_PROFILE)
+		return -1;
+	if (*end && !(allow_freq && os_strncmp(end, " freq=", 6) == 0))
+		return -1;
+
+	return (int) id;
+}
+
 static int wpa_supplicant_ctrl_iface_select_network(
 	struct wpa_supplicant *wpa_s, char *cmd)
 {
 	int id;
 	struct wpa_ssid *ssid;
+	struct wpa_ssid *any_sta = NULL;
 	char *pos;
 
 	/* cmd: "<network id>" or "any" */
-	if (os_strncmp(cmd, "any", 3) == 0) {
+	if (os_strcmp(cmd, "any") == 0 ||
+	    os_strncmp(cmd, "any freq=", 9) == 0) {
 		wpa_printf(MSG_DEBUG, "CTRL_IFACE: SELECT_NETWORK any");
 		ssid = NULL;
+		any_sta = ctrl_iface_wildcard_sta_profile(wpa_s);
 	} else {
-		id = atoi(cmd);
+		id = ctrl_iface_parse_network_id(cmd, 1);
+		if (id < 0)
+			return -1;
 		wpa_printf(MSG_DEBUG, "CTRL_IFACE: SELECT_NETWORK id=%d", id);
 
 #if defined CONFIG_CONCURRENT || defined CONFIG_MESH_PORTAL
@@ -5154,6 +5292,11 @@ static int wpa_supplicant_ctrl_iface_select_network(
 
 	wpa_s->scan_min_time.sec = 0;
 	wpa_s->scan_min_time.usec = 0;
+	if ((any_sta && any_sta->disabled != 2) ||
+	    (ctrl_iface_is_sta_profile(wpa_s, ssid) &&
+	     !(ssid == wpa_s->current_ssid &&
+	       wpa_s->wpa_state >= WPA_AUTHENTICATING)))
+		ctrl_iface_mark_dhcp_restart();
 	wpa_supplicant_select_network(wpa_s, ssid);
 
 	return 0;
@@ -5329,13 +5472,7 @@ static int wpa_supplicant_ctrl_iface_add_network(
 
 	TX_FUNC_START("          ");
 
-	for (unsigned int i = 0; i < strlen(cmd); i++) {
-		if (isdigit((int)cmd[i]) == 0) {
-			return -1;
-		}
-	}
-
-	index = atoi(cmd);
+	index = ctrl_iface_parse_network_id(cmd, 0);
 	if (index < FIXED_NETWORK_ID_STA || index >= MAX_WPA_PROFILE) {
 #if 1 // Profile 1 (Softap, p2p, mesh)
         ra6wx_err_prt("[%s] Unknown ID %d [ STA : 0 / AP,P2P"
@@ -5385,6 +5522,8 @@ static int wpa_supplicant_ctrl_iface_add_network(
 	ret = os_snprintf(buf, buflen, "%d\n", ssid->id);
 	if (ret < 0 || (size_t) ret >= buflen) {
 		ret = -1;
+	} else if (ctrl_iface_is_sta_profile(wpa_s, ssid)) {
+		ctrl_iface_mark_dhcp_restart();
 	}
 
 finish :
@@ -5394,7 +5533,7 @@ finish :
 }
 
 static int wpa_supplicant_ctrl_iface_remove_network(
-	struct wpa_supplicant *wpa_s, char *cmd)
+	struct wpa_supplicant *wpa_s, char *cmd, int host_request)
 { //MODIFY_SUPPLICANT_FOR_FREERTOS
 	int id;
 	struct wpa_ssid *ssid;
@@ -5405,6 +5544,8 @@ static int wpa_supplicant_ctrl_iface_remove_network(
 	/* cmd: "<network id>" or "all" */
 	if (os_strcmp(cmd, "all") == 0) {
 		wpa_printf_dbg(MSG_DEBUG, "CTRL_IFACE: REMOVE_NETWORK all");
+		if (host_request && ctrl_iface_wildcard_sta_profile(wpa_s))
+			ctrl_iface_mark_dhcp_restart();
 
 #if defined ( CONFIG_SCHED_SCAN )
 		if (wpa_s->sched_scanning)
@@ -5470,13 +5611,9 @@ static int wpa_supplicant_ctrl_iface_remove_network(
 		return 0;
 	}
 
-	for (unsigned int i = 0; i < strlen(cmd); i++) {
-		if (isdigit((int)cmd[i]) == 0) {
-			return -1;
-		}
-	}
-
-	id = atoi(cmd);
+	id = ctrl_iface_parse_network_id(cmd, 0);
+	if (id < 0)
+		return -1;
 	wpa_printf_dbg(MSG_DEBUG, "CTRL_IFACE: REMOVE_NETWORK id=%d", id);
 
 #if defined CONFIG_CONCURRENT || defined CONFIG_MESH_PORTAL
@@ -5512,6 +5649,8 @@ static int wpa_supplicant_ctrl_iface_remove_network(
 
 	ssid = wpa_config_get_network(wpa_s->conf, id);
 	if (ssid) {
+		if (host_request && ctrl_iface_is_sta_profile(wpa_s, ssid))
+			ctrl_iface_mark_dhcp_restart();
 		if (wpa_s->next_ssid == ssid)
 			wpa_s->next_ssid = NULL;
 #if 0	/* by Shingu 20160615 (SIGMA-Ent.) */
@@ -10257,7 +10396,7 @@ static void wpa_supplicant_flush(struct wpa_supplicant *wpa_s)
 	wpa_bssid_ignore_clear(wpa_s);
 	wpa_s->extra_blacklist_count = 0;
 #ifdef IEEE8021X_EAPOL
-	wpa_supplicant_ctrl_iface_remove_network(wpa_s, "all");
+	wpa_supplicant_ctrl_iface_remove_network(wpa_s, "all", 0);
 #ifdef	CONFIG_INTERWORKING
 	wpa_supplicant_ctrl_iface_remove_cred(wpa_s, "all");
 #endif	/* CONFIG_INTERWORKING */
@@ -14220,7 +14359,7 @@ char * wpa_supplicant_ctrl_iface_process(struct wpa_supplicant *wpa_s,
 	}
 
 #ifdef  CONFIG_SCAN_RESULT_OPTIMIZE
-	if (os_strcmp(buf, "SCAN_RESULTS") != 0) {
+	if (os_strncmp(buf, "SCAN_RESULTS", 12) != 0) {
 		os_memcpy(reply, "OK", 2);
 		reply_len = 2;
 	}
@@ -14908,7 +15047,9 @@ CTRL_IFACE_PROCESS_SET:
 		wpas_ctrl_scan(select_sta0(wpa_s), NULL, reply, reply_size, &reply_len);
 	} else if (os_strncmp(buf, "SCAN ", 5) == 0) {
 		wpas_ctrl_scan(select_sta0(wpa_s), buf + 5, reply, reply_size, &reply_len);
-	} else if (os_strcmp(buf, "SCAN_RESULTS") == 0) {
+	} else if (os_strncmp(buf, "SCAN_RESULTS", 12) == 0) {
+
+
 #ifdef CONFIG_SCAN_RESULT_OPTIMIZE
 		if (scan_resp_len == 1) {
 			*resp_len = 1;
@@ -14921,8 +15062,20 @@ CTRL_IFACE_PROCESS_SET:
 		reply = scan_reply;
 		reply_size = scan_reply_size;
 #else	// CONFIG_SCAN_RESULT_OPTIMIZE
+		/* Optional trailing "PHY" argument (e.g. "SCAN_RESULTS PHY",
+		 * sent from "wpa_cli scan phy" / "wpa_cli scan_results phy")
+		 * selects the extended cache that includes the 802.11
+		 * PHY-standard tags in the flags column. Plain "SCAN_RESULTS"
+		 * (no argument) keeps returning the original, unmodified
+		 * output for backward compatibility. */
+		const char *scan_results_arg = buf + 12;
+		int want_phy_tags;
+
+		while (*scan_results_arg == ' ')
+			scan_results_arg++;
+		want_phy_tags = (os_strcasecmp(scan_results_arg, "PHY") == 0);
 		reply_len = wpa_supplicant_ctrl_iface_scan_results(
-			select_sta0(wpa_s), reply, reply_size);
+			select_sta0(wpa_s), reply, reply_size, want_phy_tags);
 #endif	// CONFIG_SCAN_RESULT_OPTIMIZE
 #if defined ( CONFIG_RADIO_WORK )
 	} else if (os_strcmp(buf, "ABORT_SCAN") == 0) {
@@ -14941,7 +15094,7 @@ CTRL_IFACE_PROCESS_SET:
 	} else if (os_strncmp(buf, "ADD_NETWORK ", 12) == 0) {
 		reply_len = wpa_supplicant_ctrl_iface_add_network(wpa_s, buf + 12, reply, reply_size);
 	} else if (os_strncmp(buf, "REMOVE_NETWORK ", 15) == 0) {
-		if (wpa_supplicant_ctrl_iface_remove_network(wpa_s, buf + 15))
+		if (wpa_supplicant_ctrl_iface_remove_network(wpa_s, buf + 15, 1))
 			reply_len = -1;
 	} else if (os_strncmp(buf, "SET_NETWORK ", 12) == 0) {
 		if (wpa_supplicant_ctrl_iface_set_network(wpa_s, buf + 12))
@@ -16205,7 +16358,8 @@ void wpa_supplicant_global_ctrl_iface_recv(struct wpa_global *global, char *buf)
 			ra6w1_cli_prt("    [%s] : reply=[%s]\n", __func__, reply);
 
 			xEventGroupWaitBits(ra6w1_sp_event_group,
-					    RA6W_SCAN_RESULTS_TX_EV,
+					    RA6W_SCAN_RESULTS_TX_EV|
+						RA6W_SCAN_RESULTS_PHY_TX_EV,
 					    pdTRUE, pdFALSE,
 					    OS_EVENT_NO_WAIT);
 		}
@@ -16227,7 +16381,8 @@ void wpa_supplicant_global_ctrl_iface_recv(struct wpa_global *global, char *buf)
 
 		/* Send reply message to CLI */
 #ifdef CONFIG_SCAN_RESULT_OPTIMIZE
-		if (os_strcmp(buf, "SCAN_RESULTS") == 0) {
+		if (os_strncmp(buf, "SCAN_RESULTS", 12) == 0 &&
+		    (buf[12] == '\0' || buf[12] == ' ')) {
 #ifndef __FIXED_SCAN_RESULT_BUF__
 			scan_reply = NULL;
 #endif /* __FIXED_SCAN_RESULT_BUF__ */
@@ -16255,7 +16410,7 @@ void wpa_supplicant_global_ctrl_iface_recv(struct wpa_global *global, char *buf)
 						__func__, status);
 #ifdef CONFIG_SCAN_REPLY_OPTIMIZE
 #ifdef __FIXED_SCAN_RESULT_BUF__
-			if (os_strcmp(buf, "SCAN_RESULTS") != 0)
+			if (os_strncmp(buf, "SCAN_RESULTS", 12) != 0)
 #endif /* __FIXED_SCAN_RESULT_BUF__ */
 				vPortFree(cli_rx_ev_data);
 #else

@@ -319,6 +319,7 @@ WIFIReturnCode_t WIFI_GetMode(WIFIDeviceMode_t *pxDeviceMode)
 WIFIReturnCode_t WIFI_SetupP2P(const wifi_p2p_ext * const p2pNetworkParams)
 {
     fsp_err_t ret = FSP_ERR_WIFI_FAILED;
+    e_wifi_device_mode_ext_t p2p_mode;
 
     if (eWiFiSuccess != p2p_network_params_check(p2pNetworkParams))
     {
@@ -333,6 +334,15 @@ WIFIReturnCode_t WIFI_SetupP2P(const wifi_p2p_ext * const p2pNetworkParams)
     if (ret)
     {
         return eWiFiFailure;
+    }
+
+    if ((FSP_SUCCESS == rm_wifi_get_mode(&p2p_mode)) &&
+        (WIFI_DEVICE_MODE_EXT_P2P_GO == p2p_mode))
+    {
+        if (rm_wifi_p2p_group_add_on_channel(p2pNetworkParams->oper_chan))
+        {
+            return eWiFiFailure;
+        }
     }
 
     return eWiFiSuccess;

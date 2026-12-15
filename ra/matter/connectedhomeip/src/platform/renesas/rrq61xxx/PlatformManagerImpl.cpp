@@ -30,7 +30,7 @@
 #include <platform/PlatformManager.h>
 #include <platform/internal/GenericPlatformManagerImpl_FreeRTOS.ipp>
 //matterwork[[::for Renesas
-#include "rnDeviceWrapAPIs.h"
+#include "rnCoreWrapAPIs.h"
 #include <platform/renesas/DiagnosticDataProviderImpl.h>
 //]]matterwork
 

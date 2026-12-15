@@ -8,6 +8,7 @@
  * Includes
  **********************************************************************************************************************/
 #include <stdlib.h>
+#include "bsp_api.h"
 #include "rm_atcmd_w_core_pin_port.h"
 #include "rm_atcmd_w_core_err_code.h"
 #include "rm_atcmd_w_core.h"
@@ -17,10 +18,12 @@
 #if CFG_WIFI
  #include "r_pm_if.h"
  #include "r_cc312_crypto.h"
-#endif                                 /* CFG_WIFI */
+#endif /* CFG_WIFI */
 #include "r_gpio_w.h"
 #include "common_data.h"
-
+#if CFG_PMGR
+ #include "rm_pmgr_w_instance.h"
+#endif /* CFG_PMGR */
 #ifdef RM_MAP_PERSISTANT_W
  #include "rm_map_persistant_w.h"
  #include dg_configADNVPARAM_PROJ_FILE
@@ -587,11 +590,13 @@ RM_ATCMD_W_CORE_PIN_PORT_ATCMD_CB(SETCONFIG)
             goto end;
         }
 
+#if CFG_PMGR
         if (PMGR_WAKE_SOURCE_WIFI == (1UL << wake_source))
         {
             err = FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
             goto end;
         }
+#endif /* CFG_PMGR */
 
         /* 0 (RTC), 1 (GPT), 2 (GPIO), 3 (ADC), 4 (WIFI), 5 (BLE) */
         if (wake_source == RM_ATCMD_W_CORE_DPM_WAKE_SRC_GPIO)
@@ -647,6 +652,7 @@ RM_ATCMD_W_CORE_PIN_PORT_ATCMD_CB(SETCONFIG)
         if (action == 1 /* SET */)
         {
             /* Workaround for ADC wakeup settings until AT+ADC is available */
+#if CFG_PMGR
             if (PMGR_WAKE_SOURCE_ADC == (1UL << wake_source))
             {
                 err = RM_ATCMD_W_CORE_PIN_PORT_config_adc_as_wake_source();
@@ -656,6 +662,7 @@ RM_ATCMD_W_CORE_PIN_PORT_ATCMD_CB(SETCONFIG)
                     goto end;
                 }
             }
+#endif /* CFG_PMGR */
 
             if (wake_source == RM_ATCMD_W_CORE_DPM_WAKE_SRC_GPIO)
             {
@@ -681,6 +688,7 @@ RM_ATCMD_W_CORE_PIN_PORT_ATCMD_CB(SETCONFIG)
         else                           /* CLR */
         {
             /* Workaround for ADC wakeup settings until AT+ADC is available */
+#if CFG_PMGR
             if (PMGR_WAKE_SOURCE_ADC == (1UL << wake_source))
             {
                 err = RM_ATCMD_W_CORE_PIN_PORT_unconfig_adc_as_wake_source();
@@ -690,6 +698,7 @@ RM_ATCMD_W_CORE_PIN_PORT_ATCMD_CB(SETCONFIG)
                     goto end;
                 }
             }
+#endif /* CFG_PMGR */
 
             if (wake_source == RM_ATCMD_W_CORE_DPM_WAKE_SRC_GPIO)
             {

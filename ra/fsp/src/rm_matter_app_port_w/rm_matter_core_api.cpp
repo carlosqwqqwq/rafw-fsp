@@ -10,7 +10,11 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
+
+#if CFG_WIFI
 #include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 /* Socket and WiFi interface includes. */
 

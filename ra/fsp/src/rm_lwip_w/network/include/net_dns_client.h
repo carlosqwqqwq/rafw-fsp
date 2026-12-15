@@ -39,14 +39,9 @@
 
 #include "sys_feature.h"
 #include "iface_defs.h"
-#include "common_def.h"
-
-#include "net_common.h"
+#include "lwipopts.h"
 #include "lwip/ip_addr.h"
-#include "lwip/netif.h"
 #include "lwip/dns.h"
-#include "lwip/err.h"
-
 
 /* Do not commit if log's define is changed. */
 #undef	DNS_DEBUG_INFO
@@ -77,26 +72,6 @@
 #else
 #define DNS_DBG_PRINT(...)	do { } while (0);
 #endif
-
-
-#define NX_DNS_ENABLE_EXTENDED_RR_TYPES
-
-#define DNS_WAIT				500
-#define DNS_LOCAL_CACHE_SIZE	128
-#define DNS_BUFFER_SIZE			200
-#define DNS_RECORD_COUNT		10
-
-#define DNS_QUERY_AAAA			"aaaa"	/* ipv6 network address */
-#define DNS_QUERY_A				"a"		/* network address */
-#define DNS_QUERY_SRV			"srv"	/* Location of services */
-#define DNS_QUERY_ALL			"all"	/* all query */
-#define DNS_QUERY_MX			"mx"	/* mail exchanger */
-#define DNS_QUERY_NS			"ns"	/* name server */
-#define DNS_QUERY_SOA			"soa"	/* Start of authority */
-#define DNS_QUERY_HINFO			"hinfo"	/* host info */
-#define DNS_QUERY_TXT			"txt"	/* txt 값 */
-#define DNS_QUERY_PTR			"ptr"	/* Reverse DNS query */
-#define DNS_QUERY_CNAME			"cname"	/* Canonical name */
 
 /* Time lwIP needs to resolve a name across every configured DNS server.
  *
@@ -138,13 +113,10 @@ int set_dns_addr(int iface, char *ip_addr);
 int get_dns_addr_2nd(int iface, char *result_str);
 int set_dns_addr_2nd(int iface, char *ip_addr);
 
-void dns_req_resolved(const char* domain, const ip_addr_t *ipaddr, void *arg);
-int ra6w1_dns_2nd_cache_add(const char* domain, char* ip_addr, unsigned long ip_addr_long);
-int ra6w1_dns_2nd_cache_erase_sflash(void);
-UINT ra6w1_dns_2nd_cache_find_answer(const char* domain, unsigned long* ip_addr);
-
 bool dns_A_Query(char *domain_name, char *ipaddr_str, unsigned long wait_option);
+#if defined __SUPPORT_IPV6__
 bool dns_AAAA_Query(char *domain_name, char *ipaddr_str, unsigned long wait_option);
+#endif /* __SUPPORT_IPV6__ */
 
 unsigned int dns_ALL_Query(unsigned char *domain_name,				\
 							unsigned char *record_buffer,			\

@@ -78,7 +78,7 @@ typedef		struct	{
 } CRYPTO_PRIMITIVE_TYPE;
 
 /*******************************************************************************************************************//**
- * @brief Initiaize ROMCrypto Library
+ * @brief Initialize ROMCrypto Library
  *
  * @param[in]   primitive               retargeted symbols used in RomCrypto
  *  

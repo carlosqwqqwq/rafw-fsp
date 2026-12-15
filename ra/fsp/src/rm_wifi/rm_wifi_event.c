@@ -37,6 +37,8 @@
 #define WIFI_EVENT_MASK                 (WIFI_EVENT_BIT(eWiFiEventConnected) | \
                                          WIFI_EVENT_BIT(eWiFiEventDisconnected) | \
                                          WIFI_EVENT_BIT(eWiFiEventAPStationDisconnected) | \
+                                         WIFI_EVENT_BIT(eWiFiEventConnectionFailed) | \
+                                         WIFI_EVENT_BIT(eWiFiEventExt11D) | \
                                          WIFI_EVENT_BIT(eWiFiEventExtTWT))
 #define WIFI_EVENT_THREAD_DELETE_EV     eWiFiEventExtMax
 
@@ -301,6 +303,20 @@ void rm_wifi_event_signal_disconnected(u16 reason)
     rm_wifi_event_signal((rm_wifi_event_t *)evt);
 }
 
+void rm_wifi_event_signal_connection_failed(u16 reason)
+{
+    WIFIEvent_t *evt = (WIFIEvent_t *)rm_wifi_event_alloc(eWiFiEventConnectionFailed);
+
+    if (!evt)
+    {
+        return;
+    }
+
+    evt->xInfo.xConnectionFailed.xReason = reason;
+
+    rm_wifi_event_signal((rm_wifi_event_t *)evt);
+}
+
 void rm_wifi_event_signal_ap_sta_disconnected(u16 reason, u8 *ucMac)
 {
     WIFIEvent_t *evt = (WIFIEvent_t *)rm_wifi_event_alloc(eWiFiEventAPStationDisconnected);
@@ -328,3 +344,72 @@ void rm_wifi_event_signal_twt(WIFI_TWTEvent_t twt_event)
 
     rm_wifi_event_signal((rm_wifi_event_t *)evt);
 }
+
+void rm_wifi_event_signal_11d(WIFI_11DEvent_t dot11d_event, char * country_code)
+{
+    WIFIEventExt_t *evt = (WIFIEventExt_t *)rm_wifi_event_alloc(eWiFiEventExt11D);
+
+    if (!evt)
+    {
+        return;
+    }
+
+    evt->xInfo.x11D.xEvent = dot11d_event;
+    
+    if (dot11d_event == WIFI_11D_EVENT_COUNTRY_CHANGE_SUCCESSFUL)
+    {
+        if (country_code)
+        {
+            memcpy(evt->xInfo.x11D.country_code, country_code, (wificonfigCOUNTRY_CODE_LEN - 1));
+            evt->xInfo.x11D.country_code[wificonfigCOUNTRY_CODE_LEN - 1] = '\0';
+        }
+    }
+    else
+    {
+        memset(evt->xInfo.x11D.country_code, 0x00, wificonfigCOUNTRY_CODE_LEN);
+    }
+
+    rm_wifi_event_signal((rm_wifi_event_t *)evt);
+}
+
+fsp_err_t rm_wifi_event_get_registered_handler(int event_type, rm_wifi_event_handler_t * pHandler)
+{
+
+    if (pHandler == NULL)
+    { 
+        return FSP_ERR_INVALID_ARGUMENT; 
+    }
+
+    if ((event_type < 0) || (event_type >= WIFI_EVENT_HANDLER_MAX))
+    {
+        return FSP_ERR_UNSUPPORTED;
+    }
+
+    if (!(WIFI_EVENT_BIT(event_type) & WIFI_EVENT_MASK))
+    {
+        return FSP_ERR_UNSUPPORTED;
+    }
+
+    if (wifi_event_mutex != NULL && wifi_event_thread != NULL)
+    {
+        if (xSemaphoreTake(wifi_event_mutex, OS_MUTEX_FOREVER) != OS_MUTEX_TAKEN)
+        {
+            printf("%s:%d Failed to take mutex.\n", __func__, __LINE__);
+        }
+
+        *pHandler = wifi_event_handlers[event_type];
+
+        if (xSemaphoreGive(wifi_event_mutex) != pdTRUE)
+        {
+            printf("%s:%d Failed to give mutex.\n", __func__, __LINE__);
+        }
+    }
+    else
+    {
+        *pHandler = wifi_event_handlers[event_type];
+    }
+
+    return FSP_SUCCESS;
+}
+
+

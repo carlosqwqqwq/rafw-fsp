@@ -170,7 +170,7 @@ UINT ota_update_calcu_mcu_fw_crc(int sflash_addr, int size)
             break;
         }
 
-        cal_crc = ota_update_crc32(buf, cal_len);
+        cal_crc = ota_update_crc32(cal_crc, buf, cal_len);
 
         addr_offset += cal_len;
         tot_len -= (int) cal_len; 

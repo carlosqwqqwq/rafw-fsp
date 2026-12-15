@@ -80,6 +80,12 @@
 #include "util_api.h"
 #include "rm_wifi_helper.h"
 #include "rm_wifi_event.h"
+#if WIFI_CFG_802_11D_ENABLE
+#include "rm_wifi_reg_pwr_db.h"
+#if CFG_PMGR
+#include "sleep_mgmt_regs.h"
+#endif
+#endif // WIFI_CFG_802_11D_ENABLE
 
 #define ieee80211_mgmt	_ieee80211_mgmt // Avoiding collisions with rwnx_driver
 
@@ -139,9 +145,6 @@ extern void (*wifi_conn_fail_notify_cb)(short reason_code);
 
 #if CFG_PMGR
 extern void force_dpm_abnormal_sleep_by_wifi_conn_fail(void);
-#if !defined ( __DISABLE_DPM_ABNORM__ )
-extern int RM_PMGR_W_dpm_abnormal_wifi_conn_retry_cnt_get(void);
-#endif // !__DISABLE_DPM_ABNORM__
 extern int dpm_decr_wifi_conn_retry_cnt(void);
 extern void force_dpm_abnormal_sleep1(void);
 #endif /* CFG_PMGR */
@@ -158,6 +161,163 @@ extern struct hostapd_hw_modes *fc80211_get_hw_feature_data
 
 extern int get_run_mode(void);
 void wpa_scan_results_free(struct wpa_scan_results *res);	//MODIFY_SUPPLICANT_FOR_FREERTOS
+
+#if WIFI_CFG_802_11D_ENABLE
+extern int i3ed11_freq_to_ch(int freq);
+extern int ra6w1_regdb_get_ch_info_by_country(enum ra6w1_band_group_all band,
+                                                              char * country,
+                                                                      int ch,
+                                                            uint8_t * ch_pwr,
+                                                          uint8_t * ch_flags);
+
+/**
+ * wpas_apply_country_code - Apply the country code
+ *
+ * Returns
+ *          0 : success
+ *			-1 : invalid argument
+ *			-2 : driver rejected the new country
+ *			-3 : hw feature re-fetch failed (old country restored)
+ *			-4 : re-fetch failed AND rollback failed - driver/conf desynced
+ */
+static int wpas_apply_country_code(struct wpa_supplicant * wpa_s, char * new_country)
+{
+	char old_country[3] = {0};
+	struct hostapd_hw_modes * modes_new;
+	u16 num_modes_new = 0;
+
+	if (!wpa_s || !wpa_s->conf || !new_country) {
+		wpa_printf(MSG_ERROR, "[dot11d] New country or supplicant pointer is NULL");
+		return -1;
+	}
+
+	old_country[0] = wpa_s->conf->country[0];
+	old_country[1] = wpa_s->conf->country[1];
+
+	if (wpa_drv_set_country(wpa_s, new_country) < 0) {
+		wpa_printf(MSG_ERROR, "[dot11d] Failed to set country code '%s'", new_country);
+		return -2;
+	}
+
+	modes_new = fc80211_get_hw_feature_data(0, &num_modes_new, NULL, 0, 0, 0, NULL);
+
+	if (modes_new == NULL) {
+		wpa_printf(MSG_ERROR, "[dot11d] Fail to get hw data");
+		if (wpa_drv_set_country(wpa_s, old_country) < 0) {
+			wpa_printf(MSG_ERROR, "[dot11d] Failed to restore country '%s'", old_country);
+			return -4;
+		}
+		return -3;
+	}
+
+	free_hw_features(wpa_s);
+	wpa_s->hw.modes     = modes_new;
+	wpa_s->hw.num_modes = num_modes_new;
+
+	wpa_s->conf->country[0] = new_country[0];
+	wpa_s->conf->country[1] = new_country[1];
+	wpa_s->conf->country[2] = '\0';
+
+#if CFG_PMGR
+	if (RM_PMGR_W_rtm_exist() == pdTRUE) {
+		memset((void *)RTM_SUPP_NET_INFO_PTR->country, 0, 4);
+		memcpy((void *)RTM_SUPP_NET_INFO_PTR->country, wpa_s->conf->country, 3);
+	}
+#endif /* CFG_PMGR */
+
+	rm_wifi_event_signal_11d(WIFI_11D_EVENT_COUNTRY_CHANGE_SUCCESSFUL, wpa_s->conf->country);
+
+	return 0;
+}
+
+/**
+ * wpas_11d_check_and_apply - Extract Country IE from the selected BSS,
+ * validate it against the local regulatory DB, and apply it if valid.
+ *
+ * Returns  0  : country applied (or already current) – proceed to connect
+ *         -1  : validation failed – do NOT connect
+ */
+static int wpas_11d_check_and_apply(struct wpa_supplicant * wpa_s, struct wpa_bss * selected, bool is_ww)
+{
+	const u8 * country_ie;
+	char new_cc[3] = {0};
+	int  ap_freq  = selected->freq;
+	int  ap_ch;
+	int  band;
+	uint8_t ch_pwr = 0, ch_flags = 0;
+	int ret_tmp = 0;
+	bool ie_extract_result = true;
+
+	wpa_printf(MSG_DEBUG, "[dot11d] Checking Country IE ... ");
+
+	country_ie = wpa_bss_get_ie(selected, WLAN_EID_COUNTRY);
+	if (!country_ie || country_ie[1] < 2) {
+		ie_extract_result = false;
+		if (is_ww) {
+			wpa_printf(MSG_INFO, "[dot11d] Country IE absent or length too short in the BSS being checked " MACSTR, 
+									MAC2STR(selected->bssid));
+			rm_wifi_event_signal_11d(WIFI_11D_EVENT_ERR_NO_COUNTRY_IE, NULL);
+			return -1;
+		}
+	}
+
+	if (ie_extract_result == false && !is_ww) {
+		new_cc[0] = wpa_s->conf->country[0];
+		new_cc[1] = wpa_s->conf->country[1];
+		new_cc[2] = '\0';
+		wpa_printf(MSG_INFO, "[dot11d] Country IE is missed or corrupted, use the current country '%s' ", new_cc);
+	} else {
+		new_cc[0] = (char)country_ie[2];
+		new_cc[1] = (char)country_ie[3];
+		new_cc[2] = '\0';
+		wpa_printf(MSG_DEBUG, "[dot11d] Country IE extracted successfully : '%s' from BSS " MACSTR " freq=%d",
+					new_cc, MAC2STR(selected->bssid), ap_freq);
+	}
+
+	if (!rm_wifi_helper_country_code_is_valid(new_cc)) {
+		wpa_printf(MSG_ERROR, "[dot11d] Country '%s' not found in local regDB", new_cc);
+		rm_wifi_event_signal_11d(WIFI_11D_EVENT_ERR_COUNTRY_CODE_INVALID, NULL);
+		return -1;
+	}
+
+	wpa_printf(MSG_DEBUG, "[dot11d] %s found in local regdb ... ", new_cc);
+
+	band = (ap_freq >= 5000) ? 5 : 2;
+	ap_ch = i3ed11_freq_to_ch(ap_freq);
+
+	wpa_printf(MSG_DEBUG, "[dot11d] verifying ch(%d) for %s ... ", ap_ch, new_cc);
+
+	/* For a channel in 2.4GHz band, only OFDM regDB data is checked (RRQ61X_BND_GRP_ALL_2G_OFDM) */
+	ret_tmp = ra6w1_regdb_get_ch_info_by_country((band == 5) ? RRQ61X_BND_GRP_ALL_5G_OFDM : RRQ61X_BND_GRP_ALL_2G_OFDM,
+												new_cc,
+												ap_ch,
+												&ch_pwr, &ch_flags );
+
+	if (ret_tmp != 0) {
+		wpa_printf(MSG_ERROR, "[dot11d] Invalid AP channel based on country (%d) ", ret_tmp);
+		rm_wifi_event_signal_11d(WIFI_11D_EVENT_ERR_COUNTRY_CODE_INVALID, NULL);
+		return -1;
+	}
+
+	wpa_printf(MSG_DEBUG, "[dot11d] AP CH (%d) is valid ... ", ap_ch);
+
+	if (strncmp(wpa_s->conf->country, new_cc, 2) != 0) {
+		wpa_printf(MSG_DEBUG, "[dot11d] Applying country code '%s' (was '%s')", new_cc, wpa_s->conf->country);
+
+		if (wpas_apply_country_code(wpa_s, new_cc) != 0) {
+			wpa_printf(MSG_ERROR, "[dot11d] Failed to apply country code '%s'", new_cc);
+			rm_wifi_event_signal_11d(WIFI_11D_EVENT_ERR_COUNTRY_CHANGE_FAIL, NULL);
+			ret_tmp = -1;
+		} else {
+			wpa_printf(MSG_DEBUG, "[dot11d] %s apply - success \n", new_cc);    
+		}
+	} else {
+		wpa_printf(MSG_DEBUG, "[dot11d] Country code '%s' already current - no change", new_cc);
+	}
+    
+	return ret_tmp; /* proceed to connect */
+}
+#endif
 
 int wpas_temp_disabled(struct wpa_supplicant *wpa_s, struct wpa_ssid *ssid)
 {
@@ -2581,15 +2741,6 @@ static int wpas_select_network_from_last_scan(struct wpa_supplicant *wpa_s,
 #endif // !__DISABLE_NO_SUTIABLE_NETWORK_MSG__
 
 			wpa_s->disconnect_reason = 0;
-
-#if CFG_PMGR
-#if !defined ( __DISABLE_DPM_ABNORM__ )
-			if (RM_PMGR_W_dpm_abnormal_wifi_conn_retry_cnt_get() > 0) {
-					if (dpm_decr_wifi_conn_retry_cnt() == 0)
-						force_dpm_abnormal_sleep_by_wifi_conn_fail();
-			}
-#endif // !__DISABLE_DPM_ABNORM__
-#endif /* CFG_PMGR */
 		} else {
 			ra6wx_scan_prt("[%s] wpa_supplicant_cancel_scan()\n", __func__);
 
@@ -2911,8 +3062,57 @@ static int wpa_supp_ev_scan_results(struct wpa_supplicant *wpa_s, union wpa_even
 #ifdef CONFIG_SCAN_RESULT_OPTIMIZE
 	do_connect = wpas_select_network_from_last_scan(wpa_s, 1, 1, &selected, &ssid);
 
-	if (do_connect) {
+	if (do_connect) {    
+#if WIFI_CFG_802_11D_ENABLE
+		bool skip_11d = false;
+		if (WIFI_GetSkipDot11d(&skip_11d) != eWiFiSuccess)
+		{
+			skip_11d = false;
+		}
+
+		if(skip_11d == false && get_run_mode() == WIFI_DEVICE_MODE_EXT_STATION) {
+			bool _check_11d = false, run_connect = true, is_ww = false;
+
+			if (wpa_s->conf->country[0] != 'W' ||
+				wpa_s->conf->country[1] != 'W') {
+				wpa_printf(MSG_DEBUG, "[dot11d] Country code is not WW \n");
+				if (ssid && !wpas_network_disabled(wpa_s, ssid)) {
+					wpa_printf(MSG_DEBUG, "[dot11d] Network profile existing and enabled - to check 11d ");
+					_check_11d = true;
+				}
+			} else {
+				wpa_printf(MSG_DEBUG, "[dot11d] Country is WW - to check 11d ");
+				is_ww = true;
+				_check_11d = true;
+			}
+
+			if (_check_11d == true) {
+				if (wpas_11d_check_and_apply(wpa_s, selected, is_ww) != 0) {
+					run_connect = false;
+				}
+			}
+
+			if (run_connect == true) {
+				wpa_printf(MSG_DEBUG, "[dot11d] Run connect ... ");
+				wpas_connect_network_from_last_scan(wpa_s, selected, ssid);
+			} else {
+				wpa_printf(MSG_INFO, "[dot11d] 11d check or apply fails, so connect is not run ... ");
+				if (wpa_s->wpa_state < WPA_AUTHENTICATING) {
+					wpa_s->current_ssid = NULL;
+                    if (wpa_s->current_bss) {
+					    wpa_supplicant_clear_current_bss(wpa_s);
+                        wpa_s->current_bss = NULL;
+                    }
+					wpa_supplicant_set_state(wpa_s, WPA_DISCONNECTED);
+				}
+			}
+		} else {
+			wpa_printf(MSG_DEBUG, "[dot11d] 11D check skipped ... \n");
+			wpas_connect_network_from_last_scan(wpa_s, selected, ssid);
+		}
+#else
 		wpas_connect_network_from_last_scan(wpa_s, selected, ssid);
+#endif
 	} else {	// for Issue #454
 		if (wpa_s->wpa_state < WPA_AUTHENTICATING) /* Do not clear during roamnig */
 			wpa_s->current_ssid = NULL;
@@ -2923,6 +3123,9 @@ static int wpa_supp_ev_scan_results(struct wpa_supplicant *wpa_s, union wpa_even
 	wpa_bss_flush(wpa_s);
 #endif /* CONFIG_REUSED_UMAC_BSS_LIST */
 #else /* CONFIG_SCAN_RESULT_OPTIMIZE */
+#if WIFI_CFG_802_11D_ENABLE && !defined(CONFIG_SCAN_RESULT_OPTIMIZE) 
+#error "802.11D requires CONFIG_SCAN_RESULT_OPTIMIZE" 
+#endif
 	wpa_scan_results_free(scan_res);
 	wpas_select_network_from_last_scan(wpa_s, 1, 1);
 #endif /* CONFIG_SCAN_RESULT_OPTIMIZE */
@@ -4670,19 +4873,6 @@ static void wpa_supplicant_event_disassoc_finish(struct wpa_supplicant *wpa_s,
 		wpa_s->reassociate = 0;
 		wpa_s->disconnected = 1;
 		wpa_supplicant_cancel_scan(wpa_s);
-
-#if CFG_PMGR
-#if !defined ( __DISABLE_DPM_ABNORM__ )
-#ifdef __DPM_ABN_SLEEP1_BY_WK_CONN_FAIL__
-		// disable the current network profile
-		wpa_s->current_ssid->disabled = 1;
-
-		// let dpm_sleep_daemon trigger sleep1 instead of sleep2
-		force_dpm_abnormal_sleep1();
-#endif /* __DPM_ABN_SLEEP1_BY_WK_CONN_FAIL__ */
-		force_dpm_abnormal_sleep_by_wifi_conn_fail();
-#endif // !__DISABLE_DPM_ABNORM__
-#endif /* CFG_PMGR */
 #endif /* __WIFI_CONN_RETRY_STOP_AT_WK_CONN_FAIL__ */
 
 		/* Notify atcmd host of Wi-Fi connection status */
@@ -4693,6 +4883,8 @@ static void wpa_supplicant_event_disassoc_finish(struct wpa_supplicant *wpa_s,
 		if (wifi_conn_fail_notify_cb != NULL) {
 			wifi_conn_fail_notify_cb(reason_code);
 		}
+
+        rm_wifi_event_signal_connection_failed(reason_code);
 
 #ifdef CONFIG_DPP2
 		wpas_dpp_send_conn_status_result(wpa_s,

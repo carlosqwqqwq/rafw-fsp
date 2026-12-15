@@ -1187,26 +1187,6 @@ __STATIC_INLINE lp_clk_is_t hw_clk_get_lpclk (void)
 
 void bsp_clock_init_rrq61(void);
 
-/*******************************************************************************************************************//**
- * @brief Enable the low-power crystal oscillator.
- *
- * This function enables the low-power 32kHz crystal oscillator by setting the XTAL_BAT_EN bit in the RTC register.
- **********************************************************************************************************************/
-__STATIC_INLINE void bsp_prv_lpclk_xtal_on ()
-{
-    RTC->CLK_XTAL32K_REG_b.XTAL_BAT_EN = 1;
-}
-
-/*******************************************************************************************************************//**
- * @brief Enable the low-power oscillator.
- *
- * This function enables the low-power internal RC oscillator by setting the PDB_OSC_EN bit in the RTC register.
- **********************************************************************************************************************/
-__STATIC_INLINE void bsp_prv_lpclk_osc_on ()
-{
-    RTC->CLK_XTAL32K_REG_b.PDB_OSC_EN = 1;
-}
-
 lp_clk_is_t bsp_prv_lpclk_get();
 fsp_err_t   bsp_prv_lpclk_select(lp_clk_is_t type);
 void        bsp_prv_rtc_mirror_init(void);

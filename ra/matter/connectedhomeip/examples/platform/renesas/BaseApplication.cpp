@@ -39,9 +39,6 @@
 #include <setup_payload/QRCodeSetupPayloadGenerator.h>
 #include <setup_payload/SetupPayload.h>
 #include <app/util/MatterCallbacks.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "RnDPMManager.h"
-#endif
 
 #if CHIP_ENABLE_OPENTHREAD
 #include <platform/OpenThread/OpenThreadUtils.h>
@@ -51,11 +48,11 @@
 //]]matterwork
 #endif // CHIP_ENABLE_OPENTHREAD
 
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
 #include "wifi_rn_events.h"
 #include <app/clusters/network-commissioning/network-commissioning.h>
 #include <platform/renesas/NetworkCommissioningWiFiDriver.h>
-#endif // RN_WIFI
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 
 /* Renesas_Matter_OTA related includes */
 #if CHIP_DEVICE_CONFIG_ENABLE_OTA_REQUESTOR
@@ -95,10 +92,10 @@ TimerHandle_t sLightTimer;
 TaskHandle_t sAppTaskHandle;
 QueueHandle_t sAppEventQueue;
 
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
 app::Clusters::NetworkCommissioning::Instance
     sWiFiNetworkCommissioningInstance(0 /* Endpoint Id */, &(NetworkCommissioning::RnWiFiDriver::GetInstance()));
-#endif /* RN_WIFI */
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 
 bool sIsProvisioned = false;
 
@@ -233,7 +230,7 @@ CHIP_ERROR BaseApplication::Init()
     chip::DeviceLayer::PlatformMgr().ScheduleWork(InitOTARequestor, reinterpret_cast<intptr_t>(nullptr));
 #endif
 
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
     /*
      * Wait for the WiFi to be initialized
      */
@@ -248,7 +245,7 @@ CHIP_ERROR BaseApplication::Init()
     chip::DeviceLayer::PlatformMgr().LockChipStack();
     sWiFiNetworkCommissioningInstance.Init();	
     chip::DeviceLayer::PlatformMgr().UnlockChipStack();
-#endif
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 
     // Create FreeRTOS sw timer for Function Selection.
     sFunctionTimer = xTimerCreate("FnTmr",                  // Just a text name, not used by the RTOS kernel
@@ -402,15 +399,15 @@ void BaseApplication::LightEventHandler()
 #if !(defined(CHIP_CONFIG_ENABLE_ICD_SERVER) && CHIP_CONFIG_ENABLE_ICD_SERVER)
     if (PlatformMgr().TryLockChipStack())
     {
-#ifdef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI
         sIsProvisioned = ConnectivityMgr().IsWiFiStationProvisioned();
         sIsEnabled     = ConnectivityMgr().IsWiFiStationEnabled();
         sIsAttached    = ConnectivityMgr().IsWiFiStationConnected();
-#endif /* RN_WIFI */
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 #if CHIP_ENABLE_OPENTHREAD
         sIsEnabled  = ConnectivityMgr().IsThreadEnabled();
         sIsAttached = ConnectivityMgr().IsThreadAttached();
-#endif /* CHIP_ENABLE_OPENTHREAD */
+#endif // CHIP_ENABLE_OPENTHREAD
         sHaveBLEConnections = (ConnectivityMgr().NumBLEConnections() != 0);
         PlatformMgr().UnlockChipStack();
     }
@@ -741,18 +738,17 @@ void BaseApplication::OnPlatformEvent(const ChipDeviceEvent * event, intptr_t)
         {
             app_print_ext(MATTER_WIFI_IP6EST);    //[rrq61000 matter work]
             chip::app::DnssdServer::Instance().StartServer();
-#if defined(__USE_MATTER_DPM_APP__)
-            // After any boot (DPM wake, cold boot, power-loss recovery) where the device
-            // is already commissioned, skip the 240-second ICD idle period and enter
-            // ActiveMode immediately.  This sends a subscription keepalive report to the
-            // controller right after WiFi reconnects, preventing the controller from
-            // marking the device offline because the subscription MaxInterval (240s) is
-            // exceeded during the DPM sleep + reboot + idle-mode wait period (~510s total).
+#if CHIP_CONFIG_ENABLE_ICD_SERVER
+            // After any boot (cold boot, soft reset, power-loss recovery) where the device
+            // is already commissioned, skip the ICD idle period and enter ActiveMode
+            // immediately. This sends a subscription keepalive report to the controller
+            // right after Wi-Fi reconnects, preventing the controller from marking the
+            // device offline while the subscription MaxInterval is exceeded during the
+            // reboot + idle-mode wait period.
             // OnPlatformEvent is called from within the CHIP event loop — the stack lock
             // is already held, so LockChipStack() must NOT be called here.
             if (Server::GetInstance().GetFabricTable().FabricCount() > 0)
             {
-                RENES_LOG("[%s:%d][dpmwork] WiFi ready, commissioned — forcing immediate ICD ActiveMode for subscription refresh", __func__, __LINE__);
                 ICDNotifier::GetInstance().NotifyNetworkActivityNotification();
             }
 #endif

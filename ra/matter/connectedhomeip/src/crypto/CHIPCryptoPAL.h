@@ -22,7 +22,6 @@
 
 #pragma once
 
-#include "rm_matter_wifi_cfg.h"
 #if CHIP_HAVE_CONFIG_H
 #include <crypto/CryptoBuildConfig.h>
 #endif // CHIP_HAVE_CONFIG_H

@@ -21,6 +21,9 @@
  #include "rm_map_persistant_w.h"
  #include "rm_cert.h"
  #include "rm_https_api.h"
+ #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+  #include "rm_watchdog_service_w.h"
+ #endif
 
 /***********************************************************************************************************************
  * Macro definitions
@@ -1219,6 +1222,9 @@ fsp_err_t rm_atcmd_w_run_user_http_client (atcmd_w_ctrl_t * const p_at_ctrl, int
 
     g_p_at_ctrl = p_at_ctrl;
 
+ #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+    g_atcmd_https_w0_cfg.p_watchdog_service = gp_watchdog_service_ins;
+ #endif
     err = p_atcmd_https->open(&g_atcmd_https_w0_ctrl, &g_atcmd_https_w0_cfg);
     if (err == FSP_SUCCESS)
     {
@@ -1284,6 +1290,9 @@ fsp_err_t rm_atcmd_w_run_user_http_server (atcmd_w_ctrl_t * const p_at_ctrl, int
         // parse operation
         if (strcmp("start", *cur_argv) == 0)
         {
+ #if HTTPS_W_CFG_WATCHDOG_SERVICE_ENABLE
+            g_atcmd_https_w0_cfg.p_watchdog_service = gp_watchdog_service_ins;
+ #endif
             err = p_atcmd_https->open(&g_atcmd_https_w0_ctrl, &g_atcmd_https_w0_cfg);
             if (err == FSP_SUCCESS)
             {

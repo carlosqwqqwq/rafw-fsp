@@ -136,15 +136,8 @@ typedef enum e_qspi_w_read_pipe_delay
 /** QSPIC pads slew rate. */
 typedef enum e_qspi_w_slew_rate
 {
-#if defined(BSP_MCU_GROUP_RA6W3)
-    QSPI_W_SLEW_RATE_0 = 0,            ///< Rise = 1.7 V/ns, Fall = 1.9 V/ns (weak).
-    QSPI_W_SLEW_RATE_1 = 1,            ///< Rise = 2.0 V/ns, Fall = 2.3 V/ns.
-    QSPI_W_SLEW_RATE_2 = 2,            ///< Rise = 2.3 V/ns, Fall = 2.6 V.
-    QSPI_W_SLEW_RATE_3 = 3,            ///< Rise = 2.4 V/ns, Fall = 2.7 V/ns (strong)
-#else
     QSPI_W_SLEW_RATE_FAST = 0,         ///< Fast Slew Rate.
     QSPI_W_SLEW_RATE_SLOW = 1,         ///< Slower Slew Rate.
-#endif
 } qspi_w_slew_rate_t;
 
 /**

@@ -4,7 +4,6 @@
 * SPDX-License-Identifier: BSD-3-Clause
 */
 
-
 /***********************************************************************************************************************
  * Includes
  **********************************************************************************************************************/
@@ -38,9 +37,9 @@
    #include "rm_map_persistant_w.h"
   #endif
 
-#if CFG_PMGR
-#include "rm_pmgr_w_instance.h"
-#endif
+  #if CFG_PMGR
+   #include "rm_pmgr_w_instance.h"
+  #endif
 
 /***********************************************************************************************************************
  * Macro definitions
@@ -55,8 +54,28 @@
   #define RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(atcmd) \
     const char * RM_ATCMD_W_CORE_NETWORK_MQTT_ ## atcmd ## _brief_cb(void)
 
-  #define RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(atcmd) \
-    uint32_t RM_ATCMD_W_CORE_NETWORK_MQTT_ ## atcmd ## _cmd_cb(atcmd_w_ctrl_t * const p_at_ctrl, uint8_t * p_in, \
+  #if CFG_PMGR
+  /* Protect validation, mqttParams updates and RTM saves with the same mutex. */
+  #define RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(atcmd)                                                   \
+    static uint32_t mqtt_ ## atcmd ## _config(atcmd_w_ctrl_t * const p_at_ctrl, int argc, char * argv[]); \
+    RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(atcmd)                                                          \
+    {                                                                                                     \
+        if (mqtt_client_begin_rtm_update() != pdPASS)                                                     \
+        {                                                                                                 \
+            return FSP_ERR_AT_CMD_ERR_UNKNOWN;                                                            \
+        }                                                                                                 \
+        uint32_t result = mqtt_ ## atcmd ## _config(p_at_ctrl, argc, argv);                               \
+        mqtt_client_config_unlock();                                                                      \
+        return result;                                                                                    \
+    }                                                                                                     \
+    static uint32_t mqtt_ ## atcmd ## _config(atcmd_w_ctrl_t * const p_at_ctrl, int argc, char * argv[])
+  #else
+  #define RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(atcmd) RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(atcmd)
+  #endif
+
+  #define RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(atcmd)                                   \
+    uint32_t RM_ATCMD_W_CORE_NETWORK_MQTT_ ## atcmd ## _cmd_cb(atcmd_w_ctrl_t * const p_at_ctrl, \
+                                                               uint8_t * p_in,                   \
                                                                size_t inlen)
 
   #define RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB_P(atcmd) \
@@ -168,11 +187,11 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(V311);
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_FORMAT_CB(V311);
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(V311);
 
-#if (ATCMD_IF_SUPPORT == 1)
+  #if (ATCMD_IF_SUPPORT == 1)
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(MSGFMVER);
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_FORMAT_CB(MSGFMVER);
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(MSGFMVER);
-#endif /* ATCMD_IF_SUPPORT == 1 */
+  #endif                               /* ATCMD_IF_SUPPORT == 1 */
 
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(CID);
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_FORMAT_CB(CID);
@@ -365,7 +384,7 @@ const atcmd_w_core_module_t at_core_network_mqtt_module[] =
         RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_FORMAT_CB_P(V311),
         RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB_P(V311),
     },
-#if (ATCMD_IF_SUPPORT == 1)
+  #if (ATCMD_IF_SUPPORT == 1)
     {
         RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CODE(MSGFMVER),
         ATCMD_W_TYPE_A,
@@ -375,7 +394,7 @@ const atcmd_w_core_module_t at_core_network_mqtt_module[] =
         RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_FORMAT_CB_P(MSGFMVER),
         RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB_P(MSGFMVER),
     },
-#endif /* ATCMD_IF_SUPPORT == 1 */
+  #endif                               /* ATCMD_IF_SUPPORT == 1 */
     {
         RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CODE(CID),
         ATCMD_W_TYPE_A,
@@ -939,25 +958,22 @@ static uint32_t RM_ATCMD_W_CORE_NETWORK_MQTT_WFMQCL_resp (void * const p_ctrl, c
     {
         if (is_disconn_by_too_long_msg_rx_in_cs0())
         {
-            if (atcmd_mqtt_disconnected_ind_sent == FALSE)
+            p_resp_len = strlen(str_resp_cs0_long) + inlen;
+            p_resp     = pvPortMalloc(p_resp_len);
+
+            if (!p_resp)
             {
-                p_resp_len = strlen(str_resp_cs0_long) + inlen;
-                p_resp     = pvPortMalloc(p_resp_len);
-
-                if (!p_resp)
-                {
-                    return FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
-                }
-
-                memset(p_resp, 0x00, p_resp_len);
-
-                sprintf(p_resp, "%s", str_resp_cs0_long);
-
-                RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) p_resp, strlen(p_resp));
-                set_disconn_by_too_long_msg_rx_in_cs0(FALSE);
-                atcmd_mqtt_disconnected_ind_sent = TRUE;
-                atcmd_mqtt_connected_ind_sent    = FALSE;
+                return FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
             }
+
+            memset(p_resp, 0x00, p_resp_len);
+
+            sprintf(p_resp, "%s", str_resp_cs0_long);
+
+            RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) p_resp, strlen(p_resp));
+            set_disconn_by_too_long_msg_rx_in_cs0(FALSE);
+            atcmd_mqtt_disconnected_ind_sent = TRUE;
+            atcmd_mqtt_connected_ind_sent    = FALSE;
         }
         else if (is_connect_retrial_needed())
         {
@@ -1053,7 +1069,8 @@ uint32_t RM_ATCMD_W_CORE_NETWORK_MQTT_register (atcmd_w_core_module_list_t * p_l
         return FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
     }
 
-    if (rm_atcmd_w_core_register_unfixed_module_node(p_list, at_core_network_mqtt_unfixed_module) == FSP_ERR_AT_CMD_ERR_MEM_ALLOC)
+    if (rm_atcmd_w_core_register_unfixed_module_node(p_list, at_core_network_mqtt_unfixed_module) ==
+        FSP_ERR_AT_CMD_ERR_MEM_ALLOC)
     {
         return FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
     }
@@ -1164,7 +1181,7 @@ uint32_t RM_ATCMD_W_CORE_NETWORK_MQTT_asynchony_event_cb (void * const    p_ctrl
     return err;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(BR)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(BR)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -1266,7 +1283,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(BR)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(QOS)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(QOS)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -1365,7 +1382,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(QOS)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TLS)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TLS)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -1468,7 +1485,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TLS)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TLSVER)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TLSVER)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -1556,7 +1573,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TLSVER)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(ALPN)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(ALPN)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -1779,7 +1796,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(ALPN)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(SNI)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(SNI)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -1858,7 +1875,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(SNI)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(CSUIT)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(CSUIT)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2048,7 +2065,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(CSUIT)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TS)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TS)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2093,7 +2110,8 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TS)
             p_result = p_result + (sizeof("1,\"") - 1);
 
             /* Added Topic. */
-            if (get_atcmd_param_str(RRQ61X_CONF_STR_MQTT_SUB_TOPIC, p_result, MQTT_TOPIC_MAX_LEN + 1) != CC_STATUS_SUCCESS)
+            if (get_atcmd_param_str(RRQ61X_CONF_STR_MQTT_SUB_TOPIC, p_result,
+                                    MQTT_TOPIC_MAX_LEN + 1) != CC_STATUS_SUCCESS)
             {
                 err = FSP_ERR_AT_CMD_ERR_NW_MQTT_SUBS_TOPIC_NOT_EXIST;
 
@@ -2103,13 +2121,21 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TS)
             p_result = p_result + strlen(p_result);
             bsp_safe_strcpy(p_result, "\"", sizeof("\""));
         }
+        else if ((nv_topic_num < 0) || (nv_topic_num > MQTT_MAX_TOPIC))
+        {
+            return FSP_ERR_AT_CMD_ERR_NW_MQTT_SUBS_TOPIC_NUM_RANGE;
+        }
         else
         {
-            /* Added Topic count. */
-            sprintf(p_result, "%d", nv_topic_num);
-            p_result = p_result + 1;
+            size_t remain = sizeof(at_resp) - (size_t) (p_result - at_resp);
+            int    written;
 
-            /* Addedd Topics. */
+            /* Added Topic count. */
+            written   = snprintf(p_result, remain, "%d", nv_topic_num);
+            p_result += written;
+            remain   -= (size_t) written;
+
+            /* Added Topics. */
             tmp = (char) nv_topic_num;
             for (cnt = 0; cnt < tmp; cnt++)
             {
@@ -2122,8 +2148,21 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TS)
   #endif
                 if (tmp_str)
                 {
-                    sprintf(p_result, ",\"%s\"", tmp_str);
-                    p_result = p_result + (strlen(tmp_str) + 3); // 3 = 2x(") + 1x(,)
+                    /* The NV slot can hold a longer topic than this build's MQTT_TOPIC_MAX_LEN (written by a build
+                     * with a larger limit, or through the NVRAM CLI): report an error, not a truncated list. */
+                    if (strlen(tmp_str) > MQTT_TOPIC_MAX_LEN)
+                    {
+                        return FSP_ERR_AT_CMD_ERR_NW_MQTT_SUBS_TOPIC_LEN;
+                    }
+
+                    written = snprintf(p_result, remain, ",\"%s\"", tmp_str);
+                    if ((written < 0) || ((size_t) written >= remain))
+                    {
+                        return FSP_ERR_AT_CMD_ERR_NW_MQTT_SUBS_TOPIC_LEN;
+                    }
+
+                    p_result += written;
+                    remain   -= (size_t) written;
                 }
             }
         }
@@ -2245,7 +2284,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TS)
             {
                 mqttParams.topic_count++;
                 bsp_safe_strcpy(mqttParams.topics[mqttParams.topic_count - 1], argv[cnt + 2],
-                                       sizeof(mqttParams.topics[mqttParams.topic_count - 1]));
+                                sizeof(mqttParams.topics[mqttParams.topic_count - 1]));
             }
 
             mqtt_client_save_to_dpm_user_mem();
@@ -2274,7 +2313,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TS)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(ATS)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(ATS)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2453,7 +2492,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(ATS)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(DTS)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(DTS)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2639,7 +2678,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(UTS)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TP)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TP)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2717,7 +2756,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TP)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(PING)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(PING)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2795,7 +2834,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(PING)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(V311)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(V311)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2873,46 +2912,48 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(V311)
     return p_description;
 }
 
-#if (ATCMD_IF_SUPPORT == 1)
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(MSGFMVER)
+  #if (ATCMD_IF_SUPPORT == 1)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(MSGFMVER)
 {
-#if CFG_PMGR
-    extern int RM_PMGR_W_dpm_is_enabled(void);
+   #if CFG_PMGR
+    extern int    RM_PMGR_W_dpm_is_enabled(void);
     extern USHORT is_mqtt_client_thd_alive(void);
-#endif /* CFG_PMGR */
+   #endif                              /* CFG_PMGR */
 
-    int   tmp_int1 = 0;
-    int   result_int = 0;
-    int   at_resp_len = 0;
+    int tmp_int1    = 0;
+    int result_int  = 0;
+    int at_resp_len = 0;
 
-    char  at_resp[100] = {0};
-    char  result_str[2] = {0};
+    char at_resp[100]  = {0};
+    char result_str[2] = {0};
 
-    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+    fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
     atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
 
-    if (argc == 1 || rm_atcmd_w_core_network_mqtt_is_query_arg(argc, argv[1]))
+    if ((argc == 1) || rm_atcmd_w_core_network_mqtt_is_query_arg(argc, argv[1]))
     {
         /* AT+NWMQMSGFMVER=? */
         get_atcmd_param_int(RRQ61X_CONF_INT_MQTT_AT_MSGFMT_VER, &result_int);
         sprintf(result_str, "%d", result_int);
         at_resp_len = sprintf(at_resp, "\r\n%s:%s", rm_atcmd_w_core_common_strupr(argv[0] + 2), result_str);
         RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
-    } 
+    }
     else if (argc == 2)
     {
         /* AT+NWMQMSGFMVER=<0|1> */
-#if CFG_PMGR
+   #if CFG_PMGR
         if ((is_mqtt_client_thd_alive() == pdTRUE) && (RM_PMGR_W_dpm_is_enabled() == pdTRUE))
         {
             err = FSP_ERR_AT_CMD_ERR_NW_MQTT_NEED_TO_STOP;
+
             return err;
         }
-#endif /* CFG_PMGR */
+   #endif                              /* CFG_PMGR */
 
         if (rm_atcmd_w_core_common_stoi(argv[1], &tmp_int1, POL_1) != 0)
         {
             err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_TYPE;
+
             return err;
         }
 
@@ -2923,33 +2964,36 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(MSGFMVER)
 
         if (err == FSP_ERR_AT_CMD_ERR_CMD_OK)
         {
-#if CFG_PMGR
+   #if CFG_PMGR
             mqtt_client_cfg_sync_rtm(0, NULL, RRQ61X_CONF_INT_MQTT_AT_MSGFMT_VER, tmp_int1);
-#endif /* CFG_PMGR */
+   #endif                              /* CFG_PMGR */
         }
     }
     else
     {
         err = FSP_ERR_AT_CMD_ERR_UNKNOWN;
     }
-    
+
     return err;
-}   
+}
 
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_FORMAT_CB(MSGFMVER)
 {
     const char * p_usage = "<format_version>";
+
     return p_usage;
 }
 
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(MSGFMVER)
 {
-    const char * p_description = "Specify message format for +NWMQMSG. 0 (<message>,<topic>,<length>), 1 (<topic>,<length>,<message>)";
+    const char * p_description =
+        "Specify message format for +NWMQMSG. 0 (<message>,<topic>,<length>), 1 (<topic>,<length>,<message>)";
+
     return p_description;
 }
-#endif /* ATCMD_IF_SUPPORT == 1 */
+  #endif                               /* ATCMD_IF_SUPPORT == 1 */
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(CID)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(CID)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -2967,7 +3011,8 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(CID)
     if ((argc == 1) || rm_atcmd_w_core_network_mqtt_is_query_arg(argc, argv[1]))
     {
         /* AT+NWMQCID=? */
-        if (get_atcmd_param_str(RRQ61X_CONF_STR_MQTT_SUB_CLIENT_ID, result_str, sizeof(result_str)) != CC_STATUS_SUCCESS)
+        if (get_atcmd_param_str(RRQ61X_CONF_STR_MQTT_SUB_CLIENT_ID, result_str,
+                                sizeof(result_str)) != CC_STATUS_SUCCESS)
         {
             // generate default cid if there's no cid stored in NVM
             char mac_id[5] = {0, };
@@ -3027,7 +3072,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(CID)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(LI)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(LI)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -3150,7 +3195,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(LI)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(WILL)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(WILL)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -3261,7 +3306,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(WILL)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(DEL)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(DEL)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -3284,14 +3329,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(DEL)
     mqtt_client_config_initialize();
 
   #if CFG_PMGR
-    if (mqtt_client_is_cfg_dpm_mem_intact())
-    {
-        memset(&mqttParams, 0x00, sizeof(mqttParamForRtm));
-        mqttParams.port      = MQTT_CONFIG_PORT_DEF;
-        mqttParams.keepalive = MQTT_CONFIG_PING_DEF;
-
-        mqtt_client_save_to_dpm_user_mem();
-    }
+    mqtt_client_set_default_params_to_rtm();
   #endif                               /* CFG_PMGR */
     return err;
 }
@@ -3351,9 +3389,9 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(CL)
             return err;
         }
 
-        if (!(tmp_int1 == 0 && mqtt_client_is_running() == false))
+        if (!((tmp_int1 == 0) && (mqtt_client_is_running() == false)))
         {
-            err = FSP_ERR_AT_CMD_ERR_CMD_OK_WO_PRINT;
+            err         = FSP_ERR_AT_CMD_ERR_CMD_OK_WO_PRINT;
             at_resp_len = sprintf(at_resp, "\r\n%s\r\n", "OK");
             RM_ATCMD_W_CORE_Write(p_ctrl, (uint8_t *) at_resp, at_resp_len);
         }
@@ -3507,7 +3545,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(MSG)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TT)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TT)
 {
     int tmp_int1, tmp_int2 = 0;
 
@@ -3624,7 +3662,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TT)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(AUTO)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(AUTO)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -3635,9 +3673,9 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(AUTO)
     int result_int  = 0;
     int at_resp_len = 0;
 
-    char  at_resp[100] = {0, };
+    char at_resp[100] = {0, };
 
-    char  result_str[2] = {0, };
+    char result_str[2] = {0, };
 
     fsp_err_atcmd_err_code err            = FSP_ERR_AT_CMD_ERR_CMD_OK;
     atcmd_w_core_instance_ctrl_t * p_ctrl = (atcmd_w_core_instance_ctrl_t *) p_at_ctrl;
@@ -3714,7 +3752,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(AUTO)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TLSBUFIN)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TLSBUFIN)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -3793,7 +3831,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TLSBUFIN)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TLSBUFOUT)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TLSBUFOUT)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -3872,7 +3910,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TLSBUFOUT)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(TLSAUTH)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(TLSAUTH)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -3951,7 +3989,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(TLSAUTH)
     return p_description;
 }
 
-RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CB(CS)
+RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_CONFIG_CB(CS)
 {
   #if CFG_PMGR
     extern int    RM_PMGR_W_dpm_is_enabled(void);
@@ -4035,29 +4073,29 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
 {
     typedef enum
     {
-        MSG_BIN_IS_DEF_TOP, // 0
-        MSG_BIN_TOP_LEN,    // 1
-        MSG_BIN_TOP,        // 2
-        MSG_BIN_DATA_LEN,   // 3
-        MSG_BIN_DATA        // 4
+        MSG_BIN_IS_DEF_TOP,            // 0
+        MSG_BIN_TOP_LEN,               // 1
+        MSG_BIN_TOP,                   // 2
+        MSG_BIN_DATA_LEN,              // 3
+        MSG_BIN_DATA                   // 4
     } atcmd_msgbin_cmd_parameter_step;
 
     fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
-    fsp_err_t fsp_err = FSP_SUCCESS;
+    fsp_err_t fsp_err          = FSP_SUCCESS;
 
     char ch = 0;
     char param_atcmd[MQTT_TOPIC_MAX_LEN + 1] = {0x00};
-    int param_atcmd_idx = 0;
+    int param_atcmd_idx  = 0;
     unsigned int is_done = pdFALSE;
     atcmd_msgbin_cmd_parameter_step param_step = MSG_BIN_IS_DEF_TOP;
 
-    int is_def_top = 0;
-    int data_len = 0;
-    char * p_data = NULL;
-    int top_len = 0;
-    char * p_top = NULL;
+    int is_def_top    = 0;
+    int data_len      = 0;
+    char * p_data     = NULL;
+    int top_len       = 0;
+    char * p_top      = NULL;
     char resp_str[32] = {0x00};
-    int rsp_val = 0;
+    int rsp_val       = 0;
 
     FSP_PARAMETER_NOT_USED(inlen);
 
@@ -4085,13 +4123,13 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
             case MSG_BIN_TOP_LEN:
             case MSG_BIN_TOP:
             case MSG_BIN_DATA_LEN:
-
+            {
                 /* Read a parameter */
                 memset(param_atcmd, 0x00, sizeof(param_atcmd));
                 param_atcmd_idx = 0;
-                ch = 0x00;
+                ch              = 0x00;
 
-                if (param_step != MSG_BIN_TOP || (param_step == MSG_BIN_TOP && (is_def_top && top_len == 0)))
+                if ((param_step != MSG_BIN_TOP) || ((param_step == MSG_BIN_TOP) && (is_def_top && (top_len == 0))))
                 {
                     while (ch != 0x2C)
                     {
@@ -4122,7 +4160,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
                             goto end;
                         }
 
-                        if (param_atcmd_idx == top_len && ch == 0x2C)
+                        if ((param_atcmd_idx == top_len) && (ch == 0x2C))
                         {
                             break;
                         }
@@ -4153,7 +4191,6 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
                     }
 
                     param_step = MSG_BIN_TOP_LEN;
-
                 }
                 else if (param_step == MSG_BIN_TOP_LEN)
                 {
@@ -4167,7 +4204,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
 
                     if (rm_atcmd_w_core_common_is_in_valid_range(top_len, 1, MQTT_TOPIC_MAX_LEN) == pdFALSE)
                     {
-                        if (!(is_def_top && top_len == 0))
+                        if (!(is_def_top && (top_len == 0)))
                         {
                             err = FSP_ERR_AT_CMD_ERR_NW_MQTT_PUB_TOPIC_LEN;
                             goto end;
@@ -4178,18 +4215,19 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
                 }
                 else if (param_step == MSG_BIN_TOP)
                 {
-                   if (!(is_def_top && top_len == 0))
-                   {
-                       p_top = pvPortMalloc(top_len + 1);
-                       if (p_top == NULL)
-                       {
-                           err = FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
-                           break;
-                       }
-                       memset(p_top, 0x00, top_len + 1);
+                    if (!(is_def_top && (top_len == 0)))
+                    {
+                        p_top = pvPortMalloc(top_len + 1);
+                        if (p_top == NULL)
+                        {
+                            err = FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
+                            break;
+                        }
 
-                       memcpy(p_top, param_atcmd, top_len + 1);
-                   }
+                        memset(p_top, 0x00, top_len + 1);
+
+                        memcpy(p_top, param_atcmd, top_len + 1);
+                    }
 
                     param_step = MSG_BIN_DATA_LEN;
                 }
@@ -4211,17 +4249,21 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
 
                     param_step = MSG_BIN_DATA;
                 }
+
                 break;
+            }
 
             /* Store message */
 
             case MSG_BIN_DATA:
+            {
                 p_data = pvPortMalloc(data_len);
                 if (p_data == NULL)
                 {
                     err = FSP_ERR_AT_CMD_ERR_MEM_ALLOC;
                     break;
                 }
+
                 memset(p_data, 0x00, data_len);
 
                 fsp_err = RM_ATCMD_W_CORE_DataRead(p_at_ctrl, (uint8_t *) p_data, data_len);
@@ -4233,6 +4275,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
 
                 is_done = pdTRUE;
                 break;
+            }
         }
     }
 
@@ -4241,7 +4284,7 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
     {
         rsp_val = mqtt_client_send_message_v2(p_top, p_data, data_len);
 
-        if (rsp_val == -1) 
+        if (rsp_val == -1)
         {
             err = FSP_ERR_AT_CMD_ERR_NW_MQTT_NOT_CONNECTED;
         }
@@ -4260,22 +4303,22 @@ RM_ATCMD_W_CORE_NETWORK_MQTT_UNFIXED_ATCMD_CB(MSGBIN)
         else
         {
             // pre-check passed ...
-#if CFG_PMGR
-            if (RM_PMGR_W_dpm_is_enabled() == pdTRUE) 
+  #if CFG_PMGR
+            if (RM_PMGR_W_dpm_is_enabled() == pdTRUE)
             {
-                if (mqtt_client_get_qos() ==  0 && rsp_val == 0)
+                if ((mqtt_client_get_qos() == 0) && (rsp_val == 0))
                 {
                     // make async +NWMQMSGSND:1 to sync print
                     atcmd_mqtt_qos0_msg_send_done_in_dpm = TRUE;
-                    atcmd_mqtt_qos0_msg_send_rc = 0;
+                    atcmd_mqtt_qos0_msg_send_rc          = 0;
                 }
 
-                if (rsp_val != 0)              
+                if (rsp_val != 0)
                 {
-                    rm_atcmd_w_mqtt_client_convert_to_atcmd_err_code(&rsp_val, (int* )&err);   
+                    rm_atcmd_w_mqtt_client_convert_to_atcmd_err_code(&rsp_val, (int *) &err);
                 }
             }
-#endif /* CFG_PMGR */
+  #endif                               /* CFG_PMGR */
         }
     }
 
@@ -4301,7 +4344,7 @@ end:
     {
         vPortFree(p_top);
         p_top = NULL;
-    }    
+    }
 
     return err;
 }
@@ -4309,12 +4352,14 @@ end:
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_FORMAT_CB(MSGBIN)
 {
     const char * p_usage = "<is_default_topic>,<topic>,<data_len>,<data>";
+
     return p_usage;
 }
 
 RM_ATCMD_W_CORE_NETWORK_MQTT_ATCMD_BRIEF_CB(MSGBIN)
 {
     const char * p_description = "Send a Publish message in binary format";
+
     return p_description;
 }
 

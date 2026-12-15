@@ -32,10 +32,12 @@
 
 #ifndef RM_CLI_W_WIFI_H_
 #define RM_CLI_W_WIFI_H_
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
 
+#if CFG_WIFI
 #include "rm_wifi.h"
 
 bool wifi_parse_channels(const char * channel_arg, WIFINetworkParamsExt_t * net_params);
 bool wifi_command(int argc, const char *argv[], void *user_data);
-
+#endif                                 /* CFG_WIFI */
 #endif /* RM_CLI_W_WIFI_H_ */

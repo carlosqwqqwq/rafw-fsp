@@ -43,6 +43,11 @@
 #include <crypto/CryptoBuildConfig.h>
 #endif
 
+#if defined(RN_MATTER_CONFIG_CRYPTO) && (CHIP_CRYPTO_MBEDTLS == 1)
+#include <mbedtls/sha256_alt.h>
+#define CHIP_CONFIG_SHA256_CONTEXT_SIZE (sizeof(mbedtls_sha256_context))
+#endif
+
 // ==================== General Configuration Overrides ====================
 
 #ifndef CHIP_CONFIG_MAX_UNSOLICITED_MESSAGE_HANDLERS

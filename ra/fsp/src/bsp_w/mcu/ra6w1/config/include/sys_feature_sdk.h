@@ -67,10 +67,6 @@
 //
 ///////////////////////////////////////////////////////////////////////
 
-#if defined (__WIFI_CONN_RETRY_STOP_AT_WK_CONN_FAIL__)
-    #undef  __DPM_ABN_SLEEP1_BY_WK_CONN_FAIL__       // optional: dpm abnormal sleep1 when wifi conn fail by wrong key
-#endif // __WIFI_CONN_RETRY_STOP_AT_WK_CONN_FAIL__
-
 // Wi-Fi Certification features
 #if defined ( __SUPPORT_SIGMA_TEST__ )
     #define __SUPPORT_SIGMA_THROUGHPUT__
@@ -85,16 +81,12 @@
 
 // Wi-Fi Certification features
 #if defined ( __SUPPORT_SIGMA_TEST__ )
-    #undef  __SUPPORT_WPS_BTN__
-
     #undef  __SUPPORT_ATCMD__
 
     #define __SUPPORT_IEEE80211W__            // IEEE 802.11W(PMF)
 #endif // __SUPPORT_SIGMA_TEST__
 
-#if defined (__SUPPORT_WPS_BTN__) || defined (__SUPPORT_FACTORY_RESET_BTN__)
 #include "sdk_defs.h"
-#endif // __SUPPORT_WPS_BTN__ || __SUPPORT_FACTORY_RESET_BTN__
 
 #endif    // __SYS_COMMON_FEATURES_H__
 

@@ -94,7 +94,8 @@ int wpa_ctrl_request(const char *cmd, size_t cmd_len,
 											OS_EVENT_NO_WAIT);
 
 			ra6w1_events = xEventGroupWaitBits(ra6w1_sp_event_group,
-											RA6W_SCAN_RESULTS_TX_EV,
+											RA6W_SCAN_RESULTS_TX_EV |
+											RA6W_SCAN_RESULTS_PHY_TX_EV,
 											pdTRUE,
 											pdFALSE,
 											OS_EVENT_NO_WAIT);
@@ -106,7 +107,8 @@ int wpa_ctrl_request(const char *cmd, size_t cmd_len,
 			ra6w1_cli_prt("<%s> No scan result received (ra6w1_events=%lu)\r\n", __func__, ra6w1_events);
 
 			ra6w1_events = xEventGroupWaitBits(ra6w1_sp_event_group,
-											RA6W_SCAN_RESULTS_TX_EV,
+											RA6W_SCAN_RESULTS_TX_EV |
+											RA6W_SCAN_RESULTS_PHY_TX_EV,
 											pdTRUE,
 											pdFALSE,
 											OS_EVENT_NO_WAIT);

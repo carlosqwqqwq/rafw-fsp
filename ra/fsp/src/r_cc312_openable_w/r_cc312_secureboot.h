@@ -39,7 +39,7 @@ extern uint32_t	R_CC312_Debug_SecureBoot_Mode(void);
 /*******************************************************************************************************************//**
  * @brief Get Error Mode
  *
- * @retval  code            lastest error mode
+ * @retval  code            latest error mode
  ***********************************************************************************************************************/
 extern uint32_t R_CC312_Debug_Get_ErrorCode(void);
 
@@ -74,7 +74,7 @@ extern uint32_t	R_CC312_SecureDebug(void *fhandler, uint32_t faddress);
  * @brief Check Soc-ID
  *
  * @retval In Secure-Lcs, SocID is returned
- * @retval otherwise curruent Lcs is returned.
+ * @retval otherwise current Lcs is returned.
  *
  ***********************************************************************************************************************/
 extern uint32_t	R_CC312_SecureSocID(void);

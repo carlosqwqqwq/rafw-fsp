@@ -73,6 +73,7 @@
 #define NETMODE_DHCPCLIENT            "dhcp"
 #define IPADDR_LEN                    16
 #define IP6ADDR_LEN                   40
+#define SNTP_SERVER_ADDR_MAX_LEN      IP6ADDR_LEN /* SNTP server string incl. NUL; fits a plain IPv6 literal */
 #define DHCPCLIENT                    1
 #define STATIC_IP                     2
 

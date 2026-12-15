@@ -30,7 +30,8 @@
  ****************************************************************************************
  */
 
-#include "bsp_api.h"
+#include "bsp_api.h"                   /* Defines CFG_WIFI */
+#if CFG_WIFI
 
 #if CFG_PMGR
 #include "FreeRTOS.h"
@@ -215,3 +216,4 @@ bool dpm_command(int argc, const char *argv[], void *user_data)
 }
 #endif /* PMGR_DPM_DEBUG_CLI */
 #endif /* CFG_PMGR */
+#endif                                 /* CFG_WIFI */

@@ -30,6 +30,7 @@
 #include "./bsp_group_irq.h"
 #include "./bsp_clocks.h"
 #include "./bsp_module_stop.h"
+#include "./bsp_rail_voltage.h"
 #include "./bsp_security.h"
 
 /* Factory MCU information. */

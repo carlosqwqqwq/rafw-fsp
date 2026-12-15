@@ -23,10 +23,23 @@
 FSP_HEADER
 
 /***********************************************************************************************************************
+ * Typedef definitions
+ **********************************************************************************************************************/
+
+/* "Default Trim" preferred value: applied only when the Configuration Script has no trim for the register. */
+typedef struct st_bsp_preferred_trim
+{
+    uint32_t reg_address;
+    uint32_t mask;
+    uint32_t value;
+} bsp_preferred_trim_t;
+
+/***********************************************************************************************************************
  * Exported global functions (to be accessed by other files)
  **********************************************************************************************************************/
 
 void bsp_set_preferred_reg_values(bsp_power_domain_t power_domain);
+void bsp_set_preferred_reg_values_not_in_cs(void);
 
 /** @} (end addtogroup BSP_MCU) */
 

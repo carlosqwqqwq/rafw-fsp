@@ -80,12 +80,12 @@ private:
     static void DoFactoryReset(intptr_t arg);
 };
 
-#ifndef RN_WIFI
+#if CHIP_DEVICE_CONFIG_ENABLE_WIFI != 1
 inline CHIP_ERROR ConfigurationManagerImpl::GetPrimaryWiFiMACAddress(uint8_t * buf)
 {
     return CHIP_ERROR_UNSUPPORTED_CHIP_FEATURE;
 }
-#endif /* RN_WIFI */
+#endif // CHIP_DEVICE_CONFIG_ENABLE_WIFI
 
 /**
  * Returns the platform-specific implementation of the ConfigurationManager object.

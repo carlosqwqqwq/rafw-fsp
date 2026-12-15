@@ -25,6 +25,7 @@
 #include <strings.h>
 
 #include "lwip/sockets.h"
+#include "lwip/inet.h"
 #include "lwip/dns.h"
 #include "lwip/netdb.h"
 
@@ -225,7 +226,7 @@ static int tcp_connect(ws_transport_handle_t t, const char *host, int port, int 
     if ( ip_type == IPADDR_TYPE_V4 ) {
 #if defined ( __SUPPORT_IPV4__ )
         WS_LOGD("TRANS_TCP", "[sock=%d] Connecting to server. IPv4: %s, Port: %d\n",
-            tcp->sock, ipaddr_ntoa((const ip_addr_t*)&remote_ip.sin_addr.s_addr), port);
+            tcp->sock, inet_ntoa(remote_ip.sin_addr), port);
         
         if (connect(tcp->sock, (struct sockaddr *)(&remote_ip), sizeof(struct sockaddr)) < 0) {
             if (errno == EINPROGRESS) {
@@ -265,7 +266,7 @@ static int tcp_connect(ws_transport_handle_t t, const char *host, int port, int 
     } else if ( ip_type == IPADDR_TYPE_V6 ) {    
 #if defined ( __SUPPORT_IPV6__ )
         WS_LOGD("TRANS_TCP", "[sock=%d] Connecting to server. IPv6: %s, Port: %d\n",
-            tcp->sock, ip6addr_ntoa((const ip_addr_t*)&remote_ip6.sin6_addr.s6_addr), port);
+            tcp->sock, inet6_ntoa(remote_ip6.sin6_addr), port);
         if (connect(tcp->sock, (struct sockaddr *)(&remote_ip6), sizeof(struct sockaddr_in6)) < 0) {
             if (errno == EINPROGRESS) {
                 fd_set fdset;

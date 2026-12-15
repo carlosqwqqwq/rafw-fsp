@@ -109,14 +109,14 @@ void debug_dhcp_msg(struct dhcp *dhcp)
     printf("server_ip_addr=%s\n", ipaddr_ntoa(&dhcp->server_ip_addr));
     // LWIP_DHCP_PROVIDE_DNS_SERVERS
     printf("dns_ip_addr=%s\n", ipaddr_ntoa(dns_getserver(0)));
-    printf("offered_ip_addr=%s\n", ipaddr_ntoa((const ip_addr_t*) &dhcp->offered_ip_addr));
-    printf("offered_sn_mask=%s\n", ipaddr_ntoa((const ip_addr_t*) &dhcp->offered_sn_mask));
-    printf("offered_gw_addr=%s\n", ipaddr_ntoa((const ip_addr_t*) &dhcp->offered_gw_addr));
+    printf("offered_ip_addr=%s\n", ip4addr_ntoa(&dhcp->offered_ip_addr));
+    printf("offered_sn_mask=%s\n", ip4addr_ntoa(&dhcp->offered_sn_mask));
+    printf("offered_gw_addr=%s\n", ip4addr_ntoa(&dhcp->offered_gw_addr));
     printf("offered_t0_lease=%lu\n", dhcp->offered_t0_lease);
     printf("offered_t1_renew=%lu\n", dhcp->offered_t1_renew);
     printf("offered_t2_rebind=%lu\n", dhcp->offered_t2_rebind);
 #if LWIP_DHCP_BOOTP_FILE
-    printf("offered_si_addr=%s\n", ipaddr_ntoa(&dhcp->offered_si_addr));
+    printf("offered_si_addr=%s\n", ip4addr_ntoa(&dhcp->offered_si_addr));
     printf("boot_file_name=%s\n", dhcp->boot_file_name);
 #endif /* LWIP_DHCP_BOOTPFILE */
 #else
@@ -231,7 +231,7 @@ rm_dhcp_arp_reply(struct netif *netif, const ip4_addr_t *addr, struct eth_addr *
       printf(">>> Duplicate IP Address detected from %02x:%02x:%02x:%02x:%02x:%02x (%s)\n",
               (u16_t)ethaddr->addr[0], (u16_t)ethaddr->addr[1], (u16_t)ethaddr->addr[2],
               (u16_t)ethaddr->addr[3], (u16_t)ethaddr->addr[4], (u16_t)ethaddr->addr[5],
-              ipaddr_ntoa((ip_addr_t *)addr));
+              ip4addr_ntoa(addr));
       /* Set DHCP state to CHECKING because dhcp_arp_reply does not handle DHCP_STATE_BOUND state */
       dhcp->state = DHCP_STATE_CHECKING;
       dhcp_arp_reply(netif, addr);
@@ -245,7 +245,7 @@ rm_dhcp_arp_reply(struct netif *netif, const ip4_addr_t *addr, struct eth_addr *
       printf(">>> IP Address Collision from %02x:%02x:%02x:%02x:%02x:%02x (%s)\n",
               (u16_t)ethaddr->addr[0], (u16_t)ethaddr->addr[1], (u16_t)ethaddr->addr[2],
               (u16_t)ethaddr->addr[3], (u16_t)ethaddr->addr[4], (u16_t)ethaddr->addr[5],
-              ipaddr_ntoa((ip_addr_t *)addr));
+              ip4addr_ntoa(addr));
 
       printf(">>> Start DHCP_Client (Temp StaticIP)\n");
       set_netmode(WLAN0_IFACE, DHCPCLIENT, pdTRUE);

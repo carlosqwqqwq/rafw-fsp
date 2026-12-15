@@ -334,7 +334,12 @@ extern unsigned char g_atcmd_tr_mng_test_flag;
 #endif // __ENABLE_TRANSFER_MNG_TEST_MODE__
 
 #ifdef __LIB_IPERF_PRINT_MIB__
+/* lmac_mib() is implemented in rm_cli_w. iperf_print_mib() itself stays defined
+ * whenever __LIB_IPERF_PRINT_MIB__ is set, because its call sites are guarded on
+ * that macro alone; only the LMAC MIB dump needs the CLI stack. */
+#if CFG_CLI
 extern void lmac_mib(int argc, char *argv[]);
+#endif // CFG_CLI
 extern void cmd_lmac_status(int argc, char *argv[]);
 extern void lwip_mem_status();
 extern void heapInfo(void);
@@ -343,11 +348,16 @@ void iperf_print_mib(UINT flag)
 {
     char *option[2] = {"mib", "reset"};
  
+#if CFG_CLI
     if (flag == 1) {
         lmac_mib(2, option);
     } else if (flag == 2) {
         lmac_mib(1, NULL);
     }
+#else
+    FSP_PARAMETER_NOT_USED(flag);
+    FSP_PARAMETER_NOT_USED(option);
+#endif // CFG_CLI
 
     IPERF_MSG("\n\n");
 }

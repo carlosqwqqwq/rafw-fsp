@@ -16,6 +16,7 @@
  #include "r_ospi_w.h"
  #include "bsp_otp.h"
  #include "r_adc_w.h"
+ #include "rm_cli_w_lmac_rf_test.h"
 
  #include "rm_pmgr_w_instance.h"
  #include "r_pm_if.h"
@@ -113,6 +114,9 @@ RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB(TCSADD);
 RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(CHIPTEMP);
 RM_ATCMD_W_CORE_PROD_TEST_ATCMD_FORMAT_CB(CHIPTEMP);
 RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB(CHIPTEMP);
+RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(CHIPTEMPDIAG);
+RM_ATCMD_W_CORE_PROD_TEST_ATCMD_FORMAT_CB(CHIPTEMPDIAG);
+RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB(CHIPTEMPDIAG);
 
 RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(PRODGPIOSET);
 RM_ATCMD_W_CORE_PROD_TEST_ATCMD_FORMAT_CB(PRODGPIOSET);
@@ -302,6 +306,15 @@ const atcmd_w_core_module_t at_core_prod_test_module[] =
         RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB_P(CHIPTEMP),
         RM_ATCMD_W_CORE_PROD_TEST_ATCMD_FORMAT_CB_P(CHIPTEMP),
         RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB_P(CHIPTEMP)
+    },
+    {
+        RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CODE(CHIPTEMPDIAG),
+        ATCMD_W_TYPE_A,
+        0,
+        0,
+        RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB_P(CHIPTEMPDIAG),
+        RM_ATCMD_W_CORE_PROD_TEST_ATCMD_FORMAT_CB_P(CHIPTEMPDIAG),
+        RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB_P(CHIPTEMPDIAG)
     },
     {
         NULL,
@@ -1075,19 +1088,23 @@ RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB(TCSADD)
     return p_description;
 }
 
-/* CHIPTEMP - Read chip temperature from WIFI_RFHPI TEMP_SENSOR_CAL register */
- #define WIFI_RFHPI_TEMP_SENSOR_CAL_ADDR    (0x60d0006cu)
- #define WIFI_RFHPI_TEMP_VALUE_MASK         (0x7Fu) /* bits [6:0]  */
-
-RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(CHIPTEMP)
+static uint32_t chip_temp_reply (atcmd_w_ctrl_t * const p_at_ctrl, bool diagnostic)
 {
-    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+    const char * p_name = diagnostic ? "CHIPTEMPDIAG" : "CHIPTEMP";
+    uint32_t temp_val;
+    fsp_err_t err = lmac_chip_temp_read(diagnostic, &temp_val);
+    char result_str[96] = {0};
 
-    FSP_PARAMETER_NOT_USED(argc);
-    FSP_PARAMETER_NOT_USED(argv);
+    /* Preserve legacy write-status handling pending the transport correction in CONNISSUES-685. */
+    if (err != FSP_SUCCESS)
+    {
+        const char * p_reason = (err == FSP_ERR_INVALID_DATA) ? "INVALID (0)" :
+                               (err == FSP_ERR_IN_USE) ? "RF BUSY" : "READ/RESTORE FAILED";
+        snprintf(result_str, sizeof(result_str), "\r\n+%s:%s\r\n", p_name, p_reason);
+        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) result_str, strlen(result_str));
 
-    uint32_t reg      = *(volatile uint32_t *) WIFI_RFHPI_TEMP_SENSOR_CAL_ADDR;
-    uint32_t temp_val = reg & WIFI_RFHPI_TEMP_VALUE_MASK;
+        return FSP_ERR_AT_CMD_ERR_NO_RESULT;
+    }
 
     /* Temperature (degC) = TEMP_VALUE * (-1.667) + 153
      * Computed in millidegrees using integer arithmetic to avoid float printf. */
@@ -1097,12 +1114,19 @@ RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(CHIPTEMP)
     int32_t      frac2     = (abs_mdeg % 1000) / 10; /* two decimal digits */
     const char * p_sign    = (temp_mdeg < 0) ? "-" : "";
 
-    char result_str[64] = {0, };
-    snprintf(result_str, sizeof(result_str), "\r\n+CHIPTEMP:0x%02x,%s%d.%02d\r\n", (unsigned int) temp_val, p_sign,
-             (int) whole, (int) frac2);
+    snprintf(result_str, sizeof(result_str), "\r\n+%s:0x%02x,%s%d.%02d\r\n", p_name,
+             (unsigned int) temp_val, p_sign, (int) whole, (int) frac2);
     RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) result_str, strlen(result_str));
 
-    return err;
+    return FSP_ERR_AT_CMD_ERR_CMD_OK;
+}
+
+RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(CHIPTEMP)
+{
+    FSP_PARAMETER_NOT_USED(argc);
+    FSP_PARAMETER_NOT_USED(argv);
+
+    return chip_temp_reply(p_at_ctrl, false);
 }
 
 RM_ATCMD_W_CORE_PROD_TEST_ATCMD_FORMAT_CB(CHIPTEMP)
@@ -1117,6 +1141,25 @@ RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB(CHIPTEMP)
     static const char * p_description = "Read chip temperature (TEMP_VALUE_AFTER_PROCESS_CAL)";
 
     return p_description;
+}
+
+/* Explicit experimental command; AT+CHIPTEMP remains a read-only query. */
+RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(CHIPTEMPDIAG)
+{
+    FSP_PARAMETER_NOT_USED(argc);
+    FSP_PARAMETER_NOT_USED(argv);
+
+    return chip_temp_reply(p_at_ctrl, true);
+}
+
+RM_ATCMD_W_CORE_PROD_TEST_ATCMD_FORMAT_CB(CHIPTEMPDIAG)
+{
+    return "<none>";
+}
+
+RM_ATCMD_W_CORE_PROD_TEST_ATCMD_BRIEF_CB(CHIPTEMPDIAG)
+{
+    return "Experimental temperature read with Wi-Fi off; RF-mode release is not hardware-qualified";
 }
 
 RM_ATCMD_W_CORE_PROD_TEST_ATCMD_CB(PROD_GPIO_RUN)

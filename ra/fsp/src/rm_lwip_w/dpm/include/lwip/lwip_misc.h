@@ -12,8 +12,10 @@
 
 #if CFG_PMGR
 void * get_arp_table(void);
+#if LWIP_IPV6
 s8_t dpm_nd6_new_router(const ip6_addr_t * router_addr, struct netif * netif);
 s8_t dpm_nd6_new_onlink_prefix(const ip6_addr_t *prefix, struct netif *netif);
+#endif /* LWIP_IPV6 */
 struct lwip_sock * get_socket_dpm(int fd);
 void done_socket_dpm(struct lwip_sock * sock);
 #endif

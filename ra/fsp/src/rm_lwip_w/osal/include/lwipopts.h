@@ -36,9 +36,20 @@
 #include "FreeRTOS.h"
 #if (CFG_WIFI == 1)
 #include "rm_wifi.h"
+#endif
 
+/* Larger Rx-burst lwIP sizing is tied to the rm_wifi "Wi-Fi/TCP Fast Path in RAM" option
+ * (RM_WIFI_CFG_RAMCODE_FASTPATH): +~17.7 KB static RAM when enabled. */
+#if (RM_WIFI_CFG_RAMCODE_FASTPATH == 1)
+ #define LWIP_W_FASTPATH_BUFFERS    1
+#else
+ #define LWIP_W_FASTPATH_BUFFERS    0
 #endif
 /* ................................. */
+
+/* rm_lwip_w build-time configuration (e2 studio "lwIP (rm_lwip_w)" properties, e.g. TCP RTO clamp) */
+#include "rm_lwip_w_cfg.h"
+
 #if (CFG_WIFI == 0)
     #ifndef __SUPPORT_IPV4__
         #define __SUPPORT_IPV4__ 1
@@ -49,10 +60,18 @@
     #endif
 #endif //CFG_WIFI
 
-#define LWIP_IPV4                  1
-#define LWIP_IPV6_DHCP6            1
-#define LWIP_IPV6                  1
+#ifdef __SUPPORT_IPV4__
+   #define LWIP_IPV4                  1
+#else
+   #define LWIP_IPV4                  0
+#endif
 
+#ifdef __SUPPORT_IPV6__
+   #define LWIP_IPV6_DHCP6            1
+   #define LWIP_IPV6                  1
+#else
+   #define LWIP_IPV6                  0
+#endif
 
 #include "lwipopts_freertos.h"
 
@@ -161,13 +180,28 @@ a lot of data that needs to be copied, this should be set high. */
 /* MEMP_NUM_TCPIP_MSG_*: the number of struct tcpip_msg, which is used
    for sequential API communication and incoming packets. Used in
    src/api/tcpip.c. */
-#define MEMP_NUM_TCPIP_MSG_API   16
+/* 16 (32 with fast path). One message per tcpip callback; Rx A-MPDU bursts used to exhaust it */
+#ifndef MEMP_NUM_TCPIP_MSG_API
+ #if LWIP_W_FASTPATH_BUFFERS
+  #define MEMP_NUM_TCPIP_MSG_API   32
+ #else
+  #define MEMP_NUM_TCPIP_MSG_API   16
+ #endif
+#endif
 #define MEMP_NUM_TCPIP_MSG_INPKT 16
 
 
 /* ---------- Pbuf options ---------- */
 /* PBUF_POOL_SIZE: the number of buffers in the pbuf pool. */
-#define PBUF_POOL_SIZE          30	/*120->35*/
+/* 30 (40 with fast path, +~17 KB static RAM). Must cover TCP_WND worth of in-flight Rx segments
+ * plus beacons/mgmt; frames that find the pool empty are dropped AFTER the BlockAck. */
+#ifndef PBUF_POOL_SIZE
+ #if LWIP_W_FASTPATH_BUFFERS
+  #define PBUF_POOL_SIZE          40
+ #else
+  #define PBUF_POOL_SIZE          30	/*120->35*/
+ #endif
+#endif
 #define MEMP_NUM_NETBUF         PBUF_POOL_SIZE	/* 20190813 2->20 */
 
 #if 0
@@ -287,6 +321,13 @@ a lot of data that needs to be copied, this should be set high. */
 #define LWIP_UDP                1
 #define LWIP_UDPLITE            LWIP_UDP
 #define UDP_TTL                 255
+
+/* ---------- Checksum options ---------- */
+unsigned short rm_lwip_chksum(const void *dataptr, int len);
+unsigned short rm_lwip_chksum_copy(void *dst, const void *src, unsigned short len);
+#define LWIP_CHKSUM                 rm_lwip_chksum
+#define LWIP_CHKSUM_COPY(d, s, l)   rm_lwip_chksum_copy(d, s, l)
+#define LWIP_CHKSUM_COPY_ALGORITHM  0
 
 
 /* ---------- RAW options ---------- */

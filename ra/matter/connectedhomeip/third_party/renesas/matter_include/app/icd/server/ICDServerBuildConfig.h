@@ -1,6 +1,6 @@
 #ifndef APP_ICD_SERVER_ICDSERVERBUILDCONFIG_H_
 #define APP_ICD_SERVER_ICDSERVERBUILDCONFIG_H_
 
-#include "matter_config.h"
+#include "rm_matter_wifi_cfg.h"
 
 #endif  // APP_ICD_SERVER_ICDSERVERBUILDCONFIG_H_

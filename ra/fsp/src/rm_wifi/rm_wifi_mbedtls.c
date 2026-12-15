@@ -279,7 +279,7 @@ static void rm_wifi_mbedtls_crypto_mutex_init(mbedtls_threading_mutex_t * p_mute
         return;
     }
 
-    p_mutex->mutex = xSemaphoreCreateMutex();
+    p_mutex->mutexHandle = xSemaphoreCreateMutex();
 }
 
 static void rm_wifi_mbedtls_crypto_mutex_free(mbedtls_threading_mutex_t * p_mutex)
@@ -290,12 +290,12 @@ static void rm_wifi_mbedtls_crypto_mutex_free(mbedtls_threading_mutex_t * p_mute
         return;
     }
 
-    if (p_mutex->mutex)
+    if (p_mutex->mutexHandle)
     {
-        vSemaphoreDelete(p_mutex->mutex);
+        vSemaphoreDelete(p_mutex->mutexHandle);
     }
 
-    p_mutex->mutex = NULL;
+    p_mutex->mutexHandle = NULL;
 }
 
 static int rm_wifi_mbedtls_crypto_mutex_lock(mbedtls_threading_mutex_t * p_mutex)
@@ -306,7 +306,7 @@ static int rm_wifi_mbedtls_crypto_mutex_lock(mbedtls_threading_mutex_t * p_mutex
         return MBEDTLS_ERR_THREADING_BAD_INPUT_DATA;
     }
 
-    if (xSemaphoreTake(p_mutex->mutex, portMAX_DELAY) != pdTRUE)
+    if (xSemaphoreTake(p_mutex->mutexHandle, portMAX_DELAY) != pdTRUE)
     {
         return MBEDTLS_ERR_THREADING_MUTEX_ERROR;
     }
@@ -322,7 +322,7 @@ static int rm_wifi_mbedtls_crypto_mutex_unlock(mbedtls_threading_mutex_t * p_mut
         return MBEDTLS_ERR_THREADING_BAD_INPUT_DATA;
     }
 
-    if (xSemaphoreGive(p_mutex->mutex) != pdTRUE)
+    if (xSemaphoreGive(p_mutex->mutexHandle) != pdTRUE)
     {
         return MBEDTLS_ERR_THREADING_MUTEX_ERROR;
     }

@@ -73,6 +73,10 @@ static TaskHandle_t rm_atcmd_w_core_dpm_ext_wu_mon_handler = NULL;
 /***********************************************************************************************************************
  * Private function prototypes
  **********************************************************************************************************************/
+RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPM);
+RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRDPM);
+RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRDPM);
+
 RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPMKA);
 RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRDPMKA);
 RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRDPMKA);
@@ -97,18 +101,6 @@ RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRMCUWUDONE);
 RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRMCUWUDONE);
 RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRMCUWUDONE);
 
-  #if !defined(__DISABLE_DPM_ABNORM__)
-RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPMABNOPS);
-RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRDPMABNOPS);
-RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRDPMABNOPS);
-  #endif                               /* !(__DISABLE_DPM_ABNORM__) */
-
-  #if ATCMD_W_PMGR_DPM_ABN_WF_CONN_RETRY_CNT
-RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPMABNWFCCNT);
-RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRDPMABNWFCCNT);
-RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRDPMABNWFCCNT);
-  #endif                               /* ATCMD_W_PMGR_DPM_ABN_WF_CONN_RETRY_CNT */
-
 RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRWAKESRC);
 RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRWAKESRC);
 RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRWAKESRC);
@@ -129,6 +121,15 @@ static void   RM_ATCMD_W_CORE_DPM_create_ext_wu_mon(void);
  **********************************************************************************************************************/
 const atcmd_w_core_module_t at_core_dpm_module[] =
 {
+    {
+        RM_ATCMD_W_CORE_DPM_ATCMD_CODE(PMGRDPM),
+        ATCMD_W_TYPE_A,
+        1,
+        0,
+        RM_ATCMD_W_CORE_DPM_ATCMD_CB_P(PMGRDPM),
+        RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB_P(PMGRDPM),
+        RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB_P(PMGRDPM)
+    },
     {
         RM_ATCMD_W_CORE_DPM_ATCMD_CODE(PMGRDPMKA),
         ATCMD_W_TYPE_A,
@@ -183,28 +184,6 @@ const atcmd_w_core_module_t at_core_dpm_module[] =
         RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB_P(PMGRMCUWUDONE),
         RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB_P(PMGRMCUWUDONE)
     },
-  #if !defined(__DISABLE_DPM_ABNORM__)
-    {
-        RM_ATCMD_W_CORE_DPM_ATCMD_CODE(PMGRDPMABNOPS),
-        ATCMD_W_TYPE_A,
-        1,
-        0,
-        RM_ATCMD_W_CORE_DPM_ATCMD_CB_P(PMGRDPMABNOPS),
-        RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB_P(PMGRDPMABNOPS),
-        RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB_P(PMGRDPMABNOPS)
-    },
-  #endif                               /* !(__DISABLE_DPM_ABNORM__) */
-  #if ATCMD_W_PMGR_DPM_ABN_WF_CONN_RETRY_CNT
-    {
-        RM_ATCMD_W_CORE_DPM_ATCMD_CODE(PMGRDPMABNWFCCNT),
-        ATCMD_W_TYPE_A,
-        1,
-        0,
-        RM_ATCMD_W_CORE_DPM_ATCMD_CB_P(PMGRDPMABNWFCCNT),
-        RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB_P(PMGRDPMABNWFCCNT),
-        RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB_P(PMGRDPMABNWFCCNT)
-    },
-  #endif                               /* ATCMD_W_PMGR_DPM_ABN_WF_CONN_RETRY_CNT */
     {
         RM_ATCMD_W_CORE_DPM_ATCMD_CODE(PMGRWAKESRC),
         ATCMD_W_TYPE_A,
@@ -333,6 +312,107 @@ uint32_t RM_ATCMD_W_CORE_DPM_close (atcmd_w_ctrl_t * const p_at_ctrl)
   #endif
 
     return err;
+}
+
+RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPM)
+{
+    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
+
+    int  dpm_mode     = 1;
+#ifdef RM_MAP_PERSISTANT_W
+    int  ret          = FSP_SUCCESS;
+#endif
+    char resp_str[32] = {0x00, };
+
+    if ((argc == 1) || rm_atcmd_w_core_common_is_query_arg(argc, argv[1]))
+    {
+        /* AT+PMGRDPM=? - reports the persisted setting, not the live RTM state: DPM only
+         * actually starts or stops on the next reboot, same as the write side below. AT+RESTART
+         * takes the reset path, which applies WIFI_PROFILE_ENABLE_DPM via
+         * RM_PMGR_W_dpm_mode_get_from_nvram() - unlike RM_PMGR_W_dpm_mode_get() (used only on a
+         * DPM-sleep wakeup), that getter's missing-key fallback is unconditionally 1 regardless
+         * of TEST_APP_START, so the default here must match that, not TEST_APP_START.
+         * RM_MAP_PERSISTANT_W_Read_INT() overwrites *val with -1 on any failure, so the default
+         * above must be re-applied on error rather than relying on it being left untouched.
+         */
+#ifdef RM_MAP_PERSISTANT_W
+        if (RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                        ENV_GROUP_WIFIPROFILE,
+                                        WIFI_PROFILE_ENABLE_DPM, &dpm_mode) != FSP_SUCCESS)
+        {
+            dpm_mode = 1;
+        }
+
+        snprintf(resp_str, sizeof(resp_str), "\r\n%s:%d", rm_atcmd_w_core_common_strupr(argv[0] + 2), dpm_mode);
+
+        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
+#else
+        err = FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+#endif
+    }
+    else if (argc == 2)
+    {
+        /* AT+PMGRDPM=<mode> */
+        if (rm_atcmd_w_core_common_stoi(argv[1], &dpm_mode, POL_1) != 0)
+        {
+            err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_TYPE;
+            goto end;
+        }
+
+        if (rm_atcmd_w_core_common_is_in_valid_range(dpm_mode, 0, 1) == pdFALSE)
+        {
+            err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_RANGE;
+            goto end;
+        }
+
+        if ((dpm_mode == 1) && (get_run_mode() != WIFI_DEVICE_MODE_EXT_STATION))
+        {
+            err = FSP_ERR_AT_CMD_ERR_PMGR_UNSUPPORTED_SYS_MODE;
+            goto end;
+        }
+
+        /* Persists the setting for the next boot only - the normal boot path is what actually
+         * brings DPM up or down, so applying it live here is neither needed nor safe to do
+         * without disturbing whatever DPM is doing right now. A caller that wants the change to
+         * take effect immediately is expected to hold sleep with AT+PMGRCONSTRAINT and reboot
+         * with AT+RESTART itself, same as for any other persisted profile setting.
+         */
+#ifdef RM_MAP_PERSISTANT_W
+        ret = RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
+                                    ENV_GROUP_WIFIPROFILE,
+                                    WIFI_PROFILE_ENABLE_DPM, dpm_mode);
+
+        if (ret != FSP_SUCCESS)
+        {
+            err = FSP_ERR_AT_CMD_ERR_NVRAM_WRITE;
+        }
+#else
+        err = FSP_ERR_AT_CMD_ERR_NOT_SUPPORTED;
+#endif
+    }
+    else
+    {
+        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
+    }
+
+end:
+
+    return err;
+}
+
+RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRDPM)
+{
+    const char * p_usage = "<mode>";
+
+    return p_usage;
+}
+
+RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRDPM)
+{
+    const char * p_description =
+        "Persist DPM run mode for the next boot (0:Off, 1:On) - use AT+PMGRCONSTRAINT and AT+RESTART to apply";
+
+    return p_description;
 }
 
 RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPMKA)
@@ -840,189 +920,6 @@ RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRMCUWUDONE)
     return p_description;
 }
 
-  #if !defined(__DISABLE_DPM_ABNORM__)
-RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPMABNOPS)
-{
-    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
-
-    int  dpm_abnormal_stop_flag = 0;
-    char resp_str[32]           = {0x00, };
-
-    if ((argc == 1) || rm_atcmd_w_core_common_is_query_arg(argc, argv[1]))
-    {
-   #ifdef RM_MAP_PERSISTANT_W
-        RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                     ENV_GROUP_WIFICFG,
-                                     NVR_KEY_DPM_ABNORM_STOP,
-                                     &dpm_abnormal_stop_flag);
-   #endif
-
-        if (dpm_abnormal_stop_flag == -1)
-        {
-            /* NVR_KEY_DPM_ABNORM_STOP not present in NVRAM */
-            dpm_abnormal_stop_flag = CC_VAL_ENABLE;
-        }
-        else
-        {
-            (dpm_abnormal_stop_flag) ? (dpm_abnormal_stop_flag = CC_VAL_DISABLE) : (dpm_abnormal_stop_flag =
-                                                                                        CC_VAL_ENABLE);
-        }
-
-        sprintf(resp_str, "\r\n%s:%d", rm_atcmd_w_core_common_strupr(argv[0] + 2), dpm_abnormal_stop_flag);
-
-        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
-    }
-    else if (argc == 2)
-    {
-        /* AT+PMGRDPMABNOPS=<flag> */
-        if ((rm_atcmd_w_core_common_stoi(argv[1], &dpm_abnormal_stop_flag, POL_1) != 0) ||
-            (rm_atcmd_w_core_common_is_in_valid_range(dpm_abnormal_stop_flag, 0, 1) == pdFALSE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_PMGR_DPM_ABN_ARG;
-            goto end;
-        }
-
-        if (get_run_mode() != WIFI_DEVICE_MODE_EXT_STATION)
-        {
-            err = FSP_ERR_AT_CMD_ERR_COMMON_SYS_MODE;
-            goto end;
-        }
-
-        if ((dpm_abnormal_stop_flag != CC_VAL_ENABLE) && (dpm_abnormal_stop_flag != CC_VAL_DISABLE))
-        {
-            err = FSP_ERR_AT_CMD_ERR_PMGR_DPM_ABN_ARG;
-            goto end;
-        }
-
-        if (dpm_abnormal_stop_flag == CC_VAL_ENABLE)
-        {
-            if (RM_PMGR_W_dpm_abnormal_checker_run(pdTRUE) == pdFAIL)
-            {
-                err = FSP_ERR_AT_CMD_ERR_PMGR_DPM_ABN_ARG;
-                goto end;
-            }
-            else
-            {
-                /* Delete flag from NVRAM */
-   #ifdef RM_MAP_PERSISTANT_W
-                RM_MAP_PERSISTANT_W_Erase(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG, NVR_KEY_DPM_ABNORM_STOP);
-   #endif
-            }
-        }
-        else
-        {
-            if (RM_PMGR_W_dpm_abnormal_checker_run(pdFALSE) == pdFAIL)
-            {
-                err = FSP_ERR_AT_CMD_ERR_PMGR_DPM_ABN_ARG;
-                goto end;
-            }
-            else
-            {
-                /* Save flag into NVRAM */
-   #ifdef RM_MAP_PERSISTANT_W
-                RM_MAP_PERSISTANT_W_Write_INT(RM_MAP_PERSISTANT_W_get_ctrl(),
-                                              ENV_GROUP_WIFICFG,
-                                              NVR_KEY_DPM_ABNORM_STOP,
-                                              1);
-   #endif
-            }
-        }
-    }
-    else
-    {
-        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
-    }
-
-end:
-
-    return err;
-}
-
-RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRDPMABNOPS)
-{
-    const char * p_usage = "";
-
-    return p_usage;
-}
-
-RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRDPMABNOPS)
-{
-    const char * p_description = "DPM Abnormal operation On/Off (0:Off, 1:On)";
-
-    return p_description;
-}
-  #endif                               /* !(__DISABLE_DPM_ABNORM__) */
-
-  #if ATCMD_W_PMGR_DPM_ABN_WF_CONN_RETRY_CNT
-RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRDPMABNWFCCNT)
-{
-    fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
-
-    extern int set_dpm_abnormal_wait_time(int count, int mode);
-
-    int  count        = 0;
-    char resp_str[32] = {0x00, };
-
-    if ((argc == 1) || rm_atcmd_w_core_common_is_query_arg(argc, argv[1]))
-    {
-   #ifdef RM_MAP_PERSISTANT_W
-        if (RM_MAP_PERSISTANT_W_Read_INT(RM_MAP_PERSISTANT_W_get_ctrl(), ENV_GROUP_WIFICFG,
-                                         NVR_KEY_DPM_AB_WF_CONN_RETRY, &count) != FSP_SUCCESS)
-   #endif
-        {
-            count = 0;
-        }
-
-        sprintf(resp_str, "\r\n%s:%d", rm_atcmd_w_core_common_strupr(argv[0] + 2), count);
-
-        RM_ATCMD_W_CORE_Write(p_at_ctrl, (uint8_t *) resp_str, strlen(resp_str));
-    }
-    else if (argc == 2)
-    {
-        /* AT+PMGRDPMABNWFCCNT=<count> */
-        if (rm_atcmd_w_core_common_stoi(argv[1], &count, POL_1) == 0)
-        {
-            if (rm_atcmd_w_core_common_is_in_valid_range(count, 0, 6) == pdFALSE)
-            {
-                err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_RANGE;
-            }
-            else
-            {
-                set_dpm_abnormal_wait_time(count, DPM_ABNORM_DPM_WIFI_RETRY_CNT);
-            }
-        }
-        else
-        {
-            err = FSP_ERR_AT_CMD_ERR_COMMON_ARG_TYPE;
-        }
-    }
-    else if (argc < 2)
-    {
-        err = FSP_ERR_AT_CMD_ERR_INSUFFICIENT_ARGS;
-    }
-    else
-    {
-        err = FSP_ERR_AT_CMD_ERR_TOO_MANY_ARGS;
-    }
-
-    return err;
-}
-
-RM_ATCMD_W_CORE_DPM_ATCMD_FORMAT_CB(PMGRDPMABNWFCCNT)
-{
-    const char * p_usage = "<count>";
-
-    return p_usage;
-}
-
-RM_ATCMD_W_CORE_DPM_ATCMD_BRIEF_CB(PMGRDPMABNWFCCNT)
-{
-    const char * p_description = "Set Wi-Fi Connection retry count when the system is in DPM abnormal state)";
-
-    return p_description;
-}
-  #endif                               /* ATCMD_W_PMGR_DPM_ABN_WF_CONN_RETRY_CNT */
-
 RM_ATCMD_W_CORE_DPM_ATCMD_CB(PMGRWAKESRC)
 {
     fsp_err_atcmd_err_code err = FSP_ERR_AT_CMD_ERR_CMD_OK;
@@ -1432,12 +1329,6 @@ static char * RM_ATCMD_W_CORE_DPM_get_dpm_wakeup_status (void)
         return "EXT";
     }
 
-     #if defined(__SUPPORT_DPM_ABNORM_MSG__)
-    else if (CHK_PTIM_STATUS_UNDEF(wakeup_src))
-    {
-        return "UNDEFINED";
-    }
-     #endif                            // __SUPPORT_DPM_ABNORM_MSG__
      #ifdef    __DPM_WAKEUP_NOTICE_ADDITIONAL__
     else if (CHK_PTIM_STATUS(wakeup_src, DPM_FROM_FAST))
     {

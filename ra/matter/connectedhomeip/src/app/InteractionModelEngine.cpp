@@ -42,9 +42,6 @@
 #include <lib/support/CHIPFaultInjection.h>
 #include <lib/support/CodeUtils.h>
 #include <lib/support/FibonacciUtils.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 #if CHIP_CONFIG_USE_DATA_MODEL_INTERFACE
 #include <app/data-model-provider/ActionReturnStatus.h>
@@ -909,20 +906,6 @@ CHIP_ERROR InteractionModelEngine::OnMessageReceived(Messaging::ExchangeContext 
     using namespace Protocols::InteractionModel;
 
     Protocols::InteractionModel::Status status = Status::Failure;
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		RENES_LOG("[%s:%s:%d][dpmwork] aPayloadHeader.GetMessageType()=0x%02x", __FILENAME__, __func__, __LINE__, aPayloadHeader.GetMessageType());
-		if (gMatRtmPtr) {
-			if (RM_PMGR_W_dpm_is_wakeup() && !gMatRtmPtr->uc_cmd_done) {
-				gMatRtmPtr->uc_cmd_done = 1;
-				RENES_LOG("[%s:%d][dpmwork] gMatRtmPtr->uc_cmd_done set to 1", __func__, __LINE__);
-			}
-		}
-		else {
-			RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-		}
-	}
-#endif
 
     // Ensure that DataModel::Provider has access to the exchange the message was received on.
     CurrentExchangeValueScope scopedExchangeContext(*this, apExchangeContext);
@@ -1869,20 +1852,6 @@ size_t InteractionModelEngine::GetNumDirtySubscriptions() const
     return numDirtySubscriptions;
 }
 
-#if defined(__USE_MATTER_DPM_APP__) //dpmwork
-size_t InteractionModelEngine::GetNumDirtyHandlers()
-{
-    size_t numDirtyHandlers = 0;
-    mReadHandlers.ForEachActiveObject([&](auto readHandler) {
-        if (readHandler->IsDirty())
-        {
-            numDirtyHandlers++;
-        }
-        return Loop::Continue;
-    });
-    return numDirtyHandlers;
-}
-#endif
 
 void InteractionModelEngine::OnFabricRemoved(const FabricTable & fabricTable, FabricIndex fabricIndex)
 {
@@ -1963,16 +1932,6 @@ CHIP_ERROR InteractionModelEngine::ResumeSubscriptions()
     }
     else
     {
-#if defined(__USE_MATTER_DPM_APP__)
-	if (RM_PMGR_W_dpm_is_enabled()) {
-		static bool flagFirst = false;
-		if (RM_PMGR_W_dpm_is_wakeup() && !flagFirst) {
-			flagFirst = true;
-            RM_PMGR_W_dpm_rcv_ready_set(const_cast<char*>(MATTER_JOB_NAME));
-            RENES_LOG("[%s:%d][dpmwork][wakeup] call RM_PMGR_W_dpm_rcv_ready_set(port:%d) due to no subscriptions", __func__, __LINE__, CHIP_PORT);
-        }
-	}
-#endif
         ChipLogProgress(InteractionModel, "No subscriptions to resume");
     }
 #endif // CHIP_CONFIG_PERSIST_SUBSCRIPTIONS
@@ -2026,12 +1985,6 @@ void InteractionModelEngine::ResumeSubscriptionsTimerCallback(System::Layer * ap
         resumedSubscriptions = true;
 #endif // CHIP_CONFIG_SUBSCRIPTION_TIMEOUT_RESUMPTION
     }
-#if defined(__USE_MATTER_DPM_APP__)
-    if (iterator->Count() <= 0) {
-        RENES_LOG("[%s:%d][dpmwork] no subscriptionInfo", __func__, __LINE__);
-    }
-	RENES_LOG("[%s:%d][dpmwork] checking resumedSubcriptions...done", __func__, __LINE__);
-#endif
 #if CHIP_CONFIG_SUBSCRIPTION_TIMEOUT_RESUMPTION
     // If no persisted subscriptions needed resumption then all resumption retries are done
     if (!resumedSubscriptions)

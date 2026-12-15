@@ -9,6 +9,13 @@
  **********************************************************************************************************************/
 #include "rm_watchdog_service_w.h"
 
+#ifndef WATCHDOG_SERVICE_W_CFG_DEBUG
+ #define WATCHDOG_SERVICE_W_CFG_DEBUG    (0)
+#endif
+#if WATCHDOG_SERVICE_W_CFG_DEBUG
+ #include <stdio.h>
+#endif
+
 /***********************************************************************************************************************
  * Macro definitions
  **********************************************************************************************************************/
@@ -26,9 +33,7 @@
         }                                               \
 } while (0U)
 
-#define WATCHDOG_SERVICE_W_FALSE               (0xFFU)
-
-#define WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER    (0xDEADBEEFU)
+#define WATCHDOG_SERVICE_W_FALSE    (0xFFU)
 
 /***********************************************************************************************************************
  * Typedef definitions
@@ -39,6 +44,7 @@
  **********************************************************************************************************************/
 static uint8_t rm_watchdog_service_w_get_empty_id(watchdog_service_w_instance_ctrl_t * p_ctrl);
 static void    rm_watchdog_service_w_callback(wdt_callback_args_t * p_args);
+static void    rm_watchdog_service_w_clear_task_name(void);
 static void    rm_watchdog_service_w_reset_watchdog(watchdog_service_w_instance_ctrl_t * p_ctrl,
                                                     watchdog_service_cfg_t const * const p_cfg);
 static void rm_watchdog_service_w_resume_base(watchdog_service_w_instance_ctrl_t * p_ctrl, uint8_t id);
@@ -63,7 +69,7 @@ static watchdog_service_cfg_t const       * gp_watchdog_service_cfg;
  **********************************************************************************************************************/
 
 /** Hold the stack contents when NMI occurs. */
-volatile uint32_t g_watchdog_service_w_nmi_event_data[9] __attribute__((section("nmi_info")));
+volatile BSP_PLACE_IN_SECTION("nmi_info") uint32_t g_watchdog_service_w_nmi_event_data[WATCHDOG_SERVICE_W_NMI_DATA_WORDS];
 
 /** Watchdog Service implementation of WATCHDOG_SERVICE_W Driver  */
 const watchdog_service_api_t g_watchdog_service_on_watchdog_service_w =
@@ -162,6 +168,9 @@ fsp_err_t RM_WATCHDOG_SERVICE_W_Register (watchdog_service_ctrl_t * const      p
                                           uint8_t                            * p_id)
 {
     watchdog_service_w_instance_ctrl_t * p_ctrl = (watchdog_service_w_instance_ctrl_t *) p_api_ctrl;
+#if WATCHDOG_SERVICE_W_CFG_DEBUG
+    char * p_task_name = NULL;
+#endif
 
 #if WATCHDOG_SERVICE_W_CFG_PARAM_CHECKING_ENABLE
     FSP_ASSERT(NULL != p_ctrl);
@@ -193,6 +202,28 @@ fsp_err_t RM_WATCHDOG_SERVICE_W_Register (watchdog_service_ctrl_t * const      p
 
     /* Get current task. */
     p_ctrl->tasks_handle[id] = xTaskGetCurrentTaskHandle();
+
+#if WATCHDOG_SERVICE_W_CFG_DEBUG
+    p_task_name = pcTaskGetName(p_ctrl->tasks_handle[id]);
+
+    /* pcTaskGetName returns NULL if the handle is invalid, and an empty
+     * string ("") if the task was created without a name. Handle both. */
+    if ((NULL == p_task_name) || ('\0' == p_task_name[0]))
+    {
+        printf("wdog_service registered task_name: %s\n", "[no_name]");
+    }
+    else
+    {
+        if (p_ctrl->idle_task_id == id)
+        {
+            printf("wdog_service registered task_name: [IDLE]\n");
+        }
+        else
+        {
+            printf("wdog_service registered task_name: [%s]\n", p_task_name);
+        }
+    }
+#endif
 
     /* Update max ID of tasks. */
     if (id > p_ctrl->max_task_id)
@@ -568,8 +599,9 @@ BSP_WEAK_REFERENCE uint16_t BSP_SaveOopsDumpThreadInfo (void)
  * Store system register values at WDT NMI and wait for system reset.
  *
  * @param[in]     p_exception_args   Pointer to system register values at NMI.
+ * @param[in]     failed_handle      Handle of a task that failed to kick watchdog
  **********************************************************************************************************************/
-BSP_WEAK_REFERENCE void rm_watchdog_service_w_nmi_reset (uint32_t * p_exception_args)
+BSP_WEAK_REFERENCE void rm_watchdog_service_w_nmi_reset (uint32_t * p_exception_args, TaskHandle_t failed_handle)
 {
     if (NULL != p_exception_args)
     {
@@ -586,6 +618,26 @@ BSP_WEAK_REFERENCE void rm_watchdog_service_w_nmi_reset (uint32_t * p_exception_
         BSP_SaveOopsDumpThreadInfo();
     }
 
+    /* Store the failing task name into the task name slots. Treat them as one contiguous char buffer to avoid
+     * endian/shift bugs. */
+    char * p_name_buf = (char *) &g_watchdog_service_w_nmi_event_data[WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX];
+
+    /* Pre-clear the buffer so unused bytes are guaranteed null. */
+    rm_watchdog_service_w_clear_task_name();
+
+    if (NULL != failed_handle)
+    {
+        char * p_task_name = pcTaskGetName(failed_handle);
+        if (NULL != p_task_name)
+        {
+            /* Copy the name; the trailing byte stays null (already cleared above). */
+            for (uint8_t idx = 0U; (idx < WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN) && ('\0' != p_task_name[idx]); idx++)
+            {
+                p_name_buf[idx] = p_task_name[idx];
+            }
+        }
+    }
+
     /* Wait for system reset. */
     while (1)
     {
@@ -596,6 +648,17 @@ BSP_WEAK_REFERENCE void rm_watchdog_service_w_nmi_reset (uint32_t * p_exception_
 /***********************************************************************************************************************
  * Private Functions
  **********************************************************************************************************************/
+
+/*******************************************************************************************************************//**
+ * Clear the task name slots of the NMI data block so they always hold a valid, null terminated string.
+ **********************************************************************************************************************/
+static void rm_watchdog_service_w_clear_task_name (void)
+{
+    for (uint8_t idx = 0U; idx < WATCHDOG_SERVICE_W_NMI_TASK_NAME_WORDS; idx++)
+    {
+        g_watchdog_service_w_nmi_event_data[WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX + idx] = 0U;
+    }
+}
 
 /*******************************************************************************************************************//**
  * Get empty task ID.
@@ -648,9 +711,27 @@ static void rm_watchdog_service_w_callback (wdt_callback_args_t * p_args)
 
     if (WATCHDOG_SERVICE_W_MAX_INDEX > i)
     {
+        /* Find the first task that was monitored (after latency) but did NOT notify. */
+        TaskHandle_t failed_handle = NULL;
+        uint32_t     failed_bits   = tmp_mask[i] & ~gp_watchdog_service_ctrl->notified_mask[i];
+
+        if (0U != failed_bits)
+        {
+            /* __builtin_ctz returns the bit position of the lowest set bit. */
+            uint8_t bit_pos = (uint8_t) __builtin_ctz(failed_bits);
+            uint8_t task_id = (uint8_t) ((i * 32U) + bit_pos);
+            failed_handle = gp_watchdog_service_ctrl->tasks_handle[task_id];
+        }
+
         /* Latency for all tasks expired and some of them still did not notify Watchdog Service.
-         * Let Watchdog Service reset the system. */
-        rm_watchdog_service_w_nmi_reset((uint32_t *) p_args->p_context);
+         * Let Watchdog Service reset the system.
+         * Clear the task name slots here, before the hook runs. rm_watchdog_service_w_nmi_reset() is a weak symbol
+         * and an application override (for example one still using the older single argument prototype) may set the
+         * magic number without ever writing the task name. The slots live in uninitialised retention RAM, so without
+         * this they would hold stale contents that the crash dump would report as the failing task name. */
+        rm_watchdog_service_w_clear_task_name();
+
+        rm_watchdog_service_w_nmi_reset((uint32_t *) p_args->p_context, failed_handle);
     }
 
     rm_watchdog_service_w_reset_watchdog(gp_watchdog_service_ctrl, gp_watchdog_service_cfg);

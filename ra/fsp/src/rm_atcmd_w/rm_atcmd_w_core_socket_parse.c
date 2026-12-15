@@ -30,7 +30,7 @@
 #include "rm_wifi.h"
 #include "rm_atcmd_w_core_socket_internal.h"
 #include "net_network_main.h"
-#include "net_sntp_client.h"
+#include "rm_sntp.h"
 
 #ifdef RM_MAP_PERSISTANT_W
  #include "rm_map_persistant_w.h"
@@ -5171,13 +5171,13 @@ static int atcmd_transport_ssl_recover_tls_session (atcmd_w_ctrl_t * const p_at_
         while (1)
         {
             /* waiting for SNTP Sync */
-            if (get_sntp_use() == FALSE)
+            if (sntp_get_use() == FALSE)
             {
                 RM_ATCMD_W_CORE_SOCKET_DEBUG(">>> Not using SNTP \n");
                 break;
             }
 
-            if (is_sntp_sync() == TRUE)
+            if (sntp_is_sync() == TRUE)
             {
                 break;
             }

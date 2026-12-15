@@ -19,9 +19,6 @@
 
 #include <lib/address_resolve/TracingStructs.h>
 #include <tracing/macros.h>
-#if defined(__USE_MATTER_DPM_APP__)
-#include "rnDeviceWrapAPIs.h"
-#endif
 
 
 namespace chip {
@@ -297,27 +294,6 @@ void Resolver::OnOperationalNodeResolved(const Dnssd::ResolvedNodeData & nodeDat
         ResolveResult result;
 
         result.address.SetPort(nodeData.resolutionData.port);
-#if defined(__USE_MATTER_DPM_APP__)
-        if (RM_PMGR_W_dpm_is_enabled()) {
-            if (gMatRtmPtr) {
-                if (RM_PMGR_W_dpm_is_wakeup()) {
-                    if (gMatRtmPtr->local_port != 0 && gMatRtmPtr->local_port != 0xffff &&
-                        gMatRtmPtr->local_port != nodeData.resolutionData.port) {
-                        RENES_LOG("[%s:%d][dpmwork][wakeup] gMatRtmPtr->local_port=%d", __func__, __LINE__, gMatRtmPtr->local_port);
-                        result.address.SetPort(gMatRtmPtr->local_port);
-                    }
-                } else {
-                    if (gMatRtmPtr->local_port != nodeData.resolutionData.port) {
-                        gMatRtmPtr->local_port = nodeData.resolutionData.port;
-                        RENES_LOG("[%s:%d][dpmwork][dpm] gMatRtmPtr->local_port=%d", __func__, __LINE__, gMatRtmPtr->local_port);
-                    }
-                }
-            }
-            else {
-                RENES_LOG("[%s:%d][dpmwork] Matter RTM not allocated", __func__, __LINE__);
-            }
-        }
-#endif
         result.address.SetInterface(nodeData.resolutionData.interfaceId);
         result.mrpRemoteConfig   = nodeData.resolutionData.GetRemoteMRPConfig();
         result.supportsTcpClient = nodeData.resolutionData.supportsTcpClient;

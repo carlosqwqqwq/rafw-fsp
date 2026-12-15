@@ -1,3 +1,3 @@
 #ifndef FIRMWARE_VERSION
-#define FIRMWARE_VERSION "4dd4421908-115247" "-e2studio"
+#define FIRMWARE_VERSION "6d0ddf27c3-118375" "-e2studio"
 #endif

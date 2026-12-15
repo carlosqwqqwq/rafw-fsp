@@ -12,9 +12,11 @@
 #define RM_ATCMD_W_CORE_WEBSOCKET_CLIENT_H
 
 #include "FreeRTOS.h"
-#include "rm_wifi.h"
-
 #include "task.h"
+
+#if CFG_WIFI
+#include "rm_wifi.h"
+#endif /* CFG_WIFI */
 
 #include "websocket_client.h"
 

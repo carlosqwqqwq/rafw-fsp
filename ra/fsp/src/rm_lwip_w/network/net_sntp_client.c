@@ -36,7 +36,6 @@
 #include "rm_sntp.h"
 
 #include "net_sntp_client.h"
-#include "net_dns_client.h"
 #include "rm_vee_flash_w_rrq_nvram.h"
 
 #ifdef RM_MAP_PERSISTANT_W
@@ -62,17 +61,17 @@ extern unsigned int sntp_sync_flag;
 
 unsigned int stop_sntp(void)
 {
-	sntp_cmd_param * sntp_param = pvPortMalloc(sizeof(sntp_cmd_param));
-	sntp_param->cmd = SNTP_STOP;
-	sntp_run(sntp_param);
+	sntp_cmd_param sntp_param = {0x00,};
+	sntp_param.cmd = SNTP_STOP;
+	sntp_run(&sntp_param);
 	return 0;
 }
 
 unsigned int start_sntp(void)
 {
-	sntp_cmd_param * sntp_param = pvPortMalloc(sizeof(sntp_cmd_param));
-	sntp_param->cmd = SNTP_START;
-	sntp_run(sntp_param);
+	sntp_cmd_param sntp_param = {0x00,};
+	sntp_param.cmd = SNTP_START;
+	sntp_run(&sntp_param);
 	return 0;
 }
 
@@ -106,14 +105,26 @@ unsigned int set_sntp_use(int use)
 	return 0; /* success */
 }
 
-void get_sntp_server(char *svraddr, unsigned int index)
+void get_sntp_server_sized(char *svraddr, unsigned int index, unsigned int svraddr_len)
 {
     char *addr = sntp_get_server((sntp_svr_t)index);
 
-    if (addr) {
-    	strncpy(svraddr, addr, 32);
-    	OS_FREE(addr);
+	if (svraddr && (svraddr_len > 0)) {
+		svraddr[0] = '\0';
+		/* A truncated address can still look valid, so leave it empty instead */
+		if (addr && (strlen(addr) < svraddr_len)) {
+			bsp_safe_strcpy(svraddr, addr, svraddr_len);
+		}
 	}
+
+	if (addr) {
+		OS_FREE(addr);
+	}
+}
+
+void get_sntp_server(char *svraddr, unsigned int index)
+{
+	get_sntp_server_sized(svraddr, index, 32);
 }
 
 unsigned char set_sntp_server(unsigned char *svraddr, unsigned int index)

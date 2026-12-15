@@ -66,6 +66,8 @@ typedef struct st_rtc_callback_args
     void      * p_context;             ///< Placeholder for user data.
 } rtc_callback_args_t;
 
+#ifndef BSP_OVERRIDE_RTC_CLOCK_SOURCE_T
+
 /** Clock source for the RTC block */
 typedef enum e_rtc_count_source
 {
@@ -73,6 +75,7 @@ typedef enum e_rtc_count_source
     RTC_CLOCK_SOURCE_LOCO    = 1,      ///< Low power On Chip Oscillator
     RTC_CLOCK_SOURCE_MAINCLK = 2       ///< Main clock oscillator
 } rtc_clock_source_t;
+#endif
 
 /** RTC run state */
 typedef enum e_rtc_status
