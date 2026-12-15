@@ -1,4 +1,5 @@
 var group___r_e_n_e_s_a_s___i_n_p_u_t___i_n_t_e_r_f_a_c_e_s =
 [
-    [ "External IRQ Interface", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i" ]
+    [ "External IRQ Interface", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i" ],
+    [ "Keyboard Scanner Interface", "group___k_b_s_c_n___a_p_i.html", "group___k_b_s_c_n___a_p_i" ]
 ];

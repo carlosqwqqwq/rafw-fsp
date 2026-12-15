@@ -1,0 +1,653 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Comparator (r_acomp_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___a_c_o_m_p___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">Comparator (r_acomp_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___a_n_a_l_o_g___m_o_d_u_l_e_s.html">Analog</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:gaad286c4ae6296567610b2cc3ccde039e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#gaad286c4ae6296567610b2cc3ccde039e">R_ACOMP_W_Open</a> (<a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const p_ctrl, <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__cfg__t">comparator_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:gaad286c4ae6296567610b2cc3ccde039e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga664355cab9193ff2e675cf89f8e4fa9f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#ga664355cab9193ff2e675cf89f8e4fa9f">R_ACOMP_W_InfoGet</a> (<a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const p_ctrl, <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__info__t">comparator_info_t</a> *const p_info)</td></tr>
+<tr class="separator:ga664355cab9193ff2e675cf89f8e4fa9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gacfa1077f1adcc57c99e93888fa920af3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#gacfa1077f1adcc57c99e93888fa920af3">R_ACOMP_W_OutputEnable</a> (<a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:gacfa1077f1adcc57c99e93888fa920af3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6dca8cce2f046d244a143c447efa9a15"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#ga6dca8cce2f046d244a143c447efa9a15">R_ACOMP_W_StatusGet</a> (<a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const p_ctrl, <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__status__t">comparator_status_t</a> *const p_status)</td></tr>
+<tr class="separator:ga6dca8cce2f046d244a143c447efa9a15"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8518a4af80967029da186fa888306f70"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#ga8518a4af80967029da186fa888306f70">R_ACOMP_W_PowerModeSet</a> (<a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const p_ctrl, bool const lp_mode)</td></tr>
+<tr class="separator:ga8518a4af80967029da186fa888306f70"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2426430b990cb5fc119a3f62786919fe"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#ga2426430b990cb5fc119a3f62786919fe">R_ACOMP_W_Close</a> (<a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *p_ctrl)</td></tr>
+<tr class="separator:ga2426430b990cb5fc119a3f62786919fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the ACOMP_W peripheral on RAFW MCUs. This module implements the <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html">Comparator Interface</a>. </p>
+<h1><a class="anchor" id="r-acomp_w-overview"></a>
+Overview</h1>
+<h2><a class="anchor" id="r-acomp_w-features"></a>
+Features</h2>
+<p>The ACOMP_W HAL module supports the following features:</p>
+<ul>
+<li>Operation in both Active and Sleep modes</li>
+<li>64 selectable input reference levels</li>
+<li>ELC support for timestamping and other functions</li>
+<li>Configurable event triggers on positive or negative edge detection</li>
+<li>Support for both single-ended and differential modes</li>
+<li>Support for up to 8 input channels</li>
+</ul>
+<p><a class="anchor" id="um_comparator_stabilization_wait_time"></a><a class="anchor" id="um_comparator_notification_of_rising_edge"></a><a class="anchor" id="um_comparator_notification_of_falling_edge"></a><a class="anchor" id="um_comparator_output_enable"></a><a class="anchor" id="um_acomp_w_power_mode"></a> </p>
+<h1><a class="anchor" id="r-acomp_w-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for r_acomp_w</h2>
+The following build time configurations are defined in fsp_cfg/r_acomp_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for Analog &gt; Comparator (r_acomp_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Analog &gt; Comparator (r_acomp_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Name</td><td>Name must be a valid C symbol</td><td>g_comparator0 </td><td>Module name. </td></tr>
+<tr class="tree_none">
+<td>Trigger</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Rising edge trigger</li>
+<li>
+Falling edge trigger</li>
+<li>
+Rising edge or high level trigger</li>
+<li>
+Falling edge or low level trigger</li>
+</ul>
+</td><td>Rising edge trigger </td><td>The trigger specifies when a comparator callback event should occur. Unused if the interrupt priority is disabled or the callback is NULL. </td></tr>
+<tr class="tree_none">
+<td>Vref</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+ACOMP_IN0</li>
+<li>
+ACOMP_IN1</li>
+<li>
+ACOMP_IN2</li>
+<li>
+ACOMP_IN5</li>
+<li>
+ADC_REF</li>
+<li>
+Scaled</li>
+<li>
+0.8V</li>
+<li>
+0V</li>
+</ul>
+</td><td>0V </td><td>Select the analog comparator reference voltage. </td></tr>
+<tr class="tree_none">
+<td>Vref Scaler</td><td>Value must be an integer between 0 and 63</td><td>0 </td><td>Analog comparator voltage reference scaler (vref = 12.5mV + N * 25mV | 12.5mV - 1.5875mV). This field applies only when Internal Scaled reference is selected. </td></tr>
+<tr class="tree_none">
+<td>Settling Time</td><td>Value must be an integer between 0 and 254</td><td>63 </td><td>Settling time for analog comparator in us + 1. </td></tr>
+<tr class="tree_none">
+<td>Input Channel</td><td>MCU Specific Options</td><td></td><td>Select the analog comparator voltage input channel. </td></tr>
+<tr class="tree_none">
+<td>Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>Define this function in the application. It is called when the Trigger event occurs. </td></tr>
+<tr class="tree_none">
+<td>Comparator Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the interrupt priority for the comparator interrupt. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="r-acomp_w-clock-configuration"></a>
+Clock Configuration</h2>
+<p>The ACOMP_W peripheral is clocked from DIVN.</p>
+<h2><a class="anchor" id="r-acomp_w-pin-configuration"></a>
+Pin Configuration</h2>
+<p>Comparator inputs utilize dedicated pins to sample input voltage. Select one of the available pins from the Analog comparator input channels.</p>
+<p>Available Pins:</p><ul>
+<li>ACOMP_IN0 to ACOMP_IN7</li>
+</ul>
+<h1><a class="anchor" id="r-acomp_w-usage_notes"></a>
+Usage Notes</h1>
+<h2>Low Power Mode</h2>
+<p>The comparator can enter and exit low power mode during runtime by calling the appropriate API function. When operating in low power mode, the comparator reduces its sampling speed to achieve lower current consumption, which is beneficial for battery-powered applications.</p>
+<h2><a class="anchor" id="r-acomp_w-limitations"></a>
+Limitations</h2>
+<ul>
+<li>After configuring the analog comparator, the application must wait for the stabilization time to elapse before using the comparator.</li>
+</ul>
+<h1><a class="anchor" id="r-acomp_w-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>The following example demonstrates basic usage of the ACOMP_W module. In this example, the comparator is configured to trigger a callback function when the input voltage rises above the internal reference voltage (VREF). A GPIO output pin is used as the comparator input to control the input voltage level for demonstration purposes.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="comment">/* Set ACOMP the control pin as output using gpio_w interface. The ACOMP_W. */</span></div><div class="line"><span class="preprocessor">#define ACOMP_W_EXAMPLE_CONTROL_PIN    (BSP_IO_PORT_00_PIN_09)</span></div><div class="line"></div><div class="line"><span class="keyword">volatile</span> uint32_t g_comparator_events = 0U;</div><div class="line"></div><div class="line"><span class="comment">/* This callback is called when a comparator event occurs. */</span></div><div class="line"><span class="keywordtype">void</span> acomp_w_example_callback (<a class="code" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__callback__args__t">comparator_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(p_args);</div><div class="line">    g_comparator_events++;</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> acomp_w_example ()</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    <span class="comment">/* Start with the control pin low. This example assumes the comparator is configured to trigger</span></div><div class="line"><span class="comment">     * on rising edge. */</span></div><div class="line">    (void) <a class="code" href="group___b_s_p___i_o.html#ga33cef14f93543bcb3531b4f2e377c5c4">R_BSP_PinWrite</a>(ACOMP_W_EXAMPLE_CONTROL_PIN, <a class="code" href="group___b_s_p___i_o.html#ggab4ef0cc3fce421d48310f23c614aadc0abb31064742440cdbdd638330a1cf7a9f">BSP_IO_LEVEL_LOW</a>);</div><div class="line"></div><div class="line">    <span class="comment">/* Disable pin latch */</span></div><div class="line">    bsp_io_pads_isolation_disable_all();</div><div class="line"></div><div class="line">    <span class="comment">/* Initialize the ACOMP_W module */</span></div><div class="line">    err = <a class="code" href="group___a_c_o_m_p___w.html#gaad286c4ae6296567610b2cc3ccde039e">R_ACOMP_W_Open</a>(&amp;g_comparator_ctrl, &amp;g_comparator_cfg);</div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait for the minimum stabilization wait time before enabling output. */</span></div><div class="line">    <a class="code" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__info__t">comparator_info_t</a> info;</div><div class="line">    <a class="code" href="group___a_c_o_m_p___w.html#ga664355cab9193ff2e675cf89f8e4fa9f">R_ACOMP_W_InfoGet</a>(&amp;g_comparator_ctrl, &amp;info);</div><div class="line">    <a class="code" href="group___b_s_p___m_c_u.html#ga9c80d272d8de8025a0716b30c1143c38">R_BSP_SoftwareDelay</a>(info.<a class="code" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#ad0c2dd54f8ae5b8a775385bd46036ada">min_stabilization_wait_us</a>, <a class="code" href="group___b_s_p___m_c_u.html#ggafd98e2a6f080d6a52a3ef72e3d731b2baa0312618f2508347a9a815b5887c12ae">BSP_DELAY_UNITS_MICROSECONDS</a>);</div><div class="line"></div><div class="line">    <span class="comment">/* Enable the comparator output */</span></div><div class="line">    (void) <a class="code" href="group___a_c_o_m_p___w.html#gacfa1077f1adcc57c99e93888fa920af3">R_ACOMP_W_OutputEnable</a>(&amp;g_comparator_ctrl);</div><div class="line"></div><div class="line">    <span class="comment">/* Set control pin high to exceed comparator vref. */</span></div><div class="line">    (void) <a class="code" href="group___b_s_p___i_o.html#ga33cef14f93543bcb3531b4f2e377c5c4">R_BSP_PinWrite</a>(ACOMP_W_EXAMPLE_CONTROL_PIN, <a class="code" href="group___b_s_p___i_o.html#ggab4ef0cc3fce421d48310f23c614aadc0acf9a28559b5a18ed9b8af4c2a7df10ef">BSP_IO_LEVEL_HIGH</a>);</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (0 == g_comparator_events)</div><div class="line">    {</div><div class="line">        <span class="comment">/* Wait for interrupt. */</span></div><div class="line">    }</div><div class="line"></div><div class="line">    <a class="code" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__status__t">comparator_status_t</a> status;</div><div class="line"></div><div class="line">    <span class="comment">/* Check status of comparator, Status will be COMPARATOR_STATE_OUTPUT_HIGH */</span></div><div class="line">    (void) <a class="code" href="group___a_c_o_m_p___w.html#ga6dca8cce2f046d244a143c447efa9a15">R_ACOMP_W_StatusGet</a>(&amp;g_comparator_ctrl, &amp;status);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga5944bf6bf78664d855fa7264410e9311"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#ga5944bf6bf78664d855fa7264410e9311">acomp_w_reference_t</a> </td></tr>
+<tr class="separator:ga5944bf6bf78664d855fa7264410e9311"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7af6aa23a92418095223db374643a9f0"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_c_o_m_p___w.html#ga7af6aa23a92418095223db374643a9f0">acomp_w_input_t</a> </td></tr>
+<tr class="separator:ga7af6aa23a92418095223db374643a9f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga5944bf6bf78664d855fa7264410e9311"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5944bf6bf78664d855fa7264410e9311">&#9670;&nbsp;</a></span>acomp_w_reference_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_c_o_m_p___w.html#ga5944bf6bf78664d855fa7264410e9311">acomp_w_reference_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga5944bf6bf78664d855fa7264410e9311a401f136abb755a39152ddd17f85b3214"></a>ACOMP_W_REFERENCE_INTERNAL_FIXED&#160;</td><td class="fielddoc"><p>0V comparator reference </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5944bf6bf78664d855fa7264410e9311a65ae5d0d09bc6bf53aec77c6228e0414"></a>ACOMP_W_REFERENCE_INTERNAL_SCALED&#160;</td><td class="fielddoc"><p>Fixed internal comparator reference at 0.8V. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5944bf6bf78664d855fa7264410e9311a30370f4f0a02a995b0b5a124e7305bf0"></a>ACOMP_W_REFERENCE_GPIO&#160;</td><td class="fielddoc"><p>Internal comparator reference adjusted by vref_scaler. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5944bf6bf78664d855fa7264410e9311a3d0a3b2160eee2352e6a1ec1cc0d39fd"></a>ACOMP_W_REFERENCE_ACOMP_IN0&#160;</td><td class="fielddoc"><p>External comparator reference ADC_REF. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5944bf6bf78664d855fa7264410e9311a1ac6bd1f240abddd278595bb223e0d5c"></a>ACOMP_W_REFERENCE_ACOMP_IN5&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN0 (also ADC0) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5944bf6bf78664d855fa7264410e9311a7d7517bde7aadb12d93a55440fe2c104"></a>ACOMP_W_REFERENCE_ACOMP_IN2&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN5 (also ADC5) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5944bf6bf78664d855fa7264410e9311ad93ef00626eb9a81edf36eff4316123a"></a>ACOMP_W_REFERENCE_ACOMP_IN1&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN2 (also ADC2) </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga7af6aa23a92418095223db374643a9f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7af6aa23a92418095223db374643a9f0">&#9670;&nbsp;</a></span>acomp_w_input_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_c_o_m_p___w.html#ga7af6aa23a92418095223db374643a9f0">acomp_w_input_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga7af6aa23a92418095223db374643a9f0af178576bf7dcd61c039318f6d0be36e2"></a>ACOMP_W_INPUT_ACOMP_IN1&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN0 (also ADC0) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7af6aa23a92418095223db374643a9f0af9e3a849adb1fce1a27f16a2a10244a8"></a>ACOMP_W_INPUT_ACOMP_IN2&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN1 (also ADC1) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7af6aa23a92418095223db374643a9f0a0d19c1ad9c99ade0d3e59ac2010eef34"></a>ACOMP_W_INPUT_ACOMP_IN3&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN2 (also ADC2) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7af6aa23a92418095223db374643a9f0abf4fd1cf3b657e1b7ab80236c6bcc717"></a>ACOMP_W_INPUT_ACOMP_IN4&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN3 (also ADC3) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7af6aa23a92418095223db374643a9f0ab9234a62f6938a0b547f4ed453f4248a"></a>ACOMP_W_INPUT_ACOMP_IN5&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN4 (also ADC4) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7af6aa23a92418095223db374643a9f0afbd0c48b11b9e77f650d3f73813f37dd"></a>ACOMP_W_INPUT_ACOMP_IN6&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN5 (also ADC5) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7af6aa23a92418095223db374643a9f0a9999f9d7ddfd8e7c978a73edcd0a571d"></a>ACOMP_W_INPUT_ACOMP_IN7&#160;</td><td class="fielddoc"><p>Reference to ACOMP_IN6 (also ADC6) </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="gaad286c4ae6296567610b2cc3ccde039e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaad286c4ae6296567610b2cc3ccde039e">&#9670;&nbsp;</a></span>R_ACOMP_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ACOMP_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__cfg__t">comparator_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Configures the comparator and starts operation. Implements <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#a6d0ed00f38a8834db9072263a98afb1b">comparator_api_t::open()</a>.</p>
+<p>Comparator inputs must be configured in the application code prior to calling this function.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Open successful. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input pointer is NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>p_cfg-&gt;p_callback is not NULL, but ISR is not enabled. ISR must be enabled to use callback function. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>The control block is already open or the hardware lock is taken. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga664355cab9193ff2e675cf89f8e4fa9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga664355cab9193ff2e675cf89f8e4fa9f">&#9670;&nbsp;</a></span>R_ACOMP_W_InfoGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ACOMP_W_InfoGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__info__t">comparator_info_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_info</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provides the minimum stabilization wait time in microseconds. Implements <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#a125a6a2a99450af562e2c3deec80e7ac">comparator_api_t::infoGet()</a>.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Information stored in p_info. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input pointer was NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Instance control block is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gacfa1077f1adcc57c99e93888fa920af3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacfa1077f1adcc57c99e93888fa920af3">&#9670;&nbsp;</a></span>R_ACOMP_W_OutputEnable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ACOMP_W_OutputEnable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enables the comparator output, which can be polled using <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#a9c18633510979192f85835c48cdc8c3d">comparator_api_t::statusGet()</a>. Also enables interrupts as configured during <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#a6d0ed00f38a8834db9072263a98afb1b">comparator_api_t::open()</a>. Implements <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#a4113c9227ed46dce9804f3a08eb11277">comparator_api_t::outputEnable()</a>.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Comparator output is enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input pointer was NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Instance control block is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga6dca8cce2f046d244a143c447efa9a15"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6dca8cce2f046d244a143c447efa9a15">&#9670;&nbsp;</a></span>R_ACOMP_W_StatusGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ACOMP_W_StatusGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#structcomparator__status__t">comparator_status_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_status</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provides the operating status of the comparator. Implements <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#a9c18633510979192f85835c48cdc8c3d">comparator_api_t::statusGet()</a>.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Operating status of the comparator is provided in p_status. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input pointer was NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Instance control block is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga8518a4af80967029da186fa888306f70"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8518a4af80967029da186fa888306f70">&#9670;&nbsp;</a></span>R_ACOMP_W_PowerModeSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ACOMP_W_PowerModeSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool const&#160;</td>
+          <td class="paramname"><em>lp_mode</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Configures the comparator's power mode.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Instance control block closed successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input pointer was NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Instance control block is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga2426430b990cb5fc119a3f62786919fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2426430b990cb5fc119a3f62786919fe">&#9670;&nbsp;</a></span>R_ACOMP_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ACOMP_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#gaa8093c248f21f1012385b4c0099a22c9">comparator_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops the comparator. Implements <a class="el" href="group___c_o_m_p_a_r_a_t_o_r___a_p_i.html#a0251d88b11cc33909048f611db2bf688">comparator_api_t::close()</a>.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Instance control block closed successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input pointer was NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Instance control block is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

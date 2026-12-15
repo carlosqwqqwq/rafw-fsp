@@ -12,6 +12,8 @@ var group___a_d_c___a_p_i =
       [ "group_mask", "group___a_d_c___a_p_i.html#a2e4f7b7ce1a5858b39f7a85ad16ab655", null ]
     ] ],
     [ "adc_info_t", "group___a_d_c___a_p_i.html#structadc__info__t", [
+      [ "calibration_status", "group___a_d_c___a_p_i.html#a702f6cb075d2cc8a3dda6ddc568bf671", null ],
+      [ "calibration_data", "group___a_d_c___a_p_i.html#abbc8e41a4c04f7e18cbfbf76c6cdcf75", null ],
       [ "p_address", "group___a_d_c___a_p_i.html#a4433dc80e2b7d52d84c65dbd21e7bba5", null ],
       [ "length", "group___a_d_c___a_p_i.html#a3f8dd9f7ffefcbc0180fc7252c0482c9", null ],
       [ "p_address", "group___a_d_c___a_p_i.html#a779dbfcdb47eb8fb79af75eed3b4284b", null ],
@@ -63,10 +65,17 @@ var group___a_d_c___a_p_i =
     [ "adc_ctrl_t", "group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426", null ],
     [ "adc_mode_t", "group___a_d_c___a_p_i.html#ga760a8dafdcddcfadfea0aa3e01159164", [
       [ "ADC_MODE_SINGLE_SCAN", "group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164a1ac4130959b24d8426fd8f59326a5630", null ],
+      [ "ADC_MODE_CONTINUOUS_SCAN", "group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164adb8344d57ee438ee90c65b79ff4f3e12", null ],
+      [ "ADC_MODE_GROUP_SINGLE_SCAN", "group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164a102fa39144e50a3ab5c873f20b02aba0", null ],
+      [ "ADC_MODE_GROUP_CONTINUOUS_SCAN", "group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164a25bc0cf8a7c8df40d2699dfc239ec941", null ],
+      [ "ADC_MODE_SINGLE_SCAN", "group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164a1ac4130959b24d8426fd8f59326a5630", null ],
       [ "ADC_MODE_GROUP_SCAN", "group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164a39fdd1c003301890e59b5188a6cc6658", null ],
       [ "ADC_MODE_CONTINUOUS_SCAN", "group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164adb8344d57ee438ee90c65b79ff4f3e12", null ]
     ] ],
     [ "adc_resolution_t", "group___a_d_c___a_p_i.html#gaf88bfcbfc4a19c82f8bb423218d13cda", [
+      [ "ADC_RESOLUTION_9_BIT", "group___a_d_c___a_p_i.html#ggaf88bfcbfc4a19c82f8bb423218d13cdaa98a87764e178cbe9086510c2a7827f21", null ],
+      [ "ADC_RESOLUTION_10_BIT", "group___a_d_c___a_p_i.html#ggaf88bfcbfc4a19c82f8bb423218d13cdaa24283bc621bcaa68a73c8eab142030b8", null ],
+      [ "ADC_RESOLUTION_11_BIT", "group___a_d_c___a_p_i.html#ggaf88bfcbfc4a19c82f8bb423218d13cdaa7875c696658534e4dc1c7a13a0af74e0", null ],
       [ "ADC_RESOLUTION_12_BIT", "group___a_d_c___a_p_i.html#ggaf88bfcbfc4a19c82f8bb423218d13cdaab35c4dcc6cda85146a9ffd339c5de1c4", null ],
       [ "ADC_RESOLUTION_10_BIT", "group___a_d_c___a_p_i.html#ggaf88bfcbfc4a19c82f8bb423218d13cdaa24283bc621bcaa68a73c8eab142030b8", null ],
       [ "ADC_RESOLUTION_7_BIT", "group___a_d_c___a_p_i.html#ggaf88bfcbfc4a19c82f8bb423218d13cdaa44bdbba9f921732af035c0c855bd589e", null ],
@@ -88,6 +97,10 @@ var group___a_d_c___a_p_i =
       [ "ADC_TRIGGER_ASYNC_EXTERNAL", "group___a_d_c___a_p_i.html#gga1ac380ffe2ebef256338616747d330e3a63f9a00e836c78964fa67c434a6718bc", null ]
     ] ],
     [ "adc_event_t", "group___a_d_c___a_p_i.html#gae2177d6e5bf43e3749cc60f835456847", [
+      [ "ADC_EVENT_SCAN_COMPLETE", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64", null ],
+      [ "ADC_EVENT_WINDOW_COMPARE_UPPER", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847a3cf894f2b1bde0607bdf75fa3f32e316", null ],
+      [ "ADC_EVENT_WINDOW_COMPARE_LOWER", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847a80120a495f64764a788e0ae3026d18ac", null ],
+      [ "ADC_EVENT_WINDOW_COMPARE_WITHIN", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847a0a95bf6b7955063250a089d8def25832", null ],
       [ "ADC_EVENT_SCAN_COMPLETE", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64", null ],
       [ "ADC_EVENT_SCAN_COMPLETE_GROUP_B", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847a8f67ee666423bc068d379ae85da36252", null ],
       [ "ADC_EVENT_SCAN_COMPLETE_GROUP_C", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847ab7538351ad7e4ed3d866212b0e3b3099", null ],
@@ -119,6 +132,19 @@ var group___a_d_c___a_p_i =
       [ "ADC_EVENT_CAPTURE_B", "group___a_d_c___a_p_i.html#ggae2177d6e5bf43e3749cc60f835456847a261363a2befcc3e6b25736d94cd5578f", null ]
     ] ],
     [ "adc_channel_t", "group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814", [
+      [ "ADC_CHANNEL_0", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a69dddf5b6edfe54ac25b653d8f62d104", null ],
+      [ "ADC_CHANNEL_1", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a203b48944d019f4fda969a6fc2a9e492", null ],
+      [ "ADC_CHANNEL_2", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814ab5ff3c915ec02ae6ac3980a1312a4815", null ],
+      [ "ADC_CHANNEL_3", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a6ca054f67bee5197eec92a0379cffb6e", null ],
+      [ "ADC_CHANNEL_4", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a358c6f5e7243a7ed09640253d83d2131", null ],
+      [ "ADC_CHANNEL_5", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814add27743e52a0719102130818d31d545a", null ],
+      [ "ADC_CHANNEL_6", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814acf3be71bfeb9d342e6d845db91782b79", null ],
+      [ "ADC_CHANNEL_7", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814ad6ef86ca1b448f220905d771f258586a", null ],
+      [ "ADC_CHANNEL_VBAT", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a27b35bb3376f7ecf16ea77e23f71c1e4", null ],
+      [ "ADC_CHANNEL_VDDA_1V8", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a770749fc2be6984c06e6f25d4f24960f", null ],
+      [ "ADC_CHANNEL_VDDA_EXT_1V8", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a38fdc2a3e8502b878cc8c0cf63dc33c0", null ],
+      [ "ADC_CHANNEL_VDDA_1V0", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814aaeac5dd19dcdd09e9cb657a6bf7ae32b", null ],
+      [ "ADC_CHANNEL_VDD", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a6e7c4df358576ac12a8a1ada4d655d8c", null ],
       [ "ADC_CHANNEL_0", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a69dddf5b6edfe54ac25b653d8f62d104", null ],
       [ "ADC_CHANNEL_1", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a203b48944d019f4fda969a6fc2a9e492", null ],
       [ "ADC_CHANNEL_2", "group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814ab5ff3c915ec02ae6ac3980a1312a4815", null ],

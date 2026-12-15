@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -427,6 +427,9 @@ Disabled</li>
 <h2><a class="anchor" id="r-i2c_slave_w-clock-configuration"></a>
 Clock Configuration</h2>
 <p>The I2C peripheral module uses the System Clock (Div1/DivN) as its clock source. The actual I2C transfer rate will be calculated and set by the tooling depending on the selected transfer rate. If the clock source is configured in such a manner that the selected transfer rate cannot be achieved, an error will be returned.</p>
+<h2><a class="anchor" id="r-i2c_slave_w-sda-timing-configuration"></a>
+SDA Timing Configuration</h2>
+<p>The SDA Hold Time Counts (TX/RX) properties configure the <code>clock_settings.sda_hold_tx_counts</code> and <code>clock_settings.sda_hold_rx_counts</code> members of the extended configuration. The driver programs the SDA hold register during initialization while the controller is disabled.</p>
 <h2><a class="anchor" id="r-i2c_slave_w-pin-configuration"></a>
 Pin Configuration</h2>
 <p>The I2C peripheral module uses pins on the MCU to communicate to external devices. I/O pins must be selected and configured as required by the external device. An I2C channel would consist of two pins - SDA and SCL for data/address and clock respectively.</p>
@@ -471,7 +474,7 @@ Callback</h2>
 <tr>
 <td>I2C_SLAVE_EVENT_TX_MORE_REQUEST </td><td>R_I2C_SLAVE_W_Write API </td></tr>
 <tr>
-<td>I2C_SLAVE_EVENT_GENERAL_CALL </td><td>R_I2C_SLAVE_W_Read </td></tr>
+<td>I2C_SLAVE_EVENT_GENERAL_CALL </td><td>R_I2C_SLAVE_W_Read. See <a class="el" href="group___i2_c___s_l_a_v_e___w.html#r-i2c_slave_w-general_call">General Call</a> for details on compliant General Call usage. </td></tr>
 </table>
 <ul>
 <li>If R_I2C_SLAVE_W_Read API is not called for I2C_SLAVE_EVENT_RX_REQUEST and/or I2C_SLAVE_EVENT_RX_MORE_REQUEST:<ul>
@@ -484,6 +487,17 @@ Callback</h2>
 </ul>
 </li>
 </ul>
+<h2><a class="anchor" id="r-i2c_slave_w-general_call"></a>
+General Call</h2>
+<p>The I2C General Call (address 0x00, write-only) is defined by the I2C specification (UM10204 §3.1.13) as a broadcast, command-oriented mechanism. It is designed to send a single control command byte to all devices on the bus simultaneously — not to transfer payload data. Typical commands include software reset (0x06) and slave address programming (0x04).</p>
+<p>A General Call transaction consists of exactly two bytes on the bus: the General Call address (0x00) followed by one command byte, then STOP. Any additional bytes beyond the command byte may be NACKed by hardware. Applications must not use General Call as a data-transfer channel; payload data should be sent via a separate normal I2C transaction to a specific slave address.</p>
+<p>When a General Call is received and General Call support is enabled, the driver notifies I2C_SLAVE_EVENT_GENERAL_CALL via the user callback. The user must call R_I2C_SLAVE_W_Read to receive the single command byte that follows the General Call address.</p>
+<dl class="section note"><dt>Note</dt><dd>Per the I2C specification, the second byte (command byte) must have its least significant bit set to 0. The accepted command values are 0x04 (write programmable part of slave address) and 0x06 (software reset and write programmable address). The "hardware General Call" variant (second byte with bit 0 = 1, indicating the master's own address) is not supported by this driver.</dd></dl>
+<p>For transferring application or payload data, use a separate normal I2C transaction targeting a specific slave address after the General Call configuration step is complete. For example:</p>
+<ol type="1">
+<li><b>Step 1 (General Call):</b> Master sends START → 0x00 → 0x06 (reset + take address) → STOP.</li>
+<li><b>Step 2 (Normal transfer):</b> Master sends START → &lt;slave address + W&gt; → payload byte 1 → payload byte 2 → … → STOP.</li>
+</ol>
 <h2><a class="anchor" id="r-i2c_slave_w-rate_calculation"></a>
 I2C_W Slave Rate Calculation</h2>
 <ul>
@@ -977,6 +991,7 @@ Generic I2C Interrupt Priority. </td></tr>
   <table class="retval">
     <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
     <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
   </table>
@@ -1030,7 +1045,7 @@ Generic I2C Interrupt Priority. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

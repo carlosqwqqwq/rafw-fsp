@@ -11,6 +11,11 @@ var group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w =
       [ "tasks_latency", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#a06853cb56f467a806f7e60be3c944494", null ],
       [ "tasks_handle", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#a7aeec91771cff4a49512cddad18f8fbf", null ]
     ] ],
+    [ "WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gaaadcd79307053dba64ede3d21a3a69e8", null ],
+    [ "WATCHDOG_SERVICE_W_NMI_DATA_WORDS", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga03946c96868a80ad7eb60d947c4a92a4", null ],
+    [ "WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gadf700f685130185b41560dbe08fefe0f", null ],
+    [ "WATCHDOG_SERVICE_W_NMI_TASK_NAME_WORDS", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gaad96f3cc58632783fb19f9043758f383", null ],
+    [ "WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gab17df054b50c0ae28b7edd97db791ca7", null ],
     [ "RM_WATCHDOG_SERVICE_W_Open", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga7ff4ee37e7475ac0777f66e9cde70235", null ],
     [ "RM_WATCHDOG_SERVICE_W_Register", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga1c86a7c4c2cbbe3d0e98f7ba7a81596c", null ],
     [ "RM_WATCHDOG_SERVICE_W_Unregister", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gab1b59f3202135112b032778f73ec8417", null ],
@@ -22,6 +27,6 @@ var group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w =
     [ "RM_WATCHDOG_SERVICE_W_SetLatency", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga75d7bebd75bbeb248fa25f2ce8f78730", null ],
     [ "RM_WATCHDOG_SERVICE_W_SetIdleId", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gace7396cc71aec0ff3d11569d106ac0c6", null ],
     [ "RM_WATCHDOG_SERVICE_W_IsMonitorMaskEmpty", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gafa17f2118504233e689bba0cb7bbbf9d", null ],
-    [ "rm_watchdog_service_w_nmi_reset", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gaa432c1b9a3c0f48475ccffbcb653131f", null ],
-    [ "g_watchdog_service_w_nmi_event_data", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gab55f45841042a3682c3475531588ae9f", null ]
+    [ "rm_watchdog_service_w_nmi_reset", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gadf1784a22b9a87a7793017b02a8403b5", null ],
+    [ "g_watchdog_service_w_nmi_event_data", "group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga58fd2af91db9dcbd371ad18689e29fd0", null ]
 ];

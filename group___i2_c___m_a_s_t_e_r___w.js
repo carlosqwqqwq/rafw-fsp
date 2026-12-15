@@ -2,7 +2,9 @@ var group___i2_c___m_a_s_t_e_r___w =
 [
     [ "i2c_master_w_clock_settings_t", "group___i2_c___m_a_s_t_e_r___w.html#structi2c__master__w__clock__settings__t", [
       [ "scl_hcnt", "group___i2_c___m_a_s_t_e_r___w.html#a8ece74c4bdc523df335120c72b10195e", null ],
-      [ "scl_lcnt", "group___i2_c___m_a_s_t_e_r___w.html#abbed6b492e612e66aaf033ca11d6dea4", null ]
+      [ "scl_lcnt", "group___i2_c___m_a_s_t_e_r___w.html#abbed6b492e612e66aaf033ca11d6dea4", null ],
+      [ "sda_hold_tx_counts", "group___i2_c___m_a_s_t_e_r___w.html#a2e879cf11e19a2aea47b358170ffa7de", null ],
+      [ "sda_hold_rx_counts", "group___i2_c___m_a_s_t_e_r___w.html#ad6c83911dd566a4b82cc3500cb95eaf4", null ]
     ] ],
     [ "i2c_master_w_instance_ctrl_t", "group___i2_c___m_a_s_t_e_r___w.html#structi2c__master__w__instance__ctrl__t", null ],
     [ "i2c_master_w_extended_cfg_t", "group___i2_c___m_a_s_t_e_r___w.html#structi2c__master__w__extended__cfg__t", [

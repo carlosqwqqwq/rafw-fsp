@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -239,7 +239,7 @@ $(document).ready(function(){initNavTree('bsp__defaults_8h.html','');});
   <div class="summary">
 <a href="#define-members">Macros</a>  </div>
   <div class="headertitle">
-<div class="title">bsp_defaults.h File Reference<div class="ingroups"><a class="el" href="group___p_l_a___b_s_p___c_o_n_f_i_g.html">PLA_BSP_CONFIG</a> &raquo; <a class="el" href="group___b_s_p___c_o_n_f_i_g___d_e_f_a_u_l_t_s.html">BSP Default Configuration Values</a></div></div>  </div>
+<div class="title">bsp_defaults.h File Reference<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___c_o_m_m_o_n.html">BSP</a> &raquo; <a class="el" href="group___p_l_a___b_s_p___c_o_n_f_i_g.html">Platform BSP Configuration</a> &raquo; <a class="el" href="group___b_s_p___c_o_n_f_i_g___d_e_f_a_u_l_t_s.html">BSP Default Configuration Values</a></div></div>  </div>
 </div><!--header-->
 <div class="contents">
 
@@ -314,17 +314,17 @@ To enable the DMA for the USB, set this the macro to value (1) in the custom_con
 When the USB DMA is enabled, the default end points with DMA are EP1 and EP2. <br />
 It is possible only one TX and one RX end point to use DMA.<br />
 User can choose a different pair of end points to use the DMA as needed according to app requirements.<br />
-To change the end points using DMA, set in the the custom_config_xxx.h file the desired values for the macros:  <a href="group___u_s_b___s_e_t_t_i_n_g_s.html#gaa24bb4dc35f1466792b8e42b66619bee">More...</a><br /></td></tr>
+To change the end points using DMA, set in the custom_config_xxx.h file the desired values for the macros:  <a href="group___u_s_b___s_e_t_t_i_n_g_s.html#gaa24bb4dc35f1466792b8e42b66619bee">More...</a><br /></td></tr>
 <tr class="separator:gaa24bb4dc35f1466792b8e42b66619bee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga9159f9322ac5c7bf8a3cb7632e618a9e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_s_b___s_e_t_t_i_n_g_s.html#ga9159f9322ac5c7bf8a3cb7632e618a9e">dg_configUSB_TX_DMA_EP</a></td></tr>
 <tr class="memdesc:ga9159f9322ac5c7bf8a3cb7632e618a9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The USB TX end point (D&ndash;&gt;H) to enable the DMA.<br />
 User can choose a different pair of end points to use the DMA as needed according to app requirements.<br />
-To change the TX end point using DMA, set in the the custom_config_xxx.h file the desired value for this macros.  <a href="group___u_s_b___s_e_t_t_i_n_g_s.html#ga9159f9322ac5c7bf8a3cb7632e618a9e">More...</a><br /></td></tr>
+To change the TX end point using DMA, set in the custom_config_xxx.h file the desired value for this macros.  <a href="group___u_s_b___s_e_t_t_i_n_g_s.html#ga9159f9322ac5c7bf8a3cb7632e618a9e">More...</a><br /></td></tr>
 <tr class="separator:ga9159f9322ac5c7bf8a3cb7632e618a9e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gacc4152eec41854beb0837e9ce9b85ee5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_s_b___s_e_t_t_i_n_g_s.html#gacc4152eec41854beb0837e9ce9b85ee5">dg_configUSB_RX_DMA_EP</a></td></tr>
 <tr class="memdesc:gacc4152eec41854beb0837e9ce9b85ee5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The USB RX end point (D&ndash;&gt;H) to enable the DMA.<br />
 User can choose a different pair of end points to use the DMA as needed according to app requirements.<br />
-To change the RX end point using DMA, set in the the custom_config_xxx.h file the desired value for this macros.  <a href="group___u_s_b___s_e_t_t_i_n_g_s.html#gacc4152eec41854beb0837e9ce9b85ee5">More...</a><br /></td></tr>
+To change the RX end point using DMA, set in the custom_config_xxx.h file the desired value for this macros.  <a href="group___u_s_b___s_e_t_t_i_n_g_s.html#gacc4152eec41854beb0837e9ce9b85ee5">More...</a><br /></td></tr>
 <tr class="separator:gacc4152eec41854beb0837e9ce9b85ee5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gadc34ba0a5ce1776be252e4676bbc313e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___f_l_a_s_h___s_e_t_t_i_n_g_s.html#gadc34ba0a5ce1776be252e4676bbc313e">dg_configFLASH_AUTODETECT</a></td></tr>
 <tr class="memdesc:gadc34ba0a5ce1776be252e4676bbc313e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable the Flash Auto-detection mode for QSPIC.  <a href="group___f_l_a_s_h___s_e_t_t_i_n_g_s.html#gadc34ba0a5ce1776be252e4676bbc313e">More...</a><br /></td></tr>
@@ -375,7 +375,7 @@ To change the RX end point using DMA, set in the the custom_config_xxx.h file th
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_b18d2d13694890cc5ac49a5be67e3b2d.html">ra</a></li><li class="navelem"><a class="el" href="dir_d71e6481d15bd93e41670a57fe245af4.html">fsp</a></li><li class="navelem"><a class="el" href="dir_cc90537d9d9120754144c336f41d5945.html">src</a></li><li class="navelem"><a class="el" href="dir_a9dbbd8183447f404096ada37fe92bc6.html">bsp_w</a></li><li class="navelem"><a class="el" href="dir_e3508acd47009e47386b8460513c0cd6.html">mcu</a></li><li class="navelem"><a class="el" href="dir_df7d643ef1b8a4dda53906e1f4f66656.html">ra6w1</a></li><li class="navelem"><a class="el" href="dir_42429fd075ef487b503eaebab1db7a7b.html">config</a></li><li class="navelem"><a class="el" href="bsp__defaults_8h.html">bsp_defaults.h</a></li>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

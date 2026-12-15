@@ -165,7 +165,8 @@ var group___b_l_e___a_b_s___a_p_i =
       [ "startAuthentication", "group___b_l_e___a_b_s___a_p_i.html#a65ce1d52c18d6261fa6122c50d42438f", null ],
       [ "deleteBondInformation", "group___b_l_e___a_b_s___a_p_i.html#a982369d158ac921397f35cf13e993ecb", null ],
       [ "importKeyInformation", "group___b_l_e___a_b_s___a_p_i.html#ada6390f5d0baae5ab6d69bccc36c332a", null ],
-      [ "exportKeyInformation", "group___b_l_e___a_b_s___a_p_i.html#a67fa42505ec55671611fc272283dcd65", null ]
+      [ "exportKeyInformation", "group___b_l_e___a_b_s___a_p_i.html#a67fa42505ec55671611fc272283dcd65", null ],
+      [ "setAdvertisingTxPower", "group___b_l_e___a_b_s___a_p_i.html#a821f8c4e327d4ab2f7fefac09ae8651d", null ]
     ] ],
     [ "ble_abs_instance_t", "group___b_l_e___a_b_s___a_p_i.html#structble__abs__instance__t", [
       [ "p_ctrl", "group___b_l_e___a_b_s___a_p_i.html#abea1433d38189ab5b3168178e645bc7e", null ],
@@ -182,6 +183,12 @@ var group___b_l_e___a_b_s___a_p_i =
     [ "ble_abs_advertising_filter_t", "group___b_l_e___a_b_s___a_p_i.html#ga77ed02034d3aa2e83b97680eb15bb01f", [
       [ "BLE_ABS_ADVERTISING_FILTER_ALLOW_ANY", "group___b_l_e___a_b_s___a_p_i.html#gga77ed02034d3aa2e83b97680eb15bb01fa9edc780a771c3008a0d1ba1e15c3f827", null ],
       [ "BLE_ABS_ADVERTISING_FILTER_ALLOW_WHITE_LIST", "group___b_l_e___a_b_s___a_p_i.html#gga77ed02034d3aa2e83b97680eb15bb01fa9f033087c27d8004907aa41ae03b0853", null ]
+    ] ],
+    [ "ble_abs_advertising_handle_t", "group___b_l_e___a_b_s___a_p_i.html#ga82c67267cc659a237b9e908b8816453b", [
+      [ "BLE_ABS_ADVERTISING_HANDLE_LEGACY", "group___b_l_e___a_b_s___a_p_i.html#gga82c67267cc659a237b9e908b8816453ba7dcd7d4b8e80f73cc9018947887c26d0", null ],
+      [ "BLE_ABS_ADVERTISING_HANDLE_EXTENDED", "group___b_l_e___a_b_s___a_p_i.html#gga82c67267cc659a237b9e908b8816453baea6f1dd0e6d2dd7d94676d99f4bfc36d", null ],
+      [ "BLE_ABS_ADVERTISING_HANDLE_NON_CONNECTABLE", "group___b_l_e___a_b_s___a_p_i.html#gga82c67267cc659a237b9e908b8816453ba0adcffd60f6899c63cd37f1623c7d039", null ],
+      [ "BLE_ABS_ADVERTISING_HANDLE_PERIODIC", "group___b_l_e___a_b_s___a_p_i.html#gga82c67267cc659a237b9e908b8816453ba256c4c3e29d0e103fc914acf9f5483ce", null ]
     ] ],
     [ "ble_abs_local_bond_information_t", "group___b_l_e___a_b_s___a_p_i.html#ga326be6526889c57ef80bf9821d12c8e6", [
       [ "BLE_ABS_LOCAL_BOND_INFORMATION_NONE", "group___b_l_e___a_b_s___a_p_i.html#gga326be6526889c57ef80bf9821d12c8e6a03fbae0c7854d6928e43526ce2d1b0e2", null ],

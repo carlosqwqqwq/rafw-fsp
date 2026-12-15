@@ -1,7 +1,13 @@
 var searchData=
 [
+  ['dai_5fw_5fdma_5fcontext_5ft',['dai_w_dma_context_t',['../group___d_a_i___w.html#structdai__w__dma__context__t',1,'']]],
+  ['dai_5fw_5fextended_5fcfg_5ft',['dai_w_extended_cfg_t',['../group___d_a_i___w.html#structdai__w__extended__cfg__t',1,'']]],
+  ['dai_5fw_5finstance_5fctrl_5ft',['dai_w_instance_ctrl_t',['../group___d_a_i___w.html#structdai__w__instance__ctrl__t',1,'']]],
+  ['dai_5fw_5frequest_5fstate_5ft',['dai_w_request_state_t',['../group___d_a_i___w.html#structdai__w__request__state__t',1,'']]],
   ['debug_5fhandler_5ft',['debug_handler_t',['../structdebug__handler__t.html',1,'']]],
   ['dmac_5fextended_5fcfg_5ft',['dmac_extended_cfg_t',['../group___d_m_a_c___w.html#structdmac__extended__cfg__t',1,'']]],
+  ['dmac_5fw_5fb_5fextended_5fcfg_5ft',['dmac_w_b_extended_cfg_t',['../group___d_m_a_c___w___b.html#structdmac__w__b__extended__cfg__t',1,'']]],
+  ['dmac_5fw_5fb_5finstance_5fctrl_5ft',['dmac_w_b_instance_ctrl_t',['../group___d_m_a_c___w___b.html#structdmac__w__b__instance__ctrl__t',1,'']]],
   ['dmic_5fapi_5ft',['dmic_api_t',['../group___d_m_i_c___a_p_i.html#structdmic__api__t',1,'']]],
   ['dmic_5fcallback_5fargs_5ft',['dmic_callback_args_t',['../group___d_m_i_c___a_p_i.html#structdmic__callback__args__t',1,'']]],
   ['dmic_5fcfg_5ft',['dmic_cfg_t',['../group___d_m_i_c___a_p_i.html#structdmic__cfg__t',1,'']]],
@@ -9,5 +15,12 @@ var searchData=
   ['dmic_5finstance_5fctrl_5ft',['dmic_instance_ctrl_t',['../group___d_m_i_c.html#structdmic__instance__ctrl__t',1,'']]],
   ['dmic_5finstance_5ft',['dmic_instance_t',['../group___d_m_i_c___a_p_i.html#structdmic__instance__t',1,'']]],
   ['dmic_5fstatus_5ft',['dmic_status_t',['../group___d_m_i_c___a_p_i.html#structdmic__status__t',1,'']]],
-  ['dpmappthreadinfo',['dpmAppThreadInfo',['../group___r_m___a_w_s___l_w_i_p___s_o_c_k___w_r_a_p___w___a_p_i.html#structdpm_app_thread_info',1,'']]]
+  ['doc_5fapi_5ft',['doc_api_t',['../group___d_o_c___a_p_i.html#structdoc__api__t',1,'']]],
+  ['doc_5fcallback_5fargs_5ft',['doc_callback_args_t',['../group___d_o_c___a_p_i.html#structdoc__callback__args__t',1,'']]],
+  ['doc_5fcfg_5ft',['doc_cfg_t',['../group___d_o_c___a_p_i.html#structdoc__cfg__t',1,'']]],
+  ['doc_5finstance_5ft',['doc_instance_t',['../group___d_o_c___a_p_i.html#structdoc__instance__t',1,'']]],
+  ['doc_5fw_5finstance_5fctrl_5ft',['doc_w_instance_ctrl_t',['../group___d_o_c___w.html#structdoc__w__instance__ctrl__t',1,'']]],
+  ['dpmappthreadinfo',['dpmAppThreadInfo',['../group___r_m___a_w_s___l_w_i_p___s_o_c_k___w_r_a_p___w___a_p_i.html#structdpm_app_thread_info',1,'']]],
+  ['dtc_5fw_5fextended_5fcfg_5ft',['dtc_w_extended_cfg_t',['../group___d_t_c___w.html#structdtc__w__extended__cfg__t',1,'']]],
+  ['dtc_5fw_5finstance_5fctrl_5ft',['dtc_w_instance_ctrl_t',['../group___d_t_c___w.html#structdtc__w__instance__ctrl__t',1,'']]]
 ];

@@ -1,0 +1,927 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: SRC Interface</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___s_r_c___a_p_i.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">SRC Interface<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___i_n_t_e_r_f_a_c_e_s.html">Interfaces</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___a_u_d_i_o___i_n_t_e_r_f_a_c_e_s.html">Audio</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Interface for Sample Rate Converter. </p>
+<h1><a class="anchor" id="SRC_API_SUMMARY"></a>
+Summary</h1>
+<p>The Sample Rate Converter (SRC) interface provides APIs and definitions. </p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structsrc__info__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__info__t">src_info_t</a></td></tr>
+<tr class="separator:structsrc__info__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structsrc__callback__args__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a></td></tr>
+<tr class="separator:structsrc__callback__args__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structsrc__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a></td></tr>
+<tr class="separator:structsrc__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structsrc__api__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__api__t">src_api_t</a></td></tr>
+<tr class="separator:structsrc__api__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structsrc__instance__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__instance__t">src_instance_t</a></td></tr>
+<tr class="separator:structsrc__instance__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:ga09214f0afd127c2e75f078146ac0ef91"><td class="memItemLeft" align="right" valign="top">typedef void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a></td></tr>
+<tr class="separator:ga09214f0afd127c2e75f078146ac0ef91"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:gafb30dfa8184885384dd6b1101da04b98"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#gafb30dfa8184885384dd6b1101da04b98">src_sample_rate_t</a> </td></tr>
+<tr class="separator:gafb30dfa8184885384dd6b1101da04b98"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf7b8f63ee87d0ca586945569a1c814bd"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#gaf7b8f63ee87d0ca586945569a1c814bd">src_pcm_width_t</a> </td></tr>
+<tr class="separator:gaf7b8f63ee87d0ca586945569a1c814bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5a9f60b530e460d31865f9aed83fe52f"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#ga5a9f60b530e460d31865f9aed83fe52f">src_event_t</a> </td></tr>
+<tr class="separator:ga5a9f60b530e460d31865f9aed83fe52f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2de176729f25dcf2e37a2ac39fdc6b2a"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#ga2de176729f25dcf2e37a2ac39fdc6b2a">src_state_t</a> </td></tr>
+<tr class="separator:ga2de176729f25dcf2e37a2ac39fdc6b2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadfec5de84a97678d3eb8a8f0a400a5e9"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#gadfec5de84a97678d3eb8a8f0a400a5e9">src_error_t</a> </td></tr>
+<tr class="separator:gadfec5de84a97678d3eb8a8f0a400a5e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structsrc__info__t" id="structsrc__info__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__info__t">&#9670;&nbsp;</a></span>src_info_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_info_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>SRC information returned by infoGet. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a2834cd05aa0a9f8ae70d966ad7fa7e30"></a><a class="el" href="group___s_r_c___a_p_i.html#ga2de176729f25dcf2e37a2ac39fdc6b2a">src_state_t</a></td>
+<td class="fieldname">
+state_in</td>
+<td class="fielddoc">
+Input acquisition state. </td></tr>
+<tr><td class="fieldtype">
+<a id="ab5150b9de987f8a80fa1a73cf12a6e20"></a><a class="el" href="group___s_r_c___a_p_i.html#ga2de176729f25dcf2e37a2ac39fdc6b2a">src_state_t</a></td>
+<td class="fieldname">
+state_out</td>
+<td class="fielddoc">
+Output acquisition state. </td></tr>
+<tr><td class="fieldtype">
+<a id="a75127ea9f6b0ef55887d9025077fb821"></a><a class="el" href="group___s_r_c___a_p_i.html#gadfec5de84a97678d3eb8a8f0a400a5e9">src_error_t</a></td>
+<td class="fieldname">
+overflow_in</td>
+<td class="fielddoc">
+Input overflow state. </td></tr>
+<tr><td class="fieldtype">
+<a id="a93d76a68a245298e9d0d3c8c94cf57d8"></a><a class="el" href="group___s_r_c___a_p_i.html#gadfec5de84a97678d3eb8a8f0a400a5e9">src_error_t</a></td>
+<td class="fieldname">
+overflow_out</td>
+<td class="fielddoc">
+Output overflow state. </td></tr>
+<tr><td class="fieldtype">
+<a id="a5d5cd97a2718337ef4aed51a21ee8f57"></a><a class="el" href="group___s_r_c___a_p_i.html#gadfec5de84a97678d3eb8a8f0a400a5e9">src_error_t</a></td>
+<td class="fieldname">
+underflow_in</td>
+<td class="fielddoc">
+Input underflow state. </td></tr>
+<tr><td class="fieldtype">
+<a id="a725017a01bfb787e963e297e3056d80e"></a><a class="el" href="group___s_r_c___a_p_i.html#gadfec5de84a97678d3eb8a8f0a400a5e9">src_error_t</a></td>
+<td class="fieldname">
+underflow_out</td>
+<td class="fielddoc">
+Output underflow state. </td></tr>
+<tr><td class="fieldtype">
+<a id="a9fb904e73ffc875b9f01fdeb9c973b4e"></a>uint32_t</td>
+<td class="fieldname">
+sample_rate_in</td>
+<td class="fielddoc">
+Input sample rate. </td></tr>
+<tr><td class="fieldtype">
+<a id="ac4c1508ba127d42a3f943f93c91bb9ef"></a>uint32_t</td>
+<td class="fieldname">
+sample_rate_out</td>
+<td class="fielddoc">
+Output sample rate. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structsrc__callback__args__t" id="structsrc__callback__args__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__callback__args__t">&#9670;&nbsp;</a></span>src_callback_args_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_callback_args_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Callback function parameter data </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="abe41e76a8912bfe7fb1e041b0b00be84"></a>uint8_t</td>
+<td class="fieldname">
+channel</td>
+<td class="fielddoc">
+Device channel number. </td></tr>
+<tr><td class="fieldtype">
+<a id="a9c706a6a7ce976341833ef95bf3c9bc2"></a><a class="el" href="group___s_r_c___a_p_i.html#ga5a9f60b530e460d31865f9aed83fe52f">src_event_t</a></td>
+<td class="fieldname">
+event</td>
+<td class="fielddoc">
+The event can be used to identify what caused the callback. </td></tr>
+<tr><td class="fieldtype">
+<a id="adff6572ecc72863639ca04028ff9fb1a"></a>void *</td>
+<td class="fieldname">
+p_context</td>
+<td class="fielddoc">
+<p>Placeholder for user data. Set in <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> function in <a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a>. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a name="structsrc__cfg__t" id="structsrc__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__cfg__t">&#9670;&nbsp;</a></span>src_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>SRC generic configuration. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:aa312e80805549997802cebd9a71b9953"><td class="memItemLeft" align="right" valign="top"><a id="aa312e80805549997802cebd9a71b9953"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#aa312e80805549997802cebd9a71b9953">channel</a></td></tr>
+<tr class="memdesc:aa312e80805549997802cebd9a71b9953"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hardware SRC instance number to be used. <br /></td></tr>
+<tr class="separator:aa312e80805549997802cebd9a71b9953"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2751f10c9bce60d4f3a5864d83af25b4"><td class="memItemLeft" align="right" valign="top"><a id="a2751f10c9bce60d4f3a5864d83af25b4"></a>
+<a class="el" href="group___s_r_c___a_p_i.html#gafb30dfa8184885384dd6b1101da04b98">src_sample_rate_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a2751f10c9bce60d4f3a5864d83af25b4">sample_rate_in</a></td></tr>
+<tr class="memdesc:a2751f10c9bce60d4f3a5864d83af25b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input sample rate. <br /></td></tr>
+<tr class="separator:a2751f10c9bce60d4f3a5864d83af25b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b776d86bb39517e439119ae5b569c33"><td class="memItemLeft" align="right" valign="top"><a id="a5b776d86bb39517e439119ae5b569c33"></a>
+<a class="el" href="group___s_r_c___a_p_i.html#gafb30dfa8184885384dd6b1101da04b98">src_sample_rate_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a5b776d86bb39517e439119ae5b569c33">sample_rate_out</a></td></tr>
+<tr class="memdesc:a5b776d86bb39517e439119ae5b569c33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Output sample rate. <br /></td></tr>
+<tr class="separator:a5b776d86bb39517e439119ae5b569c33"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a695ddffaab2b3c3cd29b1b39c47aebdc"><td class="memItemLeft" align="right" valign="top"><a id="a695ddffaab2b3c3cd29b1b39c47aebdc"></a>
+<a class="el" href="group___s_r_c___a_p_i.html#gaf7b8f63ee87d0ca586945569a1c814bd">src_pcm_width_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a695ddffaab2b3c3cd29b1b39c47aebdc">pcm_width_in</a></td></tr>
+<tr class="memdesc:a695ddffaab2b3c3cd29b1b39c47aebdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Audio PCM data width for input. <br /></td></tr>
+<tr class="separator:a695ddffaab2b3c3cd29b1b39c47aebdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a15fd4283a8063fe01373259025c29044"><td class="memItemLeft" align="right" valign="top"><a id="a15fd4283a8063fe01373259025c29044"></a>
+<a class="el" href="group___s_r_c___a_p_i.html#gaf7b8f63ee87d0ca586945569a1c814bd">src_pcm_width_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a15fd4283a8063fe01373259025c29044">pcm_width_out</a></td></tr>
+<tr class="memdesc:a15fd4283a8063fe01373259025c29044"><td class="mdescLeft">&#160;</td><td class="mdescRight">Audio PCM data width for output. <br /></td></tr>
+<tr class="separator:a15fd4283a8063fe01373259025c29044"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8be2fa83871fe5a575d71ebb152b5c51"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#structtransfer__instance__t">transfer_instance_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a8be2fa83871fe5a575d71ebb152b5c51">p_transfer_in1</a></td></tr>
+<tr class="separator:a8be2fa83871fe5a575d71ebb152b5c51"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3deaebc37ef960594a01dbc5c4e4875f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#structtransfer__instance__t">transfer_instance_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a3deaebc37ef960594a01dbc5c4e4875f">p_transfer_out1</a></td></tr>
+<tr class="separator:a3deaebc37ef960594a01dbc5c4e4875f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8ae36aa3c0e74befa3576e5746df9734"><td class="memItemLeft" align="right" valign="top">void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a8ae36aa3c0e74befa3576e5746df9734">p_callback</a> )(<a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *p_args)</td></tr>
+<tr class="separator:a8ae36aa3c0e74befa3576e5746df9734"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f98696df479b636d11796818fb5338a"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a2f98696df479b636d11796818fb5338a">p_context</a></td></tr>
+<tr class="separator:a2f98696df479b636d11796818fb5338a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1ecf044c9d6f456707f435d4194cc385"><td class="memItemLeft" align="right" valign="top"><a id="a1ecf044c9d6f456707f435d4194cc385"></a>
+void const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a1ecf044c9d6f456707f435d4194cc385">p_extend</a></td></tr>
+<tr class="memdesc:a1ecf044c9d6f456707f435d4194cc385"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extension parameter for hardware specific settings. <br /></td></tr>
+<tr class="separator:a1ecf044c9d6f456707f435d4194cc385"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c7c073a246d9958c83af95cc28335d8"><td class="memItemLeft" align="right" valign="top"><a id="a1c7c073a246d9958c83af95cc28335d8"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a1c7c073a246d9958c83af95cc28335d8">ini_ipl</a></td></tr>
+<tr class="memdesc:a1c7c073a246d9958c83af95cc28335d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input transfer request interrupt priority. <br /></td></tr>
+<tr class="separator:a1c7c073a246d9958c83af95cc28335d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:add2739eff2c0e70296ef765e80524bd7"><td class="memItemLeft" align="right" valign="top"><a id="add2739eff2c0e70296ef765e80524bd7"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#add2739eff2c0e70296ef765e80524bd7">outi_ipl</a></td></tr>
+<tr class="memdesc:add2739eff2c0e70296ef765e80524bd7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Output transfer request interrupt priority. <br /></td></tr>
+<tr class="separator:add2739eff2c0e70296ef765e80524bd7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afc3c009bf76a0a609296d231a45ff779"><td class="memItemLeft" align="right" valign="top"><a id="afc3c009bf76a0a609296d231a45ff779"></a>
+IRQn_Type&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#afc3c009bf76a0a609296d231a45ff779">ini_irq</a></td></tr>
+<tr class="memdesc:afc3c009bf76a0a609296d231a45ff779"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input transfer request IRQ number. <br /></td></tr>
+<tr class="separator:afc3c009bf76a0a609296d231a45ff779"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a422fdf844e4d5892429be3c2e229bdb2"><td class="memItemLeft" align="right" valign="top"><a id="a422fdf844e4d5892429be3c2e229bdb2"></a>
+IRQn_Type&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a422fdf844e4d5892429be3c2e229bdb2">outi_irq</a></td></tr>
+<tr class="memdesc:a422fdf844e4d5892429be3c2e229bdb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Output transfer request IRQ number. <br /></td></tr>
+<tr class="separator:a422fdf844e4d5892429be3c2e229bdb2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h4 class="groupheader">Field Documentation</h4>
+<a id="a8be2fa83871fe5a575d71ebb152b5c51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8be2fa83871fe5a575d71ebb152b5c51">&#9670;&nbsp;</a></span>p_transfer_in1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#structtransfer__instance__t">transfer_instance_t</a> const* src_cfg_t::p_transfer_in1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>To use DTC/DMAC for input link a Transfer instance here. Set to NULL if unused. </p>
+
+</div>
+</div>
+<a id="a3deaebc37ef960594a01dbc5c4e4875f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3deaebc37ef960594a01dbc5c4e4875f">&#9670;&nbsp;</a></span>p_transfer_out1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#structtransfer__instance__t">transfer_instance_t</a> const* src_cfg_t::p_transfer_out1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>To use DTC/DMAC for output link a Transfer instance here. Set to NULL if unused. </p>
+
+</div>
+</div>
+<a id="a8ae36aa3c0e74befa3576e5746df9734"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ae36aa3c0e74befa3576e5746df9734">&#9670;&nbsp;</a></span>p_callback</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void(*  src_cfg_t::p_callback) (<a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *p_args)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Callback provided when an SRC ISR occurs. Set to NULL for no CPU interrupt. </p>
+
+</div>
+</div>
+<a id="a2f98696df479b636d11796818fb5338a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f98696df479b636d11796818fb5338a">&#9670;&nbsp;</a></span>p_context</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void* src_cfg_t::p_context</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Placeholder for user data. Passed to the user callback in <a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a>. </p>
+
+</div>
+</div>
+
+</div>
+</div>
+<a name="structsrc__api__t" id="structsrc__api__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__api__t">&#9670;&nbsp;</a></span>src_api_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_api_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>SRC functions implemented at the HAL layer will follow this API. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:a3d006100a1dd619d7ef71bfeb7554074"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">open</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:a3d006100a1dd619d7ef71bfeb7554074"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a12d7971b5c8c167f99ddc1e71ec1964b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a12d7971b5c8c167f99ddc1e71ec1964b">write</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, void const *const p_src, uint32_t const bytes)</td></tr>
+<tr class="separator:a12d7971b5c8c167f99ddc1e71ec1964b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a46bd80f6c621543d9411e855c16f587c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a46bd80f6c621543d9411e855c16f587c">read</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, void *const p_dest, uint32_t const bytes)</td></tr>
+<tr class="separator:a46bd80f6c621543d9411e855c16f587c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a17325a1084025471e2422280773bd254"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a17325a1084025471e2422280773bd254">enable</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:a17325a1084025471e2422280773bd254"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a03a5e2390eb7b0ee973c739a3477df99"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a03a5e2390eb7b0ee973c739a3477df99">disable</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:a03a5e2390eb7b0ee973c739a3477df99"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85b8a858c806597c5e1384b2c8cc835e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a85b8a858c806597c5e1384b2c8cc835e">infoGet</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__info__t">src_info_t</a> *const p_info)</td></tr>
+<tr class="separator:a85b8a858c806597c5e1384b2c8cc835e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08c9f883a0424328cdb253c91bc9a398"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a08c9f883a0424328cdb253c91bc9a398">close</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:a08c9f883a0424328cdb253c91bc9a398"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43bac567871d7a70ef54530f7ec5e8df"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___a_p_i.html#a43bac567871d7a70ef54530f7ec5e8df">callbackSet</a> )(<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, void(*p_callback)(<a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *), void *const p_context, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:a43bac567871d7a70ef54530f7ec5e8df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h4 class="groupheader">Field Documentation</h4>
+<a id="a3d006100a1dd619d7ef71bfeb7554074"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d006100a1dd619d7ef71bfeb7554074">&#9670;&nbsp;</a></span>open</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::open) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a> const *const p_cfg)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initial configuration.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">p_ctrl</td><td>Pointer to control block. Must be declared by user. Elements set here. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_cfg</td><td>Pointer to configuration structure. All elements of this structure must be set by user. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a12d7971b5c8c167f99ddc1e71ec1964b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12d7971b5c8c167f99ddc1e71ec1964b">&#9670;&nbsp;</a></span>write</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::write) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, void const *const p_src, uint32_t const bytes)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Write data to the SRC input.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Control block set in <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> call for this instance. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_src</td><td>Buffer of PCM samples. Must be 4 byte aligned. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">bytes</td><td>Number of bytes in the buffer. Recommended requesting a multiple of 8 bytes. If not a multiple of 8, padding 0s will be added to transmission to make it a multiple of 8. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a46bd80f6c621543d9411e855c16f587c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46bd80f6c621543d9411e855c16f587c">&#9670;&nbsp;</a></span>read</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::read) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, void *const p_dest, uint32_t const bytes)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Read data from the SRC output.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Control block set in <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> call for this instance. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_dest</td><td>Buffer to store PCM samples. Must be 4 byte aligned. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">bytes</td><td>Number of bytes in the buffer. Recommended requesting a multiple of 8 bytes. If not a multiple of 8, receive will stop at the multiple of 8 below requested bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a17325a1084025471e2422280773bd254"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17325a1084025471e2422280773bd254">&#9670;&nbsp;</a></span>enable</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::enable) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enable the SRC.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Control block set in <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> call for this instance. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a03a5e2390eb7b0ee973c739a3477df99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03a5e2390eb7b0ee973c739a3477df99">&#9670;&nbsp;</a></span>disable</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::disable) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Disable the SRC.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Control block set in <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> call for this instance. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a85b8a858c806597c5e1384b2c8cc835e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85b8a858c806597c5e1384b2c8cc835e">&#9670;&nbsp;</a></span>infoGet</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::infoGet) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__info__t">src_info_t</a> *const p_info)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Get current information and store it in provided pointer p_info.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Control block set in <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> call for this instance. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_info</td><td>Pointer to SRC information structure </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a08c9f883a0424328cdb253c91bc9a398"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08c9f883a0424328cdb253c91bc9a398">&#9670;&nbsp;</a></span>close</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::close) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Allows driver to be reconfigured and may reduce power consumption.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Control block set in <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> call for this instance. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a43bac567871d7a70ef54530f7ec5e8df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43bac567871d7a70ef54530f7ec5e8df">&#9670;&nbsp;</a></span>callbackSet</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  src_api_t::callbackSet) (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_ctrl, void(*p_callback)(<a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *), void *const p_context, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *const p_callback_memory)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Specify callback function and optional context pointer and callback memory pointer.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to the SRC control block. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback</td><td>Callback function </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_context</td><td>Pointer to send to callback function </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback_memory</td><td>Pointer to volatile memory where callback structure can be allocated. Callback arguments allocated here are only valid during the callback. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+
+</div>
+</div>
+<a name="structsrc__instance__t" id="structsrc__instance__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__instance__t">&#9670;&nbsp;</a></span>src_instance_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_instance_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>This structure encompasses everything that is needed to use an instance of this interface. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a9cbd42c877bc2659d96a21823e3c8eee"></a><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *</td>
+<td class="fieldname">
+p_ctrl</td>
+<td class="fielddoc">
+Pointer to the control structure for this instance. </td></tr>
+<tr><td class="fieldtype">
+<a id="a5cadb90340fc70758dc3fcea7a350975"></a><a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a> const  *</td>
+<td class="fieldname">
+p_cfg</td>
+<td class="fielddoc">
+Pointer to the configuration structure for this instance. </td></tr>
+<tr><td class="fieldtype">
+<a id="af42b5187f7441d32087caff5804f9bac"></a><a class="el" href="group___s_r_c___a_p_i.html#structsrc__api__t">src_api_t</a> const  *</td>
+<td class="fieldname">
+p_api</td>
+<td class="fielddoc">
+Pointer to the API structure for this instance. </td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Typedef Documentation</h2>
+<a id="ga09214f0afd127c2e75f078146ac0ef91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga09214f0afd127c2e75f078146ac0ef91">&#9670;&nbsp;</a></span>src_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef void <a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>SRC control block. Allocate an instance specific control block to pass into the SRC API calls. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="gafb30dfa8184885384dd6b1101da04b98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gafb30dfa8184885384dd6b1101da04b98">&#9670;&nbsp;</a></span>src_sample_rate_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___a_p_i.html#gafb30dfa8184885384dd6b1101da04b98">src_sample_rate_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Sample Rate </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98a6be59aaace13cf87079c9947d3fa4526"></a>SRC_SAMPLE_RATE_8000_HZ&#160;</td><td class="fielddoc"><p>8000 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98a1d5b4bda25acde1b1719a10468e36a3b"></a>SRC_SAMPLE_RATE_11025_HZ&#160;</td><td class="fielddoc"><p>11025 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98aaaaed0854565420903e9d87b7e23ddeb"></a>SRC_SAMPLE_RATE_16000_HZ&#160;</td><td class="fielddoc"><p>16000 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98a9467efab078ce37f493ac55c7b8e49a4"></a>SRC_SAMPLE_RATE_22050_HZ&#160;</td><td class="fielddoc"><p>22050 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98a32e52802a3ea54c6ebdcd4a03522fea9"></a>SRC_SAMPLE_RATE_32000_HZ&#160;</td><td class="fielddoc"><p>32000 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98adf07c19e45396a424eb3eaeea57984a1"></a>SRC_SAMPLE_RATE_44100_HZ&#160;</td><td class="fielddoc"><p>44100 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98aeced1d0b939d0eb331108ec9c5e35939"></a>SRC_SAMPLE_RATE_48000_HZ&#160;</td><td class="fielddoc"><p>48000 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98a23d8f064cb0d671223eca74abe40fd00"></a>SRC_SAMPLE_RATE_96000_HZ&#160;</td><td class="fielddoc"><p>96000 Hz </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb30dfa8184885384dd6b1101da04b98a17680c76b6cef5ff00562bd6c241bf7d"></a>SRC_SAMPLE_RATE_192000_HZ&#160;</td><td class="fielddoc"><p>192000 Hz </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaf7b8f63ee87d0ca586945569a1c814bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf7b8f63ee87d0ca586945569a1c814bd">&#9670;&nbsp;</a></span>src_pcm_width_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___a_p_i.html#gaf7b8f63ee87d0ca586945569a1c814bd">src_pcm_width_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Audio PCM width </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf7b8f63ee87d0ca586945569a1c814bda0c26d2741bdc55a7ece346cb3be24064"></a>SRC_PCM_WIDTH_8_BITS&#160;</td><td class="fielddoc"><p>Using 8-bit PCM. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf7b8f63ee87d0ca586945569a1c814bda28a605648720d5191f5d4fa410d6c02c"></a>SRC_PCM_WIDTH_16_BITS&#160;</td><td class="fielddoc"><p>Using 16-bit PCM. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf7b8f63ee87d0ca586945569a1c814bdae9e40b5e92396c119540f8885cca9a9d"></a>SRC_PCM_WIDTH_18_BITS&#160;</td><td class="fielddoc"><p>Using 18-bit PCM. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf7b8f63ee87d0ca586945569a1c814bda1b47d6e62fc779ce7ff8be037b5a1ba6"></a>SRC_PCM_WIDTH_20_BITS&#160;</td><td class="fielddoc"><p>Using 20-bit PCM. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf7b8f63ee87d0ca586945569a1c814bdae03a3315ed5f5b180635a3bbc0dbef62"></a>SRC_PCM_WIDTH_22_BITS&#160;</td><td class="fielddoc"><p>Using 22-bit PCM. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf7b8f63ee87d0ca586945569a1c814bda7b8ba7d70382fec7d91facef9ede5641"></a>SRC_PCM_WIDTH_24_BITS&#160;</td><td class="fielddoc"><p>Using 24-bit PCM. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf7b8f63ee87d0ca586945569a1c814bda090607bfd338e74c8d83113431f0469f"></a>SRC_PCM_WIDTH_32_BITS&#160;</td><td class="fielddoc"><p>Using 32-bit PCM. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga5a9f60b530e460d31865f9aed83fe52f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5a9f60b530e460d31865f9aed83fe52f">&#9670;&nbsp;</a></span>src_event_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___a_p_i.html#ga5a9f60b530e460d31865f9aed83fe52f">src_event_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Events that can trigger a callback function </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga5a9f60b530e460d31865f9aed83fe52fa56b2bc36daf2cebdb4471b3846a4c9e2"></a>SRC_EVENT_TRANSFER_REQUEST_IN&#160;</td><td class="fielddoc"><p>Input transfer request. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5a9f60b530e460d31865f9aed83fe52fa79a224be886786423142d2d2b4e83153"></a>SRC_EVENT_TRANSFER_REQUEST_OUT&#160;</td><td class="fielddoc"><p>Output transfer request. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5a9f60b530e460d31865f9aed83fe52fa2ef9ae2fe58a219486dd3ed130da15a4"></a>SRC_EVENT_ERR_OVERFLOW_IN&#160;</td><td class="fielddoc"><p>Input overflow error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5a9f60b530e460d31865f9aed83fe52fa4975a116c2a9718c0765833f70b2867d"></a>SRC_EVENT_ERR_OVERFLOW_OUT&#160;</td><td class="fielddoc"><p>Output overflow error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5a9f60b530e460d31865f9aed83fe52faaf1c1b8760ddf64123204d61ad4c66d2"></a>SRC_EVENT_ERR_UNDERFLOW_IN&#160;</td><td class="fielddoc"><p>Input underflow error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5a9f60b530e460d31865f9aed83fe52fa66ce0fdfad2ca0b8c39cb84425127ee4"></a>SRC_EVENT_ERR_UNDERFLOW_OUT&#160;</td><td class="fielddoc"><p>Output underflow error. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga2de176729f25dcf2e37a2ac39fdc6b2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2de176729f25dcf2e37a2ac39fdc6b2a">&#9670;&nbsp;</a></span>src_state_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___a_p_i.html#ga2de176729f25dcf2e37a2ac39fdc6b2a">src_state_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Acquisition status. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga2de176729f25dcf2e37a2ac39fdc6b2aa4c62f9fbd29e8247a54ce9444c8a437e"></a>SRC_STATUS_NOT_READY&#160;</td><td class="fielddoc"><p>Acquisition not ready. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2de176729f25dcf2e37a2ac39fdc6b2aacccaafb745644e665a60300c42e800d2"></a>SRC_STATUS_READY&#160;</td><td class="fielddoc"><p>Acquisition ready. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gadfec5de84a97678d3eb8a8f0a400a5e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadfec5de84a97678d3eb8a8f0a400a5e9">&#9670;&nbsp;</a></span>src_error_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___a_p_i.html#gadfec5de84a97678d3eb8a8f0a400a5e9">src_error_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Error status. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggadfec5de84a97678d3eb8a8f0a400a5e9a50108c9414dbd43155f87f65c61fdf25"></a>SRC_ERROR_NONE&#160;</td><td class="fielddoc"><p>No error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggadfec5de84a97678d3eb8a8f0a400a5e9aaf60275dcc9f9e887a08dbd5c8f44ab2"></a>SRC_ERROR_OCCURRED&#160;</td><td class="fielddoc"><p>Error occurred. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

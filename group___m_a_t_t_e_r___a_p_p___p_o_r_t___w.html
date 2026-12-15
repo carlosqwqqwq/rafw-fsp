@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -236,10 +236,13 @@ $(document).ready(function(){initNavTree('group___m_a_t_t_e_r___a_p_p___p_o_r_t_
     <div id="searchResults"></div>
 </div>
 <div class="header">
+  <div class="summary">
+<a href="#groups">Modules</a>  </div>
   <div class="headertitle">
 <div class="title">Matter Lock Application (rm_matter_app_port_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___m_a_t_t_e_r___m_o_d_u_l_e_s.html">Matter</a></div></div>  </div>
 </div><!--header-->
 <div class="contents">
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Application porting layer for the MATTER on RAFW. This module implements the <a class="el" href="group___m_a_t_t_e_r___a_p_i.html">Matter Interface</a>. </p>
 <h1><a class="anchor" id="rm-matter-app-port-w-overview"></a>
 Overview</h1>
@@ -249,7 +252,7 @@ Overview</h1>
 Features</h2>
 <p>The Matter Wi-Fi Apps module has the following key features:</p><ul>
 <li>Matter application porting layer for Renesas RAFW devices</li>
-<li>Pre-configured Matter Lock application supports commissioning and basic opertions with Matter server or Matter hub</li>
+<li>Pre-configured Matter Lock application supports commissioning and basic operations with Matter server or Matter hub</li>
 <li>Reference for developing custom applications for Matter on Renesas RAFW devices</li>
 </ul>
 <h1><a class="anchor" id="rm-matter-app-port-w-configuration"></a>
@@ -280,7 +283,7 @@ Limitations</h2>
 <p>Refer to <a class="el" href="group___w_i_f_i.html">WIFI (rm_wifi)</a> and <a class="el" href="group___m_a_t_t_e_r___a_p_i.html">Matter Interface</a>.</p>
 <ul>
 <li>Samples provided in the module are device applications. To check the functionality Matter application, the user must have a Matter server or Matter hub to connect to the Matter device.</li>
-<li>CHIPProjectConfig.h from the Matter application is generated seperately as rm_matter_wifi_cfg.h file by configuration from the e2studio, which is used to configure the Matter stack. The user should modify the configuration from e2studio to change the Matter stack configuration.</li>
+<li>CHIPProjectConfig.h from the Matter application is generated separately as rm_matter_wifi_cfg.h file by configuration from the e2studio, which is used to configure the Matter stack. The user should modify the configuration from e2studio to change the Matter stack configuration.</li>
 <li>Matter application's memory usage is differ per application. For the reference, memory usage of the sample Lock application is as follows:</li>
 </ul>
 <table class="doxtable">
@@ -301,13 +304,19 @@ Limitations</h2>
 Examples</h1>
 <h2>Basic Example</h2>
 <p>This is a basic example of minimal use of the rm-matter-wifi-apps in an application.</p>
-<div class="fragment"><div class="line"><span class="keywordtype">void</span> matter_apps_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">   <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">   err = <a class="code" href="group___w_i_f_i___a_p_i.html#ga2ee26776a00869c415da4a108031af1d">WIFI_On</a>();</div><div class="line">   assert(FSP_SUCCESS == err);</div><div class="line">   err = <a class="code" href="group___m_a_t_t_e_r___a_p_i.html#ga6fa03a3daac1679e93531ddfe4c8c157">MATTER_On</a>();</div><div class="line">   assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">   <span class="keywordflow">while</span>(1)</div><div class="line">   {</div><div class="line">      vTaskDelay(200);</div><div class="line">   }</div><div class="line">}</div></div><!-- fragment --></div><!-- contents -->
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> matter_apps_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">   <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">   err = <a class="code" href="group___w_i_f_i___a_p_i.html#ga2ee26776a00869c415da4a108031af1d">WIFI_On</a>();</div><div class="line">   assert(FSP_SUCCESS == err);</div><div class="line">   err = <a class="code" href="group___m_a_t_t_e_r___a_p_i.html#ga6fa03a3daac1679e93531ddfe4c8c157">MATTER_On</a>();</div><div class="line">   assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">   <span class="keywordflow">while</span>(1)</div><div class="line">   {</div><div class="line">      vTaskDelay(200);</div><div class="line">   }</div><div class="line">}</div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="groups"></a>
+Modules</h2></td></tr>
+<tr class="memitem:group___m_a_t_t_e_r___w_i_f_i___a_p_p_s___l_o_c_k___w"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_a_t_t_e_r___w_i_f_i___a_p_p_s___l_o_c_k___w.html">Matter WiFi Apps Lock</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <!-- HTML footer for doxygen 1.8.7-->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

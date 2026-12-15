@@ -21,5 +21,20 @@ var searchData=
   ['i2s_5fw_5fclock_5fdiv_5ft',['i2s_w_clock_div_t',['../group___i2_s___w.html#ga3635e49633341ab60c5dab4813c17117',1,'r_i2s_w.h']]],
   ['i2s_5fw_5fsr_5ft',['i2s_w_sr_t',['../group___i2_s___w.html#ga7a493f0233506001f84c3a5a3760d1ac',1,'r_i2s_w.h']]],
   ['i2s_5fword_5flength_5ft',['i2s_word_length_t',['../group___i2_s___a_p_i.html#ga73e5d3a428c3bb6e434b2e209855ddb3',1,'r_i2s_api.h']]],
-  ['i2s_5fws_5fcontinue_5ft',['i2s_ws_continue_t',['../group___i2_s___a_p_i.html#ga092a6134063f1318dcada394bdf648e6',1,'r_i2s_api.h']]]
+  ['i2s_5fws_5fcontinue_5ft',['i2s_ws_continue_t',['../group___i2_s___a_p_i.html#ga092a6134063f1318dcada394bdf648e6',1,'r_i2s_api.h']]],
+  ['i3c_5faddress_5fassignment_5fmode_5ft',['i3c_address_assignment_mode_t',['../group___i3_c___a_p_i.html#ga6ebef50cdf52650f03e1b449325779fc',1,'r_i3c_api.h']]],
+  ['i3c_5fcommon_5fcommand_5fcode_5ft',['i3c_common_command_code_t',['../group___i3_c___a_p_i.html#gae0fcac252ef200a5a24cdadfa123dc52',1,'r_i3c_api.h']]],
+  ['i3c_5fdevice_5fprotocol_5ft',['i3c_device_protocol_t',['../group___i3_c___a_p_i.html#gaa7585dee427a1d95926f88dd55ecf305',1,'r_i3c_api.h']]],
+  ['i3c_5fdevice_5ftype_5ft',['i3c_device_type_t',['../group___i3_c___a_p_i.html#ga890e3f0ba27c4a963dc5901bfbed439c',1,'r_i3c_api.h']]],
+  ['i3c_5fevent_5ft',['i3c_event_t',['../group___i3_c___a_p_i.html#gaaeacda02a21254776fcbc47ab1ff265c',1,'r_i3c_api.h']]],
+  ['i3c_5fibi_5ftype_5ft',['i3c_ibi_type_t',['../group___i3_c___a_p_i.html#ga81ac58196d67e74a0a3702c3e760ede7',1,'r_i3c_api.h']]],
+  ['i3c_5fw_5fbitrate_5fmode_5ft',['i3c_w_bitrate_mode_t',['../group___i3_c___w.html#ga4a34c3a5a0d2ca0aadc3d90b606dca7d',1,'r_i3c_w.h']]],
+  ['i3c_5fw_5fcommand_5fattribute_5ft',['i3c_w_command_attribute_t',['../group___i3_c___w.html#ga0c585af18e116f61675530f9d01b8abd',1,'r_i3c_w.h']]],
+  ['i3c_5fw_5fintr_5fsource_5ft',['i3c_w_intr_source_t',['../group___i3_c___w.html#ga0922ea455920df9d5d18bf2efb4997c3',1,'r_i3c_w.h']]],
+  ['icu_5fevent_5ft',['icu_event_t',['../group___b_s_p___m_c_u___r_a6_b1.html#ga1e962f78bb332dfe44840fd60e119a8b',1,'bsp_icu.h']]],
+  ['irgen_5ffifo_5ft',['irgen_fifo_t',['../group___i_r_g_e_n___a_p_i.html#ga5e4accbf4f2e2ea4f503d3050cf15a19',1,'r_irgen_api.h']]],
+  ['irgen_5flogic_5fformat_5ft',['irgen_logic_format_t',['../group___i_r_g_e_n___a_p_i.html#ga7ce56cf4edbb850a8ff01595a7257e0e',1,'r_irgen_api.h']]],
+  ['irgen_5fmessage_5ftype_5ft',['irgen_message_type_t',['../group___i_r_g_e_n___w.html#ga2936c55dcf7e753e1e0bc99b79e9b715',1,'r_irgen_w.h']]],
+  ['irgen_5frepeat_5ftype_5ft',['irgen_repeat_type_t',['../group___i_r_g_e_n___a_p_i.html#gab10e90d7d9cdc0d1ce6b4db28fb3b6db',1,'r_irgen_api.h']]],
+  ['irgen_5fsymbol_5ftype_5ft',['irgen_symbol_type_t',['../group___i_r_g_e_n___a_p_i.html#gaa504547f47739d2119bee477fee87d2a',1,'r_irgen_api.h']]]
 ];

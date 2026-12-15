@@ -43,6 +43,10 @@ var group___i2_s___a_p_i =
     ] ],
     [ "i2s_ctrl_t", "group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6", null ],
     [ "i2s_pcm_width_t", "group___i2_s___a_p_i.html#ga622c7c1c7f4e11569cedea578a839550", [
+      [ "I2S_PCM_WIDTH_16_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550ad1babab280fd27fdc4d0d9b0e0303931", null ],
+      [ "I2S_PCM_WIDTH_20_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550acc10a80dd1b7932edf553d3a727638bf", null ],
+      [ "I2S_PCM_WIDTH_24_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550a80c9c8f0ef92ef6ed286b4c92e02fc11", null ],
+      [ "I2S_PCM_WIDTH_32_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550a68d394f59ee968bb9c0eed82998f3880", null ],
       [ "I2S_PCM_WIDTH_8_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550ac918a2422a4c5c6f76c6cbe300897afe", null ],
       [ "I2S_PCM_WIDTH_16_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550ad1babab280fd27fdc4d0d9b0e0303931", null ],
       [ "I2S_PCM_WIDTH_18_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550a91f8b2ee8e033e34b58f7c6dfa97c3a2", null ],
@@ -52,6 +56,10 @@ var group___i2_s___a_p_i =
       [ "I2S_PCM_WIDTH_32_BITS", "group___i2_s___a_p_i.html#gga622c7c1c7f4e11569cedea578a839550a68d394f59ee968bb9c0eed82998f3880", null ]
     ] ],
     [ "i2s_word_length_t", "group___i2_s___a_p_i.html#ga73e5d3a428c3bb6e434b2e209855ddb3", [
+      [ "I2S_WORD_LENGTH_32_BITS", "group___i2_s___a_p_i.html#gga73e5d3a428c3bb6e434b2e209855ddb3a786907c11c8fec579810b9c335b9e332", null ],
+      [ "I2S_WORD_LENGTH_64_BITS", "group___i2_s___a_p_i.html#gga73e5d3a428c3bb6e434b2e209855ddb3a467de20189517a26792024ee24b1c01e", null ],
+      [ "I2S_WORD_LENGTH_128_BITS", "group___i2_s___a_p_i.html#gga73e5d3a428c3bb6e434b2e209855ddb3a211b495c7fb8b1897c2acb048412a169", null ],
+      [ "I2S_WORD_LENGTH_256_BITS", "group___i2_s___a_p_i.html#gga73e5d3a428c3bb6e434b2e209855ddb3a0957c24faa56eeadead989d8082198d5", null ],
       [ "I2S_WORD_LENGTH_8_BITS", "group___i2_s___a_p_i.html#gga73e5d3a428c3bb6e434b2e209855ddb3aa01506aaa944fc3193154334c3bb2e7a", null ],
       [ "I2S_WORD_LENGTH_16_BITS", "group___i2_s___a_p_i.html#gga73e5d3a428c3bb6e434b2e209855ddb3a2d8da7aac9312c92ed9d86470485386e", null ],
       [ "I2S_WORD_LENGTH_24_BITS", "group___i2_s___a_p_i.html#gga73e5d3a428c3bb6e434b2e209855ddb3aa827f1a90f9ec8ccb6777e18a4040753", null ],

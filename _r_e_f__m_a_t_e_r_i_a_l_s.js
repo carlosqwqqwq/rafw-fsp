@@ -8,6 +8,7 @@ var _r_e_f__m_a_t_e_r_i_a_l_s =
       [ "Tips for writing hardware drivers", "_i_o_d_e_f_i_n_e__o_v_e_r_v_i_e_w.html#IODEFINE_OVERVIEW-driver-tips", null ]
     ] ],
     [ "RA for Wireless Family", "_r_a_f_w__f_a_m_i_l_y.html", [
-      [ "TIN", "_r_a_f_w__f_a_m_i_l_y.html#rrq-family-tin", null ]
+      [ "RA6W1 / RA6W2", "_r_a_f_w__f_a_m_i_l_y.html#rafw-family-ra6w1-ra6w2", null ],
+      [ "RA6B1", "_r_a_f_w__f_a_m_i_l_y.html#rafw-family-ra6b1", null ]
     ] ]
 ];

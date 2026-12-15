@@ -20,8 +20,12 @@ var searchData=
   ['ble_5fgap_5fconnection_5fphy_5fparameter_5ft',['ble_gap_connection_phy_parameter_t',['../group___b_l_e___a_b_s___a_p_i.html#structble__gap__connection__phy__parameter__t',1,'']]],
   ['ble_5fgap_5fscan_5fon_5ft',['ble_gap_scan_on_t',['../group___b_l_e___a_b_s___a_p_i.html#structble__gap__scan__on__t',1,'']]],
   ['ble_5fgap_5fscan_5fphy_5fparameter_5ft',['ble_gap_scan_phy_parameter_t',['../group___b_l_e___a_b_s___a_p_i.html#structble__gap__scan__phy__parameter__t',1,'']]],
+  ['bsp_5fpreferred_5ftrim_5ft',['bsp_preferred_trim_t',['../group___b_s_p___m_c_u.html#structbsp__preferred__trim__t',1,'']]],
+  ['bsp_5frail_5fvoltage_5frail_5fcfg_5ft',['bsp_rail_voltage_rail_cfg_t',['../structbsp__rail__voltage__rail__cfg__t.html',1,'']]],
+  ['bsp_5frail_5fvoltage_5fvdd_5fvoltages_5fper_5fmode_5ft',['bsp_rail_voltage_vdd_voltages_per_mode_t',['../structbsp__rail__voltage__vdd__voltages__per__mode__t.html',1,'']]],
   ['bsp_5fsrc_5fconfig_5ft',['bsp_src_config_t',['../structbsp__src__config__t.html',1,'']]],
   ['bsp_5ftcs_5fattr_5ft',['bsp_tcs_attr_t',['../structbsp__tcs__attr__t.html',1,'']]],
+  ['bsp_5ftcs_5freg_5fconf_5fattr_5ft',['bsp_tcs_reg_conf_attr_t',['../structbsp__tcs__reg__conf__attr__t.html',1,'']]],
   ['bsp_5ftcs_5fshared_5ft',['bsp_tcs_shared_t',['../structbsp__tcs__shared__t.html',1,'']]],
   ['bsp_5ftcs_5fsource_5ft',['bsp_tcs_source_t',['../structbsp__tcs__source__t.html',1,'']]]
 ];

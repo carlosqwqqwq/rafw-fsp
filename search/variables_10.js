@@ -1,11 +1,18 @@
 var searchData=
 [
+  ['qdec_5firq',['qdec_irq',['../group___q_d_e_c___a_p_i.html#ac22a83cf9ab11f19370dc42131bf9fbd',1,'qdec_cfg_t']]],
+  ['qdec_5firq_5fprio',['qdec_irq_prio',['../group___q_d_e_c___a_p_i.html#a69cdbcd33901e424c9d1723ed55612fc',1,'qdec_cfg_t']]],
+  ['qdec_5fled_5fport_5fsel',['qdec_led_port_sel',['../group___q_d_e_c___w.html#acb88b2e6eb578f74d0ffe71cb7e5f81b',1,'qdec_w_extended_cfg_t']]],
   ['qos',['qos',['../group___m_q_t_t___p_o_r_t___w.html#aa48af636090e0372107beca2c4eda47f',1,'mqtt_client_sub_info_t::qos()'],['../group___m_q_t_t___p_o_r_t___w.html#aba3fd3c500cb5867ec3183d59cab093f',1,'mqtt_client_pub_info_t::qos()']]],
   ['qspclk_5fdiv',['qspclk_div',['../group___q_s_p_i___w.html#ab08564ec4f5b34a84db49ee50fd7f95b',1,'qspi_w_extended_cfg_t']]],
   ['qspi_5fdcache',['qspi_dcache',['../group___q_s_p_i___w.html#ac27ea2b22cfd77b9979c9c876be7416e',1,'qspi_w_extended_cfg_t']]],
   ['qspi_5fdrive_5fcurrent',['qspi_drive_current',['../group___q_s_p_i___w.html#a15e2ed3a6e97bb820954e1063de3e9cf',1,'qspi_w_extended_cfg_t']]],
   ['qspi_5fmode',['qspi_mode',['../group___q_s_p_i___w.html#a97f4ea7028c988404d2b261434747d1c',1,'qspi_w_extended_cfg_t']]],
   ['qspi_5fslew_5frate',['qspi_slew_rate',['../group___q_s_p_i___w.html#afa4617bbe9aece5441864d4916477657',1,'qspi_w_extended_cfg_t']]],
+  ['quad_5fevent_5fcnt_5fraw',['quad_event_cnt_raw',['../group___q_d_e_c___a_p_i.html#a2938c594c0c7f67ee4dc879848de135c',1,'quad_values_t']]],
+  ['quad_5fxcnt_5fraw',['quad_xcnt_raw',['../group___q_d_e_c___a_p_i.html#a470d4b8d049ac1972e1ce6e8569c11e2',1,'quad_values_t']]],
+  ['quad_5fycnt_5fraw',['quad_ycnt_raw',['../group___q_d_e_c___a_p_i.html#a1aeeaa80eb5c1c10533f0ab33eca5c92',1,'quad_values_t']]],
+  ['quad_5fzcnt_5fraw',['quad_zcnt_raw',['../group___q_d_e_c___a_p_i.html#a63802c1b51a7671c06c2733efc64af66',1,'quad_values_t']]],
   ['queue_5fidx',['queue_idx',['../group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#a1e7a2cdffc41ecab9a21a7d1d6df7b9a',1,'st_ble_gatt_pre_queue_t']]],
   ['queue_5fsize',['queue_size',['../group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#a202af9279ebb0ce533e4e1e2caada5b5',1,'st_ble_gatt_pre_queue_t']]],
   ['queue_5fvalue',['queue_value',['../group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#af0ddcdf3c210b1fea5826b9c36df516c',1,'st_ble_gatt_queue_pair_t']]],

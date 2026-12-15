@@ -1,0 +1,764 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Keyboard Scanner (r_kbscn_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___k_b_s_c_n___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a>  </div>
+  <div class="headertitle">
+<div class="title">Keyboard Scanner (r_kbscn_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___i_n_p_u_t___m_o_d_u_l_e_s.html">Input</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ga483864a01f5df473af956a3cca3f6ab4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#ga483864a01f5df473af956a3cca3f6ab4">R_KBSCN_W_Open</a> (<a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const p_ctrl, const <a class="el" href="group___k_b_s_c_n___a_p_i.html#structkbscn__cfg__t">kbscn_cfg_t</a> *p_cfg)</td></tr>
+<tr class="separator:ga483864a01f5df473af956a3cca3f6ab4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab4bb5f20cd18a32e267831fd7d09f63f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#gab4bb5f20cd18a32e267831fd7d09f63f">R_KBSCN_W_Close</a> (<a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:gab4bb5f20cd18a32e267831fd7d09f63f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac7d7c73f96faf60bf09202322dfc35d0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#gac7d7c73f96faf60bf09202322dfc35d0">R_KBSCN_W_Enable</a> (<a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:gac7d7c73f96faf60bf09202322dfc35d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae317da9e98881cb8836bd2824dba5817"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#gae317da9e98881cb8836bd2824dba5817">R_KBSCN_W_Disable</a> (<a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:gae317da9e98881cb8836bd2824dba5817"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4c6f9863507c5da1d43282afe0ac2d6c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#ga4c6f9863507c5da1d43282afe0ac2d6c">R_KBSCN_W_InactivityTimeoutSet</a> (<a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const p_ctrl, uint8_t const inactive_timeout)</td></tr>
+<tr class="separator:ga4c6f9863507c5da1d43282afe0ac2d6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5975c676f97931605edb70e26b46ce4e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#ga5975c676f97931605edb70e26b46ce4e">R_KBSCN_W_FifoReset</a> (<a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ga5975c676f97931605edb70e26b46ce4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga21582951072aefc03ab5ed10b19624d2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#ga21582951072aefc03ab5ed10b19624d2">R_KBSCN_W_CallbackSet</a> (<a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const p_api_ctrl, void(*p_callback)(<a class="el" href="group___k_b_s_c_n___a_p_i.html#structkbscn__callback__args__t">kbscn_callback_args_t</a> *), void const *const p_context, <a class="el" href="group___k_b_s_c_n___a_p_i.html#structkbscn__callback__args__t">kbscn_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:ga21582951072aefc03ab5ed10b19624d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the autonomous keyboard matrix scanner on supported RAFW MCUs. This module implements the <a class="el" href="group___k_b_s_c_n___a_p_i.html">Keyboard Scanner Interface</a>. </p>
+<h1><a class="anchor" id="r-kbscn-w-overview"></a>
+Overview</h1>
+<p>The Keyboard Scanner drives matrix rows, samples matrix columns, debounces key state changes, and places press and release events in a hardware FIFO. The driver reads FIFO messages in the interrupt handler and reports events through a user callback.</p>
+<h1><a class="anchor" id="r-kbscn-w-features"></a>
+Features</h1>
+<ul>
+<li>Autonomous row and column matrix scanning</li>
+<li>Configurable active and sleep row timing</li>
+<li>Independent press and release debounce timing</li>
+<li>FIFO message, overflow, underflow, and inactivity events</li>
+<li>Timeout-controlled scan stop after inactivity</li>
+<li>Runtime FIFO reset, inactivity timeout adjustment, and callback replacement</li>
+</ul>
+<h1><a class="anchor" id="r-kbscn-w-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for r_kbscn_w</h2>
+The following build time configurations are defined in fsp_cfg/r_kbscn_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected, code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for Input &gt; Keyboard Scanner (r_kbscn_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Input &gt; Keyboard Scanner (r_kbscn_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Name</td><td>Name must be a valid C symbol</td><td>g_kbscn0 </td><td>Module name. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Clock Divider</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Divide by 1</li>
+<li>
+Divide by 4</li>
+<li>
+Divide by 16</li>
+<li>
+Divide by 64</li>
+</ul>
+</td><td>Divide by 1 </td><td>Select the Keyboard Scanner peripheral clock divider. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Matrix  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Rows</td><td>Value must be an integer between 1 and 8</td><td>4 </td><td>Number of contiguous row assignments configured in the Pins tab, beginning with ROW0. Selected row pads are configured for the Keyboard Scanner with pull-up enabled by the pin generator. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Columns</td><td>Value must be an integer between 1 and 16</td><td>4 </td><td>Number of contiguous column assignments configured in the Pins tab, beginning with COL0. Configure each selected column pin as an input with pull-up enabled. Supported assignments are COL0 through COL15. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Timing  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Active Row Time (scanner clock cycles)</td><td>Value must be an integer between 0 and 65535</td><td>0 </td><td>Time allowed for each active-mode row to settle before the columns are sampled. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Sleep Row Time (scanner clock cycles)</td><td>Value must be an integer between 0 and 255</td><td>0 </td><td>Time allowed for each sleep-mode row to settle before the columns are sampled. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Debounce  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Type</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Delayed State Check</li>
+<li>
+Stable State Check</li>
+</ul>
+</td><td>Delayed State Check </td><td>Select the hardware debounce algorithm for press and release. Type 0 (Delayed State Check). Type 1 (Stable State Check). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Press Time (scan cycles)</td><td>Value must be an integer between 2 and 63</td><td>2 </td><td>Key-press debounce time in full matrix scan cycles. Valid values are 2 through 63; 2 means no debounce. Value 0 is reserved and value 1 is invalid. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Release Time (scan cycles)</td><td>Value must be an integer between 2 and 63</td><td>2 </td><td>Key-release debounce time in full matrix scan cycles. Valid values are 2 through 63; 2 means no debounce. Value 0 is reserved and value 1 is invalid. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Inactivity  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Timeout (scan cycles)</td><td>Value must be an integer between 0 and 127</td><td>0 </td><td>Number of inactive scan cycles before scanning stops. Select 0 to disable inactivity scan stop. The inactivity interrupt is configured separately. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> FIFO  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Buffer Length (messages)</td><td>Value must be an integer between 13 and 255</td><td>13 </td><td>Number of messages in the generated FIFO buffer. At least 13 entries are required by the driver, including when interrupts are disabled. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interrupts  </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Sources  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Message</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Enabled </td><td>Generate an interrupt when the message FIFO is not empty. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Inactivity</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>Generate an interrupt when the inactivity timeout expires. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">FIFO Error</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Enabled </td><td>Generate an interrupt on FIFO overflow or underflow. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Priority</td><td>MCU Specific Options</td><td></td><td>Select the Keyboard Scanner interrupt priority. Disable all interrupt sources before disabling this priority. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>User callback invoked by the Keyboard Scanner ISR. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Context</td><td>Value must be a valid C symbol</td><td>NULL </td><td>Pointer passed to the callback through the callback arguments. </td></tr>
+</table>
+</p>
+<p>Configure the matrix dimensions, timing, debounce, inactivity timeout, FIFO buffer length, interrupt sources, callback, and interrupt priority in the Keyboard Scanner stack properties.</p>
+<p>The current module descriptor permits 2 through 8 rows and 1 through 16 columns. The two-row minimum is a configurator restriction, not a runtime minimum checked by the driver.</p>
+<h2><a class="anchor" id="r-kbscn-w-pin-configuration"></a>
+Pin Configuration</h2>
+<p>Assign contiguous logical signals beginning with <code>ROW0</code> and <code>COL0</code> in the e2 studio Pins tab. Assign at least as many of each as the configured row and column counts. If a configured count exceeds the assigned pins, generated code fails to compile; pins beyond the configured counts are unused. Gaps in the logical assignments also fail the build.</p>
+<p>GPIO pad configuration and KBSCN matrix mapping are separate operations:</p>
+<ul>
+<li><code>fsp_common</code> configures the GPIO pads and generates the logical pin arrays.</li>
+<li><a class="el" href="group___k_b_s_c_n___w.html#ga483864a01f5df473af956a3cca3f6ab4">R_KBSCN_W_Open()</a> configures the KBSCN mapping registers using those arrays. It does not configure the GPIO pad modes.</li>
+</ul>
+<p>For RA6B1, the generated row configuration is <code>GPIO_W_PERIPHERAL_KBSCN_ROW | GPIO_W_CFG_PULLUP_ENABLE</code> (0x130); columns use <code>GPIO_W_CFG_PULLUP_ENABLE</code> (0x100). Despite its name, <code>GPIO_W_PERIPHERAL_KBSCN_ROW</code> selects the row peripheral function on this device. Do not replace the row pull-up setting with ordinary GPIO output mode, or add conflicting pull-down settings.</p>
+<p>Apply the generated GPIO configuration before opening or enabling the scanner. In a hand-written application, configure the pads separately before using the driver.</p>
+<h2><a class="anchor" id="r-kbscn-w-clock-configuration"></a>
+Clock and Timing</h2>
+<p>The driver applies <code>kbscn_w_extended_cfg_t::select_divn</code> during Open(): <code>true</code> selects DIVN and <code>false</code> selects DIV1 through <code>CLK_COM_REG[KBSCN_CLK_SEL]</code>. Enable()/Disable() only gate the clock and preserve the selected source. Hand-written configurations must explicitly select the source; use <code>select_divn = true</code> to retain the previous DIVN behavior.</p>
+<p>On RA6B1, select DIVN or DIV1 in the e2studio Clocks tab. The generated <code>BSP_CFG_KBSCNCLK_SOURCE</code> supplies <code>select_divn</code>; DIVN is the default. The Clocks tab displays the source frequency, not the final scanner frequency. The peripheral divider remains configured in the Keyboard Scanner stack.</p>
+<p>RA6B1 DIVN supplies 32 MHz. In this path, the configured peripheral divider is 1, 4, 16, or 64. DIV1 selects the system clock. The RA6B1 programming description associates the peripheral divider with DIVN; do not assume it also divides DIV1.</p>
+<p>Active and sleep row timing are measured in scanner clock cycles. For active scanning, the matrix scan duration is calculated as:</p>
+<div class="fragment"><div class="line">scanner_clock = 32000000 / divider  (RA6B1 DIVN path)</div><div class="line">scan_cycles = rows_num * (row_scan_active_time + 2)</div><div class="line">scan_time = scan_cycles / scanner_clock</div></div><!-- fragment --><p>Choose row timing to allow the connected matrix to settle before column sampling. A valid configurator value alone does not establish that the timing is suitable for the board and wiring.</p>
+<h2><a class="anchor" id="r-kbscn-w-debounce"></a>
+Debounce</h2>
+<p>Press and release debounce times are configured independently in full matrix scan cycles, not milliseconds. Valid values are 2 through 63; 0 is reserved and 1 is invalid. The RA6B1 hardware reference identifies value 2 as no debounce.</p>
+<p>The Debounce Type selection applies to both press and release:</p>
+<table class="doxtable">
+<tr>
+<th>Configurator Option </th><th>Hardware Type </th><th>Behavior  </th></tr>
+<tr>
+<td>Delayed State Check </td><td>Type 0 </td><td>Checks the key state after the debounce time from a key change. </td></tr>
+<tr>
+<td>Stable State Check </td><td>Type 1 </td><td>Accepts a key change when the key state has remained stable for the debounce time. </td></tr>
+</table>
+<p>Type 0 checks the state after a delay; Type 1 requires stability throughout the debounce interval. The hardware performs this filtering before generating FIFO key messages; the driver only programs the selected algorithm and timing.</p>
+<p>Use timing values greater than 2 to compare the algorithms with debounce enabled. Validate the selected debounce behavior with a bouncing input stimulus rather than a static jumper alone.</p>
+<h2><a class="anchor" id="r-kbscn-w-fifo-buffer"></a>
+Interrupts and FIFO Buffer</h2>
+<p>Message, FIFO error, and inactivity interrupt sources are configured independently. Enabling an interrupt source requires an interrupt priority. Configuring a callback requires at least one enabled source and an interrupt priority.</p>
+<p>Each generated instance owns a software FIFO buffer. Its configured length is 13 through 255 messages, with a default of 13. This changes software storage, not hardware FIFO depth. Hand-written configurations must provide <code>p_fifo_buffer</code> and <code>fifo_buffer_length</code> as well, even when interrupt sources are disabled.</p>
+<p>The ISR copies FIFO messages into this buffer and passes it through <code>kbscn_callback_args_t::fifo_buffer</code>. Process or copy messages during the callback; a later interrupt can overwrite the buffer. Callback argument memory supplied to <a class="el" href="group___k_b_s_c_n___w.html#ga21582951072aefc03ab5ed10b19624d2">R_KBSCN_W_CallbackSet()</a> is separate from the FIFO buffer. This API does not provide a public FIFO-read operation for polling applications.</p>
+<h2><a class="anchor" id="r-kbscn-w-inactivity"></a>
+Inactivity</h2>
+<p>An inactivity timeout of 0 disables inactivity scan stop. A nonzero timeout, up to 127 scan cycles, enables stop after inactivity. There is no independent stop-enable property. Enabling the inactivity interrupt requires a nonzero timeout.</p>
+<h1><a class="anchor" id="r-kbscn-w-usage-notes"></a>
+Usage Notes</h1>
+<h2><a class="anchor" id="r-kbscn-w-lifecycle"></a>
+API Lifecycle</h2>
+<table class="doxtable">
+<tr>
+<th>API </th><th>Behavior  </th></tr>
+<tr>
+<td><a class="el" href="group___k_b_s_c_n___w.html#ga483864a01f5df473af956a3cca3f6ab4">R_KBSCN_W_Open()</a> </td><td>Enables the clock and initializes timing and matrix mapping without starting scanning. </td></tr>
+<tr>
+<td><a class="el" href="group___k_b_s_c_n___w.html#gac7d7c73f96faf60bf09202322dfc35d0">R_KBSCN_W_Enable()</a> </td><td>Enables the clock, configures a valid IRQ, and starts scanning. </td></tr>
+<tr>
+<td><a class="el" href="group___k_b_s_c_n___w.html#gae317da9e98881cb8836bd2824dba5817">R_KBSCN_W_Disable()</a> </td><td>Stops scanning, disables a valid IRQ, and gates the clock. It does not reset the FIFO. </td></tr>
+<tr>
+<td><a class="el" href="group___k_b_s_c_n___w.html#gab4bb5f20cd18a32e267831fd7d09f63f">R_KBSCN_W_Close()</a> </td><td>Stops scanning, disables a valid IRQ, gates the clock, and marks the instance closed. </td></tr>
+<tr>
+<td><a class="el" href="group___k_b_s_c_n___w.html#ga5975c676f97931605edb70e26b46ce4e">R_KBSCN_W_FifoReset()</a> </td><td>Requests FIFO reset while the instance is open and its clock is enabled. </td></tr>
+<tr>
+<td><a class="el" href="group___k_b_s_c_n___w.html#ga4c6f9863507c5da1d43282afe0ac2d6c">R_KBSCN_W_InactivityTimeoutSet()</a> </td><td>Adjusts inactivity stop while the instance is open and its clock is enabled. </td></tr>
+<tr>
+<td><a class="el" href="group___k_b_s_c_n___w.html#ga21582951072aefc03ab5ed10b19624d2">R_KBSCN_W_CallbackSet()</a> </td><td>Updates callback software state while open, including after Disable(). </td></tr>
+</table>
+<p><a class="el" href="group___k_b_s_c_n___w.html#ga5975c676f97931605edb70e26b46ce4e">R_KBSCN_W_FifoReset()</a> and <a class="el" href="group___k_b_s_c_n___w.html#ga4c6f9863507c5da1d43282afe0ac2d6c">R_KBSCN_W_InactivityTimeoutSet()</a> return <code>FSP_ERR_NOT_ENABLED</code> after Disable() gates the clock. They can be called immediately after Open(), before Enable(). Set initial inactivity behavior in <code><a class="el" href="group___k_b_s_c_n___a_p_i.html#a48982c2d46a19f39de41607ce42fd0e0" title="Inactive keyboard timeout in scan cycles. Set to 0 to disable. ">kbscn_cfg_t::inactive_timeout</a></code>.</p>
+<p>Check the result of each API call. Do not continue with Enable() after an unsuccessful Open(). Clock gating assumes that the device retains the scanner configuration; verify retention in the intended power mode.</p>
+<h2><a class="anchor" id="r-kbscn-w-generated-pins"></a>
+Generated Pin Tables</h2>
+<p><code>fsp_common</code> generates <code>g_kbscn_row_pins[]</code> and <code>g_kbscn_col_pins[]</code> with inferred sizes. Each array contains only assigned pins, in logical signal order (<code>ROW0</code>, <code>ROW1</code>, ... or <code>COL0</code>, <code>COL1</code>, ...). The module configuration passes these arrays as <code>rows</code> and <code>cols</code>; the driver reads the configured counts from them.</p>
+<p>If no pins are assigned for a category, its array is omitted rather than emitted as an empty initializer; a KBSCN instance referencing it will not compile. Assign every logical signal through the configured count without gaps. Physical-pin sorting is not a substitute for logical signal ordering.</p>
+<h1><a class="anchor" id="r-kbscn-w-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>This example demonstrates the API lifecycle with a hand-written configuration and no allocated interrupt vector. Configure its GPIO pads first. An interrupt-driven application must additionally provide a valid vector and enable the required interrupt sources to receive key events.</p>
+<div class="fragment"><div class="line"><span class="keyword">static</span> uint8_t example_rows[] = {<a class="code" href="group___b_s_p___i_o.html#gga0adbfd4b7db319886d667acb4804d80aa7ab61f74d054529eb0eefb4ec067251b">BSP_IO_PORT_00_PIN_17</a>, <a class="code" href="group___b_s_p___i_o.html#gga0adbfd4b7db319886d667acb4804d80aa389a80c9a1c38dcff96550a0c8d75dd2">BSP_IO_PORT_00_PIN_18</a>};</div><div class="line"><span class="keyword">static</span> uint8_t example_cols[] = {<a class="code" href="group___b_s_p___i_o.html#gga0adbfd4b7db319886d667acb4804d80aa826e6191a717f495aada26f6f13e8867">BSP_IO_PORT_00_PIN_15</a>, <a class="code" href="group___b_s_p___i_o.html#gga0adbfd4b7db319886d667acb4804d80aa9f61a2f3820025c376aa5d714a6d0704">BSP_IO_PORT_00_PIN_16</a>};</div><div class="line"><span class="keyword">static</span> <a class="code" href="group___k_b_s_c_n___w.html#structkbscn__w__instance__ctrl__t">kbscn_w_instance_ctrl_t</a> example_kbscn;</div><div class="line"><span class="keyword">static</span> <a class="code" href="group___k_b_s_c_n___a_p_i.html#structkbscn__callback__args__t">kbscn_callback_args_t</a> example_callback_memory;</div><div class="line"><span class="keyword">static</span> <a class="code" href="group___k_b_s_c_n___a_p_i.html#structkbscn__fifo__message__t">kbscn_fifo_message_t</a> example_fifo_buffer[13];</div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keyword">const</span> <a class="code" href="group___k_b_s_c_n___w.html#structkbscn__w__extended__cfg__t">kbscn_w_extended_cfg_t</a> example_kbscn_ext =</div><div class="line">{</div><div class="line">    .irq_mask  = (kbscn_w_irq_mask_t) 0,</div><div class="line">    .clock_div = KBSCN_W_PCLK_DIV1,</div><div class="line">    .select_divn = <span class="keyword">true</span>,</div><div class="line">};</div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keyword">const</span> <a class="code" href="group___k_b_s_c_n___a_p_i.html#structkbscn__cfg__t">kbscn_cfg_t</a> example_kbscn_cfg =</div><div class="line">{</div><div class="line">    .<a class="code" href="group___k_b_s_c_n___a_p_i.html#a413766086c9919f537c85563b801b2bd">rows_num</a>              = 2,</div><div class="line">    .cols_num              = 2,</div><div class="line">    .rows                  = example_rows,</div><div class="line">    .cols                  = example_cols,</div><div class="line">    .row_scan_active_time  = 3198,</div><div class="line">    .debounce_press_time   = 2,</div><div class="line">    .debounce_release_time = 2,</div><div class="line">    .inactive_timeout      = 0,</div><div class="line">    .p_fifo_buffer         = example_fifo_buffer,</div><div class="line">    .fifo_buffer_length    = <span class="keyword">sizeof</span>(example_fifo_buffer) / <span class="keyword">sizeof</span>(example_fifo_buffer[0]),</div><div class="line">    .kbscn_irq             = <a class="code" href="group___b_s_p___m_c_u.html#ga4e36b09bee515ff1b813e7ba0412e60d">FSP_INVALID_VECTOR</a>,</div><div class="line">    .kbscn_irq_prio        = 0U,</div><div class="line">    .p_extend              = &amp;example_kbscn_ext,</div><div class="line">};</div></div><!-- fragment --> <div class="fragment"><div class="line"><span class="keywordtype">void</span> kbscn_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga483864a01f5df473af956a3cca3f6ab4">R_KBSCN_W_Open</a>(&amp;example_kbscn, &amp;example_kbscn_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga21582951072aefc03ab5ed10b19624d2">R_KBSCN_W_CallbackSet</a>(&amp;example_kbscn, kbscn_example_callback, NULL, &amp;example_callback_memory);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga5975c676f97931605edb70e26b46ce4e">R_KBSCN_W_FifoReset</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga4c6f9863507c5da1d43282afe0ac2d6c">R_KBSCN_W_InactivityTimeoutSet</a>(&amp;example_kbscn, 0U);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#gac7d7c73f96faf60bf09202322dfc35d0">R_KBSCN_W_Enable</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#gae317da9e98881cb8836bd2824dba5817">R_KBSCN_W_Disable</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#gab4bb5f20cd18a32e267831fd7d09f63f">R_KBSCN_W_Close</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(err);</div><div class="line">}</div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structkbscn__w__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#structkbscn__w__instance__ctrl__t">kbscn_w_instance_ctrl_t</a></td></tr>
+<tr class="separator:structkbscn__w__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structkbscn__w__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___k_b_s_c_n___w.html#structkbscn__w__extended__cfg__t">kbscn_w_extended_cfg_t</a></td></tr>
+<tr class="separator:structkbscn__w__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structkbscn__w__instance__ctrl__t" id="structkbscn__w__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structkbscn__w__instance__ctrl__t">&#9670;&nbsp;</a></span>kbscn_w_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct kbscn_w_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>KBSCN_W private control block. DO NOT MODIFY. Initialization occurs when <a class="el" href="group___k_b_s_c_n___w.html#ga483864a01f5df473af956a3cca3f6ab4">R_KBSCN_W_Open()</a> is called. </p>
+</div>
+</div>
+</div>
+<a name="structkbscn__w__extended__cfg__t" id="structkbscn__w__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structkbscn__w__extended__cfg__t">&#9670;&nbsp;</a></span>kbscn_w_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct kbscn_w_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>KBSCN_W extension configures the KBSCN_W module parameters. </p>
+</div>
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="ga483864a01f5df473af956a3cca3f6ab4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga483864a01f5df473af956a3cca3f6ab4">&#9670;&nbsp;</a></span>R_KBSCN_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_KBSCN_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="group___k_b_s_c_n___a_p_i.html#structkbscn__cfg__t">kbscn_cfg_t</a> *&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initializes the scanner clock, timing, matrix mapping, and callback state. Implements <a class="el" href="group___k_b_s_c_n___a_p_i.html#a34ed7f5a049eb69121f1d29ec0295a58">kbscn_api_t::open</a>. GPIO pad modes must be configured separately before scanning.</p>
+<p>Example: </p><div class="fragment"><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga483864a01f5df473af956a3cca3f6ab4">R_KBSCN_W_Open</a>(&amp;example_kbscn, &amp;example_kbscn_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div></div><!-- fragment --> <dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">p_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_cfg</td><td>Configuration structure which contains all the user provided configurations.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Scanner initialization completed without starting scanning. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl, p_cfg, p_cfg-&gt;p_fifo_buffer, or p_cfg-&gt;p_extend is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Matrix dimensions or inactivity timeout exceed their maximum, or FIFO buffer length is smaller than KBSCN_W_FIFO_DEPTH. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>Module is already open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gab4bb5f20cd18a32e267831fd7d09f63f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab4bb5f20cd18a32e267831fd7d09f63f">&#9670;&nbsp;</a></span>R_KBSCN_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_KBSCN_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops scanning, disables the IRQ, gates the clock, and closes the instance. Implements <a class="el" href="group___k_b_s_c_n___a_p_i.html#a859b9912768d1d3753e78a00ad00e3e9">kbscn_api_t::close</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#gab4bb5f20cd18a32e267831fd7d09f63f">R_KBSCN_W_Close</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(err);</div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The KBSCN_W was successfully uninitialized </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gac7d7c73f96faf60bf09202322dfc35d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac7d7c73f96faf60bf09202322dfc35d0">&#9670;&nbsp;</a></span>R_KBSCN_W_Enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_KBSCN_W_Enable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enables the scanner clock and a valid IRQ, then starts matrix scanning. Implements <a class="el" href="group___k_b_s_c_n___a_p_i.html#aaddb78d73ca65b1818e1c0e29d4fcf6a">kbscn_api_t::enable</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#gac7d7c73f96faf60bf09202322dfc35d0">R_KBSCN_W_Enable</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Scan Key Matrix enabled successfully </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae317da9e98881cb8836bd2824dba5817"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae317da9e98881cb8836bd2824dba5817">&#9670;&nbsp;</a></span>R_KBSCN_W_Disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_KBSCN_W_Disable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops scanning, disables the IRQ, and gates the clock without resetting the FIFO. Implements <a class="el" href="group___k_b_s_c_n___a_p_i.html#acb6e3e0fb4bc6053ae113a282d05e296">kbscn_api_t::disable</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#gae317da9e98881cb8836bd2824dba5817">R_KBSCN_W_Disable</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Scan Key Matrix disabled successfully </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga4c6f9863507c5da1d43282afe0ac2d6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4c6f9863507c5da1d43282afe0ac2d6c">&#9670;&nbsp;</a></span>R_KBSCN_W_InactivityTimeoutSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_KBSCN_W_InactivityTimeoutSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t const&#160;</td>
+          <td class="paramname"><em>inactive_timeout</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set KBSCN_W inactivity timeout interval. Measured in scan cycles. Implements <a class="el" href="group___k_b_s_c_n___a_p_i.html#aa0872fa1d8db557caf0a1ff9ec3e3b8a">kbscn_api_t::inactivityTimeoutSet</a> A timeout value of 0 disables inactivity scan stop.</p>
+<p>Example: </p><div class="fragment"><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga4c6f9863507c5da1d43282afe0ac2d6c">R_KBSCN_W_InactivityTimeoutSet</a>(&amp;example_kbscn, 0U);</div><div class="line">    assert(FSP_SUCCESS == err);</div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>KBSCN_W inactivity behavior is configured successfully </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>The inactive_timeout parameter is greater than maximum supported value </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_ENABLED</td><td>The KBSCN clock is disabled </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga5975c676f97931605edb70e26b46ce4e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5975c676f97931605edb70e26b46ce4e">&#9670;&nbsp;</a></span>R_KBSCN_W_FifoReset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_KBSCN_W_FifoReset </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Reset KBSCN_W FIFO. Implements <a class="el" href="group___k_b_s_c_n___a_p_i.html#adbc07845449a55e0fc8e92da538f2bb1">kbscn_api_t::fifoReset</a></p>
+<p>Example: </p><div class="fragment"><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga5975c676f97931605edb70e26b46ce4e">R_KBSCN_W_FifoReset</a>(&amp;example_kbscn);</div><div class="line">    assert(FSP_SUCCESS == err);</div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>KBSCN_W FIFO is reset </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_ENABLED</td><td>The KBSCN clock is disabled </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga21582951072aefc03ab5ed10b19624d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga21582951072aefc03ab5ed10b19624d2">&#9670;&nbsp;</a></span>R_KBSCN_W_CallbackSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_KBSCN_W_CallbackSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#ga5c18b2c8d8da47f6853847d4c6f5905c">kbscn_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(<a class="el" href="group___k_b_s_c_n___a_p_i.html#structkbscn__callback__args__t">kbscn_callback_args_t</a> *)&#160;</td>
+          <td class="paramname"><em>p_callback</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void const *const&#160;</td>
+          <td class="paramname"><em>p_context</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___k_b_s_c_n___a_p_i.html#structkbscn__callback__args__t">kbscn_callback_args_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_callback_memory</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Updates callback state while open, including when the scanner clock is disabled. Implements <a class="el" href="group___k_b_s_c_n___a_p_i.html#ab7e755c95aaec140a04cc972e738e8fc">kbscn_api_t::callbackSet</a>. Callback argument memory is separate from the configured FIFO buffer.</p>
+<p>Example: </p><div class="fragment"><div class="line">    err = <a class="code" href="group___k_b_s_c_n___w.html#ga21582951072aefc03ab5ed10b19624d2">R_KBSCN_W_CallbackSet</a>(&amp;example_kbscn, kbscn_example_callback, NULL, &amp;example_callback_memory);</div><div class="line">    assert(FSP_SUCCESS == err);</div></div><!-- fragment --> <dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback</td><td>Callback invoked by the scanner ISR. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_context</td><td>Optional context passed to the callback. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback_memory</td><td>Application-provided storage for callback arguments. Required for a non-secure callback.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Callback was successfully updated. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_api_ctrl or p_callback is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened </td></tr>
+    <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback_memory is NULL or is not in non-secure memory when p_callback is non-secure. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

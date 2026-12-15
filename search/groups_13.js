@@ -1,6 +1,9 @@
 var searchData=
 [
-  ['virtual_20eeprom_20interface',['Virtual EEPROM Interface',['../group___r_m___v_e_e___a_p_i.html',1,'']]],
-  ['virtual_20eeprom_20on_20flash_20_28rm_5fvee_5fflash_5fw_29',['Virtual EEPROM on Flash (rm_vee_flash_w)',['../group___r_m___v_e_e___f_l_a_s_h___w.html',1,'']]],
-  ['vs',['VS',['../group___v_s___a_p_i.html',1,'']]]
+  ['uart_20communication_20device_20_28rm_5fcomms_5fuart_5fw_29',['UART Communication Device (rm_comms_uart_w)',['../group___r_m___c_o_m_m_s___u_a_r_t___w.html',1,'']]],
+  ['uart_20interface',['UART Interface',['../group___u_a_r_t___a_p_i.html',1,'']]],
+  ['uart_20configuration_20settings',['UART configuration settings',['../group___u_a_r_t___s_e_t_t_i_n_g_s.html',1,'']]],
+  ['uart_20_28r_5fuart_5fw_29',['UART (r_uart_w)',['../group___u_a_r_t___w.html',1,'']]],
+  ['uart_20_28r_5fuart_5fw_5fb_29',['UART (r_uart_w_b)',['../group___u_a_r_t___w___b.html',1,'']]],
+  ['usb_20configuration_20settings',['USB configuration settings',['../group___u_s_b___s_e_t_t_i_n_g_s.html',1,'']]]
 ];

@@ -56,7 +56,8 @@ var group___s_d_e_m_m_c___w =
       [ "SDEMMC_W_PRIV_EVENT_SDIO_FN1_WR_OVR", "group___s_d_e_m_m_c___w.html#gga5219b926ab6f992e48b9af8b223eb015a2a75a5640be543bdce852c1c1fa73229", null ],
       [ "SDEMMC_W_PRIV_EVENT_SDIO_FN1_RD_OVR", "group___s_d_e_m_m_c___w.html#gga5219b926ab6f992e48b9af8b223eb015ab12e4ef9c9b90dbf525902324b9f5f37", null ],
       [ "SDEMMC_W_PRIV_EVENT_SDIO_FN1_MSG_RDY", "group___s_d_e_m_m_c___w.html#gga5219b926ab6f992e48b9af8b223eb015a8f91db4e81d7d93a37a75767b18fe1bb", null ],
-      [ "SDEMMC_W_PRIV_EVENT_SDIO_FN1_ACK_TO_ARM", "group___s_d_e_m_m_c___w.html#gga5219b926ab6f992e48b9af8b223eb015aa05fee87e5935956b1c73037d4233219", null ]
+      [ "SDEMMC_W_PRIV_EVENT_SDIO_FN1_ACK_TO_ARM", "group___s_d_e_m_m_c___w.html#gga5219b926ab6f992e48b9af8b223eb015aa05fee87e5935956b1c73037d4233219", null ],
+      [ "SDEMMC_W_PRIV_EVENT_SDIO_FN1_ENABLED", "group___s_d_e_m_m_c___w.html#gga5219b926ab6f992e48b9af8b223eb015a8dac4b1e076e2e2a3bbd461a75d4d5d4", null ]
     ] ],
     [ "sdemmc_w_sdio_device_drive_current_t", "group___s_d_e_m_m_c___w.html#gaed0a03a5d29ff11839d9d64a7290d5de", [
       [ "SDEMMC_W_SDIO_DEVICE_DRIVE_CURRENT_2", "group___s_d_e_m_m_c___w.html#ggaed0a03a5d29ff11839d9d64a7290d5dea6e7ff2035aeb18c3bc352dbb941bcde8", null ],

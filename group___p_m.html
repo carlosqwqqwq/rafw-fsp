@@ -1,0 +1,995 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Low Power Modes (r_pm)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___p_m.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">Low Power Modes (r_pm)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___p_o_w_e_r___m_o_d_u_l_e_s.html">Power</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ga0cf35b9056098202ea6f3cee47fb843c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#ga0cf35b9056098202ea6f3cee47fb843c">R_PM_Open</a> (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:ga0cf35b9056098202ea6f3cee47fb843c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2eb76a341b27ff1390c59790e9f64fe0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#ga2eb76a341b27ff1390c59790e9f64fe0">R_PM_Reconfigure</a> (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:ga2eb76a341b27ff1390c59790e9f64fe0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2ebd93dda7e5c632f948f063f67f368d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#ga2ebd93dda7e5c632f948f063f67f368d">R_PM_ModeEnter</a> (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:ga2ebd93dda7e5c632f948f063f67f368d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaab8d6921019dce212001d8a84e830d24"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#gaab8d6921019dce212001d8a84e830d24">R_PM_Close</a> (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:gaab8d6921019dce212001d8a84e830d24"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gada8fb8f554d1ef9e10e373755cc561d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#gada8fb8f554d1ef9e10e373755cc561d7">R_PM_SoftwareEventGenerate</a> (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_api_ctrl, uint32_t wake_source_idx)</td></tr>
+<tr class="separator:gada8fb8f554d1ef9e10e373755cc561d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the PM peripheral on RA MCUs. This module implements the <a class="el" href="group___p_m___a_p_i.html">Power Modes Interface</a>. </p>
+<h1><a class="anchor" id="r-pm-overview"></a>
+Overview</h1>
+<p>The low power modes driver is used to configure and place the device into the desired low power mode. Various sources can be configured to wake from sleep, sense and react and hibernation modes. The driver is also used for controlling the state of the available power domains for increased power efficiency.</p>
+<h2><a class="anchor" id="r-pm-features"></a>
+Features</h2>
+<p>The PM HAL module has the following key features:</p><ul>
+<li>Supports the following low power modes:<ul>
+<li>Idle Mode</li>
+<li>Sleep Mode</li>
+<li>Hibernation mode</li>
+<li>Sense and React Mode (On supported MCUs)</li>
+</ul>
+</li>
+<li>Supports fast wakeup mode to minimize wakeup latency.</li>
+<li>Supports direct transition from Sense and React to Sleep Mode.</li>
+<li>Control of the state of all the available power domains</li>
+<li>Control of the RAM Cells to be retained during Sleep.</li>
+</ul>
+<h1><a class="anchor" id="r-pm-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for r_pm</h2>
+The following build time configurations are defined in fsp_cfg/r_pm_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for Power &gt; Power Modes (r_pm)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Power &gt; Power Modes (r_pm). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Name</td><td>Name must be a valid C symbol</td><td>g_pm </td><td>Module name. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Power Mode</td><td>MCU Specific Options</td><td></td><td>Power mode to be entered. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the interrupt priority for the PM interrupt. Should only be used during Sense and React when SYSCPU is enabled. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RAM Retention Options</td><td>MCU Specific Options</td><td></td><td>Select which RAM Cells will be retained during Sleep. SYSRAM Cell 0 is always retained. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration  </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources  </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 0  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 1  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 2  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 3  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 4  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 5  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 6  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 7  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 8  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 9  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 10  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 11  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 12  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 13  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 14  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Sleep Configuration &gt; Wakeup Sources &gt; Source 15  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Target Master</td><td>MCU Specific Options</td><td></td><td>The target master to be woken up by the corresponding source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Trigger Source</td><td>MCU Specific Options</td><td></td><td>The source that triggers the wakeup. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Peripheral Trigger</td><td>MCU Specific Options</td><td></td><td>Peripheral associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Pin Trigger</td><td>Value must be a non-negative integer</td><td></td><td>Pin associated with wakeup source. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Options</td><td>MCU Specific Options</td><td></td><td>Flags for enabling power domains or XTAL during wake-up. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Wakeup Mode</td><td>MCU Specific Options</td><td></td><td>Select between Normal or Fast wakeup. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Flash Mode</td><td>MCU Specific Options</td><td></td><td>Select whether wakeup will be blocked until flash is ready to be read. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Hibernation Configuration  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Wakeup Sources</td><td>MCU Specific Options</td><td></td><td>Sources that can wake the system up from Hibernation. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Wakeup Edges</td><td>MCU Specific Options</td><td></td><td>Rising edge trigger is default. Select sources to enable wake from hibernation with falling edge. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Sense and React Configuration (Not available on every MCU)  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">SYSCPU state</td><td>MCU Specific Options</td><td></td><td>State of SYSCPU during Sense and React </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">DTC Transaction Threshold</td><td>Value must be in the range [0, 8]</td><td>0 </td><td>Number of DTC acknowledgments for transition to Sleep </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Work Function</td><td>Value must be a valid C language symbol</td><td>NULL </td><td>The function to call when SYSCPU is enabled during Sense and React mode. Should be RAM-based. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Work Arguments</td><td>Value must be a valid C language symbol</td><td>NULL </td><td>Pointer to the arguments passed to the work function. Both the pointer and its contents should be RAM-based. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Enabled Interrupts</td><td>MCU Specific Options</td><td></td><td>Interrupts that can remain enabled during Sense and React mode. The corresponding ISRs and any functions or variables accessed in them must be RAM-based. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Power Domain Control  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Radio Domain State</td><td>MCU Specific Options</td><td></td><td>State of Radio Power Domain. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Communications Domain State</td><td>MCU Specific Options</td><td></td><td>State of Communications Power Domain. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Peripherals Domain State</td><td>MCU Specific Options</td><td></td><td>State of Peripherals Power Domain. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Timers Domain State</td><td>MCU Specific Options</td><td></td><td>State of Timers Power Domain. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Audio Domain State</td><td>MCU Specific Options</td><td></td><td>State of Audio Power Domain. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RTC Domain State</td><td>MCU Specific Options</td><td></td><td>State of RTC Power Domain. </td></tr>
+</table>
+</p>
+<p><a class="anchor" id="um_pm_sleep_parameter_checking"></a><a class="anchor" id="um_pm_sense_react_parameter_checking"></a><a class="anchor" id="um_pm_sleep_enter_exit"></a><a class="anchor" id="um_pm_reconfigure"></a><a class="anchor" id="um_pm_hibernation_enter_wakeup"></a><a class="anchor" id="um_pm_lite_hibernation_enter_wakeup"></a><a class="anchor" id="um_pm_sense_react_enter_exit_m33_off"></a><a class="anchor" id="um_pm_sense_react_to_sleep_to_active_m33_off"></a><a class="anchor" id="um_pm_sense_react_enter_exit_m33_on"></a><a class="anchor" id="um_pm_sense_react_to_sleep_to_active_m33_on"></a><a class="anchor" id="um_pm_check_restore_after_sleep"></a> </p>
+<h2><a class="anchor" id="r-pm-clock-configuration"></a>
+Clock Configuration</h2>
+<p>This module does not have any selectable clock sources.</p>
+<h2><a class="anchor" id="r-pm-pin-configuration"></a>
+Pin Configuration</h2>
+<p>The pins that can wake up the system from Sleep mode must also be assigned to the WKUPC_W HAL module and configured by it.</p>
+<p>The pins that can wake up the system from Hibernation mode must be assigned to the "HIBERN" peripheral in the "Pins" configuration tab.</p>
+<h1><a class="anchor" id="r-pm-usage_notes"></a>
+Usage Notes</h1>
+<h2>Idle Mode</h2>
+<p>This is the simplest low-power mode of the device. Clock-gating is performed on the SYSCPU core, but no power domain is switched off.</p>
+<h2>Sleep Mode</h2>
+<p>This is the default low-power mode of the device. It forces the domain where the SYSCPU is located to be switched off. If there is no activity on the CMACCPU, the Radio and Memory domains are also switched off, resulting in reduced power consumption. Since the Memory domain is switched off, only one of the available RAM cells is retained (unless configured otherwise), the non-volatile internal memory is powered off, and all peripherals located in the System, Radio and Memory domains are unavailable. On wakeup, the previous state of the SYSCPU is restored from a pre-allocated memory space in the retained RAM cell, and the execution flow continues as expected, as if the system was simply delayed. Note that there is no way for a debugger to attach to the SYSCPU or CMACCPU during sleep mode. This also means that there is no way for the watchdog timer to be frozen during sleep mode. Therefore, the user must ensure that the watchdog will not expire while the device is in sleep mode, otherwise a HW reset could occur.</p>
+<h2>Hibernation Mode</h2>
+<p>This is the "shipping mode" of the device. Nothing is retained and all domains are off except for the AON domain. The system can only be woken up by a power-on reset, toggling of specific GPIOs or presence on the VUSB bus. If the user also wishes to be able to wakeup from the RTC_W_B module, then a Lite Hibernation mode can be entered instead, where either the XTAL32K or RCX clock is kept on to enable the operation of the real-time clock. In any case, the system will wake up in reset state and perform a cold boot, i.e. the primary ROM booter will be executed.</p>
+<h2>Sense and React Mode</h2>
+<p>In Sense and React mode, the VDD rail is lowered to 0.65V, so that all the peripherals of the System and Memory domains can remain functional, but the Radio domain must be switched off. The non-volatile internal memory also cannot operate with this supply and is kept in powerdown mode. This means that the SYSCPU can remain active but any code executed and data accessed must be located in the RAM memory. The same sources that can wakeup the system from sleep mode, are also used to wakeup the system from sense and react. The system can also transition to sleep mode if the following requirements are satisfied:</p><ul>
+<li>The SYSCPU attempts to enter sleep mode and the System domain is switched off.</li>
+<li>There are no pending DTC transactions blocking the disabling of the Memory domain. The number of DTC transactions blocking the transition is configured by the user at Sense and React Configuration (Not available on every MCU) &gt; DTC Transaction Threshold. The PDC_PENDING_MEM_REG is populated by the PM HAL module as a bitmap containing ones equal to the number of blocking transactions defined by the user. The user is then responsible to properly configure the DTC so that, under the desired circumstances, some or all of these ones are cleared. Once PDC_PENDING_MEM_REG is set to 0, transition to sleep can be performed (as long as SYSCPU is also switched off, and no wakeup event has occurred).</li>
+</ul>
+<h2><a class="anchor" id="r-pm-limitations"></a>
+Limitations</h2>
+<p>Developers should be aware of the following limitations when using the PM module:</p><ul>
+<li>By default, only SYSRAM Cell 0 is retained during sleep as it contains sensitive code that is required for the proper execution of the wakeup sequence. If the user has sensitive data stored in other RAM Cells, then they should be configured to be retained as well.</li>
+<li>When configuring the driver either by calling open() or reconfigure(), the power domains that are defined as enabled when triggered by a wakeup entry will be powered on, and remain in that state until sleep mode is entered. After the initial sleep, the domains will be properly handled, i.e. enabled only when triggered by a wakeup entry.</li>
+</ul>
+<h2>TrustZone NSC Reconfiguration</h2>
+<p>The generated Non-secure-callable Reconfigure guard validates and copies its configuration and nested arrays into Secure memory before passing them to the driver. It accepts Idle, Sleep, and Hibernation modes. Sense and React mode and caller-supplied Sense and React callback configurations are rejected because callback pointers must come from the Secure-owned configuration used when the Secure instance is opened.</p>
+<h1><a class="anchor" id="r-pm-examples"></a>
+Examples</h1>
+<h2>PM Sleep Example</h2>
+<p>This is a basic example of use of the PM in an application for entering sleep mode. The PM instance is opened and the configured low-power mode is entered.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="keywordtype">void</span> pm_sleep_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    <a class="code" href="group___p_m.html#structpm__extended__cfg__t">pm_extended_cfg_t</a> pm_sleep_cfg_extend =</div><div class="line">    {</div><div class="line">        <span class="comment">/* SYSCPU will not be woken up if NVMC is busy. */</span></div><div class="line">        .<a class="code" href="group___p_m.html#a7ba7bfacd6475fa78eb4877b0fa5cb9f">flash_mode</a>  = <a class="code" href="group___p_m.html#gga1ab26eb8bf87567d4aa20b6a70d9092ba020c54a0fe06cbfb8e6787f0e50c82a3">PM_FLASH_MODE_BLOCKING</a>,</div><div class="line"></div><div class="line">        <span class="comment">/* Enable Fast Wake-up. */</span></div><div class="line">        .wakeup_mode = <a class="code" href="group___p_m.html#gga820860e7fde6f2bae76e03de3281fb06a0f206bd01a09213b733116f2c2a29427">PM_WAKE_MODE_FAST</a>,</div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> pm_sleep_cfg =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___p_m___a_p_i.html#a4ee85cae12dc97f1dc418d928f38dba9">power_mode</a>     = <a class="code" href="group___p_m___a_p_i.html#ggad68f0f1a7d5e0cc311f261c21716f8c1a7f72cb1eff8d0a943b7029b3e93c4e67">PM_MODE_SLEEP</a>,</div><div class="line">        .p_domain_cfg   = pm_domain_cfg,</div><div class="line">        .domain_cfg_len = 2,</div><div class="line">        .p_wake_cfg     = pm_sleep_wake_cfg,</div><div class="line">        .wake_cfg_len   = 3,</div><div class="line">        .p_extend       = &amp;pm_sleep_cfg_extend,</div><div class="line">    };</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Open the PM module */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga0cf35b9056098202ea6f3cee47fb843c">R_PM_Open</a>(&amp;g_pm_ctrl, &amp;pm_sleep_cfg);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Configure WKUPC Module to trigger PM when pin 12 of GPIO port 0 is triggered. */</span></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Enter Low-Power Mode. */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga2ebd93dda7e5c632f948f063f67f368d">R_PM_ModeEnter</a>(&amp;g_pm_ctrl);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors in case SYSCPU was not able to sleep. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* At this point, SYSCPU is active and has been woken up by pin 12 of GPIO port 0.</span></div><div class="line"><span class="comment">     * If the corresponding IRQ had been enabled in the retained ICU, it should have fired by now.</span></div><div class="line"><span class="comment">     */</span></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Close the PM Module. */</span></div><div class="line">    <a class="code" href="group___p_m.html#gaab8d6921019dce212001d8a84e830d24">R_PM_Close</a>(&amp;g_pm_ctrl);</div><div class="line"></div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>PM Sense and React Example</h2>
+<p>These are examples of use of the PM in an application for entering sense and react mode, with the SYSCPU either enabled or disabled.</p>
+<p>When the SYSCPU is disabled: </p><div class="fragment"><div class="line"></div><div class="line"><span class="keywordtype">void</span> pm_sense_react_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    pm_sense_react_cfg_t pm_snr_cfg =</div><div class="line">    {</div><div class="line">        .sys_state             = <a class="code" href="group___p_m.html#gga49191d8d2f01bd26aed4e04969ae8dd8a676f3e889455aed0bbbea4787b07272f">PM_SENSE_REACT_SYSCPU_DISABLED</a>,</div><div class="line">        .sense_react_threshold = 1,</div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___p_m.html#structpm__extended__cfg__t">pm_extended_cfg_t</a> pm_extended_cfg =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___p_m.html#a6aff6f5b72da9116ec2598700b60cf22">p_sense_react_cfg</a> = &amp;pm_snr_cfg,</div><div class="line"></div><div class="line">        <span class="comment">/* SYSCPU will not be woken up if NVMC is busy. */</span></div><div class="line">        .flash_mode        = <a class="code" href="group___p_m.html#gga1ab26eb8bf87567d4aa20b6a70d9092ba020c54a0fe06cbfb8e6787f0e50c82a3">PM_FLASH_MODE_BLOCKING</a>,</div><div class="line"></div><div class="line">        <span class="comment">/* Enable Normal Wake-up. */</span></div><div class="line">        .wakeup_mode       = <a class="code" href="group___p_m.html#gga820860e7fde6f2bae76e03de3281fb06a919835d35a19e44990a266001ca7c9f1">PM_WAKE_MODE_NORMAL</a>,</div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> pm_sense_react_cfg =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___p_m___a_p_i.html#a4ee85cae12dc97f1dc418d928f38dba9">power_mode</a>     = <a class="code" href="group___p_m___a_p_i.html#ggad68f0f1a7d5e0cc311f261c21716f8c1a9010491448c42228bc9ee1983855e9c0">PM_MODE_SENSE_REACT</a>,</div><div class="line">        .p_domain_cfg   = pm_domain_cfg,</div><div class="line">        .domain_cfg_len = 2,</div><div class="line">        .p_wake_cfg     = pm_sleep_wake_cfg,</div><div class="line">        .wake_cfg_len   = 3,</div><div class="line">        .p_extend       = &amp;pm_extended_cfg,</div><div class="line">    };</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Open the PM module */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga0cf35b9056098202ea6f3cee47fb843c">R_PM_Open</a>(&amp;g_pm_ctrl, &amp;pm_sense_react_cfg);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Open and configure an instance of the DTC Module. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Open and configure an instance of the RTC Module. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Start a DTC transfer. */</span></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Enter Low-Power Mode. */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga2ebd93dda7e5c632f948f063f67f368d">R_PM_ModeEnter</a>(&amp;g_pm_ctrl);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* DTC_COMPLETE IRQ triggered, power mode switched to sleep. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Periodic RTC IRQ is triggered, SYSCPU is woken up. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors in case SYSCPU was not able to enter sense and react. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* At this point, SYSCPU is active and has been woken up by an RTC Rollover interrupt.</span></div><div class="line"><span class="comment">     * If the corresponding IRQ had been enabled in the retained ICU, it should have fired by now.</span></div><div class="line"><span class="comment">     */</span></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Close the PM Module. */</span></div><div class="line">    <a class="code" href="group___p_m.html#gaab8d6921019dce212001d8a84e830d24">R_PM_Close</a>(&amp;g_pm_ctrl);</div><div class="line"></div><div class="line">}</div><div class="line"></div></div><!-- fragment --><p> When the SYSCPU is enabled: </p><div class="fragment"><div class="line"></div><div class="line">uint32_t g_useconds_counter = 0;</div><div class="line"></div><div class="line">BSP_PLACE_CODE_IN_RAM <span class="keywordtype">void</span> r_pm_example_dummy_work (<span class="keywordtype">void</span> * args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(args);</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (!dtc_almost_done)</div><div class="line">    {</div><div class="line">        g_useconds_counter++;</div><div class="line"></div><div class="line">        <a class="code" href="group___b_s_p___m_c_u.html#ga9c80d272d8de8025a0716b30c1143c38">R_BSP_SoftwareDelay</a>(1, <a class="code" href="group___b_s_p___m_c_u.html#ggafd98e2a6f080d6a52a3ef72e3d731b2baa0312618f2508347a9a815b5887c12ae">BSP_DELAY_UNITS_MICROSECONDS</a>);</div><div class="line">    }</div><div class="line"></div><div class="line">    __DSB();</div><div class="line">    __WFI();</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> pm_active_sense_react_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    pm_sense_react_cfg_t pm_snr_cfg =</div><div class="line">    {</div><div class="line">        .sys_state             = <a class="code" href="group___p_m.html#gga49191d8d2f01bd26aed4e04969ae8dd8a2c6f1fd151c29f687777829c54e74933">PM_SENSE_REACT_SYSCPU_ENABLED</a>,</div><div class="line">        .p_sense_react_work    = r_pm_example_dummy_work,</div><div class="line">        .sense_react_threshold = 1,</div><div class="line">        .irq_map               = (1ULL &lt;&lt; BSP_VECTOR_DTCW_COMPLETE),</div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___p_m.html#structpm__extended__cfg__t">pm_extended_cfg_t</a> pm_extended_cfg =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___p_m.html#a6aff6f5b72da9116ec2598700b60cf22">p_sense_react_cfg</a> = &amp;pm_snr_cfg,</div><div class="line"></div><div class="line">        <span class="comment">/* SYSCPU will not be woken up if NVMC is busy. */</span></div><div class="line">        .flash_mode        = <a class="code" href="group___p_m.html#gga1ab26eb8bf87567d4aa20b6a70d9092ba020c54a0fe06cbfb8e6787f0e50c82a3">PM_FLASH_MODE_BLOCKING</a>,</div><div class="line"></div><div class="line">        <span class="comment">/* Enable Normal Wake-up. */</span></div><div class="line">        .wakeup_mode       = <a class="code" href="group___p_m.html#gga820860e7fde6f2bae76e03de3281fb06a919835d35a19e44990a266001ca7c9f1">PM_WAKE_MODE_NORMAL</a>,</div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> pm_sense_react_cfg =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___p_m___a_p_i.html#a4ee85cae12dc97f1dc418d928f38dba9">power_mode</a>     = <a class="code" href="group___p_m___a_p_i.html#ggad68f0f1a7d5e0cc311f261c21716f8c1a9010491448c42228bc9ee1983855e9c0">PM_MODE_SENSE_REACT</a>,</div><div class="line">        .p_domain_cfg   = pm_domain_cfg,</div><div class="line">        .domain_cfg_len = 2,</div><div class="line">        .p_wake_cfg     = pm_sleep_wake_cfg,</div><div class="line">        .wake_cfg_len   = 3,</div><div class="line">        .p_extend       = &amp;pm_extended_cfg,</div><div class="line">    };</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Open the PM module */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga0cf35b9056098202ea6f3cee47fb843c">R_PM_Open</a>(&amp;g_pm_ctrl, &amp;pm_sense_react_cfg);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Open and configure an instance of the DTC Module. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Open and configure an instance of the RTC Module. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Start a DTC transfer. */</span></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Enter Low-Power Mode. */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga2ebd93dda7e5c632f948f063f67f368d">R_PM_ModeEnter</a>(&amp;g_pm_ctrl);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* DTC is executing the transfer, SYSCPU runs r_pm_example_dummy_work(). */</span></div><div class="line"></div><div class="line">    <span class="comment">/* DTC_COMPLETE IRQ triggered, power mode switched to sleep. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Periodic RTC IRQ is triggered, SYSCPU is woken up. */</span></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors in case SYSCPU was not able to enter sense and react. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* At this point, SYSCPU is active and has been woken up by an RTC Rollover interrupt.</span></div><div class="line"><span class="comment">     * If the corresponding IRQ had been enabled in the retained ICU, it should have fired by now.</span></div><div class="line"><span class="comment">     */</span></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Close the PM Module. */</span></div><div class="line">    <a class="code" href="group___p_m.html#gaab8d6921019dce212001d8a84e830d24">R_PM_Close</a>(&amp;g_pm_ctrl);</div><div class="line"></div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>Hibernation Example</h2>
+<p>This is an example of using the PM in an application, to enter Hibernation mode. </p><div class="fragment"><div class="line"></div><div class="line"><a class="code" href="group___p_m___a_p_i.html#structpm__hibern__wake__cfg__t">pm_hibern_wake_cfg_t</a> hibern_wake_cfg[1] =</div><div class="line">{</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___p_m___a_p_i.html#ad1a3c108a4cd4d9c115c96e1b4c85bcf">sources</a> = <a class="code" href="group___p_m___a_p_i.html#gga64059e33866cf7b7972836da9d70b3b5ad4959177d385e0fb2c7cc86a61bad931">PM_HIBERN_WAKE_SOURCE_PIN1</a>,</div><div class="line">        .edges   = 0,</div><div class="line">    },</div><div class="line">};</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> pm_hibernation_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    <a class="code" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> pm_hibernation_cfg =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___p_m___a_p_i.html#a4ee85cae12dc97f1dc418d928f38dba9">power_mode</a>        = <a class="code" href="group___p_m___a_p_i.html#ggad68f0f1a7d5e0cc311f261c21716f8c1a3cf448dd5509a1df3430f014006a3b21">PM_MODE_HIBERNATION</a>,</div><div class="line">        .p_hibern_wake_cfg = hibern_wake_cfg,</div><div class="line">    };</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Open the PM module */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga0cf35b9056098202ea6f3cee47fb843c">R_PM_Open</a>(&amp;g_pm_ctrl, &amp;pm_hibernation_cfg);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Enter Low-Power Mode. */</span></div><div class="line">    err = <a class="code" href="group___p_m.html#ga2ebd93dda7e5c632f948f063f67f368d">R_PM_ModeEnter</a>(&amp;g_pm_ctrl);</div><div class="line"></div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structpm__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#structpm__extended__cfg__t">pm_extended_cfg_t</a></td></tr>
+<tr class="separator:structpm__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structpm__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#structpm__instance__ctrl__t">pm_instance_ctrl_t</a></td></tr>
+<tr class="separator:structpm__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga1ab26eb8bf87567d4aa20b6a70d9092b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#ga1ab26eb8bf87567d4aa20b6a70d9092b">pm_flash_mode_t</a> </td></tr>
+<tr class="separator:ga1ab26eb8bf87567d4aa20b6a70d9092b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga820860e7fde6f2bae76e03de3281fb06"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#ga820860e7fde6f2bae76e03de3281fb06">pm_wake_mode_t</a> </td></tr>
+<tr class="separator:ga820860e7fde6f2bae76e03de3281fb06"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga49191d8d2f01bd26aed4e04969ae8dd8"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#ga49191d8d2f01bd26aed4e04969ae8dd8">pm_sense_react_sys_state_t</a> </td></tr>
+<tr class="separator:ga49191d8d2f01bd26aed4e04969ae8dd8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structpm__extended__cfg__t" id="structpm__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structpm__extended__cfg__t">&#9670;&nbsp;</a></span>pm_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct pm_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>PM configuration extension. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a6aff6f5b72da9116ec2598700b60cf22"></a>pm_sense_react_cfg_t const  *</td>
+<td class="fieldname">
+p_sense_react_cfg</td>
+<td class="fielddoc">
+Pointer to sense and react configuration structure. </td></tr>
+<tr><td class="fieldtype">
+<a id="a7ba7bfacd6475fa78eb4877b0fa5cb9f"></a><a class="el" href="group___p_m.html#ga1ab26eb8bf87567d4aa20b6a70d9092b">pm_flash_mode_t</a></td>
+<td class="fieldname">
+flash_mode</td>
+<td class="fielddoc">
+Blocking or non-blocking operation of flash during wakeup. </td></tr>
+<tr><td class="fieldtype">
+<a id="a9daae8ae9515c8524ebdb3630b0e8f34"></a><a class="el" href="group___p_m.html#ga820860e7fde6f2bae76e03de3281fb06">pm_wake_mode_t</a></td>
+<td class="fieldname">
+wakeup_mode</td>
+<td class="fielddoc">
+Normal or Fast Wake-up Sequence. </td></tr>
+<tr><td class="fieldtype">
+<a id="a5ab608d1a7e1d6eaffc1ded2801a5059"></a>IRQn_Type</td>
+<td class="fieldname">
+irq</td>
+<td class="fielddoc">
+</td></tr>
+<tr><td class="fieldtype">
+<a id="acf40daefaf1007542e67eb80ccce498a"></a>uint8_t</td>
+<td class="fieldname">
+ipl</td>
+<td class="fielddoc">
+</td></tr>
+</table>
+
+</div>
+</div>
+<a name="structpm__instance__ctrl__t" id="structpm__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structpm__instance__ctrl__t">&#9670;&nbsp;</a></span>pm_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct pm_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>PM private control block. DO NOT MODIFY. Initialization occurs when <a class="el" href="group___p_m.html#ga0cf35b9056098202ea6f3cee47fb843c">R_PM_Open()</a> is called. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:ad5e9ee7f94737a36f5d6cbc7a5cd1f51"><td class="memItemLeft" align="right" valign="top"><a id="ad5e9ee7f94737a36f5d6cbc7a5cd1f51"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#ad5e9ee7f94737a36f5d6cbc7a5cd1f51">open</a></td></tr>
+<tr class="memdesc:ad5e9ee7f94737a36f5d6cbc7a5cd1f51"><td class="mdescLeft">&#160;</td><td class="mdescRight">Indicates whether the <a class="el" href="group___p_m.html#ad5e9ee7f94737a36f5d6cbc7a5cd1f51" title="Indicates whether the open() API has been successfully called. ">open()</a> API has been successfully called. <br /></td></tr>
+<tr class="separator:ad5e9ee7f94737a36f5d6cbc7a5cd1f51"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4ab6180141f57281c53edadea232f643"><td class="memItemLeft" align="right" valign="top"><a id="a4ab6180141f57281c53edadea232f643"></a>
+<a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#a4ab6180141f57281c53edadea232f643">p_cfg</a></td></tr>
+<tr class="memdesc:a4ab6180141f57281c53edadea232f643"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to initial configurations. <br /></td></tr>
+<tr class="separator:a4ab6180141f57281c53edadea232f643"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd48b0169b0bc791e81d5bf5fc38cf94"><td class="memItemLeft" align="right" valign="top">void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m.html#afd48b0169b0bc791e81d5bf5fc38cf94">p_sense_react_work</a> )(void *)</td></tr>
+<tr class="separator:afd48b0169b0bc791e81d5bf5fc38cf94"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h4 class="groupheader">Field Documentation</h4>
+<a id="afd48b0169b0bc791e81d5bf5fc38cf94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afd48b0169b0bc791e81d5bf5fc38cf94">&#9670;&nbsp;</a></span>p_sense_react_work</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void(*  pm_instance_ctrl_t::p_sense_react_work) (void *)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>User defined function to be called by SYSCPU in Active Sense and React mode. This function MUST be placed in SRAM since access to the flash is prohibited in Sense and React mode. </p>
+
+</div>
+</div>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga1ab26eb8bf87567d4aa20b6a70d9092b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1ab26eb8bf87567d4aa20b6a70d9092b">&#9670;&nbsp;</a></span>pm_flash_mode_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m.html#ga1ab26eb8bf87567d4aa20b6a70d9092b">pm_flash_mode_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Flash operating mode select. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga1ab26eb8bf87567d4aa20b6a70d9092bad5dc5c9761294c2dcf635533524352e9"></a>PM_FLASH_MODE_NON_BLOCKING&#160;</td><td class="fielddoc"><p>Wake-up performed regardless of flash status. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1ab26eb8bf87567d4aa20b6a70d9092ba020c54a0fe06cbfb8e6787f0e50c82a3"></a>PM_FLASH_MODE_BLOCKING&#160;</td><td class="fielddoc"><p>Wake-up is stalled until flash is ready. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga820860e7fde6f2bae76e03de3281fb06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga820860e7fde6f2bae76e03de3281fb06">&#9670;&nbsp;</a></span>pm_wake_mode_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m.html#ga820860e7fde6f2bae76e03de3281fb06">pm_wake_mode_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Speed mode of wake-up from sleep. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga820860e7fde6f2bae76e03de3281fb06a919835d35a19e44990a266001ca7c9f1"></a>PM_WAKE_MODE_NORMAL&#160;</td><td class="fielddoc"><p>Normal Wake-up Sequence. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga820860e7fde6f2bae76e03de3281fb06a0f206bd01a09213b733116f2c2a29427"></a>PM_WAKE_MODE_FAST&#160;</td><td class="fielddoc"><p>Fast Wake-up Sequence. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga49191d8d2f01bd26aed4e04969ae8dd8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga49191d8d2f01bd26aed4e04969ae8dd8">&#9670;&nbsp;</a></span>pm_sense_react_sys_state_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m.html#ga49191d8d2f01bd26aed4e04969ae8dd8">pm_sense_react_sys_state_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>State of SYSCPU during sense and react. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga49191d8d2f01bd26aed4e04969ae8dd8a676f3e889455aed0bbbea4787b07272f"></a>PM_SENSE_REACT_SYSCPU_DISABLED&#160;</td><td class="fielddoc"><p>SYSCPU is disabled during Sense and React. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga49191d8d2f01bd26aed4e04969ae8dd8a2c6f1fd151c29f687777829c54e74933"></a>PM_SENSE_REACT_SYSCPU_ENABLED&#160;</td><td class="fielddoc"><p>SYSCPU is enabled during Sense and React. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="ga0cf35b9056098202ea6f3cee47fb843c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga0cf35b9056098202ea6f3cee47fb843c">&#9670;&nbsp;</a></span>R_PM_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_PM_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Performs any necessary initialization</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>PM instance opened </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>One of the following:<ul>
+<li>Null Pointer</li>
+<li>Configuration violates VDD rail limitations. </li>
+</ul>
+</td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>PM instance is already open </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>One of the following:<ul>
+<li>System may enter sleep mode, but no wakeup sources provided.</li>
+<li>More wakeup sources than available HW entries provided.</li>
+<li>Invalid threshold for cancelling Sense and React mode. </li>
+</ul>
+</td></tr>
+    <tr><td class="paramname">FSP_ERR_IRQ_BSP_DISABLED</td><td>Invalid IRQ provided in Sense and React mode with SYSCPU enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>One of the following:<ul>
+<li>Null Sense and React work function</li>
+<li>Invalid Sense and React work function</li>
+<li>Invalid Sense and React work function argument </li>
+</ul>
+</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga2eb76a341b27ff1390c59790e9f64fe0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2eb76a341b27ff1390c59790e9f64fe0">&#9670;&nbsp;</a></span>R_PM_Reconfigure()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_PM_Reconfigure </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Configure a low power mode</p>
+<p>NOTE: This function does not enter the low power mode, it only configures parameters of the mode.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Low power mode successfully applied </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>One of the following:<ul>
+<li>Null Pointer</li>
+<li>Configuration violates VDD rail limitations. </li>
+</ul>
+</td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>PM instance is not open </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>One of the following:<ul>
+<li>System may enter sleep mode, but no wakeup sources provided.</li>
+<li>More wakeup sources than available HW entries provided.</li>
+<li>Invalid threshold for cancelling Sense and React mode. </li>
+</ul>
+</td></tr>
+    <tr><td class="paramname">FSP_ERR_IRQ_BSP_DISABLED</td><td>Invalid IRQ provided in Sense and React mode with SYSCPUT enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>One of the following:<ul>
+<li>Null Sense and React work function</li>
+<li>Invalid Sense and React work function</li>
+<li>Invalid Sense and React work function argument </li>
+</ul>
+</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga2ebd93dda7e5c632f948f063f67f368d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2ebd93dda7e5c632f948f063f67f368d">&#9670;&nbsp;</a></span>R_PM_ModeEnter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_PM_ModeEnter </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enter the requested low power mode (sleep/sense and react).</p>
+<p>Function will return after waking from the low power mode.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Successful. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Null pointer. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>PM instance is not open </td></tr>
+    <tr><td class="paramname">FSP_ERR_IN_USE</td><td>Ongoing DMA/DTC transaction blocks transition to low power mode. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ABORTED</td><td>One of the following:<ul>
+<li>Sleep mode could not be entered because a wakeup trigger was received.</li>
+<li>Sense and React mode could not be entered, because CMAC is active.</li>
+<li>SYSCPU could not be powered off in Sense and React mode, because a wakeup trigger was received. </li>
+</ul>
+</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaab8d6921019dce212001d8a84e830d24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaab8d6921019dce212001d8a84e830d24">&#9670;&nbsp;</a></span>R_PM_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_PM_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Close the PM Instance</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>PM driver closed </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>PM instance is not open </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Null Pointer </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gada8fb8f554d1ef9e10e373755cc561d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gada8fb8f554d1ef9e10e373755cc561d7">&#9670;&nbsp;</a></span>R_PM_SoftwareEventGenerate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_PM_SoftwareEventGenerate </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t&#160;</td>
+          <td class="paramname"><em>wake_source_idx</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Generate a software event by setting a PDC LUT entry as pending.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">wake_source_idx</td><td>Index of the PDC LUT entry to set pending.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Event generated successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Null control pointer. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>PM instance is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Invalid PDC entry index or entry configuration.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    err = <a class="code" href="group___p_m.html#gada8fb8f554d1ef9e10e373755cc561d7">R_PM_SoftwareEventGenerate</a>(&amp;g_pm_ctrl, 2);</div><div class="line"></div></div><!-- fragment --><p> Set a PDC entry to pending to trigger either SYSCPU or CMACCPU.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Event generated successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Null control pointer. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>PM instance is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Invalid PDC entry index or entry configuration. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

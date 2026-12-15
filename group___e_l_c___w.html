@@ -1,0 +1,780 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Event Link Controller (r_elc_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___e_l_c___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a>  </div>
+  <div class="headertitle">
+<div class="title">Event Link Controller (r_elc_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___s_y_s_t_e_m___m_o_d_u_l_e_s.html">System</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:gab3831df97ea179c581ff854a8fbf1b42"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#gab3831df97ea179c581ff854a8fbf1b42">R_ELC_W_Open</a> (<a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const p_ctrl, <a class="el" href="group___e_l_c___a_p_i.html#structelc__cfg__t">elc_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:gab3831df97ea179c581ff854a8fbf1b42"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadeb304af00ab3d15ccc25af3025edcf7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#gadeb304af00ab3d15ccc25af3025edcf7">R_ELC_W_Close</a> (<a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:gadeb304af00ab3d15ccc25af3025edcf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9070b199951707752288a2324f406a6e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#ga9070b199951707752288a2324f406a6e">R_ELC_W_SoftwareEventGenerate</a> (<a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const p_ctrl, <a class="el" href="group___e_l_c___a_p_i.html#ga5fed76c06664ddad69c5a7ccb0330f0e">elc_software_event_t</a> event_number)</td></tr>
+<tr class="separator:ga9070b199951707752288a2324f406a6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga34fa99db89aa74fdba570cd25fd2c816"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#ga34fa99db89aa74fdba570cd25fd2c816">R_ELC_W_LinkSet</a> (<a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const p_ctrl, <a class="el" href="group___e_l_c___a_p_i.html#gaa5bf5e18ceb8cf51ac6dce985f9230a7">elc_peripheral_t</a> peripheral, <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gaebe723200f2a7f181f08324128b9d7b5">elc_event_t</a> signal)</td></tr>
+<tr class="separator:ga34fa99db89aa74fdba570cd25fd2c816"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5b83e48efb94099845c25e9c0938ba48"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#ga5b83e48efb94099845c25e9c0938ba48">R_ELC_W_LinkBreak</a> (<a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const p_ctrl, <a class="el" href="group___e_l_c___a_p_i.html#gaa5bf5e18ceb8cf51ac6dce985f9230a7">elc_peripheral_t</a> peripheral)</td></tr>
+<tr class="separator:ga5b83e48efb94099845c25e9c0938ba48"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga17eca788700ca7af06dc22551bafecbb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#ga17eca788700ca7af06dc22551bafecbb">R_ELC_W_Enable</a> (<a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ga17eca788700ca7af06dc22551bafecbb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga42b5fc95e4d1b907fa17537cbe47e29c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#ga42b5fc95e4d1b907fa17537cbe47e29c">R_ELC_W_Disable</a> (<a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ga42b5fc95e4d1b907fa17537cbe47e29c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the ELC_W peripheral on RA for Wireless (RAFW) MCUs. This module implements the <a class="el" href="group___e_l_c___a_p_i.html">ELC Interface</a>. </p>
+<h1><a class="anchor" id="r-elc_w-overview"></a>
+Overview</h1>
+<p>The event link controller (ELC_W) uses the event requests generated by various peripheral modules as source signals to connect (link) them to different modules, allowing direct cooperation between the modules without central processing unit (CPU) intervention. The conceptual diagram below illustrates a potential setup where a pin interrupt triggers a timer which later triggers an ADC conversion and CTSU scan, while at the same time a serial communication interrupt automatically starts a data transfer. These tasks would be automatically handled without the need for polling or interrupt management.</p>
+<div class="image">
+<object type="image/svg+xml" data="r_elc_concept.svg">r_elc_concept.svg</object>
+<div class="caption">
+Event Link Controller Conceptual Diagram</div></div>
+<p>In essence, the ELC is an array of multiplexers to route a wide variety of interrupt signals to a subset of peripheral functions. Events are linked by setting the multiplexer for the desired function to the desired signal (through R_ELC_W_LinkSet). The diagram below illustrates one peripheral output of the ELC. In this example, a conversion start is triggered for ADC0 Group A when the GPT0 counter overflows:</p>
+<div class="image">
+<object type="image/svg+xml" data="r_elc_eventset.svg">r_elc_eventset.svg</object>
+<div class="caption">
+ELC Example</div></div>
+<h2><a class="anchor" id="r-elc_w-features"></a>
+Features</h2>
+<p>The ELC_W HAL module can perform the following functions:</p>
+<ul>
+<li>Initialize the ELC to a pre-defined set of links<a class="anchor" id="um_elc_event_link_initialization"></a></li>
+<li>Create an event link between two blocks<a class="anchor" id="um_elc_setting_event_links"></a></li>
+<li>Break an event link between two blocks<a class="anchor" id="um_elc_breaking_event_link"></a></li>
+<li>Generate one of two software events that interrupt the CPU<a class="anchor" id="um_elc_event_link_generation"></a></li>
+<li><a class="anchor" id="um_elc_configure_groups"></a></li>
+<li>Globally enable or disable event links<a class="anchor" id="um_elc_enable_event_link"></a><a class="anchor" id="um_elc_disable_event_link"></a></li>
+</ul>
+<p>A variety of functions can be activated via events, including:</p>
+<ul>
+<li>General-purpose timer (GPT) control</li>
+<li>ADC and DAC conversion start</li>
+<li>Synchronized I/O port output (ports 1-4 only)</li>
+<li>Capacitive touch unit (CTSU) measurement activation</li>
+</ul>
+<dl class="section note"><dt>Note</dt><dd>The available sources and peripherals may differ between devices. A full list of selectable peripherals and events is available in the User's Manual for your device.</dd>
+<dd>
+Some peripherals have specific settings related to ELC event generation and/or reception. Details on how to enable event functionality for each peripheral are located in the usage notes for the related module(s) as well as in the User's Manual for your device.</dd></dl>
+<h1><a class="anchor" id="r-elc_w-configuration"></a>
+Configuration</h1>
+<dl class="section note"><dt>Note</dt><dd>Event links will be automatically generated based on the selections made in module properties. To view the currently linked events check the [Event Links tab in the RAFW Configuration editor]( viewing-event-links).</dd>
+<dd>
+Calling <a class="el" href="group___e_l_c___w.html#gab3831df97ea179c581ff854a8fbf1b42">R_ELC_W_Open</a> followed by <a class="el" href="group___e_l_c___w.html#ga17eca788700ca7af06dc22551bafecbb">R_ELC_W_Enable</a> will automatically link all events shown in the Event Links tab.</dd></dl>
+<p>To manually link an event to a peripheral at runtime perform the following steps:</p>
+<ol type="1">
+<li>Configure the operation of the destination peripheral (including any configuration necessary to receive events)</li>
+<li>Use R_ELC_W_LinkSet to set the desired event link to the peripheral</li>
+<li>Use R_ELC_W_Enable to enable transmission of event signals</li>
+<li>Configure the signaling module to output the desired event (typically an interrupt)</li>
+</ol>
+<p>To disable the event, either use R_ELC_W_LinkBreak to clear the link for a specific event or R_ELC_W_Disable to globally disable event linking.</p>
+<dl class="section note"><dt>Note</dt><dd>The ELC_W module needs no pin, clocking or interrupt configuration; it is merely a mechanism to connect signals between peripherals. However, when linking I/O Ports via the ELC the relevant I/O pins need to be configured as inputs or outputs.</dd></dl>
+<p><h2>Build Time Configurations for r_elc_w</h2>
+The following build time configurations are defined in fsp_cfg/r_elc_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for System &gt; Event Link Controller (r_elc_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; System &gt; Event Link Controller (r_elc_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Group Configuration  </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Group Configuration &gt; Group 1  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event A</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 1. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event B</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 1. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event C</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 1. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event D</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 2. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Group Configuration &gt; Group 2  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event A</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 2. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event B</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 2. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event C</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 2. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event D</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 2. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Group Configuration &gt; Group 3  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event A</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 3. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event B</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 3. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event C</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 3. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event D</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 3. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Group Configuration &gt; Group 4  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event A</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 4. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event B</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 4. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event C</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 4. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event D</td><td>MCU Specific Options</td><td></td><td>Event to be used as triggering source for ELC Group 4. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Group Configuration &gt; Group 5  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event A</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+None</li>
+<li>
+Group 1</li>
+<li>
+Group 2</li>
+<li>
+Group 3</li>
+<li>
+Group 4</li>
+</ul>
+</td><td>None </td><td>Event to be used as triggering source for ELC Group 5. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event B</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+None</li>
+<li>
+Group 1</li>
+<li>
+Group 2</li>
+<li>
+Group 3</li>
+<li>
+Group 4</li>
+</ul>
+</td><td>None </td><td>Event to be used as triggering source for ELC Group 5. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event C</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+None</li>
+<li>
+Group 1</li>
+<li>
+Group 2</li>
+<li>
+Group 3</li>
+<li>
+Group 4</li>
+</ul>
+</td><td>None </td><td>Event to be used as triggering source for ELC Group 5. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Event D</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+None</li>
+<li>
+Group 1</li>
+<li>
+Group 2</li>
+<li>
+Group 3</li>
+<li>
+Group 4</li>
+</ul>
+</td><td>None </td><td>Event to be used as triggering source for ELC Group 5. </td></tr>
+<tr class="tree_none">
+<td>Name</td><td>ELC instance name must be g_elc to match <a class="el" href="group___e_l_c___a_p_i.html#structelc__cfg__t">elc_cfg_t</a> data structure created in elc_data.c</td><td>g_elc </td><td>Module name. Fixed to g_elc. </td></tr>
+</table>
+</p>
+<h1><a class="anchor" id="r-elc_w-usage_notes"></a>
+Usage Notes</h1>
+<h2><a class="anchor" id="r-elc_w-limitations"></a>
+Limitations</h2>
+<p>Developers should be aware of the following limitations when using the ELC_W:</p>
+<ul>
+<li>To link events it is necessary for the ELC_W and the related modules to be enabled. The ELC_W cannot operate if the related modules are in the module stop state or the MCU is in a low power consumption mode for which the module is stopped.</li>
+<li>If two modules are linked across clock domains there may be a 1 to 2 cycle delay between event signaling and reception. The delay timing is based on the frequency of the slowest clock.</li>
+</ul>
+<h1><a class="anchor" id="r-elc_w-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>Below is a basic example of minimal use of event linking in an application.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="comment">/* This struct is automatically generated based on the events configured by peripherals in the RA Configuration editor. */</span></div><div class="line"><span class="keyword">static</span> <span class="keyword">const</span> <a class="code" href="group___e_l_c___a_p_i.html#structelc__cfg__t">elc_cfg_t</a> g_elc_cfg =</div><div class="line">{</div><div class="line">    .<a class="code" href="group___e_l_c___a_p_i.html#ad58380dc39c1d257fc9128dda007865d">link</a>[ELC_PERIPHERAL_TIMW1]  = ELC_EVENT_WKUPCW_GPIO0_IRQ,</div><div class="line">    .link[ELC_PERIPHERAL_GPIOW1] = ELC_EVENT_TIMW4_OVF_IRQ,</div><div class="line">    .p_extend                    = (<span class="keywordtype">void</span> *) &amp;groups</div><div class="line">};</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> elc_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Initializes the software and sets the links defined in the control structure. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#gab3831df97ea179c581ff854a8fbf1b42">R_ELC_W_Open</a>(&amp;g_elc_ctrl, &amp;g_elc_cfg);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Create or modify a link between a peripheral function and an event source. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#ga34fa99db89aa74fdba570cd25fd2c816">R_ELC_W_LinkSet</a>(&amp;g_elc_ctrl, ELC_PERIPHERAL_ADCWB, ELC_EVENT_TIMW4_OVF_IRQ);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Globally enable event linking in the ELC. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#ga17eca788700ca7af06dc22551bafecbb">R_ELC_W_Enable</a>(&amp;g_elc_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>Software-Generated Events</h2>
+<p>This example demonstrates how to use a software-generated event to signal a peripheral. This can be useful when the desired event source is not supported by the ELC_W hardware.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="comment">/* Interrupt handler for peripheral event not supported by the ELC */</span></div><div class="line"><span class="keywordtype">void</span> peripheral_isr (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Generate an event signal through software to the linked peripheral. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#ga9070b199951707752288a2324f406a6e">R_ELC_W_SoftwareEventGenerate</a>(&amp;g_elc_ctrl, <a class="code" href="group___e_l_c___a_p_i.html#gga5fed76c06664ddad69c5a7ccb0330f0ea862eb8abb2f512a4b4caaa1ee6900d27">ELC_SOFTWARE_EVENT_0</a>);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> elc_w_software_event (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    <span class="comment">/* Open the module. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#gab3831df97ea179c581ff854a8fbf1b42">R_ELC_W_Open</a>(&amp;g_elc_ctrl, &amp;g_elc_cfg);</div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Link ADC0 conversion start to software event 0. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#ga34fa99db89aa74fdba570cd25fd2c816">R_ELC_W_LinkSet</a>(&amp;g_elc_ctrl, ELC_PERIPHERAL_ADCWB, ELC_EVENT_ELCW_SWEVT0);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (<span class="keyword">true</span>)</div><div class="line">    {</div><div class="line">        <span class="comment">/* Application code here. */</span></div><div class="line">    }</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structelc__w__group__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#structelc__w__group__cfg__t">elc_w_group_cfg_t</a></td></tr>
+<tr class="separator:structelc__w__group__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structelc__w__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#structelc__w__extended__cfg__t">elc_w_extended_cfg_t</a></td></tr>
+<tr class="separator:structelc__w__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structelc__w__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___e_l_c___w.html#structelc__w__instance__ctrl__t">elc_w_instance_ctrl_t</a></td></tr>
+<tr class="separator:structelc__w__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structelc__w__group__cfg__t" id="structelc__w__group__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structelc__w__group__cfg__t">&#9670;&nbsp;</a></span>elc_w_group_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct elc_w_group_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ELC_W group configuration </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a288abf621d47f5112e8b9f968d6c2403"></a>uint32_t</td>
+<td class="fieldname">
+elc_elgrp_ab</td>
+<td class="fielddoc">
+Event Link Select for the input A and B of a GROUP. </td></tr>
+<tr><td class="fieldtype">
+<a id="aa0a584fba86ffc018231e432fee70477"></a>uint32_t</td>
+<td class="fieldname">
+elc_elgrp_cd</td>
+<td class="fielddoc">
+Event Link Select for the input C and D of a GROUP. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structelc__w__extended__cfg__t" id="structelc__w__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structelc__w__extended__cfg__t">&#9670;&nbsp;</a></span>elc_w_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct elc_w_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ELC_W extended configuration </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ad9533e0a01752831b883ef3586494d5b"></a><a class="el" href="group___e_l_c___w.html#structelc__w__group__cfg__t">elc_w_group_cfg_t</a></td>
+<td class="fieldname">
+group[ELC_W_ELGRP_NUM]</td>
+<td class="fielddoc">
+Array with the event Link Select for group configuration. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structelc__w__instance__ctrl__t" id="structelc__w__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structelc__w__instance__ctrl__t">&#9670;&nbsp;</a></span>elc_w_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct elc_w_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ELC_W private control block. DO NOT MODIFY. Initialization occurs when <a class="el" href="group___e_l_c___w.html#gab3831df97ea179c581ff854a8fbf1b42">R_ELC_W_Open()</a> is called. </p>
+</div>
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="gab3831df97ea179c581ff854a8fbf1b42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab3831df97ea179c581ff854a8fbf1b42">&#9670;&nbsp;</a></span>R_ELC_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ELC_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#structelc__cfg__t">elc_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initialize all the links in the Event Link Controller. Implements <a class="el" href="group___e_l_c___a_p_i.html#ac4f753f3fcae95e036d24e3d6a84d1f5">elc_api_t::open</a></p>
+<p>The configuration structure passed in to this function includes links for every event source included in the ELC and sets them all at once. To set or clear an individual link use R_ELC_W_LinkSet and R_ELC_W_LinkBreak respectively.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Initializes the software and sets the links defined in the control structure. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#gab3831df97ea179c581ff854a8fbf1b42">R_ELC_W_Open</a>(&amp;g_elc_ctrl, &amp;g_elc_cfg);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Initialization was successful </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl or p_cfg was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>The module is currently open </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gadeb304af00ab3d15ccc25af3025edcf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadeb304af00ab3d15ccc25af3025edcf7">&#9670;&nbsp;</a></span>R_ELC_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ELC_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Globally disable ELC linking. Implements <a class="el" href="group___e_l_c___a_p_i.html#a4ca08e8e0db93700e8e4f651f4492977">elc_api_t::close</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The ELC was successfully disabled </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga9070b199951707752288a2324f406a6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9070b199951707752288a2324f406a6e">&#9670;&nbsp;</a></span>R_ELC_W_SoftwareEventGenerate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ELC_W_SoftwareEventGenerate </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga5fed76c06664ddad69c5a7ccb0330f0e">elc_software_event_t</a>&#160;</td>
+          <td class="paramname"><em>event_number</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Generate a software event in the Event Link Controller. Implements <a class="el" href="group___e_l_c___a_p_i.html#a5201eaeb1fbc56f6c78b9db34fb580e3">elc_api_t::softwareEventGenerate</a></p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Generate an event signal through software to the linked peripheral. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#ga9070b199951707752288a2324f406a6e">R_ELC_W_SoftwareEventGenerate</a>(&amp;g_elc_ctrl, <a class="code" href="group___e_l_c___a_p_i.html#gga5fed76c06664ddad69c5a7ccb0330f0ea862eb8abb2f512a4b4caaa1ee6900d27">ELC_SOFTWARE_EVENT_0</a>);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Initialization was successful </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Invalid event number or p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga34fa99db89aa74fdba570cd25fd2c816"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga34fa99db89aa74fdba570cd25fd2c816">&#9670;&nbsp;</a></span>R_ELC_W_LinkSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ELC_W_LinkSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#gaa5bf5e18ceb8cf51ac6dce985f9230a7">elc_peripheral_t</a>&#160;</td>
+          <td class="paramname"><em>peripheral</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gaebe723200f2a7f181f08324128b9d7b5">elc_event_t</a>&#160;</td>
+          <td class="paramname"><em>signal</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Create a single event link. Implements <a class="el" href="group___e_l_c___a_p_i.html#a05af30d0ca7743f5a033b10d664ded59">elc_api_t::linkSet</a></p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Create or modify a link between a peripheral function and an event source. */</span></div><div class="line">    err = <a class="code" href="group___e_l_c___w.html#ga34fa99db89aa74fdba570cd25fd2c816">R_ELC_W_LinkSet</a>(&amp;g_elc_ctrl, ELC_PERIPHERAL_ADCWB, ELC_EVENT_TIMW4_OVF_IRQ);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Initialization was successful </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga5b83e48efb94099845c25e9c0938ba48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5b83e48efb94099845c25e9c0938ba48">&#9670;&nbsp;</a></span>R_ELC_W_LinkBreak()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ELC_W_LinkBreak </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#gaa5bf5e18ceb8cf51ac6dce985f9230a7">elc_peripheral_t</a>&#160;</td>
+          <td class="paramname"><em>peripheral</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Break an event link. Implements <a class="el" href="group___e_l_c___a_p_i.html#aded8ab0cdd59a636f2a5cc60313c54c5">elc_api_t::linkBreak</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Event link broken </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga17eca788700ca7af06dc22551bafecbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga17eca788700ca7af06dc22551bafecbb">&#9670;&nbsp;</a></span>R_ELC_W_Enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ELC_W_Enable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enable the operation of the Event Link Controller. Implements <a class="el" href="group___e_l_c___a_p_i.html#a5ec2e92543d9a74fd4e33b20b9782ef5">elc_api_t::enable</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>ELC enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga42b5fc95e4d1b907fa17537cbe47e29c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga42b5fc95e4d1b907fa17537cbe47e29c">&#9670;&nbsp;</a></span>R_ELC_W_Disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ELC_W_Disable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___e_l_c___a_p_i.html#ga71d9612a7e093ba6bbef8ff708266596">elc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Disable the operation of the Event Link Controller. Implements <a class="el" href="group___e_l_c___a_p_i.html#a91eea8824e8ea3d204860d16abb8d78a">elc_api_t::disable</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>ELC disabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The module has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

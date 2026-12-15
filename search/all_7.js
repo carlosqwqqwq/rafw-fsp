@@ -1,7 +1,7 @@
 var searchData=
 [
   ['gtl_20ble_20abstraction_20_28rm_5fble_5fabs_5fgtl_5fb_29',['GTL BLE Abstraction (rm_ble_abs_gtl_b)',['../group___b_l_e___a_b_s___g_t_l___b.html',1,'']]],
-  ['g_5fwatchdog_5fservice_5fw_5fnmi_5fevent_5fdata',['g_watchdog_service_w_nmi_event_data',['../group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gab55f45841042a3682c3475531588ae9f',1,'rm_watchdog_service_w.h']]],
+  ['g_5fwatchdog_5fservice_5fw_5fnmi_5fevent_5fdata',['g_watchdog_service_w_nmi_event_data',['../group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga58fd2af91db9dcbd371ad18689e29fd0',1,'rm_watchdog_service_w.h']]],
   ['gap',['GAP',['../group___g_a_p___a_p_i.html',1,'']]],
   ['gap_5fcallback',['gap_callback',['../group___b_l_e___a_b_s___a_p_i.html#adf0770f676a408a966dedf9340e0f5c5',1,'ble_abs_cfg_t']]],
   ['gatt_5fclient',['GATT_CLIENT',['../group___g_a_t_t___c_l_i_e_n_t___a_p_i.html',1,'']]],
@@ -13,8 +13,8 @@ var searchData=
   ['gatt_5fserver_5fcallback_5ffunction',['gatt_server_callback_function',['../group___b_l_e___a_b_s___a_p_i.html#a9f30f0960db2900f2af91af3ad03347d',1,'ble_abs_gatt_server_callback_set_t']]],
   ['gatt_5fserver_5fcallback_5flist_5fnumber',['gatt_server_callback_list_number',['../group___b_l_e___a_b_s___a_p_i.html#a46c7aed3908566284fcc81cd92be3963',1,'ble_abs_cfg_t']]],
   ['gatt_5fserver_5fcallback_5fpriority',['gatt_server_callback_priority',['../group___b_l_e___a_b_s___a_p_i.html#a8ad3745358b99efabe11bfb712e17649',1,'ble_abs_gatt_server_callback_set_t']]],
-  ['gen_5fipl',['gen_ipl',['../group___i2_c___m_a_s_t_e_r___w.html#a4638a92b41ad2cab2af373d5a621eb8b',1,'i2c_master_w_extended_cfg_t::gen_ipl()'],['../group___i2_c___s_l_a_v_e___w.html#af568e90e907b52ad14000febca9c7e0f',1,'i2c_slave_w_extended_cfg_t::gen_ipl()'],['../group___s_p_i___w.html#a10d56fe9ea9fc20ace8f68777996f679',1,'spi_w_extended_cfg_t::gen_ipl()'],['../group___u_a_r_t___w.html#abf048cba866d13aa77c13d6e737a361c',1,'uart_w_extended_cfg_t::gen_ipl()']]],
-  ['gen_5firq',['gen_irq',['../group___i2_c___m_a_s_t_e_r___w.html#a026a0fa5076f41a1716c778baa28163e',1,'i2c_master_w_extended_cfg_t::gen_irq()'],['../group___i2_c___s_l_a_v_e___w.html#a63285b42ff6bba8e6c9c2c47c94873da',1,'i2c_slave_w_extended_cfg_t::gen_irq()'],['../group___s_p_i___w.html#ac4af14f662b1494a38cdd62b007e0463',1,'spi_w_extended_cfg_t::gen_irq()'],['../group___u_a_r_t___w.html#a05974298dff38334da68b7295ac1950b',1,'uart_w_extended_cfg_t::gen_irq()']]],
+  ['gen_5fipl',['gen_ipl',['../group___i2_c___m_a_s_t_e_r___w.html#a4638a92b41ad2cab2af373d5a621eb8b',1,'i2c_master_w_extended_cfg_t::gen_ipl()'],['../group___i2_c___s_l_a_v_e___w.html#af568e90e907b52ad14000febca9c7e0f',1,'i2c_slave_w_extended_cfg_t::gen_ipl()'],['../group___i3_c___w.html#a1858838d554e99d93ff195846f705338',1,'i3c_w_extended_cfg_t::gen_ipl()'],['../group___s_m_c_i___w.html#af5f44518786d37e1f5b55b2a70c7cfff',1,'smci_w_extended_cfg_t::gen_ipl()'],['../group___s_p_i___w.html#a10d56fe9ea9fc20ace8f68777996f679',1,'spi_w_extended_cfg_t::gen_ipl()'],['../group___u_a_r_t___w.html#abf048cba866d13aa77c13d6e737a361c',1,'uart_w_extended_cfg_t::gen_ipl()'],['../group___u_a_r_t___w___b.html#ad9417ced5175f5def57eeedcf24a6afd',1,'uart_w_b_extended_cfg_t::gen_ipl()']]],
+  ['gen_5firq',['gen_irq',['../group___i2_c___m_a_s_t_e_r___w.html#a026a0fa5076f41a1716c778baa28163e',1,'i2c_master_w_extended_cfg_t::gen_irq()'],['../group___i2_c___s_l_a_v_e___w.html#a63285b42ff6bba8e6c9c2c47c94873da',1,'i2c_slave_w_extended_cfg_t::gen_irq()'],['../group___i3_c___w.html#a03b72a8045b68d9886d6867d2b431bf2',1,'i3c_w_extended_cfg_t::gen_irq()'],['../group___s_m_c_i___w.html#ab31ecded9bd7ae3b6df36a9779cf5b8e',1,'smci_w_extended_cfg_t::gen_irq()'],['../group___s_p_i___w.html#ac4af14f662b1494a38cdd62b007e0463',1,'spi_w_extended_cfg_t::gen_irq()'],['../group___u_a_r_t___w.html#a05974298dff38334da68b7295ac1950b',1,'uart_w_extended_cfg_t::gen_irq()'],['../group___u_a_r_t___w___b.html#ab110f77fd671435630c1d1761bd96fd9',1,'uart_w_b_extended_cfg_t::gen_irq()']]],
   ['general_5fcall_5fenable',['general_call_enable',['../group___i2_c___s_l_a_v_e___a_p_i.html#a7b1c0bee47fa93f32b4466b72c30f68c',1,'i2c_slave_cfg_t']]],
   ['get_5fstatus',['get_status',['../group___g_a_p___a_p_i.html#a2efaaf8f4457c82cb7da2405d04f4bbc',1,'st_ble_gap_dev_info_evt_t']]],
   ['getaddr',['getAddr',['../group___o_t_a___a_p_i.html#aaed12d778a0b3b40133f35cd8bc11001',1,'ota_api_t']]],
@@ -22,8 +22,11 @@ var searchData=
   ['getbits32',['GETBITS32',['../group___b_s_p___d_e_f_i_n_i_t_i_o_n_s.html#gab6f277c5c34f54deb1c18354414ce3e2',1,'sdk_defs.h']]],
   ['getimageinfo',['getImageInfo',['../group___o_t_a___a_p_i.html#a6f1e6e3fa0ea15c13649f9a05db70f92',1,'ota_api_t']]],
   ['givemutex',['giveMutex',['../structatcmd__transport__w__api__t.html#a18fa03f888c76ad3390c0f95b0e42440',1,'atcmd_transport_w_api_t']]],
+  ['global_5fconfig',['global_config',['../group___c_a_n_f_d___w.html#a003957138df9ec7015879bae1f396a3a',1,'canfd_w_global_cfg_t']]],
+  ['global_5ferr_5fipl',['global_err_ipl',['../group___c_a_n_f_d___w.html#add41a89950c65cc306f3724df171d215',1,'canfd_w_global_cfg_t']]],
   ['global_5fint_5fdisable',['GLOBAL_INT_DISABLE',['../group___b_s_p___d_e_f_i_n_i_t_i_o_n_s.html#gaf2dc82b4be76ae6c4c54d167412d643a',1,'sdk_defs.h']]],
   ['global_5fint_5frestore',['GLOBAL_INT_RESTORE',['../group___b_s_p___d_e_f_i_n_i_t_i_o_n_s.html#gaafb58c366b3a81872748702d26f51c06',1,'sdk_defs.h']]],
+  ['global_5finterrupts',['global_interrupts',['../group___c_a_n_f_d___w.html#a21e0a69bb22962d5c20acc72a0d94ac9',1,'canfd_w_global_cfg_t']]],
   ['gpio_5fw_5fextended_5fcfg_5ft',['gpio_w_extended_cfg_t',['../group___g_p_i_o___w.html#structgpio__w__extended__cfg__t',1,'']]],
   ['gpio_5fw_5finstance_5fctrl_5ft',['gpio_w_instance_ctrl_t',['../group___g_p_i_o___w.html#structgpio__w__instance__ctrl__t',1,'']]],
   ['gpio_5fw_5fperipheral_5facomp',['GPIO_W_PERIPHERAL_ACOMP',['../group___g_p_i_o___w.html#gga04e8b33d70819b91a4c5840710ec3cefabf9f59f4f8432c8baefb8cf4e1c7faca',1,'r_gpio_w.h']]],
@@ -32,5 +35,8 @@ var searchData=
   ['gpio_5fw_5fperipheral_5fqspi',['GPIO_W_PERIPHERAL_QSPI',['../group___g_p_i_o___w.html#gga04e8b33d70819b91a4c5840710ec3cefa4badd8e201d798c08ac50732767f81a8',1,'r_gpio_w.h']]],
   ['gpio_5fw_5fperipheral_5ft',['gpio_w_peripheral_t',['../group___g_p_i_o___w.html#ga04e8b33d70819b91a4c5840710ec3cef',1,'r_gpio_w.h']]],
   ['gpio_5fw_5fperipheral_5ftrace',['GPIO_W_PERIPHERAL_TRACE',['../group___g_p_i_o___w.html#gga04e8b33d70819b91a4c5840710ec3cefacc0c4af8dd3d4c988538eab5856d319d',1,'r_gpio_w.h']]],
-  ['group_5fmask',['group_mask',['../group___a_d_c___a_p_i.html#a2e4f7b7ce1a5858b39f7a85ad16ab655',1,'adc_callback_args_t']]]
+  ['group',['group',['../group___e_l_c___w.html#ad9533e0a01752831b883ef3586494d5b',1,'elc_w_extended_cfg_t']]],
+  ['group_5fmask',['group_mask',['../group___a_d_c___w___b.html#a5b9c617efe2e47baf55d6709db3155de',1,'adc_w_b_scan_cfg_t::group_mask()'],['../group___a_d_c___a_p_i.html#a2e4f7b7ce1a5858b39f7a85ad16ab655',1,'adc_callback_args_t::group_mask()']]],
+  ['gsm_5fmode',['gsm_mode',['../group___s_m_c_i___a_p_i.html#ab7e04b03829f82a8d677167a89966692',1,'smci_transfer_mode_t']]],
+  ['guard_5ftimer_5fcycles',['guard_timer_cycles',['../group___s_m_c_i___w.html#a92ec2431e33e402ac0d7ca5ea12f7fb4',1,'smci_w_extended_cfg_t']]]
 ];

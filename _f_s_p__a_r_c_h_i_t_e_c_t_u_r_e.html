@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -353,8 +353,8 @@ Module Versioning</h2>
 <p>All modules that are part of FSP or integrated with FSP are tested as a package. Mixing versions is not encouraged and may lead to support issues.</p>
 <h1><a class="anchor" id="fsp-stacks"></a>
 FSP Stacks</h1>
-<p>When modules are layered atop one another, an FSP stack is formed. The stacking process is performed by matching what one module provides with what another module requires. For example, the SPI module (<a class="el" href="group___s_p_i___w.html">SPI_W (r_spi_w)</a>) requires a module that provides the transfer interface (<a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html">Transfer Interface</a>) to send or receive data without a CPU interrupt. The transfer interface requirement can be fulfilled by the DMAC driver module (DMAC) or DTC.</p>
-<p>Through this methodology the same code can be shared by several modules simultaneously. The example below illustrates how the same DMAC module can be used with SPI (<a class="el" href="group___s_p_i___w.html">SPI_W (r_spi_w)</a>), UART (<a class="el" href="group___u_a_r_t___w.html">UART (r_uart_w)</a>) and SDHI ().</p>
+<p>When modules are layered atop one another, an FSP stack is formed. The stacking process is performed by matching what one module provides with what another module requires. For example, the SPI module (<a class="el" href="group___s_p_i___w.html">SPI (r_spi_w)</a>) requires a module that provides the transfer interface (<a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html">Transfer Interface</a>) to send or receive data without a CPU interrupt. The transfer interface requirement can be fulfilled by the DMAC driver module (DMAC) or DTC.</p>
+<p>Through this methodology the same code can be shared by several modules simultaneously. The example below illustrates how the same DMAC module can be used with SPI (<a class="el" href="group___s_p_i___w.html">SPI (r_spi_w)</a>), UART (<a class="el" href="group___u_a_r_t___w.html">UART (r_uart_w)</a>) and SDHI ().</p>
 <div class="image">
 <object type="image/svg+xml" data="figure-fsp-multiple-drivers-use-dtc.svg">figure-fsp-multiple-drivers-use-dtc.svg</object>
 <div class="caption">
@@ -510,7 +510,7 @@ Use the Instance API in the Application</h3>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

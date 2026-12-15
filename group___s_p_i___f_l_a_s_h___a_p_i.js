@@ -124,5 +124,8 @@ var group___s_p_i___f_l_a_s_h___a_p_i =
       [ "SPI_FLASH_DUMMY_CLOCKS_30", "group___s_p_i___f_l_a_s_h___a_p_i.html#ggaa1e03cbf0d565f4ae7ad2e41d85802fea047f2b71267ffaee5a6912d58854302b", null ],
       [ "SPI_FLASH_DUMMY_CLOCKS_31", "group___s_p_i___f_l_a_s_h___a_p_i.html#ggaa1e03cbf0d565f4ae7ad2e41d85802feafaa464bb01a99230e64495288b7592c1", null ]
     ] ],
-    [ "spi_flash_direct_transfer_dir_t", "group___s_p_i___f_l_a_s_h___a_p_i.html#ga80ecf65e658f5b36bfe0bf2d88dd3ca5", null ]
+    [ "spi_flash_direct_transfer_dir_t", "group___s_p_i___f_l_a_s_h___a_p_i.html#ga80ecf65e658f5b36bfe0bf2d88dd3ca5", [
+      [ "SPI_FLASH_DIRECT_TRANSFER_DIR_READ", "group___s_p_i___f_l_a_s_h___a_p_i.html#gga80ecf65e658f5b36bfe0bf2d88dd3ca5a58b6091f3cbe4b1bddce69ae1b3ad740", null ],
+      [ "SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE", "group___s_p_i___f_l_a_s_h___a_p_i.html#gga80ecf65e658f5b36bfe0bf2d88dd3ca5aff5ed46e82fdd8904d5c1d2649d5c6be", null ]
+    ] ]
 ];

@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -1038,13 +1038,31 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___r_t_c___a_p_i.html#gad2e192ed9a33b6c005c2c19ccbd6a21b">rtc_event_t</a></td>
+          <td class="memname">enum rtc_event_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Events that can trigger a callback function </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21bab2d201ffa3ef8219d41fec7009c5a3d4"></a>RTC_EVENT_ALARM_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ALARM 0 IRQ. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21baca594abcba9c69db7cb0b866163d1cd6"></a>RTC_EVENT_PERIODIC_HOS_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ROLL-OVER on HOS IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21ba9b3b5d44ee0e9cdbea20c1bca3912fbe"></a>RTC_EVENT_PERIODIC_SEC_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ROLL-OVER on SEC IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21bacb1c701c349bbca03d80c31846d971f3"></a>RTC_EVENT_PERIODIC_MIN_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ROLL-OVER on MIN IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21ba4590e550f4417caceb0294e917da56b2"></a>RTC_EVENT_PERIODIC_HOUR_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ROLL-OVER on HOUR IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21ba4806ad04b752e5bfae7d53e38951d998"></a>RTC_EVENT_PERIODIC_DAY_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ROLL-OVER on DAY IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21ba652e431c275156710c99a1f6ac392a0f"></a>RTC_EVENT_PERIODIC_MNTH_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ROLL-OVER on MNTH IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21bab2d201ffa3ef8219d41fec7009c5a3d4"></a>RTC_EVENT_ALARM_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ALARM IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21ba32818d089c15c50d17a13dce861db7d8"></a>RTC_EVENT_PERIODIC_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ROLL-OVER IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21babb32f8253ededb97c22132eebaf36420"></a>RTC_EVENT_CAPTURE_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock CAPTURE IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21bab2d201ffa3ef8219d41fec7009c5a3d4"></a>RTC_EVENT_ALARM_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ALARM 0 IRQ. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggad2e192ed9a33b6c005c2c19ccbd6a21bad269f3ac02b4c6a8cd6b0be90b62ba30"></a>RTC_EVENT_ALARM1_IRQ&#160;</td><td class="fielddoc"><p>Real Time Clock ALARM 1 IRQ. </p>
 </td></tr>
@@ -1076,13 +1094,19 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___r_t_c___a_p_i.html#gad8eef26a825fa4a0c5a417f8be08ccc6">rtc_clock_source_t</a></td>
+          <td class="memname">enum rtc_clock_source_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Clock source for the RTC block </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggad8eef26a825fa4a0c5a417f8be08ccc6a7b64e5bbc3adc81add25128016631364"></a>RTC_CLOCK_SOURCE_SUBCLK&#160;</td><td class="fielddoc"><p>Sub-clock oscillator. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggad8eef26a825fa4a0c5a417f8be08ccc6a5b29fac46a37893446d927220f66ad84"></a>RTC_CLOCK_SOURCE_LP_CLK&#160;</td><td class="fielddoc"><p>Low-Power clock selected at open() (must be RCX or XTAL32K) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad8eef26a825fa4a0c5a417f8be08ccc6a39ad86526575930923eeb446c5fdd19c"></a>RTC_CLOCK_SOURCE_RCX&#160;</td><td class="fielddoc"><p>RCX (LOCO) internal oscillator. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad8eef26a825fa4a0c5a417f8be08ccc6abb1eefaa2656b5c6a9723bfa6c5852cb"></a>RTC_CLOCK_SOURCE_XTAL32K&#160;</td><td class="fielddoc"><p>XTAL32K (SUBCLK) crystal oscillator. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad8eef26a825fa4a0c5a417f8be08ccc6a7b64e5bbc3adc81add25128016631364"></a>RTC_CLOCK_SOURCE_SUBCLK&#160;</td><td class="fielddoc"><p>Sub-clock oscillator. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggad8eef26a825fa4a0c5a417f8be08ccc6abd7cdef56193166a8a680504e1f3f5fa"></a>RTC_CLOCK_SOURCE_LOCO&#160;</td><td class="fielddoc"><p>Low power On Chip Oscillator. </p>
 </td></tr>
@@ -1189,13 +1213,27 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___r_t_c___a_p_i.html#gacbf0a3d09430a65ca1b3179819183f01">rtc_periodic_irq_select_t</a></td>
+          <td class="memname">enum rtc_periodic_irq_select_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Periodic Interrupt select </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01a2f22d5de616b4249e26741a2d1af200d"></a>RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_256_SECOND&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1/256 second. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01af15d21ca1fba69c8f405eb9d6273f378"></a>RTC_PERIODIC_IRQ_SELECT_DISABLE&#160;</td><td class="fielddoc"><p>Disable periodic interrupts. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01ac89cdda9e9a2ea8997faa773b2949176"></a>RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_100_SECOND&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1/100 second. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01a35f83abe856065e723ec538a5e708a6d"></a>RTC_PERIODIC_IRQ_SELECT_1_SECOND&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1 second. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01ac34dc974fe29c14a5629fe164e6f0cd3"></a>RTC_PERIODIC_IRQ_SELECT_1_MINUTE&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1 minute. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01a9b69082088629007baba227606dabf7a"></a>RTC_PERIODIC_IRQ_SELECT_1_HOUR&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1 hour. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01a858efb3d6980d080ebdbd6d2d978f447"></a>RTC_PERIODIC_IRQ_SELECT_1_DAY&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1 day. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01ada0ec080ff6e58e5bb1601cf6e5d198f"></a>RTC_PERIODIC_IRQ_SELECT_1_MONTH&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1 month. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01a2f22d5de616b4249e26741a2d1af200d"></a>RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_256_SECOND&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1/256 second. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggacbf0a3d09430a65ca1b3179819183f01ac5e572907bd22dee0bcc223b701be0c7"></a>RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_128_SECOND&#160;</td><td class="fielddoc"><p>A periodic irq is generated every 1/128 second. </p>
 </td></tr>
@@ -1234,13 +1272,23 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___r_t_c___a_p_i.html#ga60a231559f89a160d0849ae222518eca">rtc_time_capture_source_t</a></td>
+          <td class="memname">enum rtc_time_capture_source_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Time capture trigger source </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga60a231559f89a160d0849ae222518ecaadab60261dd01089e692cf2773b2d600d"></a>RTC_TIME_CAPTURE_SOURCE_DISABLED&#160;</td><td class="fielddoc"><p>Disable trigger. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga60a231559f89a160d0849ae222518ecaab80f4151122f5c5305921cd45ab0a779"></a>RTC_TIME_CAPTURE_SOURCE_SOFTWARE&#160;</td><td class="fielddoc"><p>Software trigger. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga60a231559f89a160d0849ae222518ecaafea97857443fe80f89e2b32533005cd5"></a>RTC_TIME_CAPTURE_SOURCE_PIN_RISING&#160;</td><td class="fielddoc"><p>Rising edge pin trigger. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga60a231559f89a160d0849ae222518ecaaafff8e150784ffc05af8976ed5a226cc"></a>RTC_TIME_CAPTURE_SOURCE_ELC_EVENT&#160;</td><td class="fielddoc"><p>ELC event trigger. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga60a231559f89a160d0849ae222518ecaa74b616ab24c70b286d37f1f01030823a"></a>RTC_TIME_CAPTURE_SOURCE_PIN_FALLING&#160;</td><td class="fielddoc"><p>Falling edge pin trigger. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga60a231559f89a160d0849ae222518ecaadab60261dd01089e692cf2773b2d600d"></a>RTC_TIME_CAPTURE_SOURCE_DISABLED&#160;</td><td class="fielddoc"><p>Disable trigger. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga60a231559f89a160d0849ae222518ecaafea97857443fe80f89e2b32533005cd5"></a>RTC_TIME_CAPTURE_SOURCE_PIN_RISING&#160;</td><td class="fielddoc"><p>Rising edge pin trigger. </p>
 </td></tr>
@@ -1310,7 +1358,7 @@ Pointer to the API structure for this instance. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

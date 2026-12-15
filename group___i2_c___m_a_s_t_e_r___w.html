@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -364,7 +364,7 @@ HighSpeed</li>
 </ul>
 </td><td>Standard </td><td>Select the maximum desired transfer rate.<br />
 <br />
-The actual transfer rate achieved, will be determined by the selected System Clock and the SCL High/Low Count configuration provided in module's extendend configuration. </td></tr>
+The actual transfer rate achieved, will be determined by the selected System Clock and the SCL High/Low Count configuration provided in module's extended configuration. </td></tr>
 <tr class="tree_none">
 <td>Custom Rate (bps)</td><td>Value must be a non-negative integer</td><td>0 </td><td>Set a custom bitrate (bps). Set to 0 to use the maximum bitrate for the selected mode.<br />
 <br />
@@ -383,6 +383,10 @@ Enabled</li>
 Disabled</li>
 </ul>
 </td><td>Disabled </td><td>Bus Clear setting to recover the bus when SCL or SDA is stuck at low. </td></tr>
+<tr class="tree_none">
+<td>SDA Hold Time Counts (TX)</td><td>Value must be an integer between 1 and 0xFFFF</td><td>0x01 </td><td>Select the Data Hold time in counts of source clock periods when in Transmitter mode. </td></tr>
+<tr class="tree_none">
+<td>SDA Hold Time Counts (RX)</td><td>Value must be an integer between 0 and 0xFF</td><td>0x00 </td><td>Select the Data Hold time in counts of source clock periods when in Receiver mode. </td></tr>
 <tr class="tree_none">
 <td>SCL Stuck at Low Timeout</td><td>Must be an integer between 0x1 and 0xFFFFFFFF</td><td>0xFFFFFFFF </td><td>Timeout value, in I2C-supplied clock cycles, from when SCL becomes stuck at low until the interrupt to start Bus Clear is triggered. It is effective only when Bus Clear is Enabled. </td></tr>
 <tr class="tree_none">
@@ -420,6 +424,10 @@ Disabled</li>
 <h2><a class="anchor" id="r-i2c_master_w-clock-configuration"></a>
 Clock Configuration</h2>
 <p>The I2C peripheral module uses the System Clock (Div1/DivN) as its clock source. The actual I2C transfer rate will be calculated and set by the tooling depending on the selected transfer rate. If the clock source is configured in such a manner that the selected internal rate cannot be achieved, an error will be returned.</p>
+<h2><a class="anchor" id="r-i2c_master_w-sda-timing-configuration"></a>
+SDA Timing Configuration</h2>
+<p>The SDA Hold Time Counts (TX/RX) properties configure the <code>clock_settings.sda_hold_tx_counts</code> and <code>clock_settings.sda_hold_rx_counts</code> members of the extended configuration. These counts are expressed in periods of the selected I2C source clock. The driver programs the SDA hold register during initialization while the controller is disabled.</p>
+<p>Hand-written configurations must also initialize these members. The configurator defaults are 0x01 for TX hold and 0x00 for RX hold.</p>
 <h2><a class="anchor" id="r-i2c_master_w-pin-configuration"></a>
 Pin Configuration</h2>
 <p>The I2C peripheral module uses pins on the MCU to communicate to external devices. I/O pins must be selected and configured as required by the external device. An I2C channel would consist of two pins - SDA and SCL for data/address and clock respectively.</p>
@@ -451,7 +459,7 @@ Enabling DTC/DMAC with the I2C_W</h2>
 <ul>
 <li>DTC/DMA transfer support is configurable and is disabled from the build by default. The I2C_W driver provides two DTC instances for transmission and reception respectively. The DTC/DMAC instances can be enabled individually during configuration.</li>
 <li>DTC/DMA is helpful for minimizing interrupts during large transactions. Many I2C applications have shorter transactions. These applications will likely not see any improvement with DTC/DMA. I2C often runs at a much slower speed than the CPU core clock. Some applications with longer transactions may prefer servicing the interrupts at the I2C bitrate to the overhead of bringing in the DTC/DMAC driver.</li>
-<li>For further details on DTC please refer to DTC_W and on DMAC please refer to DMAC_W_B</li>
+<li>For further details on DTC please refer to <a class="el" href="group___d_t_c___w.html">Data Transfer Controller (r_dtc_w)</a> and on DMAC please refer to <a class="el" href="group___d_m_a_c___w___b.html">DMA (r_dmac_w_b)</a></li>
 </ul>
 <h2><a class="anchor" id="r-i2c_master_w-multiple-devices-on-same-bus"></a>
 Multiple Devices on the Bus</h2>
@@ -526,6 +534,18 @@ I2C clock (SCL) high count. </td></tr>
 scl_lcnt</td>
 <td class="fielddoc">
 I2C clock (SCL) low count. </td></tr>
+<tr><td class="fieldtype">
+<a id="a2e879cf11e19a2aea47b358170ffa7de"></a>uint16_t</td>
+<td class="fieldname">
+sda_hold_tx_counts</td>
+<td class="fielddoc">
+SDA hold time in counts of source clock periods when transmitting. </td></tr>
+<tr><td class="fieldtype">
+<a id="ad6c83911dd566a4b82cc3500cb95eaf4"></a>uint16_t</td>
+<td class="fieldname">
+sda_hold_rx_counts</td>
+<td class="fielddoc">
+SDA hold time in counts of source clock periods when receiving. </td></tr>
 </table>
 
 </div>
@@ -1035,6 +1055,7 @@ Generic I2C Interrupt Priority. </td></tr>
   <table class="retval">
     <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
     <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
   </table>
@@ -1132,7 +1153,7 @@ Generic I2C Interrupt Priority. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

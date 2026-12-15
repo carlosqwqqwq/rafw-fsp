@@ -1,0 +1,77 @@
+var group___c_a_n_f_d___w =
+[
+    [ "canfd_w_afl_entry_t", "group___c_a_n_f_d___w.html#structcanfd__w__afl__entry__t", null ],
+    [ "canfd_w_global_cfg_t", "group___c_a_n_f_d___w.html#structcanfd__w__global__cfg__t", [
+      [ "global_interrupts", "group___c_a_n_f_d___w.html#a21e0a69bb22962d5c20acc72a0d94ac9", null ],
+      [ "global_config", "group___c_a_n_f_d___w.html#a003957138df9ec7015879bae1f396a3a", null ],
+      [ "rx_fifo_config", "group___c_a_n_f_d___w.html#a77af4cf3aa8cf9086d76a3be6df227ff", null ],
+      [ "rx_mb_config", "group___c_a_n_f_d___w.html#a1f5adcba126535ac0dc45b4482c15570", null ],
+      [ "global_err_ipl", "group___c_a_n_f_d___w.html#add41a89950c65cc306f3724df171d215", null ],
+      [ "rx_fifo_ipl", "group___c_a_n_f_d___w.html#a1f4ce47f75efbfa0ede2ba5617bfb227", null ],
+      [ "common_fifo_config", "group___c_a_n_f_d___w.html#a37136355e90d8470712640eb81202111", null ]
+    ] ],
+    [ "canfd_w_extended_cfg_t", "group___c_a_n_f_d___w.html#structcanfd__w__extended__cfg__t", [
+      [ "p_afl", "group___c_a_n_f_d___w.html#a148369a927ee60167d22acc5d1c33a45", null ],
+      [ "txmb_txi_enable", "group___c_a_n_f_d___w.html#ac406399338d351f25710358acae54848", null ],
+      [ "error_interrupts", "group___c_a_n_f_d___w.html#a76f6baf5d8d1f05debd11e9911d5ca42", null ],
+      [ "p_data_timing", "group___c_a_n_f_d___w.html#ab48631e1c8be332cd9b94a33b5b71d5c", null ],
+      [ "delay_compensation", "group___c_a_n_f_d___w.html#acf7fbd4c2169da4e9e393306d81040ce", null ],
+      [ "p_global_cfg", "group___c_a_n_f_d___w.html#a3a764ff699cfed006e3ec499ac6a2dd2", null ],
+      [ "select_divn", "group___c_a_n_f_d___w.html#a07e3729916af6767c6e08dab4c932839", null ]
+    ] ],
+    [ "canfd_w_status_t", "group___c_a_n_f_d___w.html#ga5b2d2be27a1404cfb2209169368e973c", [
+      [ "CANFD_STATUS_RESET_MODE", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca9d1022be800bc150d6daf64245c198ec", null ],
+      [ "CANFD_STATUS_HALT_MODE", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca3d1b4528bdce56d189277bedac424cc4", null ],
+      [ "CANFD_STATUS_SLEEP_MODE", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca0a2d6442a22874bd0016a444f6f8d16a", null ],
+      [ "CANFD_STATUS_ERROR_PASSIVE", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973caa108c9efbacb5e55777e0e0339a9be07", null ],
+      [ "CANFD_STATUS_BUS_OFF", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca23dd8461a4d2bf187fba45b46a3fff93", null ],
+      [ "CANFD_STATUS_TRANSMITTING", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca3e66a7f94e0abd296376c545e7388f2e", null ],
+      [ "CANFD_STATUS_RECEIVING", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca0591ba665da851a63de95c9d819673d5", null ],
+      [ "CANFD_STATUS_READY", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca028b55778be2605790aedf97f8491c8d", null ],
+      [ "CANFD_STATUS_ESI", "group___c_a_n_f_d___w.html#gga5b2d2be27a1404cfb2209169368e973ca5701150882ad9d87efee5ade0a4c658c", null ]
+    ] ],
+    [ "canfd_w_error_t", "group___c_a_n_f_d___w.html#ga543322b7993529276da79310231ce028", [
+      [ "CANFD_ERROR_CHANNEL_BUS", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a4fa7f77f606948c2409343b262b9a6a6", null ],
+      [ "CANFD_ERROR_CHANNEL_WARNING", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a1e8de2fee13f446d6d7f218420af1a75", null ],
+      [ "CANFD_ERROR_CHANNEL_PASSIVE", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a30a620f848af57cf1da8fce485c518ee", null ],
+      [ "CANFD_ERROR_CHANNEL_BUS_OFF_ENTRY", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a0fe1987f2df69fa7787ccae5a020968e", null ],
+      [ "CANFD_ERROR_CHANNEL_BUS_OFF_RECOVERY", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028ad1f966b89bb8ff0403a70e3a0170383f", null ],
+      [ "CANFD_ERROR_CHANNEL_OVERLOAD", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028ac0191e933ec767fbc545ff93697aaafb", null ],
+      [ "CANFD_ERROR_CHANNEL_BUS_LOCK", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a62b2afdb4d00175d7ee90c4f86b917d9", null ],
+      [ "CANFD_ERROR_CHANNEL_ARBITRATION_LOSS", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a38ec5eabdb1b8b29cece678ae973e1b8", null ],
+      [ "CANFD_ERROR_CHANNEL_STUFF", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a47a1524b5138710ca7fd5b55325a823d", null ],
+      [ "CANFD_ERROR_CHANNEL_FORM", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028abee54fb0333c85f37a216959e18b7a11", null ],
+      [ "CANFD_ERROR_CHANNEL_ACK", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028abc967223593d6928cfa24aef349f5e64", null ],
+      [ "CANFD_ERROR_CHANNEL_CRC", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a529535a14f0b9aa29b20ba5b22abb225", null ],
+      [ "CANFD_ERROR_CHANNEL_BIT_RECESSIVE", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028acdd82b46241db3cd909c4950a263cb36", null ],
+      [ "CANFD_ERROR_CHANNEL_BIT_DOMINANT", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028afe7d23457db11eedaa48cec9b1d9b3a6", null ],
+      [ "CANFD_ERROR_CHANNEL_ACK_DELIMITER", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a5c4e3bece7c60441a51d3899e73a158f", null ],
+      [ "CANFD_ERROR_GLOBAL_DLC", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028ac1b7da9fdca7a6fa3c9b9ba33371f4a8", null ],
+      [ "CANFD_ERROR_GLOBAL_MESSAGE_LOST", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028abee1888c27382c7121781db44c31bc2b", null ],
+      [ "CANFD_ERROR_GLOBAL_PAYLOAD_OVERFLOW", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a5d38f69b80c5a2ca136cc2372885dd15", null ],
+      [ "CANFD_ERROR_GLOBAL_TXQ_OVERWRITE", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028aabb74eb7c63e572823fdc251ee430510", null ],
+      [ "CANFD_ERROR_GLOBAL_TXQ_MESSAGE_LOST", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a46568698565919a0a2f47cb8f3641799", null ],
+      [ "CANFD_ERROR_GLOBAL_CH0_SCAN_FAIL", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a12b3e818b05c74a2e138ea58893151af", null ],
+      [ "CANFD_ERROR_GLOBAL_CH1_SCAN_FAIL", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028abad26cd9692b98e885b8f80eea26c9d9", null ],
+      [ "CANFD_ERROR_GLOBAL_CH0_ECC", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028acc2641aa9a3f9543af9d27313ba09001", null ],
+      [ "CANFD_ERROR_GLOBAL_CH1_ECC", "group___c_a_n_f_d___w.html#gga543322b7993529276da79310231ce028a632b3d6e96c5d7f468dfd4c0b33b1f86", null ]
+    ] ],
+    [ "canfd_w_tx_buffer_t", "group___c_a_n_f_d___w.html#gab383d747e3fad7ffd965ebbde03f19f6", null ],
+    [ "canfd_w_tx_mb_t", "group___c_a_n_f_d___w.html#ga62f0cfd7a102ad0280dc6378d0dc7a4c", null ],
+    [ "canfd_w_rx_buffer_t", "group___c_a_n_f_d___w.html#gae2521dba19efadc080af7ed7916c5ddc", null ],
+    [ "canfd_w_rx_mb_t", "group___c_a_n_f_d___w.html#ga423bcbbee75746609adb60b00de551f1", null ],
+    [ "canfd_w_rx_fifo_t", "group___c_a_n_f_d___w.html#ga3114b4c24a2b161609fd3bd9cfe8313f", null ],
+    [ "canfd_w_minimum_dlc_t", "group___c_a_n_f_d___w.html#ga14ea43491eee521e55208edfdfee732f", null ],
+    [ "canfd_w_frame_options_t", "group___c_a_n_f_d___w.html#ga47899dc75b8b6ab547e450a8aba8f2f2", [
+      [ "CANFD_FRAME_OPTION_ERROR", "group___c_a_n_f_d___w.html#gga47899dc75b8b6ab547e450a8aba8f2f2ad719b21681eae000b3bf7f55ef225470", null ],
+      [ "CANFD_FRAME_OPTION_BRS", "group___c_a_n_f_d___w.html#gga47899dc75b8b6ab547e450a8aba8f2f2a4a5ce70c8fb9ab5d9e320a79dd59aebf", null ],
+      [ "CANFD_FRAME_OPTION_FD", "group___c_a_n_f_d___w.html#gga47899dc75b8b6ab547e450a8aba8f2f2a46bb2a869fc5c7b63b16bc822d4ec712", null ]
+    ] ],
+    [ "R_CANFD_W_Open", "group___c_a_n_f_d___w.html#ga3413d98dfc0cc0dd3ce382204b888974", null ],
+    [ "R_CANFD_W_Close", "group___c_a_n_f_d___w.html#ga5844c60081ea38e9ca3d7fac62c5f618", null ],
+    [ "R_CANFD_W_Write", "group___c_a_n_f_d___w.html#gab442851ba648bd4d54f8e0c94fc5ccf8", null ],
+    [ "R_CANFD_W_Read", "group___c_a_n_f_d___w.html#ga3ca2dc22cf7cb50811431a2b4fe6ceba", null ],
+    [ "R_CANFD_W_ModeTransition", "group___c_a_n_f_d___w.html#ga16088ce7875f5e592838abfe50593ca9", null ],
+    [ "R_CANFD_W_InfoGet", "group___c_a_n_f_d___w.html#ga85bdeb5b0441211fb9156d5b92e18920", null ],
+    [ "R_CANFD_W_CallbackSet", "group___c_a_n_f_d___w.html#ga932c12fbb6236b39b4050be73927b01e", null ]
+];

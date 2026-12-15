@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -407,6 +407,14 @@ Disabled</li>
 </td><td>Disabled </td><td>Enabled: The timer switches the mode from one-shot to periodic after the one-shot expires.<br />
 Disabled: The timer keeps one-shot mode after the one-shot expiration and wait for next trigger.<br />
 To receive the interrupt when one-shot expires, please enable this property. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> General &gt; Register Update Mode  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Reload (TIM_RELOAD)</td><td>MCU Specific Options</td><td></td><td>Select when writes to the timer reload register take effect on MCUs that support buffered register updates. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">PWM Frequency (TIM_PWM_FREQ)</td><td>MCU Specific Options</td><td></td><td>Select when writes to the PWM frequency/duty cycle register take effect on MCUs that support buffered register updates. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">One-Shot Width (TIM_SHOTWIDTH)</td><td>MCU Specific Options</td><td></td><td>Select when writes to the one-shot width register take effect on MCUs that support buffered register updates. </td></tr>
 <tr class="tree_lvl_1_item">
 <td class="tree_lvl_1_cell">Name</td><td>Name must be a valid C symbol</td><td>g_timer0 </td><td>Module name. </td></tr>
 <tr class="tree_lvl_1_item">
@@ -555,6 +563,64 @@ Rising Edge</li>
 Falling Edge</li>
 </ul>
 </td><td>Disabled </td><td>Capture trigger will occure on the selected edge when an option other than disabled is selected. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Input &gt; Dual Capture  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Pair Channels A, B</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, Capture Channel B uses Capture Channel A's pin instead of its own, so both channels capture opposite edges of the same signal. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Pair Channels B, C</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, Capture Channel C uses Capture Channel B's pin instead of its own, so both channels capture opposite edges of the same signal. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Pair Channels C, D</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, Capture Channel D uses Capture Channel C's pin instead of its own, so both channels capture opposite edges of the same signal. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Pair Channels D, E</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, Capture Channel E uses Capture Channel D's pin instead of its own, so both channels capture opposite edges of the same signal. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Pair Channels E, F</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, Capture Channel F uses Capture Channel E's pin instead of its own, so both channels capture opposite edges of the same signal. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Pair Channels F, G</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, Capture Channel G uses Capture Channel F's pin instead of its own, so both channels capture opposite edges of the same signal. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Pair Channels G, H</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, Capture Channel H uses Capture Channel G's pin instead of its own, so both channels capture opposite edges of the same signal. </td></tr>
 <tr class="tree_lvl_1_item">
 <td class="tree_lvl_1_cell">Timer ELC Signal Source</td><td>MCU Specific Options</td><td></td><td>ELC source that will trigger the Timer </td></tr>
 <tr class="tree_lvl_1_item">
@@ -701,6 +767,21 @@ Usage Notes</h1>
 <li>Input Tab &ndash;&gt; ELC Task &ndash;&gt; Set to "Capture TIM_W Snapshot".</li>
 <li>Input Tab &ndash;&gt; ELC Channel &ndash;&gt; Set the desired capture channel.</li>
 </ul>
+<h2>Dual Capture (capturing both edges of the same pin)</h2>
+<p>Each capture channel latches a timestamp on a single edge (rising or falling) of a single pin. To measure the width of a pulse, configure two adjacent capture channels on the same input pin, one triggering on the rising edge and the other on the falling edge. The pulse width is the difference between the two captured timestamps.</p>
+<p>The pins tab assigns a physical pin to one capture channel at a time. The "Dual Capture" property group under the Input tab lets adjacent channel pairs, for example A &amp; B or B &amp; C, share a single pin. When enabled, the second channel of the pair reuses the pin of the first channel in the pair (for example, enabling "Channel A &amp; Channel B" makes Channel B use Channel A's pin):</p>
+<ol type="1">
+<li>Assign the input pin to Capture Channel A in the "Pins" configuration tab. Pins configuration tab &ndash;&gt; P009 &ndash;&gt; Capture Channel A</li>
+<li>Set the number of channels used for Capture operations. General Tab &ndash;&gt; Capture/Compare Match Operations &ndash;&gt; Number of channels to be configured &ndash;&gt; Set to 2 or higher.</li>
+<li>Configure the capture triggers and enable the dual-capture pair.<ul>
+<li>Input Tab &ndash;&gt; Capture Trigger &ndash;&gt; Capture Channel GPIO A Trigger &ndash;&gt; Rising Edge.</li>
+<li>Input Tab &ndash;&gt; Capture Trigger &ndash;&gt; Capture Channel GPIO B Trigger &ndash;&gt; Falling Edge.</li>
+<li>Input Tab &ndash;&gt; Dual Capture &ndash;&gt; Channel A &amp; Channel B &ndash;&gt; Enabled.</li>
+</ul>
+</li>
+</ol>
+<p>Channel B then captures the falling edge of the same pin that Channel A captures on the rising edge, without needing a second pin assignment.</p>
+<p>When configuring the driver directly in code, set the same <code>capture_source</code> pin on two <code><a class="el" href="group___t_i_m___w.html#structtim__w__operation__channel__cfg">tim_w_operation_channel_cfg</a></code> entries with opposite <code>capture_trigger</code> edges.</p>
 <h2>Source Divider</h2>
 <p>Clock source divider is calculated automatically based on the period, source clock and period units set by the user, if the source divider property is set to "auto".</p>
 <p>If a specific divider is required, the user can select it in Clock source divider property.</p>
@@ -708,7 +789,7 @@ Usage Notes</h1>
 <p>The Configuration editor will automatically calculate the period value and source clock divider based on the selected period time, units and clock speed.</p>
 <p>When the selected period unit is "Raw counts", the maximum period setting is 0x10000000000. This will configure the TIM_W with the maximum period and a count clock divisor.</p>
 <h2>Updating Period and Duty Cycle</h2>
-<p>The period and duty cycle are updated immediately after calling <a class="el" href="group___t_i_m___w.html#ga04c0aef613d95c9ba43bdad83465b475">R_TIM_W_PeriodSet()</a> or <a class="el" href="group___t_i_m___w.html#ga8280a3f632373e44961a77f866dc234f">R_TIM_W_DutyCycleSet()</a>.</p>
+<p><a class="el" href="group___t_i_m___w.html#ga04c0aef613d95c9ba43bdad83465b475">R_TIM_W_PeriodSet()</a> and <a class="el" href="group___t_i_m___w.html#ga8280a3f632373e44961a77f866dc234f">R_TIM_W_DutyCycleSet()</a> write the requested values to the timer registers when called. On MCUs that support buffered register updates, the active period, duty cycle, reload value or one-shot shot width may not change until the hardware-defined update point, such as the end of the current timer, one-shot or PWM cycle. The defaults the reload, PWM frequency/duty cycle, and one-shot shot-width update modes to Immediate. Select Buffered when the new value should take effect at the hardware-defined update point instead of immediately.</p>
 <p>To configure the TIM_W for the maximum period, set Period from the General Tab to 0x10000000000.</p>
 <h2>One-Shot Mode</h2>
 <p><a class="anchor" id="um_timer_one_shot_mode"></a> In One-shot mode, the TIM_W counts upwards only on period configured by the sum of Period and Delay. When One-shot has expired, TIM_W is ready to repeat the process.</p>
@@ -1130,9 +1211,9 @@ p_ccm_cfg</td>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required input pointer is NULL or the source divider is invalid. </td></tr>
     <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>Module is already open. </td></tr>
     <tr><td class="paramname">FSP_ERR_IRQ_BSP_DISABLED</td><td><a class="el" href="group___t_i_m_e_r___a_p_i.html#a7d2f434f07723a53b504751e9e5ac540">timer_cfg_t::p_callback</a> is not NULL, but ISR is not enabled. </td></tr>
-    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>PWM mode cant be accessed without TIM_W_CFG_OUTPUT_SUPPORT_ENABLE == 1 </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>PWM mode cant be accessed without TIM_W_CFG_OUTPUT_SUPPORT_ENABLE == 1 VDD timer is not in periodic mode. </td></tr>
     <tr><td class="paramname">FSP_ERR_INVALID_CHANNEL</td><td>PWM sync supports only TIM as master. </td></tr>
-    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Invalid argument passed for one-shot mode, capture/compare as well as count down are not supported. Capture/compare channel size is out of limit. PWM period or duty cycle values are not within valid limits. PWM sync can not be set without the PWM mode active. CCM Channel configuration is empty while channel size is not zero. Elc_channel exceeds the CCM channel size. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Invalid argument passed for one-shot mode, capture/compare as well as count down are not supported. Capture/compare channel size is out of limit. PWM period or duty cycle values are not within valid limits. PWM sync can not be set without the PWM mode active. CCM Channel configuration is empty while channel size is not zero. Elc_channel exceeds the CCM channel size. VDD timer: count source is not LP clock, direction is not up, or free_run is not set. LF timer: count source is not LP clock. </td></tr>
     <tr><td class="paramname">FSP_ERR_IP_CHANNEL_NOT_PRESENT</td><td>The channel requested in the p_cfg parameter is not available on this device. </td></tr>
   </table>
   </dd>
@@ -1244,6 +1325,7 @@ p_ccm_cfg</td>
     <tr><td class="paramname">FSP_SUCCESS</td><td>External events successfully enabled. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The instance is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>Operation is not supported by the VDD timer. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1272,6 +1354,7 @@ p_ccm_cfg</td>
     <tr><td class="paramname">FSP_SUCCESS</td><td>External events successfully disabled. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl was NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The instance is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>Operation is not supported by the VDD timer. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1403,7 +1486,7 @@ p_ccm_cfg</td>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The instance is not opened. </td></tr>
     <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Duty cycle is larger than period. </td></tr>
     <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>Duty cycle can only be configured in PWM mode. </td></tr>
-    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>TIM_W_CFG_OUTPUT_SUPPORT_ENABLE is 0. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>TIM_W_CFG_OUTPUT_SUPPORT_ENABLE is 0, or the instance is a VDD timer. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1450,6 +1533,7 @@ p_ccm_cfg</td>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The instance is not opened. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_ENABLED</td><td>Requested compare channel is disabled. CCM channel configuration is NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>Compare match operation is only available on periodic mode. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>Compare match is unavailable on this device or the instance is a VDD timer. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1496,6 +1580,7 @@ p_ccm_cfg</td>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_ctrl or p_captures was NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The instance is not opened. </td></tr>
     <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>Capture operation is only available on periodic mode. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>Sequential capture is unavailable on this device or the instance is a VDD timer. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1618,6 +1703,7 @@ p_ccm_cfg</td>
   <table class="retval">
     <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
     <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
   </table>
@@ -1660,7 +1746,7 @@ p_ccm_cfg</td>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

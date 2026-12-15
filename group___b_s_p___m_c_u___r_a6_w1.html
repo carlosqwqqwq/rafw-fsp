@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -369,7 +369,7 @@ Secure State</li>
 </ul>
 </td><td>Both Secure and Non-Secure State </td><td>Defines whether the Cache registers are write accessible for the Non-secure application.<br />
 <br />
-This setting is only valid when building protjects with TrustZone. </td></tr>
+This setting is only valid when building projects with TrustZone. </td></tr>
 <tr class="tree_lvl_1_item">
 <td class="tree_lvl_1_cell">System Reset Status Accessibility</td><td><ul style="margin-top:0;margin-bottom:0;">
 <li>
@@ -391,15 +391,15 @@ Disable Uninitialized Non-Secure Application Fallback</li>
 <tr class="tree_lvl_1">
 <td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
 <tr class="tree_lvl_1_item">
-<td class="tree_lvl_1_cell">Copy IVT to SRAM</td><td>Disable</td><td>Disable </td><td>Enable allows for the copying of the IVT to the start of SRAM and the update of VTOR. </td></tr>
-<tr class="tree_lvl_1_item">
-<td class="tree_lvl_1_cell">Use Radio clock manager</td><td><ul style="margin-top:0;margin-bottom:0;">
+<td class="tree_lvl_1_cell">Debugger Attach Poll</td><td><ul style="margin-top:0;margin-bottom:0;">
 <li>
-Enable</li>
+Enabled</li>
 <li>
-Disable</li>
+Disabled</li>
 </ul>
-</td><td>Disable </td><td>Defines whether the use of clock manager should be enabled or disabled for Radio </td></tr>
+</td><td>Disabled </td><td>Poll for debugger attachment during startup. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Copy IVT to SRAM</td><td>Disable</td><td>Disable </td><td>Enable allows for the copying of the IVT to the start of SRAM and the update of VTOR. </td></tr>
 <tr class="tree_lvl_1_item">
 <td class="tree_lvl_1_cell">Enable XTAL PPM compensation</td><td><ul style="margin-top:0;margin-bottom:0;">
 <li>
@@ -419,21 +419,298 @@ Disable</li>
 </ul>
 </td><td>Disable </td><td>Defines whether OQSPI can operate at full 8-lines configuration and use PIN1_00-PIN1_03 as OQSPI D7-D4 or not (default). If disabled OQSPI can operate only at 4-lines mode, PIN1_00-PIN1_03 in this case are working as regular GPIOs. </td></tr>
 <tr class="tree_lvl_1_item">
-<td class="tree_lvl_1_cell">WIFI User GPIO support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<td class="tree_lvl_1_cell">Sleep Mode Required</td><td><ul style="margin-top:0;margin-bottom:0;">
 <li>
-Enable</li>
+Sleep Mode Enabled (RTM reserved for sleep)</li>
 <li>
-Disable</li>
+Sleep Mode Disabled (RTM used as normal heap)</li>
 </ul>
-</td><td>Enable </td><td>WIFI User GPIO Support </td></tr>
+</td><td>Sleep Mode Enabled (RTM reserved for sleep) </td><td>Disable this property to use Retention RAM (RTM) as normal heap memory instead of reserving it for sleep/wake retention. When disabled, the PTIM image is skipped and retention memory becomes available as a second heap region for FreeRTOS heap_5. WARNING: Disabling sleep mode may affect power consumption and low-power features. Only applicable to RA6W1/RA6W2/RRQ61001/RRQ61051 MCUs. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> External PSRAM  </td></tr>
 <tr class="tree_lvl_1_item">
-<td class="tree_lvl_1_cell">Factory Reset Button Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<td class="tree_lvl_1_cell">Allocate the FreeRTOS heap in PSRAM</td><td><ul style="margin-top:0;margin-bottom:0;">
 <li>
-Enable</li>
+Enabled</li>
 <li>
-Disable</li>
+Disabled</li>
 </ul>
-</td><td>Enable </td><td>Enable/Disable Factory Reset button. </td></tr>
+</td><td>Disabled </td><td>Enable/Disable FreeRTOS heap allocate in PSRAM region. Heap5 is mandatory to enable this item. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PSRAM size (bytes)</td><td>Enter a size between 1 and 67108864 bytes</td><td>0x800000 </td><td>Physical PSRAM size in bytes. Set this property to the actual size of the installed PSRAM. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">FreeRTOS Heap in SYSRAM size (bytes)</td><td>Enter an integer greater than or equal to 0</td><td>300000 </td><td>Defines the FreeRTOS heap size in SYSRAM. Heap5 is mandatory. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">FreeRTOS Heap in PSRAM size (bytes)</td><td>Enter an integer greater than or equal to 0</td><td>0 </td><td>Defines the FreeRTOS heap size in PSRAM. The size should be less than or equal PSRAM size and Heap5 is mandatory. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PSRAM Reset enable Command (hex)</td><td>Enter integer valule between 0x00 and 0xFF</td><td>0x66 </td><td>Defines Reset enable command for PSRAM. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PSRAM Reset Command (hex)</td><td>Enter integer valule between 0x00 and 0xFF</td><td>0x99 </td><td>Defines Reset command for PSRAM. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">r_qspi_w module name</td><td>Enter a non-empty value other than NULL</td><td>g_qspi_w_ram0 </td><td>Enter r_qspi_w FSP module name in Stack tab </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Custom Flash Map  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Enable Custom Flash Map</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Enable or disable custom flash map settings. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Flash Memory Capacity</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+64M bits (0x00800000)</li>
+<li>
+128M bits (0x01000000)</li>
+<li>
+256M bits (0x02000000)</li>
+</ul>
+</td><td>64M bits (0x00800000) </td><td>Serial NOR Flash Capacity. default 64M bits </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RTOS0 Start Address</td><td>0x00002000</td><td>0x00002000 </td><td>The firmware location address in the flash memory. This value is fixed. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RTOS1 Start Address</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+0x00400000</li>
+<li>
+0x00800000</li>
+<li>
+0x00C00000</li>
+</ul>
+</td><td>0x00400000 </td><td>The OTA area. Default: 0x00400000. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">NVRAM Base Address</td><td>The value must be an integer.</td><td>0x00300000 </td><td>Start address of the NVRAM Area. Default: 0x00300000. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate Base Address</td><td>The value must be an integer.</td><td>0x00310000 </td><td>Start Address of the TLS Certificate Storage Area. Default: 0x00310000. The max size is 0xB0000 bytes (704 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">User Area Base Address</td><td>This value must be an integer.</td><td>0x00700000 </td><td>The starting address for user data located outside the firmware. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RTOS Size</td><td>The value must be an integer.</td><td>0x00280000 </td><td>Size of the firmware image. Default: 0x00280000. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">NVRAM Size</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+0x00002000</li>
+<li>
+0x00004000</li>
+<li>
+0x00008000</li>
+</ul>
+</td><td>0x00002000 </td><td>NVRAM size. Default: 0x00002000. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">NVRAM Segment Number</td><td>The value must be an integer.</td><td>2 </td><td>The number of NVRAM segments for wear leveling. The product of this value and the NVRAM size is the amount of flash memory allocated for NVRAM. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">User Area Size</td><td>This value must be an integer.</td><td>0x000FF000 </td><td>Size of the area for storing MCU program. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate WPA Enterprise</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x4000 bytes (16 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate OTA Update</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x4000 bytes (16 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate HTTPs Client</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x4000 bytes (16 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate HTTPs Server</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x4000 bytes (16 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MQTTs Client</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x4000 bytes (16 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate AT-CMD</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x10000 bytes (64 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate AWS</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate Matter</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC1</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC2</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC3</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC4</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC5</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC6</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC7</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TLS Certificate MISC8</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x5000 bytes (20 KiB). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Secure Asset</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If it is unuse, no storage space will be allocated. The size is 0x1000 bytes (4 KiB). </td></tr>
+</table>
+ <h2>Supported Modules</h2>
+<table class="doxtable">
+<tr>
+<th>Groups</th><th>Modules </th></tr>
+<tr>
+<td>Analog</td><td><ul style="margin:0;">
+<li>
+ADC (r_adc_w)</li>
+<li>
+ADC (r_adc_w_b)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Connectivity</td><td><ul style="margin:0;">
+<li>
+DMIC (r_dmic_w)</li>
+<li>
+I2C Master (r_i2c_master_w)</li>
+<li>
+I2C Slave (r_i2c_slave_w)</li>
+<li>
+I2S (r_i2s_w)</li>
+<li>
+SPI_W (r_spi_w)</li>
+<li>
+UART (r_uart_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Input</td><td><ul style="margin:0;">
+<li>
+External IRQ (r_ext_irq_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Monitoring</td><td><ul style="margin:0;">
+<li>
+CRC (r_crc_w)</li>
+<li>
+Watchdog (r_wdog_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Storage</td><td><ul style="margin:0;">
+<li>
+OSPI FLASH (r_ospi_w)</li>
+<li>
+QSPI FLASH (r_qspi_w)</li>
+<li>
+SD/MMC/SDIO (r_sdemmc_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>System</td><td><ul style="margin:0;">
+<li>
+I/O Port (r_gpio_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Timers</td><td><ul style="margin:0;">
+<li>
+RTC_W Realtime Clock (r_rtc_w)</li>
+<li>
+Timer, General Purpose (r_tim_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Transfer</td><td><ul style="margin:0;">
+<li>
+Transfer (r_dmac_w)</li>
+</ul>
+</td></tr>
 </table>
  </p>
 <table class="memberdecls">
@@ -452,13 +729,19 @@ Enumerations</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_w1.html#ga2cb7897c9d808f5f3a6743c25b0d2328">bsp_io_clk_output_t</a></td>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga2cb7897c9d808f5f3a6743c25b0d2328">bsp_io_clk_output_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Clocks that can be mapped to dedicated BSP_IO </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aa4145bff73756196cbaa003a3e9702aa"></a>BSP_IO_CLK_XTAL40M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to dedicated GPIO </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aea4fc2f1987b5ecfcd128e02e5aaaeda"></a>BSP_IO_CLK_XTAL32M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL32M to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328a7b5407f417c402d90f6bc9b3abfc5c36"></a>BSP_IO_CLK_RCHS_OUT&#160;</td><td class="fielddoc"><p>Map clock RCHS to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328ad33b9e03c782227fe3dcfe359bcffe0a"></a>BSP_IO_CLK_DIVN_OUT&#160;</td><td class="fielddoc"><p>Map clock DIVn to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aa4145bff73756196cbaa003a3e9702aa"></a>BSP_IO_CLK_XTAL40M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to dedicated GPIO </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328ae53128979caa8a1ee07bccc76bf1b5cb"></a>BSP_IO_CLK_RC10M_OUT&#160;</td><td class="fielddoc"><p>Map clock RC10M to dedicated GPIO </p>
 </td></tr>
@@ -483,13 +766,29 @@ Enumerations</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_w1.html#ga1cae4df949b6b13d014ba4f672a1a150">bsp_io_clk_func_t</a></td>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1cae4df949b6b13d014ba4f672a1a150">bsp_io_clk_func_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Clocks that can be mapped to GPIO function FUNC_CLOCK </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150aff01176d45c791ea6f5955fd644ac222"></a>BSP_IO_CLK_XTAL40M_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to GPIO function FUNC_CLOCK </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a502b326233455f488c9647382b7b9f3e"></a>BSP_IO_CLK_XTAL32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a86a5684b368619860cda33cc99b21920"></a>BSP_IO_CLK_RCLP_FUNC&#160;</td><td class="fielddoc"><p>Map clock RCLP to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a29c4576416028d9443955a99a3177626"></a>BSP_IO_CLK_RCX_FUNC&#160;</td><td class="fielddoc"><p>Map clock RCX to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150adc6b0d99472f13d4594e5caa65bb7039"></a>BSP_IO_CLK_XTAL32M_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a691ac05bb95a7017a9c15f48241ef242"></a>BSP_IO_CLK_RCHS_FUNC&#160;</td><td class="fielddoc"><p>Map clock RCHS to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a89d27bd7de0521f4880891d4fe020173"></a>BSP_IO_CLK_DIVN_FUNC&#160;</td><td class="fielddoc"><p>Map clock DIVN to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150acffeaeb3968a02e4d1e8e29695516c29"></a>BSP_IO_CLK_XTAL64M_DIV2_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL64M_DIV2 (XTAL64M divided by 2) to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a85681f697c675bee325ae1efb3716eca"></a>BSP_IO_CLK_PLL48M_DIV2_FUNC&#160;</td><td class="fielddoc"><p>Map clock PLL48M_DIV2 (PLLUSB divided by 2) to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150aff01176d45c791ea6f5955fd644ac222"></a>BSP_IO_CLK_XTAL40M_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to GPIO function FUNC_CLOCK </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a2af57199e9c7e5f4c7079d45e7254868"></a>BSP_IO_CLK_RC10M_FUNC&#160;</td><td class="fielddoc"><p>Map clock RC10M to GPIO function FUNC_CLOCK </p>
 </td></tr>
@@ -513,7 +812,7 @@ Enumerations</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

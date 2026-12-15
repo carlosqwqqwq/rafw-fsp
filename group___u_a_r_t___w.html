@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -456,13 +456,14 @@ Enable</li>
 </p>
 <h2><a class="anchor" id="r-uart-w-clock-configuration"></a>
 Clock Configuration</h2>
-<p>The UART_W peripheral uses the PERI_CLK for for the baud-rate clock generator</p>
+<p>The UART_W peripheral uses the PERI_CLK for the baud-rate clock generator</p>
 <h2><a class="anchor" id="r-uart-w-pin-configuration"></a>
 Pin Configuration</h2>
 <p>This module uses the TXD，RTS，CST，and RXD pins to communicate with external devices. When autoflow control is configured, the pins of rts and cts must be pinmux as corresponding functions. When in RS-485 mode, an additional TXDOE signal is provided to indicate the TXD active intervals. This signal can be assigned to any of the unused GPIO pins through the PPA.</p>
 <h1><a class="anchor" id="r-uart-w-usage_notes"></a>
 Usage Notes</h1>
 <p>When the auto flow control is enabled, the RTS pin will be automatically pulled up. When the receiving water level of the fifo reaches the set threshold. If need to use auto flow control, also need to configure the corresponding pinmux for RTS and CTS.</p>
+<p>When PMGR is enabled on RA6W1 or RA6W2, <code><a class="el" href="group___u_a_r_t___w.html#ga6047b28a1991798d62376283d85d1d38">R_UART_W_Write()</a></code> and <code><a class="el" href="group___u_a_r_t___w.html#ga291a507ec486bfc4beb549250df256c6">R_UART_W_Abort()</a></code> can call FreeRTOS timer APIs from ISR context. If these APIs are called from a UART callback or another ISR, that interrupt must be allowed to call FreeRTOS APIs: its logical priority must be numerically greater than or equal to <code>configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY</code> (equivalently, its encoded priority must be greater than or equal to <code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code>). Do not call these APIs from a higher-urgency interrupt outside this priority range.</p>
 <h1><a class="anchor" id="r-uart-w-examples"></a>
 Examples</h1>
 <h2>UART_W Example</h2>
@@ -873,6 +874,8 @@ Generic interrupt IRQ number. </td></tr>
     <tr><td class="paramname">FSP_SUCCESS</td><td>Channel successfully closed. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART control block is NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>Close was called from an ISR or the timer service task when PMGR is enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_TIMEOUT</td><td>The TX-done timer callback did not finish before the timeout. </td></tr>
   </table>
   </dd>
 </dl>
@@ -915,8 +918,10 @@ Generic interrupt IRQ number. </td></tr>
   <table class="retval">
     <tr><td class="paramname">FSP_SUCCESS</td><td>Data transmission finished successfully. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART control block is NULL. Number of transfers outside the max or min boundary when transfer instance used </td></tr>
-    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened </td></tr>
-    <tr><td class="paramname">FSP_ERR_IN_USE</td><td>A UART transmission is in progress </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block is not open, or was closed while starting the write. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ABORTED</td><td>The write was aborted before completion could be scheduled. Some bytes may have already been transmitted. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INTERNAL</td><td>The TX-done timer command could not be queued; no data was transmitted. </td></tr>
+    <tr><td class="paramname">FSP_ERR_IN_USE</td><td>A UART transfer is active or the TX-done timer callback is updating timer state. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1004,7 +1009,7 @@ Generic interrupt IRQ number. </td></tr>
 <dl class="section warning"><dt>Warning</dt><dd>This terminates any in-progress transmission.</dd></dl>
 <dl class="retval"><dt>Return values</dt><dd>
   <table class="retval">
-    <tr><td class="paramname">FSP_SUCCESS</td><td>Uart been reconfiugred was successfully changed. </td></tr>
+    <tr><td class="paramname">FSP_SUCCESS</td><td>UART being reconfigured was successfully changed. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART control block is NULL or the UART is not configured to use the internal clock. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened </td></tr>
   </table>
@@ -1118,7 +1123,8 @@ Generic interrupt IRQ number. </td></tr>
     <tr><td class="paramname">FSP_SUCCESS</td><td>UART transaction aborted successfully. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART control block is NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
-    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>The requested Abort direction is unsupported.</td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>The requested Abort direction is unsupported. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INTERNAL</td><td>Failed to send the TX-done timer stop command to the timer command queue.</td></tr>
   </table>
   </dd>
 </dl>
@@ -1305,7 +1311,7 @@ Generic interrupt IRQ number. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

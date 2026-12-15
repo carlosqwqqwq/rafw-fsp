@@ -1,5 +1,7 @@
 var searchData=
 [
+  ['acomp_5fw_5finput_5ft',['acomp_w_input_t',['../group___a_c_o_m_p___w.html#ga7af6aa23a92418095223db374643a9f0',1,'r_acomp_w.h']]],
+  ['acomp_5fw_5freference_5ft',['acomp_w_reference_t',['../group___a_c_o_m_p___w.html#ga5944bf6bf78664d855fa7264410e9311',1,'r_acomp_w.h']]],
   ['adc_5falignment_5ft',['adc_alignment_t',['../group___a_d_c___a_p_i.html#gaab0104c9c876400deb5772a77c1c5d76',1,'r_adc_api.h']]],
   ['adc_5fchannel_5ft',['adc_channel_t',['../group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814',1,'r_adc_api.h']]],
   ['adc_5fevent_5ft',['adc_event_t',['../group___a_d_c___a_p_i.html#gae2177d6e5bf43e3749cc60f835456847',1,'r_adc_api.h']]],
@@ -9,6 +11,12 @@ var searchData=
   ['adc_5fresolution_5ft',['adc_resolution_t',['../group___a_d_c___a_p_i.html#gaf88bfcbfc4a19c82f8bb423218d13cda',1,'r_adc_api.h']]],
   ['adc_5fstate_5ft',['adc_state_t',['../group___a_d_c___a_p_i.html#ga2783ab2e29809bf0a50bc66c6fa8d3c6',1,'r_adc_api.h']]],
   ['adc_5ftrigger_5ft',['adc_trigger_t',['../group___a_d_c___a_p_i.html#ga1ac380ffe2ebef256338616747d330e3',1,'r_adc_api.h']]],
+  ['adc_5fw_5fb_5fattenuation_5flvl_5ft',['adc_w_b_attenuation_lvl_t',['../group___a_d_c___w___b.html#gae51b23bf59cef4577b9219da87a0e84e',1,'r_adc_w_b.h']]],
+  ['adc_5fw_5fb_5fchannel_5fmask_5ft',['adc_w_b_channel_mask_t',['../group___a_d_c___w___b.html#ga6b31cdaf092a28bb3bb48b21b2806ef1',1,'r_adc_w_b.h']]],
+  ['adc_5fw_5fb_5finput_5fmode_5ft',['adc_w_b_input_mode_t',['../group___a_d_c___w___b.html#ga9ca6217b586be05330dd0dd7c60a8a5f',1,'r_adc_w_b.h']]],
+  ['adc_5fw_5fb_5fnrs_5ft',['adc_w_b_nrs_t',['../group___a_d_c___w___b.html#ga4926f3d44e366bbb8a8f910d6273a2dc',1,'r_adc_w_b.h']]],
+  ['adc_5fw_5fb_5fsample_5fperiod_5ft',['adc_w_b_sample_period_t',['../group___a_d_c___w___b.html#ga102e50eb66cef2f12df2bdd2c2225c27',1,'r_adc_w_b.h']]],
+  ['adc_5fw_5fb_5fvref_5fcontrol_5ft',['adc_w_b_vref_control_t',['../group___a_d_c___w___b.html#ga6884810860f461aa7180a3003a14d4c5',1,'r_adc_w_b.h']]],
   ['adc_5fw_5fdma_5fenable_5ft',['adc_w_dma_enable_t',['../group___a_d_c___w.html#ga65a8e9f7eaed21f2d45a987cf7ab7093',1,'r_adc_w.h']]],
   ['adc_5fw_5ffifo_5finterrupt_5fmode_5ft',['adc_w_fifo_interrupt_mode_t',['../group___a_d_c___w.html#ga0c68f4e7d597ba2ab031f1eac28680b5',1,'r_adc_w.h']]],
   ['adc_5fw_5fsample_5faverage_5ft',['adc_w_sample_average_t',['../group___a_d_c___w.html#gaaaa5909a81081f4b5c57cc04dd3fc90c',1,'r_adc_w.h']]],

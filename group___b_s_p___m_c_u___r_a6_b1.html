@@ -1,0 +1,820 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: RA6B1</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___b_s_p___m_c_u___r_a6_b1.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#define-members">Macros</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">RA6B1<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___c_o_m_m_o_n.html">BSP</a> &raquo; <a class="el" href="group___b_s_p___m_c_u.html">MCU Board Support Package</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p><h2>Build Time Configurations for ra6b1_fsp</h2>
+The following build time configurations are defined in fsp_cfg/bsp/bsp_mcu_family_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Security  </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Security &gt; Exceptions  </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Security &gt; Exceptions &gt; Fault Handlers  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">SecureFault</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>Configure SECUREFAULTENA during Secure startup. Non-secure fault controls are configured separately. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">UsageFault</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Configure Secure USGFAULTENA during Secure startup. Non-secure fault controls are configured separately. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">BusFault</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Configure BUSFAULTENA through Secure SHCSR during Secure startup. BusFault targeting also depends on AIRCR.BFHFNMINS; Non-secure controls are configured separately. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">MemManage</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Configure Secure MEMFAULTENA during Secure startup. Non-secure fault controls are configured separately. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Exception Response</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Non-Maskable Interrupt</li>
+<li>
+Reset</li>
+</ul>
+</td><td>Non-Maskable Interrupt </td><td>Configure the result of a TrustZone Filter exception. This exception is generated when a the TrustZone Filter detects access to a protected region.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">BusFault, HardFault, and NMI Target</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Non-Secure State</li>
+<li>
+Secure State</li>
+</ul>
+</td><td>Secure State </td><td>Value for SCB-&gt;AIRCR register bit BFHFNMINS. Defines whether BusFault and NMI exceptions are Non-secure, and whether exceptions target the Non-secure HardFault exception.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Prioritize Secure Exceptions</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Value for SCB-&gt;AIRCR register bit PRIS. When enabled, all Non-secure interrupt priorities are automatically demoted by right shifting their priority by one then setting the most significant bit. As there is effectively one less bit care must be taken to ensure the prioritization of non-secure interrupts is correct.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Security &gt; MSA  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">ELC Control Attribution Mask</td><td>Value must be an integer between 0 and 7</td><td>0 </td><td>ELC_ELCSARA_REG: bit 0 attributes ELCR, bit 1 ELSEGR0, and bit 2 ELSEGR1. Set bits are Non-secure. Configure in the Secure project; granting ELCR access permits global ELC enable/disable. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">PDC Attribution Mask</td><td>Value must be an integer between 0 and 65535</td><td>0 </td><td>Value for CRG_TOP.TZ_MSA_REG.TZ_PDC_SA[15:0]. Each set bit attributes the corresponding PDC entry as Non-secure; clear bits remain Secure. Enter a decimal mask from 0 to 65535. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">PDC Pending-Memory Attribution Mask</td><td>Value must be an integer between 0 and 255</td><td>0 </td><td>Value for CRG_TOP.TZ_MSA_REG.TZ_PENDING_MEM_SA[23:16]. Each set bit attributes the corresponding PDC pending-memory entry as Non-secure; clear bits remain Secure. Enter a decimal mask from 0 to 255. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">BOD VDD Attribution</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Secure</li>
+<li>
+Non-secure</li>
+</ul>
+</td><td>Secure </td><td></td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">BOD V10 Attribution</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Secure</li>
+<li>
+Non-secure</li>
+</ul>
+</td><td>Secure </td><td></td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">BOD V18 Attribution</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Secure</li>
+<li>
+Non-secure</li>
+</ul>
+</td><td>Secure </td><td></td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">BOD V18EXT Attribution</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Secure</li>
+<li>
+Non-secure</li>
+</ul>
+</td><td>Secure </td><td></td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">BOD VBAT Attribution</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Secure</li>
+<li>
+Non-secure</li>
+</ul>
+</td><td>Secure </td><td></td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Security &gt; BUS Accessibility  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Bus Security Attribution Register A</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Both Secure and Non-Secure State</li>
+<li>
+Secure State</li>
+</ul>
+</td><td>Both Secure and Non-Secure State </td><td>Defines whether the Slave Bus Control Registers (BUSSCNT&lt;slave&gt;) are write accessible for the Non-secure application.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Bus Security Attribution Register B</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Both Secure and Non-Secure State</li>
+<li>
+Secure State</li>
+</ul>
+</td><td>Both Secure and Non-Secure State </td><td>Defines whether the Bus and DMAC/DTC Error Clear Registers are write accessible for the Non-secure application.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">System Reset Request Accessibility</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Both Secure and Non-Secure State</li>
+<li>
+Secure State</li>
+</ul>
+</td><td>Secure State </td><td>Value for SCB-&gt;AIRCR register bit SYSRESETREQS. Defines whether the SYSRESETREQ bit is functional for Non-secure use.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Cache Accessibility</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Both Secure and Non-Secure State</li>
+<li>
+Secure State</li>
+</ul>
+</td><td>Both Secure and Non-Secure State </td><td>Defines whether the Cache registers are write accessible for the Non-secure application.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">System Reset Status Accessibility</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Both Secure and Non-Secure State</li>
+<li>
+Secure State</li>
+</ul>
+</td><td>Both Secure and Non-Secure State </td><td>Defines whether the reset status registers (RSTSRn) can be cleared from the Non-secure application.<br />
+<br />
+This setting is only valid when building projects with TrustZone. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Uninitialized Non-Secure Application Fallback</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enable Uninitialized Non-Secure Application Fallback</li>
+<li>
+Disable Uninitialized Non-Secure Application Fallback</li>
+</ul>
+</td><td>Enable Uninitialized Non-Secure Application Fallback </td><td>If enabled, the secure application checks if the non-secure application has been programmed in non-secure flash before branching. If the non-secure application has not been programmed, then the secure application branches to an infinite loop in non-secure RAM. This prevents an issue where the debugger may not connect if the MCU is configured in the NSECSD lifecycle state. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Debugger Attach Poll</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>Poll for debugger attachment during startup. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Copy IVT to SRAM</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Enable </td><td>Enable allows for the copying of the IVT to the start of SRAM and the update of VTOR. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> System Timer  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Use System Timer as Freertos Tick source</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>System timer is used as tick source </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> CMAC  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">IPC Used</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Enable IPC support. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Save NMI Context</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Save NMI context when occurring exceptions. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Shared SYSRAM size</td><td>Value must be an integer between 0x0 to 0x20000</td><td>0xAC00 </td><td>Memory allocation size for SHARED_SYS_RAM used by the CMAC. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Clock  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Support System Clock (sys_clk) Runtime Switching</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Defines whether to support the system clock (sys_clk) runtime switching. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> TCS  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Customer CS Maximum Size (words)</td><td>Value must be an integer between 3 and 1024</td><td>10 </td><td>Total size of the Customer Configuration Store in 32-bit words. </td></tr>
+<tr class="tree_none">
+<td>Micro Trace Buffer</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>Select whether or not the MTB is enabled. </td></tr>
+</table>
+ <h2>Supported Modules</h2>
+<table class="doxtable">
+<tr>
+<th>Groups</th><th>Modules </th></tr>
+<tr>
+<td>Analog</td><td><ul style="margin:0;">
+<li>
+ADC (r_adc_w_b)</li>
+<li>
+Comparator (r_acomp_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Audio</td><td><ul style="margin:0;">
+<li>
+Digital Audio Interface (r_dai_w)</li>
+<li>
+Pulse Density Modulation (r_pdm_w)</li>
+<li>
+Sample Rate Converter (r_src_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Connectivity</td><td><ul style="margin:0;">
+<li>
+CANFD (r_canfd_w)</li>
+<li>
+I2C Master (r_i2c_master_w)</li>
+<li>
+I2C Slave (r_i2c_slave_w)</li>
+<li>
+I3C (r_i3c_w)</li>
+<li>
+Infrared Generator (r_irgen_w)</li>
+<li>
+SMCI_W (r_smci_w)</li>
+<li>
+SPI_W (r_spi_w)</li>
+<li>
+UART_W_B (r_uart_w_b)</li>
+<li>
+USB Device Driver (r_usb_device_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>DSP</td><td><ul style="margin:0;">
+<li>
+Matrix Operations Accelerator (r_moa_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Input</td><td><ul style="margin:0;">
+<li>
+External IRQ (r_wkupc_w)</li>
+<li>
+Keyboard Scanner (r_kbscn_w)</li>
+<li>
+Quadrature Decoder (r_qdec_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Monitoring</td><td><ul style="margin:0;">
+<li>
+Clock Accuracy Circuit (r_cac_w)</li>
+<li>
+Data Operation Circuit (r_doc_w)</li>
+<li>
+Low Voltage Detection (r_lvd_w)</li>
+<li>
+Temperature Sensor (r_tempsense_w)</li>
+<li>
+Watchdog (r_wdog_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Networking</td><td><ul style="margin:0;">
+<li>
+BLE Driver (r_ble_w_full_freertos)</li>
+<li>
+BLE Driver (r_ble_w_lite_freertos)</li>
+<li>
+BLE Driver (r_ble_w_standard_freertos)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Power</td><td><ul style="margin:0;">
+<li>
+Power Management Unit (r_pmu_w)</li>
+<li>
+Power Modes (r_pm)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Security</td><td><ul style="margin:0;">
+<li>
+RSIP Key Injection for PSA Crypto (r_rsip_key_injection)</li>
+<li>
+RSIP Protected Mode (r_rsip_protected)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Storage</td><td><ul style="margin:0;">
+<li>
+Flash (r_nvmc_w)</li>
+<li>
+QSPI FLASH (r_qspi_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>System</td><td><ul style="margin:0;">
+<li>
+Clock Generation Circuit (r_cgc_w)</li>
+<li>
+Event Link Controller (r_elc_w)</li>
+<li>
+I/O Port (r_gpio_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Timers</td><td><ul style="margin:0;">
+<li>
+Realtime Clock (r_rtc_w_b)</li>
+<li>
+Timer, General Purpose (r_tim_w)</li>
+</ul>
+</td></tr>
+<tr>
+<td>Transfer</td><td><ul style="margin:0;">
+<li>
+Transfer (r_dmac_w_b)</li>
+<li>
+Transfer (r_dtc_w)</li>
+</ul>
+</td></tr>
+</table>
+ </p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:ga22c0a767e9fb2dbe7fe45daf4a7b5d4d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga22c0a767e9fb2dbe7fe45daf4a7b5d4d">ICU_IELSRn_REG</a>(_idx_)</td></tr>
+<tr class="separator:ga22c0a767e9fb2dbe7fe45daf4a7b5d4d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:gaebe723200f2a7f181f08324128b9d7b5"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gaebe723200f2a7f181f08324128b9d7b5">elc_event_t</a> </td></tr>
+<tr class="separator:gaebe723200f2a7f181f08324128b9d7b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gacc58cc9dbe0a11d27ecf2b0801295dfd"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gacc58cc9dbe0a11d27ecf2b0801295dfd">bsp_io_power_t</a> </td></tr>
+<tr class="separator:gacc58cc9dbe0a11d27ecf2b0801295dfd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2cb7897c9d808f5f3a6743c25b0d2328"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga2cb7897c9d808f5f3a6743c25b0d2328">bsp_io_clk_output_t</a> </td></tr>
+<tr class="separator:ga2cb7897c9d808f5f3a6743c25b0d2328"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1cae4df949b6b13d014ba4f672a1a150"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1cae4df949b6b13d014ba4f672a1a150">bsp_io_clk_func_t</a> </td></tr>
+<tr class="separator:ga1cae4df949b6b13d014ba4f672a1a150"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1e962f78bb332dfe44840fd60e119a8b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1e962f78bb332dfe44840fd60e119a8b">icu_event_t</a> </td></tr>
+<tr class="separator:ga1e962f78bb332dfe44840fd60e119a8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="ga22c0a767e9fb2dbe7fe45daf4a7b5d4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga22c0a767e9fb2dbe7fe45daf4a7b5d4d">&#9670;&nbsp;</a></span>ICU_IELSRn_REG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ICU_IELSRn_REG</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">_idx_</td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Get the n-th ICU IELSR register address </p>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="gaebe723200f2a7f181f08324128b9d7b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaebe723200f2a7f181f08324128b9d7b5">&#9670;&nbsp;</a></span>elc_event_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gaebe723200f2a7f181f08324128b9d7b5">elc_event_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Sources of event signals to be linked to other peripherals or the CPU </p><dl class="section note"><dt>Note</dt><dd>This list is device specific. </dd></dl>
+
+</div>
+</div>
+<a id="gacc58cc9dbe0a11d27ecf2b0801295dfd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacc58cc9dbe0a11d27ecf2b0801295dfd">&#9670;&nbsp;</a></span>bsp_io_power_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gacc58cc9dbe0a11d27ecf2b0801295dfd">bsp_io_power_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Common macro for FSP header files. There is also a corresponding FSP_FOOTER macro at the end of this file. bsp_io power source. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggacc58cc9dbe0a11d27ecf2b0801295dfda59139ea22bcc1c6f9cc27cc63f9fd825"></a>BSP_IO_POWER_V33&#160;</td><td class="fielddoc"><p>V33 (3.3 V) power rail </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacc58cc9dbe0a11d27ecf2b0801295dfdaf8a658171b549aa7add0db70e548b176"></a>BSP_IO_POWER_VDD1V8P&#160;</td><td class="fielddoc"><p>VDD1V8P (1.8 V) power rail </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga2cb7897c9d808f5f3a6743c25b0d2328"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2cb7897c9d808f5f3a6743c25b0d2328">&#9670;&nbsp;</a></span>bsp_io_clk_output_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga2cb7897c9d808f5f3a6743c25b0d2328">bsp_io_clk_output_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Clocks that can be mapped to dedicated BSP_IO </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aea4fc2f1987b5ecfcd128e02e5aaaeda"></a>BSP_IO_CLK_XTAL32M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL32M to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328a7b5407f417c402d90f6bc9b3abfc5c36"></a>BSP_IO_CLK_RCHS_OUT&#160;</td><td class="fielddoc"><p>Map clock RCHS to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328ad33b9e03c782227fe3dcfe359bcffe0a"></a>BSP_IO_CLK_DIVN_OUT&#160;</td><td class="fielddoc"><p>Map clock DIVn to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aa4145bff73756196cbaa003a3e9702aa"></a>BSP_IO_CLK_XTAL40M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328ae53128979caa8a1ee07bccc76bf1b5cb"></a>BSP_IO_CLK_RC10M_OUT&#160;</td><td class="fielddoc"><p>Map clock RC10M to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328a448217b9eb68697e7f51dbcc60401d0b"></a>BSP_IO_CLK_XTAL32K_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328af314dd3fa94bd51fb42960e50816567d"></a>BSP_IO_CLK_OSC32K_OUT&#160;</td><td class="fielddoc"><p>Map clock OSC32K to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328a729b51037baae0f817400a10acfc40cc"></a>BSP_IO_CLK_FPLL98M_OUT&#160;</td><td class="fielddoc"><p>Map clock FPLL98M to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328adaa513d756aabb5acfd156fd22864b6f"></a>BSP_IO_CLK_DPLL480M_OUT&#160;</td><td class="fielddoc"><p>Map clock FPLL98M to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aa545a9def4e5b01a9b8bde095c0840cd"></a>BSP_IO_CLK_MCLK_OUT&#160;</td><td class="fielddoc"><p>Map clock MCLK to dedicated GPIO </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga1cae4df949b6b13d014ba4f672a1a150"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1cae4df949b6b13d014ba4f672a1a150">&#9670;&nbsp;</a></span>bsp_io_clk_func_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1cae4df949b6b13d014ba4f672a1a150">bsp_io_clk_func_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Clocks that can be mapped to GPIO function FUNC_CLOCK </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a502b326233455f488c9647382b7b9f3e"></a>BSP_IO_CLK_XTAL32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a86a5684b368619860cda33cc99b21920"></a>BSP_IO_CLK_RCLP_FUNC&#160;</td><td class="fielddoc"><p>Map clock RCLP to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a29c4576416028d9443955a99a3177626"></a>BSP_IO_CLK_RCX_FUNC&#160;</td><td class="fielddoc"><p>Map clock RCX to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150adc6b0d99472f13d4594e5caa65bb7039"></a>BSP_IO_CLK_XTAL32M_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a691ac05bb95a7017a9c15f48241ef242"></a>BSP_IO_CLK_RCHS_FUNC&#160;</td><td class="fielddoc"><p>Map clock RCHS to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a89d27bd7de0521f4880891d4fe020173"></a>BSP_IO_CLK_DIVN_FUNC&#160;</td><td class="fielddoc"><p>Map clock DIVN to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150acffeaeb3968a02e4d1e8e29695516c29"></a>BSP_IO_CLK_XTAL64M_DIV2_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL64M_DIV2 (XTAL64M divided by 2) to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a85681f697c675bee325ae1efb3716eca"></a>BSP_IO_CLK_PLL48M_DIV2_FUNC&#160;</td><td class="fielddoc"><p>Map clock PLL48M_DIV2 (PLLUSB divided by 2) to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150aff01176d45c791ea6f5955fd644ac222"></a>BSP_IO_CLK_XTAL40M_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a2af57199e9c7e5f4c7079d45e7254868"></a>BSP_IO_CLK_RC10M_FUNC&#160;</td><td class="fielddoc"><p>Map clock RC10M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a502b326233455f488c9647382b7b9f3e"></a>BSP_IO_CLK_XTAL32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a53a5d82553a470e9c45a894ad149d359"></a>BSP_IO_CLK_OSC32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock OSC32K to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a35846944b03fc3950f3c1bd4f40efbf4"></a>BSP_IO_CLK_FPLL98M_FUNC&#160;</td><td class="fielddoc"><p>Map clock FPLL98M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150ac0ccd9d54440b7f9c7120f6cc8cdfab8"></a>BSP_IO_CLK_DPLL480M_FUNC&#160;</td><td class="fielddoc"><p>Map clock DPLL480M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a89d27bd7de0521f4880891d4fe020173"></a>BSP_IO_CLK_DIVN_FUNC&#160;</td><td class="fielddoc"><p>Map clock DIVn to GPIO function FUNC_CLOCK </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga1e962f78bb332dfe44840fd60e119a8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1e962f78bb332dfe44840fd60e119a8b">&#9670;&nbsp;</a></span>icu_event_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1e962f78bb332dfe44840fd60e119a8b">icu_event_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Events to be used with the IELSR register to link interrupt events to the NVIC </p><dl class="section note"><dt>Note</dt><dd>This list is device specific. </dd></dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

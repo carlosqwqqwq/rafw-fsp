@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -381,9 +381,22 @@ Group Mask. </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<div class="textblock"><p>ADC Information Structure for Transfer Interface </p>
+<div class="textblock"><p>ADC calibration information</p>
+<p>ADC Information Structure for Transfer Interface </p>
 </div><table class="fieldtable">
 <tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a702f6cb075d2cc8a3dda6ddc568bf671"></a>adc_w_b_calibration_status_t</td>
+<td class="fieldname">
+calibration_status</td>
+<td class="fielddoc">
+Calibration status. </td></tr>
+<tr><td class="fieldtype">
+<a id="abbc8e41a4c04f7e18cbfbf76c6cdcf75"></a><a class="el" href="structadc__w__b__calibration__info__t.html">adc_w_b_calibration_info_t</a></td>
+<td class="fieldname">
+calibration_data</td>
+<td class="fielddoc">
+Calibration trim data. </td></tr>
 <tr><td class="fieldtype">
 <a id="a4433dc80e2b7d52d84c65dbd21e7bba5"></a>void *</td>
 <td class="fieldname">
@@ -409,13 +422,13 @@ transfer_size</td>
 <td class="fielddoc">
 The size of each transfer. </td></tr>
 <tr><td class="fieldtype">
-<a id="a391a11955d9d3b8d84ca87bbfe72df86"></a>elc_peripheral_t</td>
+<a id="a391a11955d9d3b8d84ca87bbfe72df86"></a><a class="el" href="group___e_l_c___a_p_i.html#gaa5bf5e18ceb8cf51ac6dce985f9230a7">elc_peripheral_t</a></td>
 <td class="fieldname">
 elc_peripheral</td>
 <td class="fielddoc">
 Name of the peripheral in the ELC list. </td></tr>
 <tr><td class="fieldtype">
-<a id="a06d242e573821f38b3a7543dd9eb5548"></a>elc_event_t</td>
+<a id="a06d242e573821f38b3a7543dd9eb5548"></a><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gaebe723200f2a7f181f08324128b9d7b5">elc_event_t</a></td>
 <td class="fieldname">
 elc_event</td>
 <td class="fielddoc">
@@ -922,13 +935,21 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___a_d_c___a_p_i.html#ga760a8dafdcddcfadfea0aa3e01159164">adc_mode_t</a></td>
+          <td class="memname">enum adc_mode_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>ADC operation mode definitions </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga760a8dafdcddcfadfea0aa3e01159164a1ac4130959b24d8426fd8f59326a5630"></a>ADC_MODE_SINGLE_SCAN&#160;</td><td class="fielddoc"><p>Single scan - one or more channels. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga760a8dafdcddcfadfea0aa3e01159164a1ac4130959b24d8426fd8f59326a5630"></a>ADC_MODE_SINGLE_SCAN&#160;</td><td class="fielddoc"><p>Standard Single Scan of a channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga760a8dafdcddcfadfea0aa3e01159164adb8344d57ee438ee90c65b79ff4f3e12"></a>ADC_MODE_CONTINUOUS_SCAN&#160;</td><td class="fielddoc"><p>Standard Continuous Scan of a channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga760a8dafdcddcfadfea0aa3e01159164a102fa39144e50a3ab5c873f20b02aba0"></a>ADC_MODE_GROUP_SINGLE_SCAN&#160;</td><td class="fielddoc"><p>Group Single Scan of one or more channels. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga760a8dafdcddcfadfea0aa3e01159164a25bc0cf8a7c8df40d2699dfc239ec941"></a>ADC_MODE_GROUP_CONTINUOUS_SCAN&#160;</td><td class="fielddoc"><p>Group Continuous Scan of one or more channels. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga760a8dafdcddcfadfea0aa3e01159164a1ac4130959b24d8426fd8f59326a5630"></a>ADC_MODE_SINGLE_SCAN&#160;</td><td class="fielddoc"><p>Single scan - one or more channels. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga760a8dafdcddcfadfea0aa3e01159164a39fdd1c003301890e59b5188a6cc6658"></a>ADC_MODE_GROUP_SCAN&#160;</td><td class="fielddoc"><p>Two trigger sources to trigger scan for two groups which contain one or more channels. </p>
 </td></tr>
@@ -951,7 +972,13 @@ Pointer to the API structure for this instance. </td></tr>
 </div><div class="memdoc">
 <p>ADC data resolution definitions </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaab35c4dcc6cda85146a9ffd339c5de1c4"></a>ADC_RESOLUTION_12_BIT&#160;</td><td class="fielddoc"><p>12 bit resolution </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa98a87764e178cbe9086510c2a7827f21"></a>ADC_RESOLUTION_9_BIT&#160;</td><td class="fielddoc"><p>9 bit resolution </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa24283bc621bcaa68a73c8eab142030b8"></a>ADC_RESOLUTION_10_BIT&#160;</td><td class="fielddoc"><p>10 bit resolution </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa7875c696658534e4dc1c7a13a0af74e0"></a>ADC_RESOLUTION_11_BIT&#160;</td><td class="fielddoc"><p>11 bit resolution </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaab35c4dcc6cda85146a9ffd339c5de1c4"></a>ADC_RESOLUTION_12_BIT&#160;</td><td class="fielddoc"><p>12 bit resolution </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa24283bc621bcaa68a73c8eab142030b8"></a>ADC_RESOLUTION_10_BIT&#160;</td><td class="fielddoc"><p>10 bit resolution </p>
 </td></tr>
@@ -1032,7 +1059,15 @@ Pointer to the API structure for this instance. </td></tr>
 </div><div class="memdoc">
 <p>ADC callback event definitions </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Normal/Group A scan complete. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Scan completed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a3cf894f2b1bde0607bdf75fa3f32e316"></a>ADC_EVENT_WINDOW_COMPARE_UPPER&#160;</td><td class="fielddoc"><p>Window compare upper threshold crossed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a80120a495f64764a788e0ae3026d18ac"></a>ADC_EVENT_WINDOW_COMPARE_LOWER&#160;</td><td class="fielddoc"><p>Window compare lower threshold crossed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a0a95bf6b7955063250a089d8def25832"></a>ADC_EVENT_WINDOW_COMPARE_WITHIN&#160;</td><td class="fielddoc"><p>Window compare value within range. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Normal/Group A scan complete. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a8f67ee666423bc068d379ae85da36252"></a>ADC_EVENT_SCAN_COMPLETE_GROUP_B&#160;</td><td class="fielddoc"><p>Group B scan complete. </p>
 </td></tr>
@@ -1101,13 +1136,39 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a></td>
+          <td class="memname">enum adc_channel_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>ADC channels </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a69dddf5b6edfe54ac25b653d8f62d104"></a>ADC_CHANNEL_0&#160;</td><td class="fielddoc"><p>ADC channel 0. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a203b48944d019f4fda969a6fc2a9e492"></a>ADC_CHANNEL_1&#160;</td><td class="fielddoc"><p>ADC channel 1. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814ab5ff3c915ec02ae6ac3980a1312a4815"></a>ADC_CHANNEL_2&#160;</td><td class="fielddoc"><p>ADC channel 2. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a6ca054f67bee5197eec92a0379cffb6e"></a>ADC_CHANNEL_3&#160;</td><td class="fielddoc"><p>ADC channel 3. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a358c6f5e7243a7ed09640253d83d2131"></a>ADC_CHANNEL_4&#160;</td><td class="fielddoc"><p>ADC channel 4. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814add27743e52a0719102130818d31d545a"></a>ADC_CHANNEL_5&#160;</td><td class="fielddoc"><p>ADC channel 5. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814acf3be71bfeb9d342e6d845db91782b79"></a>ADC_CHANNEL_6&#160;</td><td class="fielddoc"><p>ADC channel 6. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814ad6ef86ca1b448f220905d771f258586a"></a>ADC_CHANNEL_7&#160;</td><td class="fielddoc"><p>ADC channel 7. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a27b35bb3376f7ecf16ea77e23f71c1e4"></a>ADC_CHANNEL_VBAT&#160;</td><td class="fielddoc"><p>ADC VBAT channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a770749fc2be6984c06e6f25d4f24960f"></a>ADC_CHANNEL_VDDA_1V8&#160;</td><td class="fielddoc"><p>ADC VDDA_1V8 channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a38fdc2a3e8502b878cc8c0cf63dc33c0"></a>ADC_CHANNEL_VDDA_EXT_1V8&#160;</td><td class="fielddoc"><p>ADC VDDA_EXT_1V8 channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814aaeac5dd19dcdd09e9cb657a6bf7ae32b"></a>ADC_CHANNEL_VDDA_1V0&#160;</td><td class="fielddoc"><p>ADC VDDA_1V0 channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a6e7c4df358576ac12a8a1ada4d655d8c"></a>ADC_CHANNEL_VDD&#160;</td><td class="fielddoc"><p>ADC VDD channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a69dddf5b6edfe54ac25b653d8f62d104"></a>ADC_CHANNEL_0&#160;</td><td class="fielddoc"><p>ADC channel 0. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaafc4060027875f8fe46242b0656d7814a203b48944d019f4fda969a6fc2a9e492"></a>ADC_CHANNEL_1&#160;</td><td class="fielddoc"><p>ADC channel 1. </p>
 </td></tr>
@@ -1280,7 +1341,7 @@ Pointer to the API structure for this instance. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

@@ -76,12 +76,24 @@ var group___r_t_c___a_p_i =
     [ "rtc_time_t", "group___r_t_c___a_p_i.html#gaf7de6d99d4c7fd767ebeaabf873fe56d", null ],
     [ "rtc_ctrl_t", "group___r_t_c___a_p_i.html#ga324429d0f16e2a72abae17610d776f0e", null ],
     [ "rtc_event_t", "group___r_t_c___a_p_i.html#gad2e192ed9a33b6c005c2c19ccbd6a21b", [
+      [ "RTC_EVENT_PERIODIC_HOS_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21baca594abcba9c69db7cb0b866163d1cd6", null ],
+      [ "RTC_EVENT_PERIODIC_SEC_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21ba9b3b5d44ee0e9cdbea20c1bca3912fbe", null ],
+      [ "RTC_EVENT_PERIODIC_MIN_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21bacb1c701c349bbca03d80c31846d971f3", null ],
+      [ "RTC_EVENT_PERIODIC_HOUR_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21ba4590e550f4417caceb0294e917da56b2", null ],
+      [ "RTC_EVENT_PERIODIC_DAY_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21ba4806ad04b752e5bfae7d53e38951d998", null ],
+      [ "RTC_EVENT_PERIODIC_MNTH_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21ba652e431c275156710c99a1f6ac392a0f", null ],
+      [ "RTC_EVENT_ALARM_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21bab2d201ffa3ef8219d41fec7009c5a3d4", null ],
+      [ "RTC_EVENT_PERIODIC_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21ba32818d089c15c50d17a13dce861db7d8", null ],
+      [ "RTC_EVENT_CAPTURE_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21babb32f8253ededb97c22132eebaf36420", null ],
       [ "RTC_EVENT_ALARM_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21bab2d201ffa3ef8219d41fec7009c5a3d4", null ],
       [ "RTC_EVENT_ALARM1_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21bad269f3ac02b4c6a8cd6b0be90b62ba30", null ],
       [ "RTC_EVENT_PERIODIC_IRQ", "group___r_t_c___a_p_i.html#ggad2e192ed9a33b6c005c2c19ccbd6a21ba32818d089c15c50d17a13dce861db7d8", null ]
     ] ],
     [ "rtc_alarm_channel_t", "group___r_t_c___a_p_i.html#ga023e9e2043784cf17e3d3bf056ce14f1", null ],
     [ "rtc_clock_source_t", "group___r_t_c___a_p_i.html#gad8eef26a825fa4a0c5a417f8be08ccc6", [
+      [ "RTC_CLOCK_SOURCE_LP_CLK", "group___r_t_c___a_p_i.html#ggad8eef26a825fa4a0c5a417f8be08ccc6a5b29fac46a37893446d927220f66ad84", null ],
+      [ "RTC_CLOCK_SOURCE_RCX", "group___r_t_c___a_p_i.html#ggad8eef26a825fa4a0c5a417f8be08ccc6a39ad86526575930923eeb446c5fdd19c", null ],
+      [ "RTC_CLOCK_SOURCE_XTAL32K", "group___r_t_c___a_p_i.html#ggad8eef26a825fa4a0c5a417f8be08ccc6abb1eefaa2656b5c6a9723bfa6c5852cb", null ],
       [ "RTC_CLOCK_SOURCE_SUBCLK", "group___r_t_c___a_p_i.html#ggad8eef26a825fa4a0c5a417f8be08ccc6a7b64e5bbc3adc81add25128016631364", null ],
       [ "RTC_CLOCK_SOURCE_LOCO", "group___r_t_c___a_p_i.html#ggad8eef26a825fa4a0c5a417f8be08ccc6abd7cdef56193166a8a680504e1f3f5fa", null ],
       [ "RTC_CLOCK_SOURCE_MAINCLK", "group___r_t_c___a_p_i.html#ggad8eef26a825fa4a0c5a417f8be08ccc6abc748ba58158bd17eb835558a4a73066", null ]
@@ -106,6 +118,13 @@ var group___r_t_c___a_p_i =
       [ "RTC_ERROR_ADJUSTMENT_PERIOD_20_SECOND", "group___r_t_c___a_p_i.html#ggaa9758f6f29579df6e9f5c64ff486c097aa25e82c25bba38523c95895d68fba586", null ]
     ] ],
     [ "rtc_periodic_irq_select_t", "group___r_t_c___a_p_i.html#gacbf0a3d09430a65ca1b3179819183f01", [
+      [ "RTC_PERIODIC_IRQ_SELECT_DISABLE", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01af15d21ca1fba69c8f405eb9d6273f378", null ],
+      [ "RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_100_SECOND", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01ac89cdda9e9a2ea8997faa773b2949176", null ],
+      [ "RTC_PERIODIC_IRQ_SELECT_1_SECOND", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01a35f83abe856065e723ec538a5e708a6d", null ],
+      [ "RTC_PERIODIC_IRQ_SELECT_1_MINUTE", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01ac34dc974fe29c14a5629fe164e6f0cd3", null ],
+      [ "RTC_PERIODIC_IRQ_SELECT_1_HOUR", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01a9b69082088629007baba227606dabf7a", null ],
+      [ "RTC_PERIODIC_IRQ_SELECT_1_DAY", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01a858efb3d6980d080ebdbd6d2d978f447", null ],
+      [ "RTC_PERIODIC_IRQ_SELECT_1_MONTH", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01ada0ec080ff6e58e5bb1601cf6e5d198f", null ],
       [ "RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_256_SECOND", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01a2f22d5de616b4249e26741a2d1af200d", null ],
       [ "RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_128_SECOND", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01ac5e572907bd22dee0bcc223b701be0c7", null ],
       [ "RTC_PERIODIC_IRQ_SELECT_1_DIV_BY_64_SECOND", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01a202eb83ad25aebbdd9c6cee8def4619b", null ],
@@ -122,6 +141,11 @@ var group___r_t_c___a_p_i =
       [ "RTC_PERIODIC_IRQ_SELECT_1_MONTH", "group___r_t_c___a_p_i.html#ggacbf0a3d09430a65ca1b3179819183f01ada0ec080ff6e58e5bb1601cf6e5d198f", null ]
     ] ],
     [ "rtc_time_capture_source_t", "group___r_t_c___a_p_i.html#ga60a231559f89a160d0849ae222518eca", [
+      [ "RTC_TIME_CAPTURE_SOURCE_DISABLED", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaadab60261dd01089e692cf2773b2d600d", null ],
+      [ "RTC_TIME_CAPTURE_SOURCE_SOFTWARE", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaab80f4151122f5c5305921cd45ab0a779", null ],
+      [ "RTC_TIME_CAPTURE_SOURCE_PIN_RISING", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaafea97857443fe80f89e2b32533005cd5", null ],
+      [ "RTC_TIME_CAPTURE_SOURCE_ELC_EVENT", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaaafff8e150784ffc05af8976ed5a226cc", null ],
+      [ "RTC_TIME_CAPTURE_SOURCE_PIN_FALLING", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaa74b616ab24c70b286d37f1f01030823a", null ],
       [ "RTC_TIME_CAPTURE_SOURCE_DISABLED", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaadab60261dd01089e692cf2773b2d600d", null ],
       [ "RTC_TIME_CAPTURE_SOURCE_PIN_RISING", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaafea97857443fe80f89e2b32533005cd5", null ],
       [ "RTC_TIME_CAPTURE_SOURCE_PIN_FALLING", "group___r_t_c___a_p_i.html#gga60a231559f89a160d0849ae222518ecaa74b616ab24c70b286d37f1f01030823a", null ],

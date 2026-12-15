@@ -27,7 +27,8 @@ var group___w_i_f_i___a_p_i =
       [ "ucBSSID", "group___w_i_f_i___a_p_i.html#acab54537624b2d10f9ebdad4677759a8", null ],
       [ "xSecurity", "group___w_i_f_i___a_p_i.html#aeab8da0d63ce4ffc7a3018a4a61bc0d1", null ],
       [ "cRSSI", "group___w_i_f_i___a_p_i.html#a78b9924e3674393a0819aacdee1052da", null ],
-      [ "ucChannel", "group___w_i_f_i___a_p_i.html#a8ba56a3437a3fec3d862b728af6ee841", null ]
+      [ "ucChannel", "group___w_i_f_i___a_p_i.html#a8ba56a3437a3fec3d862b728af6ee841", null ],
+      [ "ucPhyStandard", "group___w_i_f_i___a_p_i.html#a11637e8fbde7fa49f0ce2586ee35e38b", null ]
     ] ],
     [ "WIFIStationInfo_t", "group___w_i_f_i___a_p_i.html#struct_w_i_f_i_station_info__t", [
       [ "ucMAC", "group___w_i_f_i___a_p_i.html#a126cda9de2001d1a5e59f2e07da054fc", null ]
@@ -109,6 +110,14 @@ var group___w_i_f_i___a_p_i =
       [ "usSupportedFeatures", "group___w_i_f_i___a_p_i.html#aabe37c700048fbab82cee75f9e5b6d16", null ]
     ] ],
     [ "WIFI_WPS_SUPPORTED", "group___w_i_f_i___a_p_i.html#gac1b515cf831f12fe5bd2cdc60acc01ed", null ],
+    [ "WIFI_PHY_STANDARD_UNKNOWN", "group___w_i_f_i___a_p_i.html#ga71dc1c44a46e6435dc5293faacb11acd", null ],
+    [ "WIFI_PHY_STANDARD_80211B", "group___w_i_f_i___a_p_i.html#gaf87f9f9a4dfa99491a24ec831bd43332", null ],
+    [ "WIFI_PHY_STANDARD_80211A", "group___w_i_f_i___a_p_i.html#ga47f4976fbdee1a7b7a9038bc4529fe04", null ],
+    [ "WIFI_PHY_STANDARD_80211G", "group___w_i_f_i___a_p_i.html#ga05e1c8c9b13fb6b3d23b7b61332902e3", null ],
+    [ "WIFI_PHY_STANDARD_80211N", "group___w_i_f_i___a_p_i.html#gaf246882ee22fc51392df85ab14c298df", null ],
+    [ "WIFI_PHY_STANDARD_80211AC", "group___w_i_f_i___a_p_i.html#ga7e749112595c1f0f12e0def3a2f54226", null ],
+    [ "WIFI_PHY_STANDARD_80211AX", "group___w_i_f_i___a_p_i.html#ga65afba4d608ffcca135f49230131a0df", null ],
+    [ "WIFI_PHY_STANDARD_80211BE", "group___w_i_f_i___a_p_i.html#ga7f7a699ddb55ab194f227352b2f16bb1", null ],
     [ "WIFIEventHandler_t", "group___w_i_f_i___a_p_i.html#ga7937777172c300d1a306b5f91b0b7c74", null ],
     [ "WIFIReturnCode_t", "group___w_i_f_i___a_p_i.html#gadfe3543e18f4b10860f77c2654903222", [
       [ "eWiFiSuccess", "group___w_i_f_i___a_p_i.html#ggadfe3543e18f4b10860f77c2654903222a9329b10b8a89e4ef0676b3dec41d3e6f", null ],

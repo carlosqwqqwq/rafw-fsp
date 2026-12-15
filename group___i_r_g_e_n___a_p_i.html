@@ -1,0 +1,899 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: IRGEN Interface</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___i_r_g_e_n___a_p_i.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">IRGEN Interface<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___i_n_t_e_r_f_a_c_e_s.html">Interfaces</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___c_o_n_n_e_c_t_i_v_i_t_y___i_n_t_e_r_f_a_c_e_s.html">Connectivity</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Interface for Infrared Generator (IRGEN). </p>
+<h1><a class="anchor" id="IRGEN_API_SUMMARY"></a>
+Summary</h1>
+<p>The IRGEN interface provides functionality for configuring and controlling the infrared generator peripheral. It supports configurable carrier frequency, symbol timing for logical 0/1, repeat transmission, and two FIFOs (Code and Repeat) for IR command data. An interrupt can be triggered upon completing transmission from the Code FIFO. </p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structirgen__paint__data__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a></td></tr>
+<tr class="separator:structirgen__paint__data__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structirgen__callback__args__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a></td></tr>
+<tr class="separator:structirgen__callback__args__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structirgen__status__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__status__t">irgen_status_t</a></td></tr>
+<tr class="separator:structirgen__status__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structirgen__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__cfg__t">irgen_cfg_t</a></td></tr>
+<tr class="separator:structirgen__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structirgen__api__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__api__t">irgen_api_t</a></td></tr>
+<tr class="separator:structirgen__api__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structirgen__instance__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__instance__t">irgen_instance_t</a></td></tr>
+<tr class="separator:structirgen__instance__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:gaf1e9d983000dd149a9b1e89e4e38f524"><td class="memItemLeft" align="right" valign="top">typedef void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a></td></tr>
+<tr class="separator:gaf1e9d983000dd149a9b1e89e4e38f524"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga7ce56cf4edbb850a8ff01595a7257e0e"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#ga7ce56cf4edbb850a8ff01595a7257e0e">irgen_logic_format_t</a> </td></tr>
+<tr class="separator:ga7ce56cf4edbb850a8ff01595a7257e0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab10e90d7d9cdc0d1ce6b4db28fb3b6db"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gab10e90d7d9cdc0d1ce6b4db28fb3b6db">irgen_repeat_type_t</a> </td></tr>
+<tr class="separator:gab10e90d7d9cdc0d1ce6b4db28fb3b6db"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5e4accbf4f2e2ea4f503d3050cf15a19"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#ga5e4accbf4f2e2ea4f503d3050cf15a19">irgen_fifo_t</a> </td></tr>
+<tr class="separator:ga5e4accbf4f2e2ea4f503d3050cf15a19"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa504547f47739d2119bee477fee87d2a"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaa504547f47739d2119bee477fee87d2a">irgen_symbol_type_t</a> </td></tr>
+<tr class="separator:gaa504547f47739d2119bee477fee87d2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structirgen__paint__data__t" id="structirgen__paint__data__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structirgen__paint__data__t">&#9670;&nbsp;</a></span>irgen_paint_data_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct irgen_paint_data_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>IRGEN paint-type IR data </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ac70aa79603dd7820e8ec895b820833ea"></a><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaa504547f47739d2119bee477fee87d2a">irgen_symbol_type_t</a></td>
+<td class="fieldname">
+symbol_type</td>
+<td class="fielddoc">
+Symbol type. </td></tr>
+<tr><td class="fieldtype">
+<a id="a45d45040817d5aae46fb76381292a4ac"></a>uint16_t</td>
+<td class="fieldname">
+duration</td>
+<td class="fielddoc">
+Symbol duration. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structirgen__callback__args__t" id="structirgen__callback__args__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structirgen__callback__args__t">&#9670;&nbsp;</a></span>irgen_callback_args_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct irgen_callback_args_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>IRGEN callback arguments </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a6941713d9f44e2f3d771e4f0f4b0d4b6"></a>void *</td>
+<td class="fieldname">
+p_context</td>
+<td class="fielddoc">
+Placeholder for user data. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structirgen__status__t" id="structirgen__status__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structirgen__status__t">&#9670;&nbsp;</a></span>irgen_status_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct irgen_status_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>IRGEN status </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a3ebf32f901663941d4948e1714fb3ff7"></a>uint8_t</td>
+<td class="fieldname">
+code_fifo_words</td>
+<td class="fielddoc">
+Number of words in Code FIFO. </td></tr>
+<tr><td class="fieldtype">
+<a id="a4ba994223f20a25f4ce1129b90038ff7"></a>bool</td>
+<td class="fieldname">
+code_fifo_full</td>
+<td class="fielddoc">
+Code FIFO full flag. </td></tr>
+<tr><td class="fieldtype">
+<a id="a86d9f5778e0de3cdf03b060ee7a69e49"></a>uint8_t</td>
+<td class="fieldname">
+rep_fifo_words</td>
+<td class="fielddoc">
+Number of words in Repeat FIFO. </td></tr>
+<tr><td class="fieldtype">
+<a id="a1eb77463710bdc7cb34b540e93c3cbb0"></a>bool</td>
+<td class="fieldname">
+rep_fifo_full</td>
+<td class="fielddoc">
+Repeat FIFO full flag. </td></tr>
+<tr><td class="fieldtype">
+<a id="a1ad8788b95bedc92913e3ede7f7fa589"></a>bool</td>
+<td class="fieldname">
+busy</td>
+<td class="fielddoc">
+IR generator busy flag. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structirgen__cfg__t" id="structirgen__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structirgen__cfg__t">&#9670;&nbsp;</a></span>irgen_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct irgen_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>IRGEN general configuration </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:a9fdbaa4da6763d621abc331730ea1d20"><td class="memItemLeft" align="right" valign="top"><a id="a9fdbaa4da6763d621abc331730ea1d20"></a>
+uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a9fdbaa4da6763d621abc331730ea1d20">carrier_freq</a></td></tr>
+<tr class="memdesc:a9fdbaa4da6763d621abc331730ea1d20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Carrier frequency in Hz. <br /></td></tr>
+<tr class="separator:a9fdbaa4da6763d621abc331730ea1d20"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af405f6089b7ab322fad353fc1cc8e622"><td class="memItemLeft" align="right" valign="top"><a id="af405f6089b7ab322fad353fc1cc8e622"></a>
+uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#af405f6089b7ab322fad353fc1cc8e622">carrier_duty_ratio</a></td></tr>
+<tr class="memdesc:af405f6089b7ab322fad353fc1cc8e622"><td class="mdescLeft">&#160;</td><td class="mdescRight">Carrier duty ratio x 10000. (e.g., 1/3 -&gt; 3333) <br /></td></tr>
+<tr class="separator:af405f6089b7ab322fad353fc1cc8e622"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6da5a518534c9f2dd394118f94c97f31"><td class="memItemLeft" align="right" valign="top"><a id="a6da5a518534c9f2dd394118f94c97f31"></a>
+<a class="el" href="group___i_r_g_e_n___a_p_i.html#ga7ce56cf4edbb850a8ff01595a7257e0e">irgen_logic_format_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a6da5a518534c9f2dd394118f94c97f31">zero_format</a></td></tr>
+<tr class="memdesc:a6da5a518534c9f2dd394118f94c97f31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Symbol format for logical zero. <br /></td></tr>
+<tr class="separator:a6da5a518534c9f2dd394118f94c97f31"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a675e6b2c41802df8c960aa75b194337f"><td class="memItemLeft" align="right" valign="top"><a id="a675e6b2c41802df8c960aa75b194337f"></a>
+<a class="el" href="group___i_r_g_e_n___a_p_i.html#ga7ce56cf4edbb850a8ff01595a7257e0e">irgen_logic_format_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a675e6b2c41802df8c960aa75b194337f">one_format</a></td></tr>
+<tr class="memdesc:a675e6b2c41802df8c960aa75b194337f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Symbol format for logical one. <br /></td></tr>
+<tr class="separator:a675e6b2c41802df8c960aa75b194337f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a25baa041b8bb6ff2399710f8905a9e46"><td class="memItemLeft" align="right" valign="top"><a id="a25baa041b8bb6ff2399710f8905a9e46"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a25baa041b8bb6ff2399710f8905a9e46">one_mark</a></td></tr>
+<tr class="memdesc:a25baa041b8bb6ff2399710f8905a9e46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark duration for logic one in carrier clock cycles. Must be &gt; 0. <br /></td></tr>
+<tr class="separator:a25baa041b8bb6ff2399710f8905a9e46"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65e63202f4c0c97b834e7890dcabed3a"><td class="memItemLeft" align="right" valign="top"><a id="a65e63202f4c0c97b834e7890dcabed3a"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a65e63202f4c0c97b834e7890dcabed3a">one_space</a></td></tr>
+<tr class="memdesc:a65e63202f4c0c97b834e7890dcabed3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Space duration for logic one in carrier clock cycles. Must be &gt; 0. <br /></td></tr>
+<tr class="separator:a65e63202f4c0c97b834e7890dcabed3a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd2f946ae3155f6cd53e42a325dc57cf"><td class="memItemLeft" align="right" valign="top"><a id="afd2f946ae3155f6cd53e42a325dc57cf"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#afd2f946ae3155f6cd53e42a325dc57cf">zero_mark</a></td></tr>
+<tr class="memdesc:afd2f946ae3155f6cd53e42a325dc57cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mark duration for logic zero in carrier clock cycles. Must be &gt; 0. <br /></td></tr>
+<tr class="separator:afd2f946ae3155f6cd53e42a325dc57cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae16f45e522b4fa3e5ee9e917ae35afe7"><td class="memItemLeft" align="right" valign="top"><a id="ae16f45e522b4fa3e5ee9e917ae35afe7"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#ae16f45e522b4fa3e5ee9e917ae35afe7">zero_space</a></td></tr>
+<tr class="memdesc:ae16f45e522b4fa3e5ee9e917ae35afe7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Space duration for logic zero in carrier clock cycles. Must be &gt; 0. <br /></td></tr>
+<tr class="separator:ae16f45e522b4fa3e5ee9e917ae35afe7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abdc85e844cb50200799921783bb2cb1b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gab10e90d7d9cdc0d1ce6b4db28fb3b6db">irgen_repeat_type_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#abdc85e844cb50200799921783bb2cb1b">repeat_type</a></td></tr>
+<tr class="memdesc:abdc85e844cb50200799921783bb2cb1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repeat source selection.  <a href="#abdc85e844cb50200799921783bb2cb1b">More...</a><br /></td></tr>
+<tr class="separator:abdc85e844cb50200799921783bb2cb1b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a461e85d0c5aaa0f963f45e741a0e0031"><td class="memItemLeft" align="right" valign="top"><a id="a461e85d0c5aaa0f963f45e741a0e0031"></a>
+uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a461e85d0c5aaa0f963f45e741a0e0031">repeat_time</a></td></tr>
+<tr class="memdesc:a461e85d0c5aaa0f963f45e741a0e0031"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repeat time in carrier clock cycles. <br /></td></tr>
+<tr class="separator:a461e85d0c5aaa0f963f45e741a0e0031"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e337ada12bf81453170db77682d4399"><td class="memItemLeft" align="right" valign="top"><a id="a4e337ada12bf81453170db77682d4399"></a>
+uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a4e337ada12bf81453170db77682d4399">repeat_iterations</a></td></tr>
+<tr class="memdesc:a4e337ada12bf81453170db77682d4399"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of retransmissions after initial message. 0 = no repeat. <br /></td></tr>
+<tr class="separator:a4e337ada12bf81453170db77682d4399"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6866c0c10726e0b862b37358cbbd5e59"><td class="memItemLeft" align="right" valign="top"><a id="a6866c0c10726e0b862b37358cbbd5e59"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a6866c0c10726e0b862b37358cbbd5e59">invert_output</a></td></tr>
+<tr class="memdesc:a6866c0c10726e0b862b37358cbbd5e59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invert IR output if true. <br /></td></tr>
+<tr class="separator:a6866c0c10726e0b862b37358cbbd5e59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a68b642cab30703950947f20188a73da5"><td class="memItemLeft" align="right" valign="top"><a id="a68b642cab30703950947f20188a73da5"></a>
+IRQn_Type&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a68b642cab30703950947f20188a73da5">irq</a></td></tr>
+<tr class="memdesc:a68b642cab30703950947f20188a73da5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transmit complete IRQ number. <br /></td></tr>
+<tr class="separator:a68b642cab30703950947f20188a73da5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adb18b309e0ca84814763a876e721d3c7"><td class="memItemLeft" align="right" valign="top"><a id="adb18b309e0ca84814763a876e721d3c7"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#adb18b309e0ca84814763a876e721d3c7">ipl</a></td></tr>
+<tr class="memdesc:adb18b309e0ca84814763a876e721d3c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transmit complete interrupt priority. <br /></td></tr>
+<tr class="separator:adb18b309e0ca84814763a876e721d3c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5a115ecd02d845d41aaddeee0df97d78"><td class="memItemLeft" align="right" valign="top"><a id="a5a115ecd02d845d41aaddeee0df97d78"></a>
+void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a5a115ecd02d845d41aaddeee0df97d78">p_context</a></td></tr>
+<tr class="memdesc:a5a115ecd02d845d41aaddeee0df97d78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Placeholder for user data. <br /></td></tr>
+<tr class="separator:a5a115ecd02d845d41aaddeee0df97d78"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a55073aab80cf4a06e6adb0602b2e8224"><td class="memItemLeft" align="right" valign="top"><a id="a55073aab80cf4a06e6adb0602b2e8224"></a>
+void const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a55073aab80cf4a06e6adb0602b2e8224">p_extend</a></td></tr>
+<tr class="memdesc:a55073aab80cf4a06e6adb0602b2e8224"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extension parameter for hardware specific settings. <br /></td></tr>
+<tr class="separator:a55073aab80cf4a06e6adb0602b2e8224"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abe78f21b956251dfaa4726f775177763"><td class="memItemLeft" align="right" valign="top"><a id="abe78f21b956251dfaa4726f775177763"></a>
+void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#abe78f21b956251dfaa4726f775177763">p_callback</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *p_args)</td></tr>
+<tr class="memdesc:abe78f21b956251dfaa4726f775177763"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback function. <br /></td></tr>
+<tr class="separator:abe78f21b956251dfaa4726f775177763"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h4 class="groupheader">Field Documentation</h4>
+<a id="abdc85e844cb50200799921783bb2cb1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abdc85e844cb50200799921783bb2cb1b">&#9670;&nbsp;</a></span>repeat_type</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gab10e90d7d9cdc0d1ce6b4db28fb3b6db">irgen_repeat_type_t</a> irgen_cfg_t::repeat_type</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Repeat source selection. </p>
+<p>Repeat configuration </p>
+
+</div>
+</div>
+
+</div>
+</div>
+<a name="structirgen__api__t" id="structirgen__api__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structirgen__api__t">&#9670;&nbsp;</a></span>irgen_api_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct irgen_api_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>IRGEN functions implemented at the HAL layer will follow this API. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:a22a5f14a37b902821c15cf68c0c67216"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a22a5f14a37b902821c15cf68c0c67216">open</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__cfg__t">irgen_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:a22a5f14a37b902821c15cf68c0c67216"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3d9731698012b5b045b1c76d22ce3c33"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a3d9731698012b5b045b1c76d22ce3c33">close</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:a3d9731698012b5b045b1c76d22ce3c33"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae619f1c13ca7fcf9e230bb37dc754f66"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#ae619f1c13ca7fcf9e230bb37dc754f66">start</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ae619f1c13ca7fcf9e230bb37dc754f66"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d6e8610938ed5348cf8d0c071176cff"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a1d6e8610938ed5348cf8d0c071176cff">stop</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:a1d6e8610938ed5348cf8d0c071176cff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a88917332e98854a1c93d2743de69f798"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a88917332e98854a1c93d2743de69f798">write</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, uint8_t const *p_data, uint16_t const data_bits)</td></tr>
+<tr class="separator:a88917332e98854a1c93d2743de69f798"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afe2c6f226ac308af941671827c916808"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#afe2c6f226ac308af941671827c916808">paintWrite</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *p_data, uint16_t const data_length)</td></tr>
+<tr class="separator:afe2c6f226ac308af941671827c916808"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aad7acc4e25ec55196bb708b1566fa78b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#aad7acc4e25ec55196bb708b1566fa78b">repeatWrite</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, uint8_t const *p_data, uint16_t const data_bits)</td></tr>
+<tr class="separator:aad7acc4e25ec55196bb708b1566fa78b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a590dc959a5e958a5ace550a7edf59796"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a590dc959a5e958a5ace550a7edf59796">paintRepeatWrite</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *p_data, uint16_t const data_length)</td></tr>
+<tr class="separator:a590dc959a5e958a5ace550a7edf59796"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4659b69f19511b392dc307173571066"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#ab4659b69f19511b392dc307173571066">statusGet</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__status__t">irgen_status_t</a> *const p_status)</td></tr>
+<tr class="separator:ab4659b69f19511b392dc307173571066"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08763f2bd6b4e167933998ee2c5182a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___a_p_i.html#a08763f2bd6b4e167933998ee2c5182a0">callbackSet</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, void(*p_callback)(<a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *), void *const p_context, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:a08763f2bd6b4e167933998ee2c5182a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h4 class="groupheader">Field Documentation</h4>
+<a id="a22a5f14a37b902821c15cf68c0c67216"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22a5f14a37b902821c15cf68c0c67216">&#9670;&nbsp;</a></span>open</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::open) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__cfg__t">irgen_cfg_t</a> const *const p_cfg)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initialize IRGEN peripheral; configure carrier frequency, symbol timing, control settings, and repeat configuration.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_cfg</td><td>Pointer to configuration structure. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a3d9731698012b5b045b1c76d22ce3c33"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d9731698012b5b045b1c76d22ce3c33">&#9670;&nbsp;</a></span>close</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::close) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Close the IRGEN peripheral by stopping any transmission in progress, disabling interrupts.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ae619f1c13ca7fcf9e230bb37dc754f66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae619f1c13ca7fcf9e230bb37dc754f66">&#9670;&nbsp;</a></span>start</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::start) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Start IR transmission.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a1d6e8610938ed5348cf8d0c071176cff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d6e8610938ed5348cf8d0c071176cff">&#9670;&nbsp;</a></span>stop</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::stop) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stop IR transmission.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a88917332e98854a1c93d2743de69f798"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88917332e98854a1c93d2743de69f798">&#9670;&nbsp;</a></span>write</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::write) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, uint8_t const *p_data, uint16_t const data_bits)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Write digital IR data to the Code FIFO.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_data</td><td>Pointer to digital IR data to write. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">data_bits</td><td>Number of data bits. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="afe2c6f226ac308af941671827c916808"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe2c6f226ac308af941671827c916808">&#9670;&nbsp;</a></span>paintWrite</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::paintWrite) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *p_data, uint16_t const data_length)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Write paint-type IR data to the Code FIFO.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_data</td><td>Pointer to paint-type IR data to write. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">data_length</td><td>Number of paint-type IR data items. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aad7acc4e25ec55196bb708b1566fa78b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad7acc4e25ec55196bb708b1566fa78b">&#9670;&nbsp;</a></span>repeatWrite</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::repeatWrite) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, uint8_t const *p_data, uint16_t const data_bits)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Write digital IR data to the Repeat FIFO.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_data</td><td>IR data to write. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">data_bits</td><td>Number of data bits. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a590dc959a5e958a5ace550a7edf59796"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a590dc959a5e958a5ace550a7edf59796">&#9670;&nbsp;</a></span>paintRepeatWrite</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::paintRepeatWrite) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *p_data, uint16_t const data_length)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Write paint-type IR data to the Repeat FIFO.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_data</td><td>Pointer to paint-type IR data to write. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">data_length</td><td>Number of paint-type IR data items. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ab4659b69f19511b392dc307173571066"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4659b69f19511b392dc307173571066">&#9670;&nbsp;</a></span>statusGet</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::statusGet) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__status__t">irgen_status_t</a> *const p_status)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Get IRGEN status including FIFO levels and busy state.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">p_status</td><td>Pointer to store current status. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a08763f2bd6b4e167933998ee2c5182a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08763f2bd6b4e167933998ee2c5182a0">&#9670;&nbsp;</a></span>callbackSet</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  irgen_api_t::callbackSet) (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, void(*p_callback)(<a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *), void *const p_context, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *const p_callback_memory)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Update callback function and context pointer.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control handle structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback</td><td>Callback function. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_context</td><td>Pointer to send to callback function. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback_memory</td><td>Pointer to volatile memory where callback structure can be allocated. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+
+</div>
+</div>
+<a name="structirgen__instance__t" id="structirgen__instance__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structirgen__instance__t">&#9670;&nbsp;</a></span>irgen_instance_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct irgen_instance_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>This structure encompasses everything that is needed to use an instance of this interface. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ae02cf65508b413040e4bbb6515868e0e"></a><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *</td>
+<td class="fieldname">
+p_ctrl</td>
+<td class="fielddoc">
+Pointer to the control structure for this instance. </td></tr>
+<tr><td class="fieldtype">
+<a id="a7a2a7395938cee159d3f8f32c71a04f9"></a><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__cfg__t">irgen_cfg_t</a> const  *</td>
+<td class="fieldname">
+p_cfg</td>
+<td class="fielddoc">
+Pointer to the configuration structure for this instance. </td></tr>
+<tr><td class="fieldtype">
+<a id="a8b695168144df0cfcd6e52be3365ddf2"></a><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__api__t">irgen_api_t</a> const  *</td>
+<td class="fieldname">
+p_api</td>
+<td class="fielddoc">
+Pointer to the API structure for this instance. </td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Typedef Documentation</h2>
+<a id="gaf1e9d983000dd149a9b1e89e4e38f524"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf1e9d983000dd149a9b1e89e4e38f524">&#9670;&nbsp;</a></span>irgen_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef void <a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>IRGEN control block. Allocate using driver instance control structure from driver instance header file. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga7ce56cf4edbb850a8ff01595a7257e0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7ce56cf4edbb850a8ff01595a7257e0e">&#9670;&nbsp;</a></span>irgen_logic_format_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___i_r_g_e_n___a_p_i.html#ga7ce56cf4edbb850a8ff01595a7257e0e">irgen_logic_format_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>IRGEN logic bit format </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga7ce56cf4edbb850a8ff01595a7257e0ea8665857706db0e1c52e3557372d44243"></a>IRGEN_LOGIC_FORMAT_MARK_SPACE&#160;</td><td class="fielddoc"><p>Logic bit starts with mark followed by space. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7ce56cf4edbb850a8ff01595a7257e0ea517a0da3e2492e9e721d36e493f28f2e"></a>IRGEN_LOGIC_FORMAT_SPACE_MARK&#160;</td><td class="fielddoc"><p>Logic bit starts with space followed by mark. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gab10e90d7d9cdc0d1ce6b4db28fb3b6db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab10e90d7d9cdc0d1ce6b4db28fb3b6db">&#9670;&nbsp;</a></span>irgen_repeat_type_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___i_r_g_e_n___a_p_i.html#gab10e90d7d9cdc0d1ce6b4db28fb3b6db">irgen_repeat_type_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>IRGEN repeat source type </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggab10e90d7d9cdc0d1ce6b4db28fb3b6dbae1934917c91fb8c21be6b2d96e9254b5"></a>IRGEN_REPEAT_TYPE_CODE&#160;</td><td class="fielddoc"><p>Repeat from Code FIFO. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggab10e90d7d9cdc0d1ce6b4db28fb3b6dbaabed2825d0ed8d1b2fb06b47ab8953f4"></a>IRGEN_REPEAT_TYPE_REPEAT&#160;</td><td class="fielddoc"><p>Repeat from Repeat FIFO. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga5e4accbf4f2e2ea4f503d3050cf15a19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5e4accbf4f2e2ea4f503d3050cf15a19">&#9670;&nbsp;</a></span>irgen_fifo_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___i_r_g_e_n___a_p_i.html#ga5e4accbf4f2e2ea4f503d3050cf15a19">irgen_fifo_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>IRGEN FIFO selection </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga5e4accbf4f2e2ea4f503d3050cf15a19a95b0f992fba7cc819e8c5ff8ac4c7ce6"></a>IRGEN_FIFO_CODE&#160;</td><td class="fielddoc"><p>Code FIFO. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga5e4accbf4f2e2ea4f503d3050cf15a19abf45b445ffa47452df31e3a87d8f38be"></a>IRGEN_FIFO_REPEAT&#160;</td><td class="fielddoc"><p>Repeat FIFO. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaa504547f47739d2119bee477fee87d2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa504547f47739d2119bee477fee87d2a">&#9670;&nbsp;</a></span>irgen_symbol_type_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___i_r_g_e_n___a_p_i.html#gaa504547f47739d2119bee477fee87d2a">irgen_symbol_type_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>IRGEN symbol type </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaa504547f47739d2119bee477fee87d2aa43a4a52a90f41dc8b141183ffa6e4361"></a>IRGEN_SYMBOL_TYPE_SPACE&#160;</td><td class="fielddoc"><p>Space (no carrier). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaa504547f47739d2119bee477fee87d2aa3f57ad288ad87c4a24d0bc48ea7b4802"></a>IRGEN_SYMBOL_TYPE_MARK&#160;</td><td class="fielddoc"><p>Mark (carrier on). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -49,6 +49,17 @@ var group___u_a_r_t___a_p_i =
     ] ],
     [ "uart_ctrl_t", "group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8", null ],
     [ "uart_event_t", "group___u_a_r_t___a_p_i.html#gaf739f04f788018b4b59fb7ad75da0a8d", [
+      [ "UART_ERR_NOERROR", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da6ccb01ec2a6a3225ea4669fbbcf9ce84", null ],
+      [ "UART_ERR_OE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8dad0a9535b5e37984c64ed9c8b9c7b0273", null ],
+      [ "UART_ERR_PE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8daea3df88faf3e11836de58524974075fb", null ],
+      [ "UART_ERR_FE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8daff89ace01430a7a0487669bf91e7062d", null ],
+      [ "UART_ERR_BI", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8daaf3360179d183ef9ba0cbf2370a1dd18", null ],
+      [ "UART_ERR_RFE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8daf505c4caad6b01860a5484d929b9a146", null ],
+      [ "UART_EVENT_TX_COMPLETE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da56867c1db03ea3ee2c704604ac94b767", null ],
+      [ "UART_EVENT_RX_COMPLETE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8dabe2b1428416bd300ee15a2608df30837", null ],
+      [ "UART_EVENT_TX_DATA_EMPTY", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da03e2fd44218712f18f3cceb0a0ad7442", null ],
+      [ "UART_EVENT_RX_CHAR", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da794925d1c74f16bde84152508e66a6bd", null ],
+      [ "UART_EVENT_RX_TIMEOUT", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da8d69cdaade01e30756d71594aa1977da", null ],
       [ "UART_EVENT_RX_COMPLETE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8dabe2b1428416bd300ee15a2608df30837", null ],
       [ "UART_EVENT_TX_COMPLETE", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da56867c1db03ea3ee2c704604ac94b767", null ],
       [ "UART_EVENT_RX_CHAR", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da794925d1c74f16bde84152508e66a6bd", null ],
@@ -59,11 +70,19 @@ var group___u_a_r_t___a_p_i =
       [ "UART_EVENT_TX_DATA_EMPTY", "group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da03e2fd44218712f18f3cceb0a0ad7442", null ]
     ] ],
     [ "uart_data_bits_t", "group___u_a_r_t___a_p_i.html#gadc68b8fd9ded3990f84129df23fee798", [
+      [ "UART_DATA_BITS_5", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798a20932d2daf15a9ac33d71d9d91550e01", null ],
+      [ "UART_DATA_BITS_6", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798a12ee42f7fd9804e1315391151603d405", null ],
+      [ "UART_DATA_BITS_7", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798a317e473e32315f1632829d176fbfd545", null ],
+      [ "UART_DATA_BITS_8", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798ad768185f3773e2d5953b28f3345561db", null ],
+      [ "UART_DATA_BITS_9", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798a57a012c58e476a76ed8f54db28d94810", null ],
       [ "UART_DATA_BITS_9", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798a57a012c58e476a76ed8f54db28d94810", null ],
       [ "UART_DATA_BITS_8", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798ad768185f3773e2d5953b28f3345561db", null ],
       [ "UART_DATA_BITS_7", "group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798a317e473e32315f1632829d176fbfd545", null ]
     ] ],
     [ "uart_parity_t", "group___u_a_r_t___a_p_i.html#ga6bcc37e31dd40c204b4ac6f6189e8878", [
+      [ "UART_PARITY_OFF", "group___u_a_r_t___a_p_i.html#gga6bcc37e31dd40c204b4ac6f6189e8878acdbc0c60cf74e4febad92afc44b88641", null ],
+      [ "UART_PARITY_ODD", "group___u_a_r_t___a_p_i.html#gga6bcc37e31dd40c204b4ac6f6189e8878ad90cc425f5ba447773a44a75be6593e2", null ],
+      [ "UART_PARITY_EVEN", "group___u_a_r_t___a_p_i.html#gga6bcc37e31dd40c204b4ac6f6189e8878ad908a637b1dd23f93b149dd2d8bdfdb8", null ],
       [ "UART_PARITY_OFF", "group___u_a_r_t___a_p_i.html#gga6bcc37e31dd40c204b4ac6f6189e8878acdbc0c60cf74e4febad92afc44b88641", null ],
       [ "UART_PARITY_ZERO", "group___u_a_r_t___a_p_i.html#gga6bcc37e31dd40c204b4ac6f6189e8878aa59d216d22b58e7d95e093c8e7ca1c84", null ],
       [ "UART_PARITY_EVEN", "group___u_a_r_t___a_p_i.html#gga6bcc37e31dd40c204b4ac6f6189e8878ad908a637b1dd23f93b149dd2d8bdfdb8", null ],

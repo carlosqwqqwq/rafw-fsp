@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.13"/>
-<title>RAFW Flexible Software Package Documentation: ATCMD_W Middleware (rm_atcmd_w)</title>
+<title>RAFW Flexible Software Package Documentation: AT Command (rm_atcmd_w)</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -238,9 +238,10 @@ $(document).ready(function(){initNavTree('group___a_t_c_m_d___w.html','');});
 <div class="header">
   <div class="summary">
 <a href="#func-members">Functions</a> &#124;
+<a href="#groups">Modules</a> &#124;
 <a href="#nested-classes">Data Structures</a>  </div>
   <div class="headertitle">
-<div class="title">ATCMD_W Middleware (rm_atcmd_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___n_e_t_w_o_r_k_i_n_g___m_o_d_u_l_e_s.html">Networking</a></div></div>  </div>
+<div class="title">AT Command (rm_atcmd_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___n_e_t_w_o_r_k_i_n_g___m_o_d_u_l_e_s.html">Networking</a></div></div>  </div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
@@ -374,6 +375,14 @@ Disable</li>
 <td>AT+PMGRMCUWUDONE Wait Maximum Timeout (ms)</td><td>Timeout must be an integer greater than 0 </td><td>150 </td><td>Timeout for receiving AT+PMGRMCUWUDONE in milliseconds at DPM wakeup. </td></tr>
 <tr>
 <td>AT+PMGRCONSTRAINT Wait Maximum Timeout (ms)</td><td>Timeout must be an integer greater than 0 </td><td>100 </td><td>Timeout for receiving AT+PMGRCONSTRAINT=1,1/4 in milliseconds at DPM wakeup. </td></tr>
+<tr class="tree_none">
+<td>Watchdog Service Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>Enable when using the Watchdog Service. </td></tr>
 </table>
  <h2>Configurations for Networking &gt; AT Middleware (rm_atcmd_w)</h2>
 This module can be added to the Stacks tab via New Stack &gt; Networking &gt; AT Middleware (rm_atcmd_w).<br />
@@ -388,17 +397,34 @@ This module can be added to the Stacks tab via New Stack &gt; Networking &gt; AT
 </p>
 <h2><a class="anchor" id="rm-atcmd_w-clock-configuration"></a>
 Clock Configuration</h2>
-<p>The AT peripheral uses the PERI_CLK for for the baud-rate clock generator</p>
+<p>The AT peripheral uses the PERI_CLK for the baud-rate clock generator</p>
 <h2><a class="anchor" id="rm-atcmd_w-pin-configuration"></a>
 Pin Configuration</h2>
 <p>This module uses the TXD，RTS，CST，and RXD pins to communicate with external devices. When autoflow control is configured, the pins of rts and cts must be pinmux as corresponding functions. When in RS-485 mode, an additional AT_TXDOE signal is provided to indicate the TXD active intervals. This signal can be assigned to any of the unused GPIO pins through the PPA.</p>
 <h1><a class="anchor" id="rm-atcmd_w-usage_notes"></a>
 Usage Notes</h1>
 <p>When the auto flow control is enabled, the RTS pin will be automatically pulled up. When the receiving water level of the fifo reaches the set threshold. If need to use auto flow control, also need to configure the corresponding pinmux for RTS and CTS.</p>
+<h2>Startup notification</h2>
+<p>Modes 1 (SoftAP), 3 (fixed P2P GO), and 4 (AP + Station) report <code>+INIT:DONE,&lt;mode&gt;</code> only after AP setup completes and the AT transport is ready. The AT command parser starts without waiting for AP setup, so AT commands remain available if AP setup fails; in that case no startup notification is sent. AP completion before AT initialization is remembered. Repeated AP completion callbacks and AP restarts do not send another startup notification. Re-registering the startup callback starts a new AT notification session while retaining AP completion. Closing and reopening only the AT core therefore reports startup again without requiring an already-running AP to complete setup a second time, provided the previous startup and notification processing have finished and the previous parser task has terminated.</p>
+<p>Closing/reopening the AT core or unregistering/re-registering the startup callback while AT startup or notification delivery is still active is not supported. <code><a class="el" href="group___a_t_c_m_d___w.html#gabb597bfdcc89e95e07df69217efd3a51">RM_ATCMD_W_CORE_Close()</a></code> requests parser shutdown but does not wait for parser termination or cancel a startup-event wait. Its return alone is therefore not sufficient to permit reopening.</p>
+<p>This restriction also applies after a startup failure if previous startup or notification processing remains active. It does not categorically prohibit reopening after a failure, but prior processing must be stopped and cleanup completed first. Such recovery requires separate validation and is not guaranteed by this startup-notification change. Resetting the MCU is not prohibited by this restriction.</p>
+<p>When mode 1 or 4 has no AP profile, supplicant initialization completes without creating an AP interface. In that case, the startup notification is sent after supplicant initialization and AT transport initialization, without waiting for an AP completion callback that will never occur. If supplicant initialization does not finish within 1 second, the AT command parser is started and <code>atcmd_print_initdone_resp()</code> keeps waiting for supplicant initialization without a time limit. It then sends the startup notification immediately when no AP profile is configured, or when AP setup completes for a configured profile. If supplicant initialization never finishes, <code>atcmd_print_initdone_resp()</code> does not return and no startup notification is sent; AT commands remain available.</p>
+<p>Modes 0, 2, and 5 retain their existing AT startup notification timing; they do not wait for a station connection, P2P peer, or dynamically created AP. DPM wakeup notification behavior is unchanged.</p>
+<p>The <code>RM_ATCMD_W_STARTUP_TESTS</code> group in <code>rm_wifi_test</code> checks notification timing and duplication using initialized/uninitialized supplicant and AP interface fixtures before Wi-Fi tasks start. These tests do not alter NVRAM or replace end-to-end reboot tests with configured/unconfigured profiles.</p>
 <h1><a class="anchor" id="rm-atcmd_w-examples"></a>
 Examples</h1>
+<h2>RA6W1 temperature queries</h2>
+<p><code>AT+CHIPTEMP</code> and the CLI command <code>sys temp</code> read the calibrated temperature register without changing RF controls. Existing CW/manual RF operation keeps this direct-read path. A zero code is unavailable, not 153 degrees Celsius: the CLI prints <code>INVALID (0)</code> and returns failure; AT prints <code>+CHIPTEMP:INVALID (0)</code> and returns the no-result error instead of <code>OK</code>. Valid AT output retains <code>+CHIPTEMP:0xNN,temperature</code> followed by <code>OK</code>.</p>
+<p>After Wi-Fi has been turned off, explicitly invoke <code>AT+CHIPTEMPDIAG</code> or <code>sys temp_diag</code> to attempt an <b>experimental</b> temperature measurement. These commands take no arguments. Their help and this documentation identify them as experimental; no qualification warning is printed with each query. If RF manual mode is set and manual CS is not enabled, the diagnostic requires idle manual and PA/TX/RX controls, temporarily releases RFHPI manual mode, waits at least 1000 microseconds, reads the sensor, restores the mode bit, and checks restoration. Active controls without manual CS are refused. If manual CS is already enabled, or manual mode is clear, the diagnostic only reads the register. No temperature query changes TXHPI or applies crystal/PPM compensation.</p>
+<p>AT diagnostic success uses <code>+CHIPTEMPDIAG:0xNN,temperature</code> followed by <code>OK</code>. Zero code, busy RF, or failed restoration produces a diagnostic reason and a no-result error. Both interfaces use the same acquisition and validity logic.</p>
+<p>The diagnostic workaround is available for explicitly requested bench/debug use, <b>not qualified production use</b>. Ordinary temperature queries never invoke this workaround automatically.</p>
 <h2>ATCMD_W Example</h2>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> at_config_example (<a class="code" href="group___a_t_c_m_d___w.html#structatcmd__w__conf__t">atcmd_w_conf_t</a> *p_at_conf)</div><div class="line">{</div><div class="line">    p_at_conf-&gt;<a class="code" href="group___a_t_c_m_d___w.html#a6e644f4e5416ce94e9788e6c96f58417">conf</a>.p_i2c_master         = &amp;g_atcmd_i2c_instance;</div><div class="line">    p_at_conf-&gt;<a class="code" href="group___a_t_c_m_d___w.html#a6e644f4e5416ce94e9788e6c96f58417">conf</a>.p_adc                = &amp;g_atcmd_adc_instance;</div><div class="line">    p_at_conf-&gt;<a class="code" href="group___a_t_c_m_d___w.html#a6e644f4e5416ce94e9788e6c96f58417">conf</a>.p_transport_instance = &amp;g_transport_inst_app;</div><div class="line">}</div><div class="line"></div><div class="line"><a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> atcmd_w_core_init (atcmd_w_core_instance_t *p_at_core_instance)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    at_config_example(&amp;p_at_core_instance-&gt;at_conf);</div><div class="line"></div><div class="line">    memset((atcmd_w_tx_queue_t *)&amp;p_at_core_instance-&gt;tx_queue, 0x00, <span class="keyword">sizeof</span>(p_at_core_instance-&gt;tx_queue));</div><div class="line"></div><div class="line">    err = g_at_core.<a class="code" href="group___a_t___a_p_i.html#ab3a1cd7c669569b8669f6153ec3bac02">open</a>(&amp;p_at_core_instance-&gt;at_ctrl, &amp;p_at_core_instance-&gt;at_conf.conf);</div><div class="line">    <a class="code" href="group___b_s_p___m_c_u.html#gaa4fa8ae9390afa996af2dabee6552732">FSP_ASSERT</a>(err == FSP_SUCCESS);</div><div class="line"></div><div class="line">    <span class="keywordflow">return</span> err;</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> at_basic_example ()</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    <span class="comment">/* Initialize g_transport_inst_app to known data */</span></div><div class="line">    g_transport_inst_app.p_ctrl = &amp;g_rm_atcmd_transport_instance;</div><div class="line">    g_transport_inst_app.p_api = &amp;g_atcmd_transport_on_uart;</div><div class="line">    g_transport_inst_app.p_cfg = &amp;g_transport0_cfg;</div><div class="line"></div><div class="line">    <span class="comment">/* Init ATCMD_W_CORE */</span></div><div class="line">    err = atcmd_w_core_init(&amp;g_at_core_instance);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Init ATCMD_TRANSPORT_UART_W */</span></div><div class="line">    err = g_atcmd_transport_on_uart.<a class="code" href="structatcmd__transport__w__api__t.html#aa3bbcd59d1269b290d20b28d28d01a5e">open</a>(g_transport_inst_app.p_ctrl,</div><div class="line">                                         &amp;g_transport0_cfg,</div><div class="line">                                         &amp;g_at_core_instance.at_ctrl);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span>(EXAMPLE_RUN_FOREVER)</div><div class="line">    {</div><div class="line">    }</div><div class="line"></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(err);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="groups"></a>
+Modules</h2></td></tr>
+<tr class="memitem:group___b_l_e___l_o_a_d_e_r___i_o_p_o_r_t"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_l_e___l_o_a_d_e_r___i_o_p_o_r_t.html">BLE Loader IO Port</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Data Structures</h2></td></tr>
 <tr class="memitem:structatcmd__w__conf__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_t_c_m_d___w.html#structatcmd__w__conf__t">atcmd_w_conf_t</a></td></tr>
@@ -737,7 +763,7 @@ Instruction configuration for the AT module. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

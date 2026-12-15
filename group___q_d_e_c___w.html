@@ -1,0 +1,597 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Quadrature Decoder (r_qdec_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___q_d_e_c___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">Quadrature Decoder (r_qdec_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___c_o_n_n_e_c_t_i_v_i_t_y___m_o_d_u_l_e_s.html">Connectivity</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ga17dce33a803bc32167cf057e2ba0a110"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___q_d_e_c___w.html#ga17dce33a803bc32167cf057e2ba0a110">R_QDEC_W_Open</a> (<a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const p_ctrl, <a class="el" href="group___q_d_e_c___a_p_i.html#structqdec__cfg__t">qdec_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:ga17dce33a803bc32167cf057e2ba0a110"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8d22c359fe5d6bcd983bb97edd71b634"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___q_d_e_c___w.html#ga8d22c359fe5d6bcd983bb97edd71b634">R_QDEC_W_Close</a> (<a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ga8d22c359fe5d6bcd983bb97edd71b634"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga77d28f5ca1e75371f5364acfa5c46952"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___q_d_e_c___w.html#ga77d28f5ca1e75371f5364acfa5c46952">R_QDEC_W_Enable</a> (<a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ga77d28f5ca1e75371f5364acfa5c46952"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae97c2e84ec270b2fbbb7d2ef672e8ede"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___q_d_e_c___w.html#gae97c2e84ec270b2fbbb7d2ef672e8ede">R_QDEC_W_Disable</a> (<a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:gae97c2e84ec270b2fbbb7d2ef672e8ede"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the quadrature decoder peripheral on RAFW MCUs. </p>
+<h1><a class="anchor" id="r-qdec_w-overview"></a>
+Overview</h1>
+<p>The QDEC_W HAL module counts quadrature transitions on up to three configured axes and can notify the application when the configured event threshold is reached.</p>
+<h2><a class="anchor" id="r-qdec_w-features"></a>
+Features</h2>
+<ul>
+<li><a class="anchor" id="um_qdec_w_quadrature_counting"></a>Quadrature counting on X, Y, and Z axes.</li>
+<li><a class="anchor" id="um_qdec_w_edge_counting"></a>Edge-count and normal-count event modes.</li>
+<li><a class="anchor" id="um_qdec_w_threshold_callback"></a>Threshold interrupt callback support.</li>
+<li><a class="anchor" id="um_qdec_w_led_output"></a>Optional synchronized LED output configuration.</li>
+</ul>
+<h1><a class="anchor" id="r-qdec_w-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for r_qdec_w</h2>
+The following build time configurations are defined in fsp_cfg/r_qdec_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for Input &gt; Quadrature Decoder (r_qdec_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Input &gt; Quadrature Decoder (r_qdec_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Name</td><td>Name must be a valid C symbol</td><td>g_qdec_w0 </td><td>Module name. </td></tr>
+<tr class="tree_none">
+<td>Channel</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+QDECW1</li>
+<li>
+QDECW2</li>
+</ul>
+</td><td>QDECW1 </td><td>Select the QDEC channel. </td></tr>
+<tr class="tree_none">
+<td>Clock Divider</td><td>Clock divider must be an integer from 0 through 1023.</td><td>1000 </td><td>QDEC clock divider value (0 to 1023). </td></tr>
+<tr class="tree_none">
+<td>Clock Prescaler</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>Select whether the QDEC clock is divided by two. </td></tr>
+<tr class="tree_none">
+<td>X Channel Event Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Normal Count</li>
+<li>
+Edge Count</li>
+</ul>
+</td><td>Normal Count </td><td>Select X-channel counting mode. </td></tr>
+<tr class="tree_none">
+<td>Y Channel Event Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Normal Count</li>
+<li>
+Edge Count</li>
+</ul>
+</td><td>Normal Count </td><td>Select Y-channel counting mode. </td></tr>
+<tr class="tree_none">
+<td>Z Channel Event Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Normal Count</li>
+<li>
+Edge Count</li>
+</ul>
+</td><td>Normal Count </td><td>Select Z-channel counting mode. </td></tr>
+<tr class="tree_none">
+<td>X Channel A Pin</td><td>Pin must be a C symbol</td><td>QDEC_PIN_NOT_USED </td><td>Select the GPIO connected to X-channel A, or QDEC_PIN_NOT_USED when unused. QDEC pin selections are not reserved in Pin Configuration; do not assign this pin to another peripheral. </td></tr>
+<tr class="tree_none">
+<td>X Channel B Pin</td><td>Pin must be a C symbol</td><td>QDEC_PIN_NOT_USED </td><td>Select the GPIO connected to X-channel B, or QDEC_PIN_NOT_USED when unused. QDEC pin selections are not reserved in Pin Configuration; do not assign this pin to another peripheral. </td></tr>
+<tr class="tree_none">
+<td>Y Channel A Pin</td><td>Pin must be a C symbol</td><td>QDEC_PIN_NOT_USED </td><td>Select the GPIO connected to Y-channel A, or QDEC_PIN_NOT_USED when unused. QDEC pin selections are not reserved in Pin Configuration; do not assign this pin to another peripheral. </td></tr>
+<tr class="tree_none">
+<td>Y Channel B Pin</td><td>Pin must be a C symbol</td><td>QDEC_PIN_NOT_USED </td><td>Select the GPIO connected to Y-channel B, or QDEC_PIN_NOT_USED when unused. QDEC pin selections are not reserved in Pin Configuration; do not assign this pin to another peripheral. </td></tr>
+<tr class="tree_none">
+<td>Z Channel A Pin</td><td>Pin must be a C symbol</td><td>QDEC_PIN_NOT_USED </td><td>Select the GPIO connected to Z-channel A, or QDEC_PIN_NOT_USED when unused. QDEC pin selections are not reserved in Pin Configuration; do not assign this pin to another peripheral. </td></tr>
+<tr class="tree_none">
+<td>Z Channel B Pin</td><td>Pin must be a C symbol</td><td>QDEC_PIN_NOT_USED </td><td>Select the GPIO connected to Z-channel B, or QDEC_PIN_NOT_USED when unused. QDEC pin selections are not reserved in Pin Configuration; do not assign this pin to another peripheral. </td></tr>
+<tr class="tree_none">
+<td>LED Time On</td><td>LED time must be an integer from 0 through 63.</td><td>0 </td><td>LED on time field value in clock cycles (0 to 63). </td></tr>
+<tr class="tree_none">
+<td>LED Output Pin Selector</td><td>Manual Entry</td><td>BSP_IO_PORT_00_PIN_17 </td><td>QDEC LED output selector value. </td></tr>
+<tr class="tree_none">
+<td>LED Polarity</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Active Low</li>
+<li>
+Active High</li>
+</ul>
+</td><td>0 </td><td>Select the LED output polarity. </td></tr>
+<tr class="tree_none">
+<td>LED Output</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>0 </td><td>Enable or disable the QDEC LED output. </td></tr>
+<tr class="tree_none">
+<td>Interrupt Threshold</td><td>Interrupt threshold must be an integer from 0 through 255.</td><td>2 </td><td>Number of events (minus one) on any counter that generates the QDEC interrupt (0 to 255). The interrupt fires after Interrupt Threshold + 1 events. </td></tr>
+<tr class="tree_none">
+<td>Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>User callback invoked from the QDEC interrupt service routine. </td></tr>
+<tr class="tree_none">
+<td>Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the QDEC interrupt priority. </td></tr>
+</table>
+</p>
+<h1><a class="anchor" id="r-qdec_w-usage_notes"></a>
+Usage Notes</h1>
+<p>Configure the QDEC input pins, interrupt threshold, and interrupt priority for the selected channel before opening the driver. The interrupt threshold is programmed by <code>Open</code>; the interrupt fires after threshold + 1 events. Call <code>Enable</code> after <code>Open</code> to start threshold interrupt processing and call <code>Disable</code> before <code>Close</code>.</p>
+<p>Set unused axis inputs to <code>QDEC_PIN_NOT_USED</code>. This disables that input in the QDEC pin-selection register; for example, an X-only setup uses this value for both Y and both Z inputs. The e2 studio configuration defaults all pins to <code>QDEC_PIN_NOT_USED</code>.</p>
+<p>In a TrustZone secure build, callbacks must reside in the secure image. The QDEC configuration has no callback-memory parameter, so <code>Open</code> rejects a non-secure callback with <code>FSP_ERR_NO_CALLBACK_MEMORY</code>.</p>
+<h1><a class="anchor" id="r-qdec_w-examples"></a>
+Examples</h1>
+<div class="fragment"><div class="line"></div><div class="line"><span class="keywordtype">void</span> qdec_w_callback (<a class="code" href="group___q_d_e_c___a_p_i.html#structqdec__callback__args__t">qdec_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(p_args);</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> qdec_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err;</div><div class="line"></div><div class="line">    err = <a class="code" href="group___q_d_e_c___w.html#ga17dce33a803bc32167cf057e2ba0a110">R_QDEC_W_Open</a>(&amp;g_qdec_w_ctrl, &amp;g_qdec_w_cfg);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___q_d_e_c___w.html#ga77d28f5ca1e75371f5364acfa5c46952">R_QDEC_W_Enable</a>(&amp;g_qdec_w_ctrl);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___q_d_e_c___w.html#gae97c2e84ec270b2fbbb7d2ef672e8ede">R_QDEC_W_Disable</a>(&amp;g_qdec_w_ctrl);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___q_d_e_c___w.html#ga8d22c359fe5d6bcd983bb97edd71b634">R_QDEC_W_Close</a>(&amp;g_qdec_w_ctrl);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structqdec__w__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___q_d_e_c___w.html#structqdec__w__extended__cfg__t">qdec_w_extended_cfg_t</a></td></tr>
+<tr class="separator:structqdec__w__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga09696adc2a2da8f82639e4892c47d89b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___q_d_e_c___w.html#ga09696adc2a2da8f82639e4892c47d89b">qdec_clk_prescaler_t</a> </td></tr>
+<tr class="separator:ga09696adc2a2da8f82639e4892c47d89b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structqdec__w__extended__cfg__t" id="structqdec__w__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structqdec__w__extended__cfg__t">&#9670;&nbsp;</a></span>qdec_w_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct qdec_w_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>QDEC_W extended configuration </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ac249bc6e959d768dfc56ac58dc6a1a58"></a>uint8_t</td>
+<td class="fieldname">
+tLed</td>
+<td class="fielddoc">
+Time that the LED will be switched on. </td></tr>
+<tr><td class="fieldtype">
+<a id="acb88b2e6eb578f74d0ffe71cb7e5f81b"></a><a class="el" href="group___b_s_p___i_o.html#ga0adbfd4b7db319886d667acb4804d80a">bsp_io_port_pin_t</a></td>
+<td class="fieldname">
+qdec_led_port_sel</td>
+<td class="fielddoc">
+GPIO that is mapped on LED. </td></tr>
+<tr><td class="fieldtype">
+<a id="a844297df509fae37439eb73b665a676f"></a>bool</td>
+<td class="fieldname">
+led_polarity</td>
+<td class="fielddoc">
+high:1 , low:0 </td></tr>
+<tr><td class="fieldtype">
+<a id="adfba3f42a922f207e3525b1eebcf01ab"></a>bool</td>
+<td class="fieldname">
+led_enable</td>
+<td class="fielddoc">
+LED output enable:1, disable:0. </td></tr>
+<tr><td class="fieldtype">
+<a id="ac20ace7f3109c8931dfec9870b8a8b3a"></a><a class="el" href="group___q_d_e_c___w.html#ga09696adc2a2da8f82639e4892c47d89b">qdec_clk_prescaler_t</a></td>
+<td class="fieldname">
+clk_prescaler</td>
+<td class="fielddoc">
+Selects whether the QDEC clock is divided by 2. </td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga09696adc2a2da8f82639e4892c47d89b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga09696adc2a2da8f82639e4892c47d89b">&#9670;&nbsp;</a></span>qdec_clk_prescaler_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___q_d_e_c___w.html#ga09696adc2a2da8f82639e4892c47d89b">qdec_clk_prescaler_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>QDEC_W clock prescaler setting </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga09696adc2a2da8f82639e4892c47d89ba3bc8a08bdd491c421cb6331c53f46a1e"></a>QUAD_REG_CLOCKDIV_PRESCALER_OFF&#160;</td><td class="fielddoc"><p>No prescaler. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga09696adc2a2da8f82639e4892c47d89ba39e9f01232f8326dd27364e015ec4520"></a>QUAD_REG_CLOCKDIV_PRESCALER_ON&#160;</td><td class="fielddoc"><p>QDEC clock is divided by 2. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="ga17dce33a803bc32167cf057e2ba0a110"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga17dce33a803bc32167cf057e2ba0a110">&#9670;&nbsp;</a></span>R_QDEC_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_QDEC_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___q_d_e_c___a_p_i.html#structqdec__cfg__t">qdec_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Opens and configures the Quadrature driver module. Implements <a class="el" href="group___q_d_e_c___a_p_i.html#a1fea290985e25478632183252039832e">qdec_api_t::open</a>. Configuration includes clock source, input port sselection for the three axes(X,Y and Z) and interrupt callback function.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Initialization was successful and Quadrature decoder has started. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Invalid p_ctrl or p_cfg pointer. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>Module is already open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga8d22c359fe5d6bcd983bb97edd71b634"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8d22c359fe5d6bcd983bb97edd71b634">&#9670;&nbsp;</a></span>R_QDEC_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_QDEC_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Close the QDEC_W driver. Implements <a class="el" href="group___q_d_e_c___a_p_i.html#a19ba69634010bc71712cc7e3ebb13098">qdec_api_t::close</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>De-Initialization was successful and Quadrature driver closed. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Invalid p_ctrl. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Driver not open already for close. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga77d28f5ca1e75371f5364acfa5c46952"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga77d28f5ca1e75371f5364acfa5c46952">&#9670;&nbsp;</a></span>R_QDEC_W_Enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_QDEC_W_Enable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enable the Quadrature driver and register the interrupt. Implements <a class="el" href="group___q_d_e_c___a_p_i.html#a02b1ea46bdbe0bf86ff747a0984b47eb">qdec_api_t::enable</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Initialization was successful and Quadrature driver is enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Invalid p_ctrl. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Driver not open already for close. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae97c2e84ec270b2fbbb7d2ef672e8ede"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae97c2e84ec270b2fbbb7d2ef672e8ede">&#9670;&nbsp;</a></span>R_QDEC_W_Disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_QDEC_W_Disable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___q_d_e_c___a_p_i.html#gac42f5068bfdf6c9d4d81e2d9d0616104">qdec_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Disable the Quadrature driver. Implements <a class="el" href="group___q_d_e_c___a_p_i.html#afab59ad760a47b5a9ccb0336bb14f5ad">qdec_api_t::disable</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>De-Initialization was successful and Quadrature driver closed. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Invalid p_ctrl. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Driver not open already for close. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

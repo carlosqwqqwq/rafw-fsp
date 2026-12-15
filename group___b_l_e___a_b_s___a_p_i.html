@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -320,6 +320,8 @@ Typedefs</h2></td></tr>
 Enumerations</h2></td></tr>
 <tr class="memitem:ga77ed02034d3aa2e83b97680eb15bb01f"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga77ed02034d3aa2e83b97680eb15bb01f">ble_abs_advertising_filter_t</a> </td></tr>
 <tr class="separator:ga77ed02034d3aa2e83b97680eb15bb01f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga82c67267cc659a237b9e908b8816453b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga82c67267cc659a237b9e908b8816453b">ble_abs_advertising_handle_t</a> </td></tr>
+<tr class="separator:ga82c67267cc659a237b9e908b8816453b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga326be6526889c57ef80bf9821d12c8e6"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga326be6526889c57ef80bf9821d12c8e6">ble_abs_local_bond_information_t</a> </td></tr>
 <tr class="separator:ga326be6526889c57ef80bf9821d12c8e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga18554897bd2c017f794125cd4ca1764b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga18554897bd2c017f794125cd4ca1764b">ble_abs_remote_bond_information_t</a> </td></tr>
@@ -1701,6 +1703,8 @@ void const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" h
 <tr class="separator:ada6390f5d0baae5ab6d69bccc36c332a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a67fa42505ec55671611fc272283dcd65"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_l_e___a_b_s___a_p_i.html#a67fa42505ec55671611fc272283dcd65">exportKeyInformation</a> )(<a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga933069f10ed98538549bc7a4298a3923">ble_abs_ctrl_t</a> *const p_ctrl, <a class="el" href="group___b_l_e___a_b_s___a_p_i.html#structble__device__address__t">ble_device_address_t</a> *p_local_identity_address, uint8_t *p_local_irk, uint8_t *p_local_csrk)</td></tr>
 <tr class="separator:a67fa42505ec55671611fc272283dcd65"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a821f8c4e327d4ab2f7fefac09ae8651d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_l_e___a_b_s___a_p_i.html#a821f8c4e327d4ab2f7fefac09ae8651d">setAdvertisingTxPower</a> )(<a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga933069f10ed98538549bc7a4298a3923">ble_abs_ctrl_t</a> *const p_ctrl, <a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga82c67267cc659a237b9e908b8816453b">ble_abs_advertising_handle_t</a> advertising_handle, int8_t advertising_tx_power)</td></tr>
+<tr class="separator:a821f8c4e327d4ab2f7fefac09ae8651d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h4 class="groupheader">Field Documentation</h4>
 <a id="a84d7676435519fb9b324c484e4ce8b24"></a>
@@ -2004,6 +2008,28 @@ void const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" h
 
 </div>
 </div>
+<a id="a821f8c4e327d4ab2f7fefac09ae8651d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a821f8c4e327d4ab2f7fefac09ae8651d">&#9670;&nbsp;</a></span>setAdvertisingTxPower</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  ble_abs_api_t::setAdvertisingTxPower) (<a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga933069f10ed98538549bc7a4298a3923">ble_abs_ctrl_t</a> *const p_ctrl, <a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga82c67267cc659a237b9e908b8816453b">ble_abs_advertising_handle_t</a> advertising_handle, int8_t advertising_tx_power)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set the preferred advertising transmit power for an advertising handle. The setting is applied the next time advertising parameters are configured. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">advertising_handle</td><td>Advertising handle. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">advertising_tx_power</td><td>Preferred transmit power in dBm. Valid range is -127 to 20, or BLE_GAP_ADV_TX_PWR_HOST_NO_PREF. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 
 </div>
 </div>
@@ -2156,6 +2182,31 @@ Pointer to the API structure for this instance. </td></tr>
 
 </div>
 </div>
+<a id="ga82c67267cc659a237b9e908b8816453b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga82c67267cc659a237b9e908b8816453b">&#9670;&nbsp;</a></span>ble_abs_advertising_handle_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___b_l_e___a_b_s___a_p_i.html#ga82c67267cc659a237b9e908b8816453b">ble_abs_advertising_handle_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Advertising handles used by BLE ABS advertising APIs. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga82c67267cc659a237b9e908b8816453ba7dcd7d4b8e80f73cc9018947887c26d0"></a>BLE_ABS_ADVERTISING_HANDLE_LEGACY&#160;</td><td class="fielddoc"><p>Legacy advertising handle. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga82c67267cc659a237b9e908b8816453baea6f1dd0e6d2dd7d94676d99f4bfc36d"></a>BLE_ABS_ADVERTISING_HANDLE_EXTENDED&#160;</td><td class="fielddoc"><p>Extended advertising handle. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga82c67267cc659a237b9e908b8816453ba0adcffd60f6899c63cd37f1623c7d039"></a>BLE_ABS_ADVERTISING_HANDLE_NON_CONNECTABLE&#160;</td><td class="fielddoc"><p>Non-connectable advertising handle. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga82c67267cc659a237b9e908b8816453ba256c4c3e29d0e103fc914acf9f5483ce"></a>BLE_ABS_ADVERTISING_HANDLE_PERIODIC&#160;</td><td class="fielddoc"><p>Periodic advertising handle. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="ga326be6526889c57ef80bf9821d12c8e6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga326be6526889c57ef80bf9821d12c8e6">&#9670;&nbsp;</a></span>ble_abs_local_bond_information_t</h2>
 
@@ -2227,7 +2278,7 @@ Pointer to the API structure for this instance. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

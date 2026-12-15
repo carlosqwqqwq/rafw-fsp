@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -243,19 +243,106 @@ $(document).ready(function(){initNavTree('structmbedtls__sha256__context.html','
 </div><!--header-->
 <div class="contents">
 
-<p>SHA-256 context structure.  
+<p>The SHA-256 context structure.  
  <a href="structmbedtls__sha256__context.html#details">More...</a></p>
 
 <p><code>#include &lt;sha256_alt.h&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Data Fields</h2></td></tr>
+<tr class="memitem:ab7444610a95153450180924862b2a0fa"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmbedtls__sha256__context.html#ab7444610a95153450180924862b2a0fa">total</a> [2]</td></tr>
+<tr class="separator:ab7444610a95153450180924862b2a0fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a45773a4bb534a784dad5e31ecad169cb"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmbedtls__sha256__context.html#a45773a4bb534a784dad5e31ecad169cb">state</a> [HW_SCE_SHA256_HASH_STATE_BUFFER_SIZE]</td></tr>
+<tr class="separator:a45773a4bb534a784dad5e31ecad169cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a00ec71643e336322567131e1ff3cc79f"><td class="memItemLeft" align="right" valign="top">unsigned char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmbedtls__sha256__context.html#a00ec71643e336322567131e1ff3cc79f">buffer</a> [SIZE_MBEDTLS_SHA256_PROCESS_BUFFER_BYTES]</td></tr>
+<tr class="separator:a00ec71643e336322567131e1ff3cc79f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac73158ffb252c4bd2ccb991653619cc1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmbedtls__sha256__context.html#ac73158ffb252c4bd2ccb991653619cc1">is224</a></td></tr>
+<tr class="separator:ac73158ffb252c4bd2ccb991653619cc1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9b820f0ea180bebd24bd84429c009ac0"><td class="memItemLeft" align="right" valign="top">unsigned char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmbedtls__sha256__context.html#a9b820f0ea180bebd24bd84429c009ac0">rsip_buffer</a> [SIZE_MBEDTLS_SHA256_PROCESS_BUFFER_BYTES]</td></tr>
+<tr class="separator:a9b820f0ea180bebd24bd84429c009ac0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8d16ad0d14204013eb0dda93ff8c9e3b"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmbedtls__sha256__context.html#a8d16ad0d14204013eb0dda93ff8c9e3b">buff</a> [SIZE_MBEDTLS_SHA256_PROCESS_BUFFER_BYTES]</td></tr>
 <tr class="separator:a8d16ad0d14204013eb0dda93ff8c9e3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>SHA-256 context structure. </p>
+<div class="textblock"><p>The SHA-256 context structure. </p>
+<p>SHA-256 context structure.</p>
+<p>The structure is used both for SHA-256 and for SHA-224 checksum calculations. The choice between these two is made in the call to mbedtls_sha256_starts_ret(). </p>
 </div><h2 class="groupheader">Field Documentation</h2>
+<a id="ab7444610a95153450180924862b2a0fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7444610a95153450180924862b2a0fa">&#9670;&nbsp;</a></span>total</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t mbedtls_sha256_context::total[2]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The number of Bytes processed. </p>
+
+</div>
+</div>
+<a id="a45773a4bb534a784dad5e31ecad169cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45773a4bb534a784dad5e31ecad169cb">&#9670;&nbsp;</a></span>state</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t mbedtls_sha256_context::state[HW_SCE_SHA256_HASH_STATE_BUFFER_SIZE]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The intermediate digest state. </p>
+
+</div>
+</div>
+<a id="a00ec71643e336322567131e1ff3cc79f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00ec71643e336322567131e1ff3cc79f">&#9670;&nbsp;</a></span>buffer</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned char mbedtls_sha256_context::buffer[SIZE_MBEDTLS_SHA256_PROCESS_BUFFER_BYTES]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The data block being processed. </p>
+
+</div>
+</div>
+<a id="ac73158ffb252c4bd2ccb991653619cc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac73158ffb252c4bd2ccb991653619cc1">&#9670;&nbsp;</a></span>is224</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int mbedtls_sha256_context::is224</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Determines which function to use: 0: Use SHA-256, or 1: Use SHA-224. </p>
+
+</div>
+</div>
+<a id="a9b820f0ea180bebd24bd84429c009ac0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b820f0ea180bebd24bd84429c009ac0">&#9670;&nbsp;</a></span>rsip_buffer</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned char mbedtls_sha256_context::rsip_buffer[SIZE_MBEDTLS_SHA256_PROCESS_BUFFER_BYTES]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>buffered data for RSIP procedure. </p>
+
+</div>
+</div>
 <a id="a8d16ad0d14204013eb0dda93ff8c9e3b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8d16ad0d14204013eb0dda93ff8c9e3b">&#9670;&nbsp;</a></span>buff</h2>
 
@@ -272,7 +359,7 @@ Data Fields</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>sha256_alt.h</li>
+<li>inc/sha256_alt.h</li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->
@@ -281,7 +368,7 @@ Data Fields</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="structmbedtls__sha256__context.html">mbedtls_sha256_context</a></li>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

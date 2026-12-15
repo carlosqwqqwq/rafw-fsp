@@ -1,0 +1,586 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: BLE Abstraction (rm_ble_abs_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___b_l_e___a_b_s___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="headertitle">
+<div class="title">BLE Abstraction (rm_ble_abs_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___n_e_t_w_o_r_k_i_n_g___m_o_d_u_l_e_s.html">Networking</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<p>Middleware for the Bluetooth protocol subsystem on RAFW MCUs. This module implements the <a class="el" href="group___b_l_e___a_b_s___a_p_i.html">BLE ABS Interface</a>. </p>
+<h1><a class="anchor" id="rm_ble_abs_w-overview"></a>
+Overview</h1>
+<p>This module provides BLE GAP functionality that complies with the Bluetooth Core Specification specified by the Bluetooth SIG. This module is configured via the <a href="https://www.renesas.com/qe-ble">QE for BLE</a>. QE for BLE provides standard services defined by standardization organization and custom services defined by user.</p>
+<p>For common API types and function descriptions, refer to <a class="el" href="group___b_l_e___a_b_s___a_p_i.html">BLE ABS Interface</a>. Feature availability and implementation-specific limitations for <code>rm_ble_abs_w</code> are described on this page.</p>
+<h2><a class="anchor" id="rm_ble_abs_w-features"></a>
+Features</h2>
+<p>The rm_ble_abs_w module provides the following BLE GAP and security functions through its APIs and configuration parameters:</p><ul>
+<li>following GAP Role support<ul>
+<li>Central: Initiates a connection to a Peripheral.</li>
+<li>Peripheral: Accepts a connection request from a Central.</li>
+<li>Observer: Scans for advertising packets.</li>
+<li>Broadcaster: Sends advertising packets.</li>
+</ul>
+</li>
+<li>LE 2M PHY<ul>
+<li>Supports communication using the 2 Msym/s PHY.</li>
+</ul>
+</li>
+<li>LE Coded PHY<ul>
+<li>Supports the Coded PHY, which can provide longer range than the 1M PHY at a lower data rate.</li>
+</ul>
+</li>
+<li>LE Advertising Extensions<ul>
+<li>Supports multiple advertising sets, extended advertising, and periodic advertising.</li>
+</ul>
+</li>
+<li>High Duty Cycle Non-Connectable Advertising<ul>
+<li>Supports non-connectable advertising with a short advertising interval.</li>
+</ul>
+</li>
+<li>LE Secure Connections<ul>
+<li>Uses Elliptic Curve Diffie-Hellman (ECDH) key agreement to protect pairing against passive eavesdropping.</li>
+</ul>
+</li>
+<li>Link Layer privacy<ul>
+<li>Can use private addresses that change over time to make device tracking more difficult.</li>
+</ul>
+</li>
+<li>Link Layer Extended Scanner Filter policies<ul>
+<li>Scanner filter policies can use the resolving list to identify advertisers using Resolvable Private Addresses.</li>
+</ul>
+</li>
+<li>LE Link Layer Topology<ul>
+<li>Supports simultaneous Central and Peripheral roles, allowing the device to maintain a Central connection to one peer and a Peripheral connection to another. The maximum number of connections depends on the BLE stack configuration.</li>
+</ul>
+</li>
+</ul>
+<h2><a class="anchor" id="rm-ble-abs-w-library-variant-catalog"></a>
+BLE Library Variant Catalog</h2>
+<p>The table summarizes feature availability across BLE Protocol Stack variants to support variant selection. Not all listed stack features are available through the <code>rm_ble_abs_w</code> APIs.</p>
+<table class="doxtable">
+<tr>
+<th>Feature </th><th>Core Specification Revision </th><th>Full </th><th>Standard </th><th>Lite  </th></tr>
+<tr>
+<td>Low Energy Core </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>GAP Role: Peripheral </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>GAP Role: Central </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>GAP Role: Observer </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>GAP Role: Broadcaster </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>GATT Role: Client </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>GATT Role: Server </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Low Duty Cycle Directed Advertising </td><td>v4.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>32-bit UUID Support in LE </td><td>v4.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Dual Mode Topology </td><td>v4.1 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE L2CAP Connection Oriented Channel Support </td><td>v4.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Privacy v1.1 </td><td>v4.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Link Layer Topology </td><td>v4.1 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE Ping </td><td>v4.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Data Packet Length Extension </td><td>v4.2 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Secure Connections </td><td>v4.2 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Link Layer Privacy </td><td>v4.2 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Link Layer Extended Filter Policies </td><td>v4.2 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE 2M PHY </td><td>v5.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Coded PHY </td><td>v5.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>High Duty Cycle Non-Connectable Advertising </td><td>v5.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Advertising Extensions </td><td>v5.0 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE Channel Selection Algorithm #2 </td><td>v5.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Higher Output Power </td><td>Addendum 5 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>Angle of Arrival (AoA) - Transmitter </td><td>v5.1 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Angle of Arrival (AoA) - Receiver </td><td>v5.1 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Angle of Departure (AoD) - Transmitter </td><td>v5.1 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Angle of Departure (AoD) - Receiver </td><td>v5.1 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>GATT Caching </td><td>v4.0 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>Periodic Advertising Sync Transfer </td><td>v5.1 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>Control Length Extension </td><td>v5.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Advertising Channel Index </td><td>v5.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Sleep clock accuracy update mechanism </td><td>v5.1 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>LE Isochronous Channels </td><td>v5.2 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Enhanced Attribute Protocol </td><td>v5.2 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE Power Control </td><td>v5.2 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Periodic Advertising ADI support </td><td>v5.3 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>Set Min Encryption Key Size command and Encryption Change [v2] event </td><td>v5.3 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Connection Subrating </td><td>v5.3 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>Channel Classification </td><td>v5.3 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Advertising Coding Selection </td><td>v5.4 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>Encrypted Advertising Data </td><td>v5.4 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>Periodic Advertising with Responses </td><td>v5.4 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE GATT Security Levels Characteristic </td><td>v5.4 </td><td>Supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Channel Sounding </td><td>v6.0 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Decision-Based Advertising Filtering </td><td>v6.0 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>ISOAL Unsegmented Framed Mode </td><td>v6.0 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Monitoring Advertisers </td><td>v6.0 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE Frame Space Update </td><td>v6.0 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>LL Extended Feature Set </td><td>v6.0 </td><td>Supported </td><td>Supported </td><td>Supported </td></tr>
+<tr>
+<td>Randomized RPA Update </td><td>v6.1 </td><td>Supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE Unified Test Protocol </td><td>v6.2 </td><td>Supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Shorter Connection Intervals </td><td>v6.2 </td><td>Supported </td><td>Supported </td><td>Not supported </td></tr>
+<tr>
+<td>LE Flushable ACL Data </td><td>v6.2 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Channel Sounding Amplitude-based Attack Resilience </td><td>v6.2 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Channel Sounding Inline PCT Transfer </td><td>v6.3 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+<tr>
+<td>Channel Sounding PHY-specific RTT Accuracy </td><td>v6.3 </td><td>Not supported </td><td>Not supported </td><td>Not supported </td></tr>
+</table>
+<h2>Target Devices</h2>
+<p>The BLE Abstraction module supports the following devices.</p><ul>
+<li>RA6B1</li>
+</ul>
+<h1><a class="anchor" id="rm_ble_abs_w-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for rm_ble_abs_w</h2>
+The following build time configurations are defined in fsp_cfg/rm_ble_abs_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enable</li>
+<li>
+Disable</li>
+</ul>
+</td><td>Default (BSP) </td><td>Specify whether to include code for API parameter checking. Valid settings include. </td></tr>
+<tr class="tree_none">
+<td>Maximum number of connections</td><td>Value must be an integer between 1 and 7, and lower than the value defined in ble module.</td><td>4 </td><td>Maximum number of connections. </td></tr>
+<tr class="tree_none">
+<td>Store Security Data</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Store Security Data in DataFlash. </td></tr>
+<tr class="tree_none">
+<td>Data Flash Start Address for Security Data</td><td>Value must be a non-negative integer less than 0x100000000.</td><td>0x240C0000 </td><td>Data Flash Start Address for Security Data Management. The address can be set up to 0xFFFFFFFF (32-bit) within Data Flash memory range. Use the S-BUS alias (0x24xxxxxx); C-BUS addresses (0x04xxxxxx) are not allowed. Carefully select the address in order not to overwrite useful data or the executable image. </td></tr>
+<tr class="tree_none">
+<td>Data Flash Block for Security Data</td><td>Value must be an integer between 0 and 7, and lower than the value defined in ble module.</td><td>0 </td><td>Data Flash Block for Security Data Management. </td></tr>
+<tr class="tree_none">
+<td>Remote Device Bonding Number</td><td>Value must be an integer between 1 and 7, and lower than the value defined in ble module.</td><td>7 </td><td>Number of remote device bonding information. </td></tr>
+<tr class="tree_none">
+<td>Timer Slot Maximum Number</td><td>Value must be an integer between 1 and 10, and lower than the value defined in ble module.</td><td>10 </td><td>The maximum number of timer slot. </td></tr>
+<tr class="tree_none">
+<td>Bonding Data Encryption</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>When enabled, bonding keys (LTK, IRK, CSRK) stored in Data Flash are encrypted and decrypted using AES-128-CTR via the RSIP hardware accelerator. Requires Secure Data Storage to be enabled and an rm_comms_rsip instance to be provided in p_extend. </td></tr>
+<tr class="tree_none">
+<td>Bond Data Encrypt Crypto Engine</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+RSIP (rm_comms_rsip)</li>
+<li>
+Mbed TLS</li>
+</ul>
+</td><td>RSIP (rm_comms_rsip) </td><td>Crypto engine used for bond-data encryption. Must match the module added under the BLE Abstraction crypto engine slot. </td></tr>
+<tr class="tree_none">
+<td>Bond Data Encrypt IV Address</td><td>Value must be a non-negative integer less than 0x100000000.</td><td>0x240FF040 </td><td>Address of 16-byte RSIP IV/nonce used for bond-data AES-CTR encryption/decryption. Use the S-BUS alias (0x24xxxxxx); C-BUS addresses (0x04xxxxxx) are not allowed. Make sure the address does not overlap the executable image. </td></tr>
+<tr class="tree_none">
+<td>Bond Data Encrypt Key Address</td><td>Value must be a non-negative integer less than 0x100000000.</td><td>0x240FF000 </td><td>Address of RSIP wrapped key storage used for bond-data encryption/decryption. With MbedTLS key injection, this address holds the 48-byte encrypted AES-256 user key; it is wrapped at runtime into a 52-byte RSIP key. Use the S-BUS alias (0x24xxxxxx); C-BUS addresses (0x04xxxxxx) are not allowed. Make sure the address does not overlap the executable image. </td></tr>
+</table>
+ <h2>Configurations for Networking &gt; BLE Abstraction (rm_ble_abs_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Networking &gt; BLE Abstraction (rm_ble_abs_w).<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Name</td><td>Name must be a valid C symbol</td><td>g_ble_abs0 </td><td>Module name. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Gap callback</td><td>Name must be a valid C symbol</td><td>gap_cb </td><td>A user callback function must be provided if the BLE_ABS is configured to generate a GAP. If QE is used, set to NULL. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Vendor specific callback</td><td>Name must be a valid C symbol</td><td>vs_cb </td><td>A user callback function must be provided if the BLE_ABS is configured to generate a Vendor Specific. If QE is used, set to NULL. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">GATT server callback parameter</td><td>Name must be a valid C symbol</td><td>gs_abs_gatts_cb_param </td><td>Set GATT server callback parameter. If QE is used, set to NULL. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">GATT server callback number</td><td>Must be a valid number</td><td>2 </td><td>The number of GATT Server callback functions. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">GATT client callback parameter</td><td>Name must be a valid C symbol</td><td>gs_abs_gattc_cb_param </td><td>Set GATT client callback parameter. If QE is used, set to NULL. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">GATT client callback number</td><td>Must be a valid number</td><td>2 </td><td>The number of GATT Server callback functions. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Security  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Pairing parameters</td><td>Name must be a valid C symbol</td><td>gs_abs_pairing_param </td><td>Set pairing parameters. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">IO capabilities of local device.</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+BLE_GAP_IOCAP_DISPLAY_ONLY</li>
+<li>
+BLE_GAP_IOCAP_DISPLAY_YESNO</li>
+<li>
+BLE_GAP_IOCAP_KEYBOARD_ONLY</li>
+<li>
+BLE_GAP_IOCAP_NOINPUT_NOOUTPUT</li>
+<li>
+BLE_GAP_IOCAP_KEYBOARD_DISPLAY</li>
+</ul>
+</td><td>BLE_GAP_IOCAP_NOINPUT_NOOUTPUT </td><td>Select IO capabilities of local device. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">MITM protection policy.</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+BLE_GAP_SEC_MITM_BEST_EFFORT</li>
+<li>
+BLE_GAP_SEC_MITM_STRICT</li>
+</ul>
+</td><td>BLE_GAP_SEC_MITM_BEST_EFFORT </td><td>Select MITM protection policy. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Determine whether to accept only Secure Connections or not.</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+BLE_GAP_SC_BEST_EFFORT</li>
+<li>
+BLE_GAP_SC_STRICT</li>
+</ul>
+</td><td>BLE_GAP_SC_BEST_EFFORT </td><td>Select determine whether to accept only Secure Connections or not. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Type of keys to be distributed from local device.</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+BLE_GAP_KEY_DIST_ENCKEY</li>
+<li>
+BLE_GAP_KEY_DIST_IDKEY</li>
+<li>
+BLE_GAP_KEY_DIST_SIGNKEY</li>
+</ul>
+</td><td></td><td>Select type of keys to be distributed from local device. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Type of keys which local device requests a remote device to distribute.</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+BLE_GAP_KEY_DIST_ENCKEY</li>
+<li>
+BLE_GAP_KEY_DIST_IDKEY</li>
+<li>
+BLE_GAP_KEY_DIST_SIGNKEY</li>
+</ul>
+</td><td></td><td>Set type of keys which local device requests a remote device to distribute. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Maximum LTK size.</td><td>Valid range is 7 - 16</td><td>16 </td><td>Set Maximum LTK size. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interrupts  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Callback provided when an ISR occurs</td><td>Name must be a valid C symbol</td><td>NULL </td><td>Callback provided when BLE ABS ISR occurs </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="rm_ble_abs_w-pin-configuration"></a>
+Pin Configuration</h2>
+<p>This module does not use I/O pins.</p>
+<h2><a class="anchor" id="rm_ble_abs_w-stack-size-configuration"></a>
+Stack Size Configuration</h2>
+<dl class="section note"><dt>Note</dt><dd>When you use BLE on RTOS environment, make sure that thread stack size must be 0x1000 or more which call <a class="el" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>.</dd></dl>
+<h1><a class="anchor" id="rm_ble_abs_w-usage_notes"></a>
+Usage Notes</h1>
+<h2><a class="anchor" id="rm_ble_abs_w-limitations"></a>
+Limitations</h2>
+<p>Developers should be aware of the following limitations when using the BLE_ABS:</p><ul>
+<li>Some APIs may return <code>FSP_ERR_UNSUPPORTED</code> when the selected BLE library variant or configuration does not support the requested feature. Refer to the BLE Library Variant Catalog for variant-specific feature availability.</li>
+<li><code>RM_BLE_ABS_StartLegacyAdvertising</code> accepts up to 31 bytes of advertising data and 31 bytes of scan response data. <code>RM_BLE_ABS_StartExtendedAdvertising</code> (connectable, non-scannable) accepts up to 229 bytes of advertising data. These APIs return <code>FSP_ERR_INVALID_ARGUMENT</code> when the corresponding limit is exceeded. These are <code>rm_ble_abs_w</code> API limits and are distinct from the BLE library's configurable maximum advertising data length.</li>
+<li><code>rm_ble_abs_w</code> loads the resolving list from stored bond information, and its APIs do not provide a way to add peer IRKs directly. Therefore, it can resolve a peer's RPA only if that peer's IRK is present in the stored bond information.</li>
+<li>The module retains pointers to application-provided buffers for asynchronous processing. Keep each buffer valid and unchanged for as long as the corresponding operation may access it. Examples include advertising data, scan response data, and scan filter data.</li>
+<li>The number of bond records supported by <code>rm_ble_abs_w</code> is limited by <code>BLE_ABS_CFG_NUMBER_BONDING</code> and the selected BLE library's bonding configuration.</li>
+</ul>
+<h1><a class="anchor" id="rm_ble_abs_w-examples"></a>
+Examples</h1>
+<h2>BLE_ABS Basic Example</h2>
+<p>This is a basic example of minimal use of the BLE_ABS in an application.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_STACK_ON                  (0x01 &lt;&lt; 0)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_CONN_IND                  (0x01 &lt;&lt; 1)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_ADV_ON                    (0x01 &lt;&lt; 2)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_ADV_OFF                   (0x01 &lt;&lt; 3)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_DISCONN_IND               (0x01 &lt;&lt; 4)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_RSLV_LIST_CONF_COMP       (0x01 &lt;&lt; 5)</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_SHORTENED_LOCAL_NAME         &#39;E&#39;, &#39;x&#39;, &#39;a&#39;, &#39;m&#39;, &#39;p&#39;, &#39;l&#39;, &#39;e&#39;</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_COMPLETE_LOCAL_NAME          &#39;T&#39;, &#39;E&#39;, &#39;S&#39;, &#39;T&#39;, &#39;_&#39;, &#39;E&#39;, &#39;x&#39;, &#39;a&#39;, &#39;m&#39;, &#39;p&#39;, &#39;l&#39;, &#39;e&#39;</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_SLOW_ADVERTISING_INTERVAL    (0x00000640)</span></div><div class="line"></div><div class="line"><span class="keywordtype">void</span> ble_abs_peripheral_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>         err     = FSP_SUCCESS;</div><div class="line">    <span class="keyword">volatile</span> uint32_t timeout = UINT16_MAX * UINT8_MAX * 8;</div><div class="line"></div><div class="line">    <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__device__address__t">ble_device_address_t</a> local_identity_address;</div><div class="line">    uint8_t              local_irk[<a class="code" href="group___g_a_p___a_p_i.html#ga3e94f140299f804963fa18812f5ef321">BLE_GAP_IRK_SIZE</a>];</div><div class="line">    uint8_t              local_csrk[<a class="code" href="group___g_a_p___a_p_i.html#ga7cd3fe5308f32f5cd4ab221c79476a21">BLE_GAP_CSRK_SIZE</a>];</div><div class="line">    uint8_t            * p_local_irk  = NULL;</div><div class="line">    uint8_t              privacy_mode = <a class="code" href="group___g_a_p___a_p_i.html#ga2aa56ec698521e709358f23e768505c8">BLE_GAP_NET_PRIV_MODE</a>;</div><div class="line"></div><div class="line">    uint8_t advertising_data[] =</div><div class="line">    {</div><div class="line">        <span class="comment">/* Flags */</span></div><div class="line">        0x02,                                 </div><div class="line">        0x01,                                 </div><div class="line">        (0x1a),                               </div><div class="line">        <span class="comment">/* Shortened Local Name */</span></div><div class="line">        0x08,                                 </div><div class="line">        0x08,                                 </div><div class="line">        BLE_ABS_EXAMPLE_SHORTENED_LOCAL_NAME, </div><div class="line">    };</div><div class="line"></div><div class="line">    <span class="comment">/* Scan Response Data */</span></div><div class="line">    uint8_t scan_response_data[] =</div><div class="line">    {</div><div class="line">        <span class="comment">/* Complete Local Name */</span></div><div class="line">        0x0D,                                </div><div class="line">        0x09,                                </div><div class="line">        BLE_ABS_EXAMPLE_COMPLETE_LOCAL_NAME, </div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__abs__legacy__advertising__parameter__t">ble_abs_legacy_advertising_parameter_t</a> legacy_advertising_parameter =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___b_l_e___a_b_s___a_p_i.html#a1a0cc062f4555c2acaf34576e9420a20">p_peer_address</a>             = NULL,                                                        </div><div class="line">        .slow_advertising_interval  = BLE_ABS_EXAMPLE_SLOW_ADVERTISING_INTERVAL,                   </div><div class="line">        .slow_advertising_period    = 0x0000,                                                      </div><div class="line">        .p_advertising_data         = advertising_data,                                            </div><div class="line">        .advertising_data_length    = <span class="keyword">sizeof</span>(advertising_data),                                    </div><div class="line">        .p_scan_response_data       = scan_response_data,                                          </div><div class="line">        .scan_response_data_length  = <span class="keyword">sizeof</span>(scan_response_data),                                  </div><div class="line">        .advertising_filter_policy  = <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#gga77ed02034d3aa2e83b97680eb15bb01fa9edc780a771c3008a0d1ba1e15c3f827">BLE_ABS_ADVERTISING_FILTER_ALLOW_ANY</a>,                        </div><div class="line">        .advertising_channel_map    = (<a class="code" href="group___g_a_p___a_p_i.html#ga363fedd67d5094e8849374e24092506f">BLE_GAP_ADV_CH_37</a> | <a class="code" href="group___g_a_p___a_p_i.html#ga6ae20f2ddea23255c21344c417b23c5c">BLE_GAP_ADV_CH_38</a> | <a class="code" href="group___g_a_p___a_p_i.html#ga9f93462459e29deb5f1ee4ae853675ef">BLE_GAP_ADV_CH_39</a>), </div><div class="line">        .own_bluetooth_address_type = <a class="code" href="group___g_a_p___a_p_i.html#gaf6e63e384a70bf085ad012ef48c38281">BLE_GAP_ADDR_PUBLIC</a>,                                         </div><div class="line">        .own_bluetooth_address      = {0},</div><div class="line">    };</div><div class="line"></div><div class="line">    g_ble_event_flag = 0;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Open the module. */</span></div><div class="line">    err = RM_BLE_ABS_Open(&amp;g_ble_abs0_ctrl, &amp;g_ble_abs0_cfg);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait BLE_GAP_EVENT_STACK_ON event is notified. */</span></div><div class="line">    <span class="keywordflow">while</span> (!(BLE_ABS_EVENT_FLAG_STACK_ON &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Set local privacy. */</span></div><div class="line">    err = RM_BLE_ABS_SetLocalPrivacy(&amp;g_ble_abs0_ctrl, p_local_irk, privacy_mode);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait BLE_GAP_EVENT_RSLV_LIST_CONF_COMP event is notified. */</span></div><div class="line">    <span class="keywordflow">while</span> (!(BLE_ABS_EVENT_FLAG_RSLV_LIST_CONF_COMP &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line">    time_out_handle_error(timeout);</div><div class="line">    g_ble_event_flag = 0;</div><div class="line"></div><div class="line">    timeout = UINT16_MAX * UINT8_MAX * 8;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start advertising. */</span></div><div class="line">    err = RM_BLE_ABS_StartLegacyAdvertising(&amp;g_ble_abs0_ctrl, &amp;legacy_advertising_parameter);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (!(BLE_ABS_EVENT_FLAG_CONN_IND &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <span class="keywordflow">if</span> (BLE_ABS_EVENT_FLAG_ADV_OFF &amp; g_ble_event_flag)</div><div class="line">        {</div><div class="line">            <span class="comment">/* Restart advertise, when stop advertising. */</span></div><div class="line">            err = RM_BLE_ABS_StartLegacyAdvertising(&amp;g_ble_abs0_ctrl, &amp;legacy_advertising_parameter);</div><div class="line"></div><div class="line">            <span class="keywordflow">if</span> (FSP_SUCCESS == err)</div><div class="line">            {</div><div class="line">                g_ble_event_flag &amp;= (uint16_t) ~BLE_ABS_EVENT_FLAG_ADV_OFF;</div><div class="line">            }</div><div class="line">            <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#ggadfb1288da0fcc7ae1dc88c58601374f8af39326ab50613d8779ebc84e5da8ffbc">FSP_ERR_INVALID_STATE</a> == err)</div><div class="line">            {</div><div class="line">                <span class="comment">/* BLE driver state is busy. */</span></div><div class="line">                ;</div><div class="line">            }</div><div class="line">            <span class="keywordflow">else</span></div><div class="line">            {</div><div class="line">                <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">                assert(FSP_SUCCESS == err);</div><div class="line">            }</div><div class="line">        }</div><div class="line">        <span class="keywordflow">else</span> <span class="keywordflow">if</span> ((timeout % BLE_ABS_RETRY_INTERVAL) == 0U)</div><div class="line">        {</div><div class="line">            <span class="comment">/* Stop advertising after a certain amount of time */</span></div><div class="line">            <a class="code" href="group___g_a_p___a_p_i.html#ga958f662c44c6d0bec012cc55197c6a99">R_BLE_GAP_StopAdv</a>(g_advertising_handle);</div><div class="line">        }</div><div class="line">        <span class="keywordflow">else</span></div><div class="line">        {</div><div class="line">            ;</div><div class="line">        }</div><div class="line"></div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line">    time_out_handle_error(timeout);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Export local key information. */</span></div><div class="line">    err = RM_BLE_ABS_ExportKeyInformation(&amp;g_ble_abs0_ctrl, &amp;local_identity_address, local_irk, local_csrk);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Clean up &amp; Close BLE driver */</span></div><div class="line">    g_ble_event_flag = 0;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Close BLE driver */</span></div><div class="line">    err = RM_BLE_ABS_Close(&amp;g_ble_abs0_ctrl);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <div class="fragment"><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_STACK_ON            (0x01 &lt;&lt; 0)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_CONN_IND            (0x01 &lt;&lt; 1)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_ADV_REPT_IND        (0x01 &lt;&lt; 2)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_ADV_OFF             (0x01 &lt;&lt; 3)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_PAIRING_COMP        (0x01 &lt;&lt; 4)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_SCAN_TIMEOUT        (0x01 &lt;&lt; 5)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EVENT_FLAG_DELETE_BOND_COMP    (0x01 &lt;&lt; 6)</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_FAST_SCAN_INTERVAL     (0x0060)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_FAST_SCAN_WINDOW       (0x0030)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_SLOW_SCAN_INTERVAL     (0x0800)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_SLOW_SCAN_WINDOW       (0x0012)</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_FAST_SCAN_PERIOD       (0x0BB8)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_SLOW_SCAN_PERIOD       (0x0000)</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_CONNECTION_INTERVAL    (0x0028)</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_SUPERVISION_TIMEOUT    (0x0200)</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_DEVICE_ADDRESS         0x88, 0x88, 0x88, 0x88, 0x88, 0x88</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_IRK                    0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5</span></div><div class="line"><span class="preprocessor">#define BLE_ABS_EXAMPLE_CSRK                   0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define BLE_ABS_SCAN_FILTER_DATA_LENGTH        (12)</span></div><div class="line"></div><div class="line"><span class="comment">/* Scan filter data (data type: Complete Local Name ) */</span></div><div class="line"><span class="keyword">static</span> uint8_t g_filter_data[] =</div><div class="line">{</div><div class="line">    BLE_ABS_EXAMPLE_COMPLETE_LOCAL_NAME</div><div class="line">};</div><div class="line"></div><div class="line"><span class="comment">/* Connection phy parameters */</span></div><div class="line"><a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__abs__connection__phy__parameter__t">ble_abs_connection_phy_parameter_t</a> g_connection_phy_parameter =</div><div class="line">{</div><div class="line">    .<a class="code" href="group___b_l_e___a_b_s___a_p_i.html#a1aaee7434373635d321f1efc5d3dc44d">connection_interval</a>      = BLE_ABS_EXAMPLE_CONNECTION_INTERVAL, <span class="comment">/* 50.0(ms) */</span></div><div class="line">    .supervision_timeout      = BLE_ABS_EXAMPLE_SUPERVISION_TIMEOUT, <span class="comment">/* 5,120(ms) */</span></div><div class="line">    .connection_slave_latency = 0x0000,</div><div class="line">};</div><div class="line"></div><div class="line"><span class="comment">/* Connection device address */</span></div><div class="line"><a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__device__address__t">ble_device_address_t</a> g_connection_device_address;</div><div class="line"></div><div class="line"><span class="comment">/* Connection parameters */</span></div><div class="line"><a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__abs__connection__parameter__t">ble_abs_connection_parameter_t</a> g_connection_parameter =</div><div class="line">{</div><div class="line">    .<a class="code" href="group___b_l_e___a_b_s___a_p_i.html#a94c6577f5738ce4542c9c45f975a3967">p_connection_phy_parameter_1M</a> = &amp;g_connection_phy_parameter,</div><div class="line">    .p_device_address              = &amp;g_connection_device_address,</div><div class="line">    .filter_parameter              = <a class="code" href="group___g_a_p___a_p_i.html#ga867a5b2baea6ebb94f38ac60cd39c09c">BLE_GAP_INIT_FILT_USE_ADDR</a>,</div><div class="line">    .connection_timeout            = 0x05, <span class="comment">/* 5(s) */</span></div><div class="line">};</div><div class="line"></div><div class="line">ble_abs_bond_information_parameter_t g_bond_information_parameter =</div><div class="line">{</div><div class="line">    .local_bond_information   = <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#gga326be6526889c57ef80bf9821d12c8e6a91f9abe24f22055f08d651ff92b11413">BLE_ABS_LOCAL_BOND_INFORMATION_ALL</a>,</div><div class="line">    .remote_bond_information  = <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#gga18554897bd2c017f794125cd4ca1764ba3f8e3dd7a7d9c073eec747e636b2bc72">BLE_ABS_REMOTE_BOND_INFORMATION_ALL</a>,</div><div class="line">    .delete_non_volatile_area = <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#ggacf67724f2be90aa139e93499fe456b80abaf6badd2792553a1318e6fd03306077">BLE_ABS_DELETE_NON_VOLATILE_AREA_ENABLE</a>,</div><div class="line">    .p_address                = NULL,</div><div class="line">    .abs_delete_bond_callback = delete_bond_cb,</div><div class="line">};</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> ble_abs_central_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>         err     = FSP_SUCCESS;</div><div class="line">    <span class="keyword">volatile</span> uint32_t timeout = UINT16_MAX * UINT8_MAX * 8;</div><div class="line">    g_connection_handle = <a class="code" href="group___g_a_p___a_p_i.html#ga5f181c301b80e7ee142ce157ea44e738">BLE_GAP_INVALID_CONN_HDL</a>;</div><div class="line"></div><div class="line">    <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__device__address__t">ble_device_address_t</a> local_identity_address =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___b_l_e___a_b_s___a_p_i.html#a702aa4dedd35e5896d70a54064566159">addr</a> = {BLE_ABS_EXAMPLE_DEVICE_ADDRESS},</div><div class="line">        .type = <a class="code" href="group___g_a_p___a_p_i.html#gaf6e63e384a70bf085ad012ef48c38281">BLE_GAP_ADDR_PUBLIC</a></div><div class="line">    };</div><div class="line">    uint8_t local_irk[<a class="code" href="group___g_a_p___a_p_i.html#ga3e94f140299f804963fa18812f5ef321">BLE_GAP_IRK_SIZE</a>]   = {BLE_ABS_EXAMPLE_IRK};</div><div class="line">    uint8_t local_csrk[<a class="code" href="group___g_a_p___a_p_i.html#ga7cd3fe5308f32f5cd4ab221c79476a21">BLE_GAP_CSRK_SIZE</a>] = {BLE_ABS_EXAMPLE_CSRK};</div><div class="line"></div><div class="line">    <span class="keyword">static</span> <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__abs__scan__phy__parameter__t">ble_abs_scan_phy_parameter_t</a> scan_phy_parameter =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___b_l_e___a_b_s___a_p_i.html#add7523c70e3ef09bd03b8f441503b206">fast_scan_interval</a> = BLE_ABS_EXAMPLE_FAST_SCAN_INTERVAL, <span class="comment">/* 60.0(ms) */</span></div><div class="line">        .fast_scan_window   = BLE_ABS_EXAMPLE_FAST_SCAN_WINDOW,   <span class="comment">/* 30.0(ms) */</span></div><div class="line">        .slow_scan_interval = BLE_ABS_EXAMPLE_SLOW_SCAN_INTERVAL, <span class="comment">/* 1,280.0(ms) */</span></div><div class="line">        .slow_scan_window   = BLE_ABS_EXAMPLE_SLOW_SCAN_WINDOW,   <span class="comment">/* 11.25(ms) */</span></div><div class="line">        .scan_type          = <a class="code" href="group___g_a_p___a_p_i.html#gafada4216232197784d8d131a25cc8c97">BLE_GAP_SCAN_ACTIVE</a></div><div class="line">    };</div><div class="line"></div><div class="line">    <span class="comment">/* Scan parameters */</span></div><div class="line">    <a class="code" href="group___b_l_e___a_b_s___a_p_i.html#structble__abs__scan__parameter__t">ble_abs_scan_parameter_t</a> scan_parameter =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___b_l_e___a_b_s___a_p_i.html#af391af0ab971aff71712e2fa33eeef88">p_phy_parameter_1M</a>        = &amp;scan_phy_parameter,</div><div class="line">        .fast_scan_period          = BLE_ABS_EXAMPLE_FAST_SCAN_PERIOD, <span class="comment">/* 30,000(ms) */</span></div><div class="line">        .slow_scan_period          = BLE_ABS_EXAMPLE_SLOW_SCAN_PERIOD,</div><div class="line">        .p_filter_data             = g_filter_data,</div><div class="line">        .filter_data_length        = (uint16_t) BLE_ABS_SCAN_FILTER_DATA_LENGTH,</div><div class="line">        .filter_ad_type            = 0x09,                             <span class="comment">/* Data type: Complete Local Name */</span></div><div class="line">        .device_scan_filter_policy = <a class="code" href="group___g_a_p___a_p_i.html#gab53d509592cb3c9993f4edc71e325d40">BLE_GAP_SCAN_ALLOW_ADV_ALL</a>,</div><div class="line">        .filter_duplicate          = <a class="code" href="group___g_a_p___a_p_i.html#ga5d816bfe5c9c25d2ea98f6c94b6f2a55">BLE_GAP_SCAN_FILT_DUPLIC_ENABLE</a>,</div><div class="line">    };</div><div class="line"></div><div class="line">    g_ble_event_flag = 0;</div><div class="line"></div><div class="line">    <span class="comment">/* Open the module. */</span></div><div class="line">    err = RM_BLE_ABS_Open(&amp;g_ble_abs0_ctrl, &amp;g_ble_abs0_cfg);</div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Connection parameters */</span></div><div class="line">    <span class="keywordflow">while</span> (!(BLE_ABS_EVENT_FLAG_STACK_ON &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Import local key information. */</span></div><div class="line">    err = RM_BLE_ABS_ImportKeyInformation(&amp;g_ble_abs0_ctrl, &amp;local_identity_address, local_irk, local_csrk);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start scanning. */</span></div><div class="line">    err = RM_BLE_ABS_StartScanning(&amp;g_ble_abs0_ctrl, &amp;scan_parameter);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> ((BLE_ABS_EVENT_FLAG_ADV_REPT_IND &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <span class="keywordflow">if</span> ((BLE_ABS_EVENT_FLAG_SCAN_TIMEOUT &amp; g_ble_event_flag) || (<a class="code" href="group___g_a_p___a_p_i.html#ggae2663e6d4f0cb98892400997e4479791ab2841c92846b84559c7c03af96dfd5b6">BLE_GAP_EVENT_SCAN_OFF</a> &amp; g_ble_event_flag))</div><div class="line">        {</div><div class="line">            g_ble_event_flag &amp;= (uint16_t) ~BLE_ABS_EVENT_FLAG_ADV_OFF;</div><div class="line">            g_ble_event_flag &amp;= (uint16_t) ~BLE_ABS_EVENT_FLAG_SCAN_TIMEOUT;</div><div class="line"></div><div class="line">            <span class="comment">/* Start scanning. */</span></div><div class="line">            err = RM_BLE_ABS_StartScanning(&amp;g_ble_abs0_ctrl, &amp;scan_parameter);</div><div class="line"></div><div class="line">            <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">            assert(FSP_SUCCESS == err);</div><div class="line">        }</div><div class="line">        <span class="keywordflow">else</span> <span class="keywordflow">if</span> ((timeout % BLE_ABS_RETRY_INTERVAL) == 0U)</div><div class="line">        {</div><div class="line">            <span class="comment">/* Stop scanning after a certain amount of time */</span></div><div class="line">            <a class="code" href="group___g_a_p___a_p_i.html#gab748502f68dcd190f88f97a823ed2447">R_BLE_GAP_StopScan</a>();</div><div class="line">        }</div><div class="line">        <span class="keywordflow">else</span></div><div class="line">        {</div><div class="line">            ;</div><div class="line">        }</div><div class="line"></div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line">    g_ble_event_flag = 0;</div><div class="line">    time_out_handle_error(timeout);</div><div class="line"></div><div class="line">    timeout = UINT16_MAX * UINT8_MAX * 8;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Create connection with remote device. */</span></div><div class="line">    err = RM_BLE_ABS_CreateConnection(&amp;g_ble_abs0_ctrl, &amp;g_connection_parameter);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait BLE_GAP_EVENT_CONN_IND event is notified. */</span></div><div class="line">    <span class="keywordflow">while</span> (!(BLE_ABS_EVENT_FLAG_CONN_IND &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line">    time_out_handle_error(timeout);</div><div class="line">    g_ble_event_flag = 0;</div><div class="line"></div><div class="line">    timeout = UINT16_MAX * UINT8_MAX * 8;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start authentication with remote device. */</span></div><div class="line">    err = RM_BLE_ABS_StartAuthentication(&amp;g_ble_abs0_ctrl, g_connection_handle);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait BLE_GAP_EVENT_PAIRING_COMP event is notified. */</span></div><div class="line">    <span class="keywordflow">while</span> (!(BLE_ABS_EVENT_FLAG_PAIRING_COMP &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line">    time_out_handle_error(timeout);</div><div class="line">    g_ble_event_flag = 0;</div><div class="line"></div><div class="line">    timeout = UINT16_MAX * UINT8_MAX * 8;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Delete bonding information. */</span></div><div class="line">    err = RM_BLE_ABS_DeleteBondInformation(&amp;g_ble_abs0_ctrl, &amp;g_bond_information_parameter);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait delete_bond_cb application callback function is called. */</span></div><div class="line">    <span class="keywordflow">while</span> (!(BLE_ABS_EVENT_FLAG_DELETE_BOND_COMP &amp; g_ble_event_flag) &amp;&amp; (--timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        <a class="code" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a>();</div><div class="line">    }</div><div class="line"></div><div class="line">    time_out_handle_error(timeout);</div><div class="line"></div><div class="line">    <span class="comment">/* Clean up &amp; Close BLE driver */</span></div><div class="line">    g_ble_event_flag = 0;</div><div class="line"></div><div class="line">    err = RM_BLE_ABS_Close(&amp;g_ble_abs0_ctrl);</div><div class="line"></div><div class="line">    <span class="comment">/* Handle any errors. This function should be defined by the user. */</span></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> delete_bond_cb (<a class="code" href="group___g_a_p___a_p_i.html#structst__ble__dev__addr__t">st_ble_dev_addr_t</a> * p_addr) {</div><div class="line">    (void) p_addr;</div><div class="line">    g_ble_event_flag = g_ble_event_flag | BLE_ABS_EVENT_FLAG_DELETE_BOND_COMP;</div><div class="line">}</div><div class="line"></div></div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

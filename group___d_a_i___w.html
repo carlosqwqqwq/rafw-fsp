@@ -1,0 +1,1646 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Digital Audio Interface (r_dai_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___d_a_i___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#define-members">Macros</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">Digital Audio Interface (r_dai_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___a_u_d_i_o___m_o_d_u_l_e_s.html">Audio</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ga827f7405f267a02b0b1275fd252eec60"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga827f7405f267a02b0b1275fd252eec60">R_DAI_W_Open</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___i2_s___a_p_i.html#structi2s__cfg__t">i2s_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:ga827f7405f267a02b0b1275fd252eec60"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5961b6acbaf4429ba83cd6bea6b1551d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga5961b6acbaf4429ba83cd6bea6b1551d">R_DAI_W_Stop</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:ga5961b6acbaf4429ba83cd6bea6b1551d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga29222d135f5c6e03ee597b7c2c4eec5e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga29222d135f5c6e03ee597b7c2c4eec5e">R_DAI_W_Mute</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___i2_s___a_p_i.html#ga59e0c765fddd3ab6aba0d87aaaff0b3b">i2s_mute_t</a> const mute_enable)</td></tr>
+<tr class="separator:ga29222d135f5c6e03ee597b7c2c4eec5e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1b7ea870cfe3bc9f1da776a716e7d8fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga1b7ea870cfe3bc9f1da776a716e7d8fc">R_DAI_W_Write</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl, void const *const p_src, uint32_t const bytes)</td></tr>
+<tr class="separator:ga1b7ea870cfe3bc9f1da776a716e7d8fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga65b4d2c9e24c70f99dfa6bdb049f40ee"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl, void *const p_dest, uint32_t const bytes)</td></tr>
+<tr class="separator:ga65b4d2c9e24c70f99dfa6bdb049f40ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga36d452149498f4ed10ec8d6ba111a876"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga36d452149498f4ed10ec8d6ba111a876">R_DAI_W_WriteRead</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl, void const *const p_src, void *const p_dest, uint32_t const bytes)</td></tr>
+<tr class="separator:ga36d452149498f4ed10ec8d6ba111a876"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga69da41c63a1a856c9e0ce811bc40de36"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga69da41c63a1a856c9e0ce811bc40de36">R_DAI_W_StatusGet</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___i2_s___a_p_i.html#structi2s__status__t">i2s_status_t</a> *const p_status)</td></tr>
+<tr class="separator:ga69da41c63a1a856c9e0ce811bc40de36"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae7d3166da0e3852e232300b0a59e2234"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gae7d3166da0e3852e232300b0a59e2234">R_DAI_W_Close</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:gae7d3166da0e3852e232300b0a59e2234"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gacb2b9688e41cd5942821eafbc9ba4cd0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gacb2b9688e41cd5942821eafbc9ba4cd0">R_DAI_W_CallbackSet</a> (<a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const p_api_ctrl, void(*p_callback)(<a class="el" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> *), void *const p_context, <a class="el" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:gacb2b9688e41cd5942821eafbc9ba4cd0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the DAI peripheral on RAFW MCUs. This module implements the <a class="el" href="group___i2_s___a_p_i.html">I2S Interface</a>. </p>
+<h1><a class="anchor" id="r-dai-w-overview"></a>
+Overview</h1>
+<p>The Digital Audio Interface (DAI) driver transmits and receives multichannel PCM audio over a four-wire serial interface (PCM_CLK, PCM_FSC, PCM_DI and PCM_DO). Audio data is moved between the application buffers and the DAI data registers by DMA transfer instances, one per audio channel and direction, or routed through the Sample Rate Converter (SRC).</p>
+<h2><a class="anchor" id="r-dai-w-features"></a>
+Features</h2>
+<p>The DAI_W module supports the following features:</p><ul>
+<li>Master and slave operating modes</li>
+<li>I2S, left-justified, right-justified and DSP frame formats</li>
+<li>16, 20, 24 or 32-bit audio samples and 32, 64, 128 or 256-bit frame lengths</li>
+<li>2 to 6 transmit and receive audio channels, each mapped to one of up to 16 bus slots</li>
+<li>Time division multiplexed (TDM) data output and a configurable data format offset</li>
+<li>Sample rates of 8, 16, 24, 32, 48, 96 and 192 kHz in master mode</li>
+<li>Continuous DMA based transmission and reception with double buffering</li>
+<li>Muting of transmit data</li>
+<li>Callback notification when a transmit buffer has been consumed or a receive buffer has been filled</li>
+</ul>
+<h1><a class="anchor" id="r-dai-w-configuration"></a>
+Configuration</h1>
+<p><a class="anchor" id="um_dai_w_operating_mode"></a><a class="anchor" id="um_dai_w_format"></a><a class="anchor" id="um_dai_w_pcm_width"></a><a class="anchor" id="um_dai_w_word_length"></a><a class="anchor" id="um_dai_w_sample_rate"></a><a class="anchor" id="um_dai_w_slot_count"></a><a class="anchor" id="um_dai_w_channel_count"></a><a class="anchor" id="um_dai_w_transfer_length"></a><a class="anchor" id="um_dai_w_i2s"></a><a class="anchor" id="um_dai_w_ljf"></a><a class="anchor" id="um_dai_w_rjf"></a><a class="anchor" id="um_dai_w_dsp"></a><a class="anchor" id="um_dai_w_bclk_polarity"></a><a class="anchor" id="um_dai_w_wclk_polarity"></a><a class="anchor" id="um_dai_w_data_format_offset"></a><a class="anchor" id="um_dai_w_data_out_mode"></a><a class="anchor" id="um_dai_w_tdm_data_out_timing"></a><a class="anchor" id="um_dai_w_clock_source"></a> <h2>Build Time Configurations for r_dai_w</h2>
+The following build time configurations are defined in fsp_cfg/r_dai_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+<tr class="tree_none">
+<td>DMA Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If enabled, DMA support code is included. DMA is required to transfer audio data through the Write, Read and WriteRead APIs. </td></tr>
+<tr class="tree_none">
+<td>SRC Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>If enabled, SRC support code is included. </td></tr>
+</table>
+ <h2>Configurations for Audio &gt; Digital Audio Interface (r_dai_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Audio &gt; Digital Audio Interface (r_dai_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Clock  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PCM_CLK Sampling Edge</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Rising Edge</li>
+<li>
+Falling Edge</li>
+</ul>
+</td><td>Rising Edge </td><td>Select the PCM_CLK edge used to sample input data. Output data is driven on the opposite edge. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PCM_FSC Polarity</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default</li>
+<li>
+Inverted</li>
+</ul>
+</td><td>Default </td><td>Select the PCM_FSC edge that defines the start of the frame. Default is rising edge for LJF/RJF/DSP and falling edge for I2S. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Channel  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Channel Count</td><td>Channel Count must be an integer from 2 to 6</td><td>2 </td><td>Number of active audio channels (2 to 6). The same number of channels is used for transmit and receive. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Slot Count</td><td>Slot Count must be an integer from 2 to 16</td><td>2 </td><td>Total number of slots on the bus (2 to 16). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TX Channel 1 Slot</td><td>TX Channel 1 Slot must be an integer from 1 to 16</td><td>1 </td><td>Slot number (1 to 16) assigned to TX channel 1. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TX Channel 2 Slot</td><td>TX Channel 2 Slot must be an integer from 1 to 16</td><td>2 </td><td>Slot number (1 to 16) assigned to TX channel 2. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TX Channel 3 Slot</td><td>TX Channel 3 Slot must be an integer from 1 to 16</td><td>3 </td><td>Slot number (1 to 16) assigned to TX channel 3. Used only when Channel Count is 3 or more. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TX Channel 4 Slot</td><td>TX Channel 4 Slot must be an integer from 1 to 16</td><td>4 </td><td>Slot number (1 to 16) assigned to TX channel 4. Used only when Channel Count is 4 or more. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TX Channel 5 Slot</td><td>TX Channel 5 Slot must be an integer from 1 to 16</td><td>5 </td><td>Slot number (1 to 16) assigned to TX channel 5. Used only when Channel Count is 5 or more. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">TX Channel 6 Slot</td><td>TX Channel 6 Slot must be an integer from 1 to 16</td><td>6 </td><td>Slot number (1 to 16) assigned to TX channel 6. Used only when Channel Count is 6. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RX Channel 1 Slot</td><td>RX Channel 1 Slot must be an integer from 1 to 16</td><td>1 </td><td>Slot number (1 to 16) assigned to RX channel 1. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RX Channel 2 Slot</td><td>RX Channel 2 Slot must be an integer from 1 to 16</td><td>2 </td><td>Slot number (1 to 16) assigned to RX channel 2. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RX Channel 3 Slot</td><td>RX Channel 3 Slot must be an integer from 1 to 16</td><td>3 </td><td>Slot number (1 to 16) assigned to RX channel 3. Used only when Channel Count is 3 or more. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RX Channel 4 Slot</td><td>RX Channel 4 Slot must be an integer from 1 to 16</td><td>4 </td><td>Slot number (1 to 16) assigned to RX channel 4. Used only when Channel Count is 4 or more. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RX Channel 5 Slot</td><td>RX Channel 5 Slot must be an integer from 1 to 16</td><td>5 </td><td>Slot number (1 to 16) assigned to RX channel 5. Used only when Channel Count is 5 or more. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">RX Channel 6 Slot</td><td>RX Channel 6 Slot must be an integer from 1 to 16</td><td>6 </td><td>Slot number (1 to 16) assigned to RX channel 6. Used only when Channel Count is 6. </td></tr>
+<tr class="tree_none">
+<td>Name</td><td>Name must be a valid C symbol</td><td>g_dai_w0 </td><td>Module name. </td></tr>
+<tr class="tree_none">
+<td>Operating Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Master Mode</li>
+<li>
+Slave Mode</li>
+</ul>
+</td><td>Master Mode </td><td>Select whether the DAI generates PCM_CLK and PCM_FSC (master) or receives them from an external device (slave). </td></tr>
+<tr class="tree_none">
+<td>Frame Format</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+I2S</li>
+<li>
+Left Justified</li>
+<li>
+Right Justified</li>
+<li>
+DSP</li>
+</ul>
+</td><td>I2S </td><td>Select the frame format. </td></tr>
+<tr class="tree_none">
+<td>Bit Width</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+16 Bits</li>
+<li>
+20 Bits</li>
+<li>
+24 Bits</li>
+<li>
+32 Bits</li>
+</ul>
+</td><td>16 Bits </td><td>Select the bit width of one audio sample (slot data width). </td></tr>
+<tr class="tree_none">
+<td>Frame Length</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+32 Bits</li>
+<li>
+64 Bits</li>
+<li>
+128 Bits</li>
+<li>
+256 Bits</li>
+</ul>
+</td><td>32 Bits </td><td>Select the number of PCM_CLK cycles in one frame. This setting is only applicable in master mode. </td></tr>
+<tr class="tree_none">
+<td>Sample Rate</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+8 kHz</li>
+<li>
+16 kHz</li>
+<li>
+24 kHz</li>
+<li>
+32 kHz</li>
+<li>
+48 kHz</li>
+<li>
+96 kHz</li>
+<li>
+192 kHz</li>
+</ul>
+</td><td>48 kHz </td><td>Select the audio sample rate. Used to generate PCM_CLK in master mode only. </td></tr>
+<tr class="tree_none">
+<td>Transfer Length</td><td>Transfer Length must be an integer from 1 to 32767</td><td>32 </td><td>Number of frames (sampling periods) transferred by each Write, Read or WriteRead call (1 to 32767). A DMA buffer of twice this length is allocated for each DMAC. </td></tr>
+<tr class="tree_none">
+<td>Data Format Offset</td><td>Data Format Offset must be an integer greater than or equal to 0</td><td>0 </td><td>Offset of the start of frame for channel 1 from the normal data format, in PCM_CLK cycles (0 to Frame Length). </td></tr>
+<tr class="tree_none">
+<td>Data Output Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+All Slots</li>
+<li>
+TDM (Enabled Slots Only)</li>
+</ul>
+</td><td>TDM (Enabled Slots Only) </td><td>Select whether PCM_DO is driven on all slots (single master) or only during enabled slots (TDM). </td></tr>
+<tr class="tree_none">
+<td>TDM Data Output Release</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+End of Slot</li>
+<li>
+Half PCM_CLK Early</li>
+</ul>
+</td><td>End of Slot </td><td>Select when the data output is released at the end of a slot in TDM mode. </td></tr>
+<tr class="tree_none">
+<td>TX Data Source</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Register (DMA)</li>
+<li>
+SRC</li>
+</ul>
+</td><td>Register (DMA) </td><td>Select the source of the transmit data. </td></tr>
+<tr class="tree_none">
+<td>RX Data Destination</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Register (DMA)</li>
+<li>
+SRC</li>
+</ul>
+</td><td>Register (DMA) </td><td>Select the destination of the receive data. </td></tr>
+<tr class="tree_none">
+<td>Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>A user callback function. Called from the DMAC transfer end interrupts with I2S_EVENT_TX_EMPTY and I2S_EVENT_RX_FULL. Required when DMAC is used, or when SRC Input Source or SRC Output Destination is set to Register. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="r-dai-w-clock-configuration"></a>
+Clock Configuration</h2>
+<p>In master mode the DAI generates PCM_CLK and PCM_FSC from the DAI clock (DAICLK) selected on the Clocks tab (DivN or Div1), the Frame Length and the Sample Rate. <a class="el" href="group___d_a_i___w.html#ga827f7405f267a02b0b1275fd252eec60">R_DAI_W_Open()</a> returns FSP_ERR_INVALID_MODE if the requested Sample Rate cannot be generated from the selected clock with the selected Frame Length.</p>
+<p>In slave mode PCM_CLK and PCM_FSC must be provided by the external master, and the DAICLK and Sample Rate settings are not used.</p>
+<h2><a class="anchor" id="r-dai-w-pin-configuration"></a>
+Pin Configuration</h2>
+<p>The DAI_W HAL module uses the PCM_CLK, PCM_FSC, PCM_DI and PCM_DO pins. These must be configured as peripheral pins.</p>
+<h1><a class="anchor" id="r-dai-w-usage-notes"></a>
+Usage Notes</h1>
+<h2>DMA Configuration</h2>
+<p>A DMA transfer instance is required for each active channel (TX/RX Channel 1 to Channel Count) in each direction that is used. Add the DMAs from the DAI stack. The DMA transfer settings, the DMA buffers and the DMA callbacks are set by the DAI stack and are not editable.</p>
+<ul>
+<li>Only the DMA channel, the DMA channel priority and the transfer end interrupt priority need to be selected.</li>
+<li>Each DMA must use a different DMA channel.</li>
+<li>The transfer end interrupt must be enabled for the TX/RX Channel 1 and Channel 2 DMAs. The Channel 1 DMA interrupts at the midpoint of the double buffer and the Channel 2 DMA interrupts at its end.</li>
+<li>A DMA buffer of 2 x Transfer Length 32-bit words is generated for every added DMA.</li>
+</ul>
+<p>Interrupts must be serviced before DMA returns to the completed half. If interrupts remain masked longer than a half-buffer period, pending events can be delayed or coalesced, and overwritten or stale data cannot be recovered from the callback context alone.</p>
+<p>When TX Data Source is set to SRC, transmit data is taken from the Sample Rate Converter and TX DMAs are not used. When RX Data Destination is set to SRC, receive data is routed to the Sample Rate Converter and RX DMAs are not used.</p>
+<h2>SRC Configuration</h2>
+<p>When TX Data Source or RX Data Destination is set to SRC, enable SRC Support in the common configuration and add an SRC instance from the DAI stack (<code><a class="el" href="group___d_a_i___w.html#a35edf2737392ff0dff5f4d2a6dd2234f">dai_w_extended_cfg_t::p_src</a></code>).</p>
+<ul>
+<li>TX Data Source and RX Data Destination cannot both be set to SRC at the same time.</li>
+<li>Because the SRC supports stereo audio (Left and Right), Channel Count and Slot Count must be set to 2 when SRC is used.</li>
+<li>When TX Data Source is set to SRC (<code>DAI_W_SEL_SRC</code>) and SRC Input Source is set to Register (<code>SRC_W_SEL_IN_REG</code>), <code><a class="el" href="group___d_a_i___w.html#ga1b7ea870cfe3bc9f1da776a716e7d8fc">R_DAI_W_Write()</a></code> and <code><a class="el" href="group___d_a_i___w.html#ga36d452149498f4ed10ec8d6ba111a876">R_DAI_W_WriteRead()</a></code> write audio samples to the SRC input. The SRC callback is set to <code>dai_w_src_callback</code> and <code>I2S_EVENT_TX_EMPTY</code> is reported when the next block is requested.</li>
+<li>When RX Data Destination is set to SRC (<code>DAI_W_SEL_SRC</code>) and SRC Output Destination is set to Register (<code>SRC_W_SEL_OUT_REG</code>), <code><a class="el" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read()</a></code> and <code><a class="el" href="group___d_a_i___w.html#ga36d452149498f4ed10ec8d6ba111a876">R_DAI_W_WriteRead()</a></code> read converted audio samples from the SRC output. The SRC callback is set to <code>dai_w_src_callback</code> and <code>I2S_EVENT_RX_FULL</code> is reported when a block has been received.</li>
+</ul>
+<h2>Data Format</h2>
+<p>The buffers passed to <a class="el" href="group___d_a_i___w.html#ga1b7ea870cfe3bc9f1da776a716e7d8fc">R_DAI_W_Write()</a>, <a class="el" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read()</a> and <a class="el" href="group___d_a_i___w.html#ga36d452149498f4ed10ec8d6ba111a876">R_DAI_W_WriteRead()</a> hold samples interleaved by channel: channel 1 sample 1, channel 2 sample 1, ..., channel N sample 1, channel 1 sample 2, and so on. The buffer type is int16_t when Bit Width is 16 bits and int32_t otherwise. The size in bytes must be Channel Count x Transfer Length x the sample size (2 or 4 bytes). When the Bit Width is 20 or 24 bits, the valid data bits are LSB-aligned in an int32_t variable.</p>
+<h2>Continuous Streaming</h2>
+<p><a class="el" href="group___d_a_i___w.html#ga1b7ea870cfe3bc9f1da776a716e7d8fc">R_DAI_W_Write()</a> and <a class="el" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read()</a> start a continuous transfer that runs until <a class="el" href="group___d_a_i___w.html#ga5961b6acbaf4429ba83cd6bea6b1551d">R_DAI_W_Stop()</a> is called.</p>
+<ul>
+<li>Call <a class="el" href="group___d_a_i___w.html#ga1b7ea870cfe3bc9f1da776a716e7d8fc">R_DAI_W_Write()</a> from the I2S_EVENT_TX_EMPTY callback to supply the next transmit data. If no new data is supplied, zeros are transmitted.</li>
+<li>Call <a class="el" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read()</a> from the I2S_EVENT_RX_FULL callback to receive the next data. The received data is copied to the buffer passed to the previous <a class="el" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read()</a> call before the callback is invoked.</li>
+</ul>
+<p>The callback is required when DMAs are used, or when SRC Input Source or SRC Output Destination is set to Register.</p>
+<h2>TrustZone Use</h2>
+<p>When the DAI is configured in the Secure world, expose it with the module's NSC configuration. The generated non-secure instance routes its API through the secure guard and retains the control block and configuration in Secure memory. Non-secure code should call the generated instance's <code>p_api</code> functions rather than call <code>R_DAI_W_*</code> directly or provide its own control/configuration blocks.</p>
+<p>Buffers passed to <code>Write</code>, <code>Read</code> and <code>WriteRead</code>, the <code>StatusGet</code> output, and non-secure callback memory must reside in Non-secure memory. A callback context may be <code>NULL</code>; a non-<code>NULL</code> context passed across the boundary must also point to Non-secure memory.</p>
+<h2>Slot Mapping</h2>
+<p>Each active channel is mapped to the bus slot set by the TX/RX Channel n Slot properties. The slot numbers of the active channels must not exceed Slot Count, and Channel Count must not exceed Slot Count.</p>
+<h3>Slot Count = 2, PCM_FSC Polarity = Default</h3>
+<table class="doxtable">
+<tr>
+<th>Format </th><th>PCM_FSC edge </th><th>T0 </th><th>T1 </th><th>T2 </th><th>T3 </th><th>PCM_FSC edge </th><th>T4 </th><th>T5 </th><th>T6 </th><th>T7  </th></tr>
+<tr>
+<td>I2S </td><td>Falling </td><td>slot1 </td><td>- </td><td>- </td><td>- </td><td>Rising </td><td>slot2 </td><td>- </td><td>- </td><td>- </td></tr>
+<tr>
+<td>LJF </td><td>Rising </td><td>slot1 </td><td>- </td><td>- </td><td>- </td><td>Falling </td><td>slot2 </td><td>- </td><td>- </td><td>- </td></tr>
+<tr>
+<td>RJF </td><td>Rising </td><td>- </td><td>- </td><td>- </td><td>slot1 </td><td>Falling </td><td>- </td><td>- </td><td>- </td><td>slot2 </td></tr>
+<tr>
+<td>DSP </td><td>Rising </td><td>slot1 </td><td>slot2 </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td></tr>
+</table>
+<h3>Slot Count = 4, PCM_FSC Polarity = Default</h3>
+<table class="doxtable">
+<tr>
+<th>Format </th><th>PCM_FSC edge </th><th>T0 </th><th>T1 </th><th>T2 </th><th>T3 </th><th>PCM_FSC edge </th><th>T4 </th><th>T5 </th><th>T6 </th><th>T7  </th></tr>
+<tr>
+<td>I2S </td><td>Falling </td><td>slot1 </td><td>slot3 </td><td>- </td><td>- </td><td>Rising </td><td>slot2 </td><td>slot4 </td><td>- </td><td>- </td></tr>
+<tr>
+<td>LJF </td><td>Rising </td><td>slot1 </td><td>slot3 </td><td>- </td><td>- </td><td>Falling </td><td>slot2 </td><td>slot4 </td><td>- </td><td>- </td></tr>
+<tr>
+<td>RJF </td><td>Rising </td><td>- </td><td>- </td><td>slot1 </td><td>slot3 </td><td>Falling </td><td>- </td><td>- </td><td>slot2 </td><td>slot4 </td></tr>
+<tr>
+<td>DSP </td><td>Rising </td><td>slot1 </td><td>slot2 </td><td>slot3 </td><td>slot4 </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td></tr>
+</table>
+<h3>Slot Count = 8, PCM_FSC Polarity = Default</h3>
+<table class="doxtable">
+<tr>
+<th>Format </th><th>PCM_FSC edge </th><th>T0 </th><th>T1 </th><th>T2 </th><th>T3 </th><th>PCM_FSC edge </th><th>T4 </th><th>T5 </th><th>T6 </th><th>T7  </th></tr>
+<tr>
+<td>I2S </td><td>Falling </td><td>slot1 </td><td>slot3 </td><td>slot5 </td><td>slot7 </td><td>Rising </td><td>slot2 </td><td>slot4 </td><td>slot6 </td><td>slot8 </td></tr>
+<tr>
+<td>LJF </td><td>Rising </td><td>slot1 </td><td>slot3 </td><td>slot5 </td><td>slot7 </td><td>Falling </td><td>slot2 </td><td>slot4 </td><td>slot6 </td><td>slot8 </td></tr>
+<tr>
+<td>RJF </td><td>Rising </td><td>slot1 </td><td>slot3 </td><td>slot5 </td><td>slot7 </td><td>Falling </td><td>slot2 </td><td>slot4 </td><td>slot6 </td><td>slot8 </td></tr>
+<tr>
+<td>DSP </td><td>Rising </td><td>slot1 </td><td>slot2 </td><td>slot3 </td><td>slot4 </td><td>- </td><td>slot5 </td><td>slot6 </td><td>slot7 </td><td>slot8 </td></tr>
+</table>
+<h3>Slot Count = 2, PCM_FSC Polarity = Inverted</h3>
+<table class="doxtable">
+<tr>
+<th>Format </th><th>PCM_FSC edge </th><th>T0 </th><th>T1 </th><th>T2 </th><th>T3 </th><th>PCM_FSC edge </th><th>T4 </th><th>T5 </th><th>T6 </th><th>T7  </th></tr>
+<tr>
+<td>I2S </td><td>Rising </td><td>slot1 </td><td>- </td><td>- </td><td>- </td><td>Falling </td><td>slot2 </td><td>- </td><td>- </td><td>- </td></tr>
+<tr>
+<td>LJF </td><td>Falling </td><td>slot1 </td><td>- </td><td>- </td><td>- </td><td>Rising </td><td>slot2 </td><td>- </td><td>- </td><td>- </td></tr>
+<tr>
+<td>RJF </td><td>Falling </td><td>- </td><td>- </td><td>- </td><td>slot1 </td><td>Rising </td><td>- </td><td>- </td><td>- </td><td>slot2 </td></tr>
+<tr>
+<td>DSP </td><td>Falling </td><td>slot1 </td><td>slot2 </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td></tr>
+</table>
+<h3>Slot Count = 4, PCM_FSC Polarity = Inverted</h3>
+<table class="doxtable">
+<tr>
+<th>Format </th><th>PCM_FSC edge </th><th>T0 </th><th>T1 </th><th>T2 </th><th>T3 </th><th>PCM_FSC edge </th><th>T4 </th><th>T5 </th><th>T6 </th><th>T7  </th></tr>
+<tr>
+<td>I2S </td><td>Rising </td><td>slot1 </td><td>slot3 </td><td>- </td><td>- </td><td>Falling </td><td>slot2 </td><td>slot4 </td><td>- </td><td>- </td></tr>
+<tr>
+<td>LJF </td><td>Falling </td><td>slot1 </td><td>slot3 </td><td>- </td><td>- </td><td>Rising </td><td>slot2 </td><td>slot4 </td><td>- </td><td>- </td></tr>
+<tr>
+<td>RJF </td><td>Falling </td><td>- </td><td>- </td><td>slot1 </td><td>slot3 </td><td>Rising </td><td>- </td><td>- </td><td>slot2 </td><td>slot4 </td></tr>
+<tr>
+<td>DSP </td><td>Falling </td><td>slot1 </td><td>slot2 </td><td>slot3 </td><td>slot4 </td><td>- </td><td>- </td><td>- </td><td>- </td><td>- </td></tr>
+</table>
+<h3>Slot Count = 8, PCM_FSC Polarity = Inverted</h3>
+<table class="doxtable">
+<tr>
+<th>Format </th><th>PCM_FSC edge </th><th>T0 </th><th>T1 </th><th>T2 </th><th>T3 </th><th>PCM_FSC edge </th><th>T4 </th><th>T5 </th><th>T6 </th><th>T7  </th></tr>
+<tr>
+<td>I2S </td><td>Rising </td><td>slot1 </td><td>slot3 </td><td>slot5 </td><td>slot7 </td><td>Falling </td><td>slot2 </td><td>slot4 </td><td>slot6 </td><td>slot8 </td></tr>
+<tr>
+<td>LJF </td><td>Falling </td><td>slot1 </td><td>slot3 </td><td>slot5 </td><td>slot7 </td><td>Rising </td><td>slot2 </td><td>slot4 </td><td>slot6 </td><td>slot8 </td></tr>
+<tr>
+<td>RJF </td><td>Falling </td><td>slot1 </td><td>slot3 </td><td>slot5 </td><td>slot7 </td><td>Rising </td><td>slot2 </td><td>slot4 </td><td>slot6 </td><td>slot8 </td></tr>
+<tr>
+<td>DSP </td><td>Falling </td><td>slot1 </td><td>slot2 </td><td>slot3 </td><td>slot4 </td><td>- </td><td>slot5 </td><td>slot6 </td><td>slot7 </td><td>slot8 </td></tr>
+</table>
+<h1><a class="anchor" id="r-dai-w-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>This is a basic example of minimal use of the DAI_W in an application.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="keywordtype">void</span> dai_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>    err;</div><div class="line">    <a class="code" href="group___i2_s___a_p_i.html#structi2s__status__t">i2s_status_t</a> status;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Initialize the DAI and the linked DMACs with the user configuration. */</span></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga827f7405f267a02b0b1275fd252eec60">R_DAI_W_Open</a>(&amp;g_dai_w_ctrl, &amp;g_dai_w_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Change the callback after the driver is opened. */</span></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#gacb2b9688e41cd5942821eafbc9ba4cd0">R_DAI_W_CallbackSet</a>(&amp;g_dai_w_ctrl, dai_w_example_callback, NULL, NULL);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start simultaneous transmission and reception. This API can only be called while the DAI is stopped. */</span></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga36d452149498f4ed10ec8d6ba111a876">R_DAI_W_WriteRead</a>(&amp;g_dai_w_ctrl, g_dai_w_app_write_buf, g_dai_w_app_read_buf, DAI_W_EXAMPLE_BYTES);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga69da41c63a1a856c9e0ce811bc40de36">R_DAI_W_StatusGet</a>(&amp;g_dai_w_ctrl, &amp;status);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">    assert(<a class="code" href="group___i2_s___a_p_i.html#ggafb6d21added6199b37798749c4771d81acab2e4d4905d5bc04e49477685b6faf6">I2S_STATE_IN_USE</a> == status.<a class="code" href="group___i2_s___a_p_i.html#a3ffcaf98ed8f2617ec328d6d19bd6fb0">state</a>);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> ((DAI_W_EXAMPLE_CB_COUNT_BREAK &gt; g_callback_count_tx) || (DAI_W_EXAMPLE_CB_COUNT_BREAK &gt; g_callback_count_rx))</div><div class="line">    {</div><div class="line">        <span class="comment">/* Wait while audio is transmitted. The callback mutes and unmutes transmission partway through</span></div><div class="line"><span class="comment">         * so the muted interval can be observed before the transfer is stopped. */</span></div><div class="line">    }</div><div class="line"></div><div class="line"></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga5961b6acbaf4429ba83cd6bea6b1551d">R_DAI_W_Stop</a>(&amp;g_dai_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#gae7d3166da0e3852e232300b0a59e2234">R_DAI_W_Close</a>(&amp;g_dai_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(status);</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> dai_w_example_callback_init (<a class="code" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(p_args);</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> dai_w_example_callback (<a class="code" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err;</div><div class="line">    int16_t * p_src;</div><div class="line">    int16_t * p_dest;</div><div class="line"></div><div class="line">    <span class="keywordflow">if</span> (<a class="code" href="group___i2_s___a_p_i.html#ggaee54a6afc2869dd7371211e8b1f9d13fa23ea8cfcfe77f00283cec425394d9dc8">I2S_EVENT_TX_EMPTY</a> == p_args-&gt;<a class="code" href="group___i2_s___a_p_i.html#a035583e3102b475a20517aca81920cd7">event</a>)</div><div class="line">    {</div><div class="line">        g_callback_count_tx++;</div><div class="line"></div><div class="line"></div><div class="line">        <span class="comment">/* Supply the next transfer_length frames of interleaved samples from an unused block so this call does</span></div><div class="line"><span class="comment">         * not transmit the same data that was already written by a previous call. */</span></div><div class="line">        p_src = &amp;g_dai_w_app_write_buf[g_callback_count_tx * DAI_W_EXAMPLE_SAMPLES];</div><div class="line">        err   = <a class="code" href="group___d_a_i___w.html#ga1b7ea870cfe3bc9f1da776a716e7d8fc">R_DAI_W_Write</a>(&amp;g_dai_w_ctrl, p_src, DAI_W_EXAMPLE_BYTES);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">        <span class="comment">/* Mute transmission for a few callbacks so the muted interval can be observed, then unmute</span></div><div class="line"><span class="comment">         * before the transfer is stopped. */</span></div><div class="line">        <span class="keywordflow">if</span> (DAI_W_EXAMPLE_CB_COUNT_MUTE_ON == g_callback_count_tx)</div><div class="line">        {</div><div class="line"></div><div class="line">            err = <a class="code" href="group___d_a_i___w.html#ga29222d135f5c6e03ee597b7c2c4eec5e">R_DAI_W_Mute</a>(&amp;g_dai_w_ctrl, <a class="code" href="group___i2_s___a_p_i.html#gga59e0c765fddd3ab6aba0d87aaaff0b3ba5792835fedb05760457aa6cf06b5cec2">I2S_MUTE_ON</a>);</div><div class="line">            assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">        }</div><div class="line">        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (DAI_W_EXAMPLE_CB_COUNT_MUTE_OFF == g_callback_count_tx)</div><div class="line">        {</div><div class="line">            err = <a class="code" href="group___d_a_i___w.html#ga29222d135f5c6e03ee597b7c2c4eec5e">R_DAI_W_Mute</a>(&amp;g_dai_w_ctrl, <a class="code" href="group___i2_s___a_p_i.html#gga59e0c765fddd3ab6aba0d87aaaff0b3ba59774b9d7f586925666075a1e5f3df6f">I2S_MUTE_OFF</a>);</div><div class="line">            assert(FSP_SUCCESS == err);</div><div class="line">        }</div><div class="line">        <span class="keywordflow">else</span></div><div class="line">        {</div><div class="line">            <span class="comment">/* Do nothing. */</span></div><div class="line">        }</div><div class="line">    }</div><div class="line">    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="group___i2_s___a_p_i.html#ggaee54a6afc2869dd7371211e8b1f9d13fa361da7905420f285636b4371467c5e8a">I2S_EVENT_RX_FULL</a> == p_args-&gt;<a class="code" href="group___i2_s___a_p_i.html#a035583e3102b475a20517aca81920cd7">event</a>)</div><div class="line">    {</div><div class="line">        g_callback_count_rx++;</div><div class="line"></div><div class="line"></div><div class="line">        <span class="comment">/* The received frames have been copied to the buffer passed to the previous R_DAI_W_Read() call.</span></div><div class="line"><span class="comment">         * Request the next transfer_length frames into an unused block so the previously received data is not</span></div><div class="line"><span class="comment">         * overwritten before it can be inspected. */</span></div><div class="line">        p_dest = &amp;g_dai_w_app_read_buf[g_callback_count_rx * DAI_W_EXAMPLE_SAMPLES];</div><div class="line">        err    = <a class="code" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read</a>(&amp;g_dai_w_ctrl, p_dest, DAI_W_EXAMPLE_BYTES);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    }</div><div class="line">    <span class="keywordflow">else</span></div><div class="line">    {</div><div class="line">        <span class="comment">/* Do nothing. */</span></div><div class="line">    }</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structdai__w__request__state__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#structdai__w__request__state__t">dai_w_request_state_t</a></td></tr>
+<tr class="separator:structdai__w__request__state__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structdai__w__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#structdai__w__extended__cfg__t">dai_w_extended_cfg_t</a></td></tr>
+<tr class="separator:structdai__w__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structdai__w__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#structdai__w__instance__ctrl__t">dai_w_instance_ctrl_t</a></td></tr>
+<tr class="separator:structdai__w__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structdai__w__dma__context__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#structdai__w__dma__context__t">dai_w_dma_context_t</a></td></tr>
+<tr class="separator:structdai__w__dma__context__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:gabf43cf03b119f60a139ce8582faacd43"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gabf43cf03b119f60a139ce8582faacd43">DAI_W_MAX_AUDIO_CHANNELS</a></td></tr>
+<tr class="separator:gabf43cf03b119f60a139ce8582faacd43"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:gaaa40e5eb0c3c31d53591c7a8e20ad135"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gaaa40e5eb0c3c31d53591c7a8e20ad135">dai_w_format_t</a> </td></tr>
+<tr class="separator:gaaa40e5eb0c3c31d53591c7a8e20ad135"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa0a384684bc049564e5a677d01e3a864"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gaa0a384684bc049564e5a677d01e3a864">dai_w_bclk_edge_t</a> </td></tr>
+<tr class="separator:gaa0a384684bc049564e5a677d01e3a864"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8977b3be3990855de40396e79bfe6eb2"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga8977b3be3990855de40396e79bfe6eb2">dai_w_wclk_polarity_t</a> </td></tr>
+<tr class="separator:ga8977b3be3990855de40396e79bfe6eb2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae11b436714550b5c4ba8b5ef4e0fb667"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gae11b436714550b5c4ba8b5ef4e0fb667">dai_w_data_out_mode_t</a> </td></tr>
+<tr class="separator:gae11b436714550b5c4ba8b5ef4e0fb667"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa861fc51b4aa5a04619c8725ca1ce728"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gaa861fc51b4aa5a04619c8725ca1ce728">dai_w_tdm_data_out_release_t</a> </td></tr>
+<tr class="separator:gaa861fc51b4aa5a04619c8725ca1ce728"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4bc3c63a45add9b9d0f58e9cab53967d"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga4bc3c63a45add9b9d0f58e9cab53967d">dai_w_clock_source_t</a> </td></tr>
+<tr class="separator:ga4bc3c63a45add9b9d0f58e9cab53967d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga89ffff696bb6c210cb0f84cd2dd42177"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga89ffff696bb6c210cb0f84cd2dd42177">dai_w_sample_rate_t</a> </td></tr>
+<tr class="separator:ga89ffff696bb6c210cb0f84cd2dd42177"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga35c74fb8bd1ec5f169a258910817b12b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ga35c74fb8bd1ec5f169a258910817b12b">dai_w_pcm_fdiv_t</a> </td></tr>
+<tr class="separator:ga35c74fb8bd1ec5f169a258910817b12b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaeffce012a3e4c02aae830859e389b3ba"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gaeffce012a3e4c02aae830859e389b3ba">dai_w_sel_t</a> </td></tr>
+<tr class="separator:gaeffce012a3e4c02aae830859e389b3ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf787b3ceb5f92ccf499adb751ffbc9cf"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gaf787b3ceb5f92ccf499adb751ffbc9cf">dai_w_dma_state_t</a> </td></tr>
+<tr class="separator:gaf787b3ceb5f92ccf499adb751ffbc9cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac3b1041d8855c051612cf955f40606a6"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#gac3b1041d8855c051612cf955f40606a6">dai_w_request_status_t</a> </td></tr>
+<tr class="separator:gac3b1041d8855c051612cf955f40606a6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structdai__w__request__state__t" id="structdai__w__request__state__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structdai__w__request__state__t">&#9670;&nbsp;</a></span>dai_w_request_state_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct dai_w_request_state_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Request states for SRC. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a297001e467c949b1936bc1dd877e0ccf"></a>volatile uint32_t *</td>
+<td class="fieldname">
+p_open</td>
+<td class="fielddoc">
+Pointer to the open request states for SRC. </td></tr>
+<tr><td class="fieldtype">
+<a id="ac59967929cf522f9a82b281a37b1ac02"></a>volatile uint32_t *</td>
+<td class="fieldname">
+p_enable</td>
+<td class="fielddoc">
+Pointer to the enable request states for SRC. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structdai__w__extended__cfg__t" id="structdai__w__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structdai__w__extended__cfg__t">&#9670;&nbsp;</a></span>dai_w_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct dai_w_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>DAI_W extended configuration. Referenced through <a class="el" href="group___i2_s___a_p_i.html#a049697580959c027b67cf167cd8e4cb8" title="Extension parameter for hardware specific settings. ">i2s_cfg_t::p_extend</a>. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a1a6a5bc78644512b06e5caff2e51fcc0"></a><a class="el" href="group___d_a_i___w.html#gaaa40e5eb0c3c31d53591c7a8e20ad135">dai_w_format_t</a></td>
+<td class="fieldname">
+format</td>
+<td class="fielddoc">
+Frame format. </td></tr>
+<tr><td class="fieldtype">
+<a id="a80b85da2b20accb09e255a820d4bb3a0"></a><a class="el" href="group___d_a_i___w.html#gaa0a384684bc049564e5a677d01e3a864">dai_w_bclk_edge_t</a></td>
+<td class="fieldname">
+bclk_polarity</td>
+<td class="fielddoc">
+BCLK edge used to sample data input. </td></tr>
+<tr><td class="fieldtype">
+<a id="a28f8e4fea5c8f89c02801e1ddcfd9f94"></a><a class="el" href="group___d_a_i___w.html#ga8977b3be3990855de40396e79bfe6eb2">dai_w_wclk_polarity_t</a></td>
+<td class="fieldname">
+wclk_polarity</td>
+<td class="fielddoc">
+WCLK edge defining the start of the PCM frame. </td></tr>
+<tr><td class="fieldtype">
+<a id="a03da0822f60aa242f71984fd3cfca525"></a><a class="el" href="group___d_a_i___w.html#gae11b436714550b5c4ba8b5ef4e0fb667">dai_w_data_out_mode_t</a></td>
+<td class="fieldname">
+data_out_mode</td>
+<td class="fielddoc">
+Data output drive mode. </td></tr>
+<tr><td class="fieldtype">
+<a id="a81fe86684401ebe29a9db1888ce88a22"></a><a class="el" href="group___d_a_i___w.html#gaa861fc51b4aa5a04619c8725ca1ce728">dai_w_tdm_data_out_release_t</a></td>
+<td class="fieldname">
+tdm_data_out_timing</td>
+<td class="fielddoc">
+Release the data output half a BCLK early in TDM mode. </td></tr>
+<tr><td class="fieldtype">
+<a id="a275a45db75c649ea9dfbbd35b991d5bb"></a>uint8_t</td>
+<td class="fieldname">
+slot_count</td>
+<td class="fielddoc">
+Total number of slots on the bus, 2 to 16. </td></tr>
+<tr><td class="fieldtype">
+<a id="acb7599564f2290b4e047f990a65d5e80"></a>uint16_t</td>
+<td class="fieldname">
+data_format_offset</td>
+<td class="fielddoc">
+<p>Offset from the normal data format in BCLK cycles, 0 to <a class="el" href="group___i2_s___a_p_i.html#aac5fcc5a57649a5aba41d9354e528609">i2s_cfg_t::word_length</a> </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a1d49078334969b776c5dfd9949759898"></a>uint8_t</td>
+<td class="fieldname">
+channel_count</td>
+<td class="fielddoc">
+Number of active audio channels, 2 to <a class="el" href="group___d_a_i___w.html#gabf43cf03b119f60a139ce8582faacd43">DAI_W_MAX_AUDIO_CHANNELS</a>. </td></tr>
+<tr><td class="fieldtype">
+<a id="a3001fac2b51f407555a68eb37b5559f3"></a>uint8_t</td>
+<td class="fieldname">
+tx_slot[<a class="el" href="group___d_a_i___w.html#gabf43cf03b119f60a139ce8582faacd43">DAI_W_MAX_AUDIO_CHANNELS</a>]</td>
+<td class="fielddoc">
+Slot number (1 to 16) assigned to each transmit audio channel. </td></tr>
+<tr><td class="fieldtype">
+<a id="a9750d6ee826cc2ec9b432b4f97782235"></a>uint8_t</td>
+<td class="fieldname">
+rx_slot[<a class="el" href="group___d_a_i___w.html#gabf43cf03b119f60a139ce8582faacd43">DAI_W_MAX_AUDIO_CHANNELS</a>]</td>
+<td class="fielddoc">
+Slot number (1 to 16) assigned to each receive audio channel. </td></tr>
+<tr><td class="fieldtype">
+<a id="a0bc41e4c53b10853f084b32727164e1e"></a>uint32_t</td>
+<td class="fieldname">
+transfer_length</td>
+<td class="fielddoc">
+<p>Number of frames transferred by the <a class="el" href="group___i2_s___a_p_i.html#a686e36c470790ae87da1ec6d3aee1058">i2s_api_t::write</a>, <a class="el" href="group___i2_s___a_p_i.html#ae4d0afd7d33ccf206e4dc3ca5227ecd9">i2s_api_t::read</a> and <a class="el" href="group___i2_s___a_p_i.html#a0268adf9536947ac5cd8ac2795416a18">i2s_api_t::writeRead</a>. This value is independent of the number of audio channels and corresponds to the number of sampling periods to be transferred. </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a55ead3445051670c0a5da398d4db810d"></a><a class="el" href="group___d_a_i___w.html#gaeffce012a3e4c02aae830859e389b3ba">dai_w_sel_t</a></td>
+<td class="fieldname">
+sel_tx</td>
+<td class="fielddoc">
+Transmit data source selection. </td></tr>
+<tr><td class="fieldtype">
+<a id="a2d8ccbe1356607e9bfd08b493fdae8bd"></a><a class="el" href="group___d_a_i___w.html#gaeffce012a3e4c02aae830859e389b3ba">dai_w_sel_t</a></td>
+<td class="fieldname">
+sel_rx</td>
+<td class="fielddoc">
+Receive data destination selection. </td></tr>
+<tr><td class="fieldtype">
+<a id="ab480e9c9e59573b35e141fa6abbb9ace"></a><a class="el" href="group___d_a_i___w.html#ga4bc3c63a45add9b9d0f58e9cab53967d">dai_w_clock_source_t</a></td>
+<td class="fieldname">
+clock_source</td>
+<td class="fielddoc">
+DAI block clock source, master mode only. </td></tr>
+<tr><td class="fieldtype">
+<a id="ae3b2cbe5ff91bf8599f31e488967ca3b"></a><a class="el" href="group___d_a_i___w.html#ga89ffff696bb6c210cb0f84cd2dd42177">dai_w_sample_rate_t</a></td>
+<td class="fieldname">
+sample_rate</td>
+<td class="fielddoc">
+Audio sample rate. </td></tr>
+<tr><td class="fieldtype">
+<a id="a7e9ecdd9d0548c9466423366884eb016"></a><a class="el" href="group___d_a_i___w.html#structdai__w__request__state__t">dai_w_request_state_t</a> *</td>
+<td class="fieldname">
+p_request</td>
+<td class="fielddoc">
+Pointer to the request states to SRC. </td></tr>
+<tr><td class="fieldtype">
+<a id="a86efad682aeef0ef5af0ce50a90441d8"></a><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#structtransfer__instance__t">transfer_instance_t</a> const  *</td>
+<td class="fieldname">
+p_dma_tx[<a class="el" href="group___d_a_i___w.html#gabf43cf03b119f60a139ce8582faacd43">DAI_W_MAX_AUDIO_CHANNELS</a>]</td>
+<td class="fielddoc">
+<p>To use DMA for TX link a Transfer instance here. Set to NULL if unused. </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a1909db02f5fcbe25c9eb85184ad942b3"></a><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#structtransfer__instance__t">transfer_instance_t</a> const  *</td>
+<td class="fieldname">
+p_dma_rx[<a class="el" href="group___d_a_i___w.html#gabf43cf03b119f60a139ce8582faacd43">DAI_W_MAX_AUDIO_CHANNELS</a>]</td>
+<td class="fielddoc">
+<p>To use DMA for RX link a Transfer instance here. Set to NULL if unused. </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a35edf2737392ff0dff5f4d2a6dd2234f"></a><a class="el" href="group___s_r_c___a_p_i.html#structsrc__instance__t">src_instance_t</a> const  *</td>
+<td class="fieldname">
+p_src</td>
+<td class="fielddoc">
+<p>To use SRC link a SRC instance here. Set to NULL if unused. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a name="structdai__w__instance__ctrl__t" id="structdai__w__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structdai__w__instance__ctrl__t">&#9670;&nbsp;</a></span>dai_w_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct dai_w_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>DAI_W instance control block. DO NOT INITIALIZE. Initialization occurs when <a class="el" href="group___i2_s___a_p_i.html#a126cf17d3f087c894b25e519583e3c7a">i2s_api_t::open</a> is called. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:ad46291e5017c74e712f69b65b6754e89"><td class="memItemLeft" align="right" valign="top"><a id="ad46291e5017c74e712f69b65b6754e89"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ad46291e5017c74e712f69b65b6754e89">open</a></td></tr>
+<tr class="memdesc:ad46291e5017c74e712f69b65b6754e89"><td class="mdescLeft">&#160;</td><td class="mdescRight">Indicates whether the <a class="el" href="group___d_a_i___w.html#ad46291e5017c74e712f69b65b6754e89" title="Indicates whether the open() API has been successfully called. ">open()</a> API has been successfully called. <br /></td></tr>
+<tr class="separator:ad46291e5017c74e712f69b65b6754e89"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b97f0f4f82f53139e083824bcb74a9c"><td class="memItemLeft" align="right" valign="top"><a id="a5b97f0f4f82f53139e083824bcb74a9c"></a>
+<a class="el" href="group___i2_s___a_p_i.html#structi2s__cfg__t">i2s_cfg_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a5b97f0f4f82f53139e083824bcb74a9c">p_cfg</a></td></tr>
+<tr class="memdesc:a5b97f0f4f82f53139e083824bcb74a9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to the configuration structure. <br /></td></tr>
+<tr class="separator:a5b97f0f4f82f53139e083824bcb74a9c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acdbebdafdc8c5f63959ff7cf39a21531"><td class="memItemLeft" align="right" valign="top"><a id="acdbebdafdc8c5f63959ff7cf39a21531"></a>
+DAI_Type *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#acdbebdafdc8c5f63959ff7cf39a21531">p_reg</a></td></tr>
+<tr class="memdesc:acdbebdafdc8c5f63959ff7cf39a21531"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to the DAI register base address. <br /></td></tr>
+<tr class="separator:acdbebdafdc8c5f63959ff7cf39a21531"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4dace3ff6168600d52037be10d5610d9"><td class="memItemLeft" align="right" valign="top"><a id="a4dace3ff6168600d52037be10d5610d9"></a>
+<a class="el" href="group___i2_s___a_p_i.html#gafb6d21added6199b37798749c4771d81">i2s_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a4dace3ff6168600d52037be10d5610d9">state</a></td></tr>
+<tr class="memdesc:a4dace3ff6168600d52037be10d5610d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current driver state. <br /></td></tr>
+<tr class="separator:a4dace3ff6168600d52037be10d5610d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a344203967a486ee54ca4a5d11052ee5d"><td class="memItemLeft" align="right" valign="top"><a id="a344203967a486ee54ca4a5d11052ee5d"></a>
+<a class="el" href="group___i2_s___a_p_i.html#ga59e0c765fddd3ab6aba0d87aaaff0b3b">i2s_mute_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a344203967a486ee54ca4a5d11052ee5d">mute</a></td></tr>
+<tr class="memdesc:a344203967a486ee54ca4a5d11052ee5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether transmit samples are muted. <br /></td></tr>
+<tr class="separator:a344203967a486ee54ca4a5d11052ee5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a108e2120e9ecb061894761f9066f3833"><td class="memItemLeft" align="right" valign="top"><a id="a108e2120e9ecb061894761f9066f3833"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a108e2120e9ecb061894761f9066f3833">req_write</a></td></tr>
+<tr class="memdesc:a108e2120e9ecb061894761f9066f3833"><td class="mdescLeft">&#160;</td><td class="mdescRight">Indicates whether continuous transmission is active. <br /></td></tr>
+<tr class="separator:a108e2120e9ecb061894761f9066f3833"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ada4f9f1ca754dfccec111873613c4309"><td class="memItemLeft" align="right" valign="top"><a id="ada4f9f1ca754dfccec111873613c4309"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ada4f9f1ca754dfccec111873613c4309">req_read</a></td></tr>
+<tr class="memdesc:ada4f9f1ca754dfccec111873613c4309"><td class="mdescLeft">&#160;</td><td class="mdescRight">Indicates whether continuous reception is active. <br /></td></tr>
+<tr class="separator:ada4f9f1ca754dfccec111873613c4309"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a98829a2be8f4a23669885d4ff51ac106"><td class="memItemLeft" align="right" valign="top"><a id="a98829a2be8f4a23669885d4ff51ac106"></a>
+void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a98829a2be8f4a23669885d4ff51ac106">p_tx_data</a></td></tr>
+<tr class="memdesc:a98829a2be8f4a23669885d4ff51ac106"><td class="mdescLeft">&#160;</td><td class="mdescRight">Buffer to transmit. <br /></td></tr>
+<tr class="separator:a98829a2be8f4a23669885d4ff51ac106"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad3ec27a11e1b3a5e872782d282020162"><td class="memItemLeft" align="right" valign="top"><a id="ad3ec27a11e1b3a5e872782d282020162"></a>
+void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ad3ec27a11e1b3a5e872782d282020162">p_rx_data</a></td></tr>
+<tr class="memdesc:ad3ec27a11e1b3a5e872782d282020162"><td class="mdescLeft">&#160;</td><td class="mdescRight">Buffer to receive. <br /></td></tr>
+<tr class="separator:ad3ec27a11e1b3a5e872782d282020162"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1273272eead83fd1940c45b8bf7f6192"><td class="memItemLeft" align="right" valign="top"><a id="a1273272eead83fd1940c45b8bf7f6192"></a>
+<a class="el" href="group___d_a_i___w.html#gaf787b3ceb5f92ccf499adb751ffbc9cf">dai_w_dma_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a1273272eead83fd1940c45b8bf7f6192">dma_state_tx</a></td></tr>
+<tr class="memdesc:a1273272eead83fd1940c45b8bf7f6192"><td class="mdescLeft">&#160;</td><td class="mdescRight">TX DMA state. <br /></td></tr>
+<tr class="separator:a1273272eead83fd1940c45b8bf7f6192"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a292e98f48fe21e9e99e773525a2991fe"><td class="memItemLeft" align="right" valign="top"><a id="a292e98f48fe21e9e99e773525a2991fe"></a>
+<a class="el" href="group___d_a_i___w.html#gaf787b3ceb5f92ccf499adb751ffbc9cf">dai_w_dma_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a292e98f48fe21e9e99e773525a2991fe">dma_state_rx</a></td></tr>
+<tr class="memdesc:a292e98f48fe21e9e99e773525a2991fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">RX DMA state. <br /></td></tr>
+<tr class="separator:a292e98f48fe21e9e99e773525a2991fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ace53db028630af5952a761df31784721"><td class="memItemLeft" align="right" valign="top"><a id="ace53db028630af5952a761df31784721"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ace53db028630af5952a761df31784721">dma_req_tx</a> [2]</td></tr>
+<tr class="memdesc:ace53db028630af5952a761df31784721"><td class="mdescLeft">&#160;</td><td class="mdescRight">DMA request status for TX channels. <br /></td></tr>
+<tr class="separator:ace53db028630af5952a761df31784721"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a86c1eda7b2f7dbc43ce01278bb520b24"><td class="memItemLeft" align="right" valign="top"><a id="a86c1eda7b2f7dbc43ce01278bb520b24"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a86c1eda7b2f7dbc43ce01278bb520b24">transfer_bytes</a></td></tr>
+<tr class="memdesc:a86c1eda7b2f7dbc43ce01278bb520b24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of bytes to transfer. <br /></td></tr>
+<tr class="separator:a86c1eda7b2f7dbc43ce01278bb520b24"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af1e6c4ada6b3d0c431d78fdf2e717a08"><td class="memItemLeft" align="right" valign="top"><a id="af1e6c4ada6b3d0c431d78fdf2e717a08"></a>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#af1e6c4ada6b3d0c431d78fdf2e717a08">bit_shift</a></td></tr>
+<tr class="memdesc:af1e6c4ada6b3d0c431d78fdf2e717a08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit shift value for data register input. <br /></td></tr>
+<tr class="separator:af1e6c4ada6b3d0c431d78fdf2e717a08"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abfa711b9dc19d3047cfe97bcec7ab104"><td class="memItemLeft" align="right" valign="top"><a id="abfa711b9dc19d3047cfe97bcec7ab104"></a>
+<a class="el" href="group___d_a_i___w.html#structdai__w__request__state__t">dai_w_request_state_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#abfa711b9dc19d3047cfe97bcec7ab104">p_request</a></td></tr>
+<tr class="memdesc:abfa711b9dc19d3047cfe97bcec7ab104"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to the request states to SRC. <br /></td></tr>
+<tr class="separator:abfa711b9dc19d3047cfe97bcec7ab104"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab7d3cb282ee83cd12996055414a31593"><td class="memItemLeft" align="right" valign="top">void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#ab7d3cb282ee83cd12996055414a31593">p_callback</a> )(<a class="el" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> *)</td></tr>
+<tr class="separator:ab7d3cb282ee83cd12996055414a31593"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a466ea737beabfe185b7352d71024416e"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___d_a_i___w.html#a466ea737beabfe185b7352d71024416e">p_context</a></td></tr>
+<tr class="separator:a466ea737beabfe185b7352d71024416e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h4 class="groupheader">Field Documentation</h4>
+<a id="ab7d3cb282ee83cd12996055414a31593"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7d3cb282ee83cd12996055414a31593">&#9670;&nbsp;</a></span>p_callback</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void(*  dai_w_instance_ctrl_t::p_callback) (<a class="el" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> *)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Pointer to callback and optional working memory </p>
+
+</div>
+</div>
+<a id="a466ea737beabfe185b7352d71024416e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a466ea737beabfe185b7352d71024416e">&#9670;&nbsp;</a></span>p_context</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void* dai_w_instance_ctrl_t::p_context</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Pointer to context to be passed into callback function </p>
+
+</div>
+</div>
+
+</div>
+</div>
+<a name="structdai__w__dma__context__t" id="structdai__w__dma__context__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structdai__w__dma__context__t">&#9670;&nbsp;</a></span>dai_w_dma_context_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct dai_w_dma_context_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>DMA context for DAI. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="aa56dff4778551512069e886a7586d43e"></a><a class="el" href="group___d_a_i___w.html#structdai__w__instance__ctrl__t">dai_w_instance_ctrl_t</a> *</td>
+<td class="fieldname">
+p_ctrl</td>
+<td class="fielddoc">
+Pointer to the DAI_W instance control block. </td></tr>
+<tr><td class="fieldtype">
+<a id="a12338fd88a08c68ff12ce997f63e250b"></a><a class="el" href="group___d_a_i___w.html#gaf787b3ceb5f92ccf499adb751ffbc9cf">dai_w_dma_state_t</a></td>
+<td class="fieldname">
+dma_state</td>
+<td class="fielddoc">
+DMA state for the request. </td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="gabf43cf03b119f60a139ce8582faacd43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabf43cf03b119f60a139ce8582faacd43">&#9670;&nbsp;</a></span>DAI_W_MAX_AUDIO_CHANNELS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DAI_W_MAX_AUDIO_CHANNELS</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Maximum number of DAI TX/RX audio channels supported by the hardware. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="gaaa40e5eb0c3c31d53591c7a8e20ad135"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaaa40e5eb0c3c31d53591c7a8e20ad135">&#9670;&nbsp;</a></span>dai_w_format_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#gaaa40e5eb0c3c31d53591c7a8e20ad135">dai_w_format_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>DAI frame format. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaaa40e5eb0c3c31d53591c7a8e20ad135a4ff6466156d3138dc72ecf68269023f8"></a>DAI_W_FORMAT_I2S&#160;</td><td class="fielddoc"><p>I2S format. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaaa40e5eb0c3c31d53591c7a8e20ad135a9888231750b3159b9edddd157b28fdbc"></a>DAI_W_FORMAT_LJF&#160;</td><td class="fielddoc"><p>Left justified format. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaaa40e5eb0c3c31d53591c7a8e20ad135ac0250c4e7945459059cde1b198d50d0d"></a>DAI_W_FORMAT_RJF&#160;</td><td class="fielddoc"><p>Right justified format. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaaa40e5eb0c3c31d53591c7a8e20ad135a8cbfaad7984b40c4a37ad2227c50a725"></a>DAI_W_FORMAT_DSP&#160;</td><td class="fielddoc"><p>Digital signal processing format. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaa0a384684bc049564e5a677d01e3a864"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa0a384684bc049564e5a677d01e3a864">&#9670;&nbsp;</a></span>dai_w_bclk_edge_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#gaa0a384684bc049564e5a677d01e3a864">dai_w_bclk_edge_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>BCLK edge used to sample data input. Data output is driven on the opposite edge. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaa0a384684bc049564e5a677d01e3a864a2e2dce797f6d2d451a15422f51f3aff5"></a>DAI_W_BCLK_EDGE_RISING&#160;</td><td class="fielddoc"><p>Rising edge. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaa0a384684bc049564e5a677d01e3a864abd55cd67be12ab778b9e6ebce7bc6f3f"></a>DAI_W_BCLK_EDGE_FALLING&#160;</td><td class="fielddoc"><p>Falling edge. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga8977b3be3990855de40396e79bfe6eb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8977b3be3990855de40396e79bfe6eb2">&#9670;&nbsp;</a></span>dai_w_wclk_polarity_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#ga8977b3be3990855de40396e79bfe6eb2">dai_w_wclk_polarity_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>WCLK polarity setting. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga8977b3be3990855de40396e79bfe6eb2a071b90aaf0c7bdb5f8910b2708d1872b"></a>DAI_W_WCLK_POLARITY_DEFAULT&#160;</td><td class="fielddoc"><p>Rising (LJF/RJF/DSP), Falling (I2S) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga8977b3be3990855de40396e79bfe6eb2ab414998c73e108e11211a42d8352b797"></a>DAI_W_WCLK_POLARITY_INVERTED&#160;</td><td class="fielddoc"><p>Falling (LJF/RJF/DSP), Rising (I2S) </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gae11b436714550b5c4ba8b5ef4e0fb667"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae11b436714550b5c4ba8b5ef4e0fb667">&#9670;&nbsp;</a></span>dai_w_data_out_mode_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#gae11b436714550b5c4ba8b5ef4e0fb667">dai_w_data_out_mode_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Data output drive mode. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae11b436714550b5c4ba8b5ef4e0fb667af83844fe22111ad3edd5b08574f55fb1"></a>DAI_W_DATA_OUT_ENABLED&#160;</td><td class="fielddoc"><p>Data driven on all slots (single master) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae11b436714550b5c4ba8b5ef4e0fb667aea5ca679923a951e09c845aaf49c9022"></a>DAI_W_DATA_OUT_TDM&#160;</td><td class="fielddoc"><p>Data driven only during enabled slots (TDM) </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaa861fc51b4aa5a04619c8725ca1ce728"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa861fc51b4aa5a04619c8725ca1ce728">&#9670;&nbsp;</a></span>dai_w_tdm_data_out_release_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#gaa861fc51b4aa5a04619c8725ca1ce728">dai_w_tdm_data_out_release_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>DAI data output release timing in TDM mode. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaa861fc51b4aa5a04619c8725ca1ce728adf4d64d9eec9e907f42a2732b3d3708b"></a>DAI_W_TDM_DATA_OUT_RELEASE_NORMAL&#160;</td><td class="fielddoc"><p>Deassert data output enable at the end of the slot. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaa861fc51b4aa5a04619c8725ca1ce728a2889f280d08df98e5616faddc21736af"></a>DAI_W_TDM_DATA_OUT_RELEASE_EARLY&#160;</td><td class="fielddoc"><p>Deassert data output enable a half BCLK earlier than the end of the slot. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga4bc3c63a45add9b9d0f58e9cab53967d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4bc3c63a45add9b9d0f58e9cab53967d">&#9670;&nbsp;</a></span>dai_w_clock_source_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#ga4bc3c63a45add9b9d0f58e9cab53967d">dai_w_clock_source_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>DAI block clock source. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga4bc3c63a45add9b9d0f58e9cab53967da4ae05a580d7de8a3291b969afc8b31e2"></a>DAI_W_CLOCK_SOURCE_DIVN&#160;</td><td class="fielddoc"><p>DIVN clock. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4bc3c63a45add9b9d0f58e9cab53967da023846c1187ac8ad33f8b50cc786ac11"></a>DAI_W_CLOCK_SOURCE_DIV1&#160;</td><td class="fielddoc"><p>DIV1 clock. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga89ffff696bb6c210cb0f84cd2dd42177"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga89ffff696bb6c210cb0f84cd2dd42177">&#9670;&nbsp;</a></span>dai_w_sample_rate_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#ga89ffff696bb6c210cb0f84cd2dd42177">dai_w_sample_rate_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>DAI sample rate. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga89ffff696bb6c210cb0f84cd2dd42177ada2ac1cf2d5559e8e53a3e199c547311"></a>DAI_W_SAMPLE_RATE_8000_HZ&#160;</td><td class="fielddoc"><p>8 kHz sample rate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga89ffff696bb6c210cb0f84cd2dd42177a18a3debe49fc5ced0b4b2c7be0c3a412"></a>DAI_W_SAMPLE_RATE_16000_HZ&#160;</td><td class="fielddoc"><p>16 kHz sample rate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga89ffff696bb6c210cb0f84cd2dd42177a53046298dba78eb49d88de05ab509cad"></a>DAI_W_SAMPLE_RATE_24000_HZ&#160;</td><td class="fielddoc"><p>24 kHz sample rate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga89ffff696bb6c210cb0f84cd2dd42177a10c36f76171eec4eed3c381475083250"></a>DAI_W_SAMPLE_RATE_32000_HZ&#160;</td><td class="fielddoc"><p>32 kHz sample rate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga89ffff696bb6c210cb0f84cd2dd42177a1add27a9c0d9ccf8770735ab2aa78f12"></a>DAI_W_SAMPLE_RATE_48000_HZ&#160;</td><td class="fielddoc"><p>48 kHz sample rate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga89ffff696bb6c210cb0f84cd2dd42177a0f877fb0b39c7c96c47f84f0115a9e3b"></a>DAI_W_SAMPLE_RATE_96000_HZ&#160;</td><td class="fielddoc"><p>96 kHz sample rate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga89ffff696bb6c210cb0f84cd2dd42177a81f472c574c91e075e75e3b475942524"></a>DAI_W_SAMPLE_RATE_192000_HZ&#160;</td><td class="fielddoc"><p>192 kHz sample rate </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga35c74fb8bd1ec5f169a258910817b12b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga35c74fb8bd1ec5f169a258910817b12b">&#9670;&nbsp;</a></span>dai_w_pcm_fdiv_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#ga35c74fb8bd1ec5f169a258910817b12b">dai_w_pcm_fdiv_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>DAI PCM FDIV value. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba5e754516450521e592c88c0bdcac972b"></a>DAI_W_PCM_FDIV_0&#160;</td><td class="fielddoc"><p>0 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba830521e3865ea7955772ddbb5c50cd82"></a>DAI_W_PCM_FDIV_1_2&#160;</td><td class="fielddoc"><p>1/2 : 10 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12baffeb31608afeb8ae47d490b8361bb80a"></a>DAI_W_PCM_FDIV_1_3&#160;</td><td class="fielddoc"><p>1/3 : 100 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba6f71f8d13291a86b101e41dab589a4a5"></a>DAI_W_PCM_FDIV_2_3&#160;</td><td class="fielddoc"><p>2/3 : 110 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba09abdc71334221ef3c7ae33e8c7bb20e"></a>DAI_W_PCM_FDIV_1_4&#160;</td><td class="fielddoc"><p>1/4 : 1000 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12bac7332e53c0b045b3ac467ba1ee1d803c"></a>DAI_W_PCM_FDIV_5_6&#160;</td><td class="fielddoc"><p>5/6 : 11.1110 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba8e2dea33b541dc6faafb70fe3482a493"></a>DAI_W_PCM_FDIV_5_8&#160;</td><td class="fielddoc"><p>5/8 : 1101.1010 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba817081de254a43700a256528ff4e7e2f"></a>DAI_W_PCM_FDIV_5_12&#160;</td><td class="fielddoc"><p>5/12 : 1010.1001.0100 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba3721920eacec136b4e101a652c29bae2"></a>DAI_W_PCM_FDIV_13_16&#160;</td><td class="fielddoc"><p>13/16 : 1111.1011.1101.1110 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba3832a558cbd18cc147099b8e7b52f670"></a>DAI_W_PCM_FDIV_5_24&#160;</td><td class="fielddoc"><p>5/24 : 1000.1000.0100.0010.0001.0000 </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga35c74fb8bd1ec5f169a258910817b12ba715d7da3ae2e40680361bc4b1c782ea4"></a>DAI_W_PCM_FDIV_29_32&#160;</td><td class="fielddoc"><p>29/32 : 1111.1111.1101.1111.1111.0111.1111.1110 </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaeffce012a3e4c02aae830859e389b3ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaeffce012a3e4c02aae830859e389b3ba">&#9670;&nbsp;</a></span>dai_w_sel_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#gaeffce012a3e4c02aae830859e389b3ba">dai_w_sel_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>DAI data source or destination selection. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaeffce012a3e4c02aae830859e389b3baab38748b97ef506bbf412368c28404761"></a>DAI_W_SEL_REGISTER&#160;</td><td class="fielddoc"><p>Select register as the data source or destination. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaeffce012a3e4c02aae830859e389b3baaed579d7012bb2aa284d38e668739f54f"></a>DAI_W_SEL_SRC&#160;</td><td class="fielddoc"><p>Select SRC as the data source or destination. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaf787b3ceb5f92ccf499adb751ffbc9cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf787b3ceb5f92ccf499adb751ffbc9cf">&#9670;&nbsp;</a></span>dai_w_dma_state_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#gaf787b3ceb5f92ccf499adb751ffbc9cf">dai_w_dma_state_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>DMA state. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf787b3ceb5f92ccf499adb751ffbc9cfa05542c284ad319296bf250720a17ff45"></a>DAI_W_DMA_STATE_1ST_BLOCK&#160;</td><td class="fielddoc"><p>First half-block transfer complete. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf787b3ceb5f92ccf499adb751ffbc9cfa2319f0e510fae1135b272c73a7dfb5f2"></a>DAI_W_DMA_STATE_2ND_BLOCK&#160;</td><td class="fielddoc"><p>Second half-block transfer complete. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gac3b1041d8855c051612cf955f40606a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac3b1041d8855c051612cf955f40606a6">&#9670;&nbsp;</a></span>dai_w_request_status_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___d_a_i___w.html#gac3b1041d8855c051612cf955f40606a6">dai_w_request_status_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Status of the request to SRC. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggac3b1041d8855c051612cf955f40606a6a9745423ef14c50a00c4abd7804d13eec"></a>DAI_W_REQUEST_STATUS_INACTIVE&#160;</td><td class="fielddoc"><p>Request is inactive. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac3b1041d8855c051612cf955f40606a6a8f1a7eeabc9a2492850ee06181bad91b"></a>DAI_W_REQUEST_STATUS_PENDING&#160;</td><td class="fielddoc"><p>Request is pending. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac3b1041d8855c051612cf955f40606a6a950960f714e228a70efeaad875e443d8"></a>DAI_W_REQUEST_STATUS_ACTIVE&#160;</td><td class="fielddoc"><p>Request is active. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac3b1041d8855c051612cf955f40606a6a0a33b74745bb775a810851b7ba301970"></a>DAI_W_REQUEST_STATUS_RELEASE_PENDING&#160;</td><td class="fielddoc"><p>Request release is pending. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="ga827f7405f267a02b0b1275fd252eec60"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga827f7405f267a02b0b1275fd252eec60">&#9670;&nbsp;</a></span>R_DAI_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#structi2s__cfg__t">i2s_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initializes the DAI peripheral and applies the user configuration. Implements <a class="el" href="group___i2_s___a_p_i.html#a126cf17d3f087c894b25e519583e3c7a">i2s_api_t::open</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Initialize the DAI and the linked DMACs with the user configuration. */</span></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga827f7405f267a02b0b1275fd252eec60">R_DAI_W_Open</a>(&amp;g_dai_w_ctrl, &amp;g_dai_w_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The DAI was opened successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl, p_cfg or p_cfg-&gt;p_extend is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>The control block has already been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>The PCM divider is out of the valid range or the clock source is invalid. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls: <a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a84d48960cdfe867ef54fd4635a85ceeb">transfer_api_t::open</a> <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga5961b6acbaf4429ba83cd6bea6b1551d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5961b6acbaf4429ba83cd6bea6b1551d">&#9670;&nbsp;</a></span>R_DAI_W_Stop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_Stop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops any transfer in progress. Implements <a class="el" href="group___i2_s___a_p_i.html#a3a101cfd39c85cca163c5daf6bf29e34">i2s_api_t::stop</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga5961b6acbaf4429ba83cd6bea6b1551d">R_DAI_W_Stop</a>(&amp;g_dai_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Communication was stopped. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga29222d135f5c6e03ee597b7c2c4eec5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga29222d135f5c6e03ee597b7c2c4eec5e">&#9670;&nbsp;</a></span>R_DAI_W_Mute()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_Mute </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga59e0c765fddd3ab6aba0d87aaaff0b3b">i2s_mute_t</a> const&#160;</td>
+          <td class="paramname"><em>mute_enable</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enables or disables mute. While mute is enabled zeroes are written to the DAI transmit registers instead of the user data, so the frame timing and the transmit buffer consumption are unaffected. Implements <a class="el" href="group___i2_s___a_p_i.html#ade8bbdbcd534fb6c85d54f770b851d5f">i2s_api_t::mute</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>When the SRC is used for DAI transmission and the PDM is routed to the SRC input, the mute function is not available.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">            err = <a class="code" href="group___d_a_i___w.html#ga29222d135f5c6e03ee597b7c2c4eec5e">R_DAI_W_Mute</a>(&amp;g_dai_w_ctrl, <a class="code" href="group___i2_s___a_p_i.html#gga59e0c765fddd3ab6aba0d87aaaff0b3ba5792835fedb05760457aa6cf06b5cec2">I2S_MUTE_ON</a>);</div><div class="line">            assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Mute state was updated. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>The mute function is not available with the current configuration. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga1b7ea870cfe3bc9f1da776a716e7d8fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1b7ea870cfe3bc9f1da776a716e7d8fc">&#9670;&nbsp;</a></span>R_DAI_W_Write()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_Write </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void const *const&#160;</td>
+          <td class="paramname"><em>p_src</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t const&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Starts a transmit only transfer. Each frame contains one sample per active transmit channel. The sample width is set by <a class="el" href="group___i2_s___a_p_i.html#a97756d5c5c3eeefdb72a5bc812ccba55" title="Audio PCM data width. ">i2s_cfg_t::pcm_width</a> (16, 20, 24 or 32 bits). Implements <a class="el" href="group___i2_s___a_p_i.html#a686e36c470790ae87da1ec6d3aee1058">i2s_api_t::write</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>The expected type of p_src is (int16_t *) when <a class="el" href="group___i2_s___a_p_i.html#a97756d5c5c3eeefdb72a5bc812ccba55" title="Audio PCM data width. ">i2s_cfg_t::pcm_width</a> is configured as I2S_PCM_WIDTH_16_BITS; otherwise, (int32_t *) is expected. </dd>
+<dd>
+Samples in p_src are interleaved by sample across the 2 to 6 active transmit channels specified by <a class="el" href="group___d_a_i___w.html#a1d49078334969b776c5dfd9949759898" title="Number of active audio channels, 2 to DAI_W_MAX_AUDIO_CHANNELS. ">dai_w_extended_cfg_t::channel_count</a>. For N active channels, the order is channel 1 sample 1, channel 2 sample 1, ..., channel N sample 1, followed by channel 1 sample 2, channel 2 sample 2, ..., and so on. </dd>
+<dd>
+Calling this API starts continuous transmission, which continues until R_DAI_W_Stop is called. To supply subsequent data, call R_DAI_W_Write from the I2S_EVENT_TX_EMPTY callback. The driver uses two transmit buffers, so I2S_EVENT_TX_EMPTY indicates that one buffer's transfer has completed; it does not mean that both buffers are empty. A transfer started by R_DAI_W_Write is complete when the second I2S_EVENT_TX_EMPTY callback occurs after R_DAI_W_Write has been called. </dd>
+<dd>
+When the first R_DAI_W_Write call starts a transfer while the DAI is stopped, keep the data referenced by p_src valid until the I2S_EVENT_TX_EMPTY callback is invoked. For subsequent calls made after transmission has started, the data referenced by p_src is copied before the API returns and can be reused after return. </dd>
+<dd>
+The bytes argument must be set to <a class="el" href="group___d_a_i___w.html#a1d49078334969b776c5dfd9949759898" title="Number of active audio channels, 2 to DAI_W_MAX_AUDIO_CHANNELS. ">dai_w_extended_cfg_t::channel_count</a> x <a class="el" href="group___d_a_i___w.html#a0bc41e4c53b10853f084b32727164e1e">dai_w_extended_cfg_t::transfer_length</a> x data width. The data width is 2 when the <a class="el" href="group___i2_s___a_p_i.html#a97756d5c5c3eeefdb72a5bc812ccba55" title="Audio PCM data width. ">i2s_cfg_t::pcm_width</a> is 16 bits, and 4 otherwise. </dd>
+<dd>
+When the SRC is used for DAI transmission and the DAI operates in slave mode, the Write API must be called after the external clock is supplied. </dd>
+<dd>
+When the SRC is used for DAI transmission and the PDM is routed to the SRC input, the p_src and bytes arguments are ignored and can be set to any values. </dd>
+<dd>
+When the SRC is used for DAI transmission and the PDM is routed to the SRC input, the SRC is enabled and data transfer begins after both the DAI and PDM have started their transfers.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">        <span class="comment">/* Supply the next transfer_length frames of interleaved samples from an unused block so this call does</span></div><div class="line"><span class="comment">         * not transmit the same data that was already written by a previous call. */</span></div><div class="line">        p_src = &amp;g_dai_w_app_write_buf[g_callback_count_tx * DAI_W_EXAMPLE_SAMPLES];</div><div class="line">        err   = <a class="code" href="group___d_a_i___w.html#ga1b7ea870cfe3bc9f1da776a716e7d8fc">R_DAI_W_Write</a>(&amp;g_dai_w_ctrl, p_src, DAI_W_EXAMPLE_BYTES);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The transfer was started. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl or p_src is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_SIZE</td><td>bytes is not equal to <a class="el" href="group___d_a_i___w.html#a0bc41e4c53b10853f084b32727164e1e">dai_w_extended_cfg_t::transfer_length</a> x the frame size (<a class="el" href="group___d_a_i___w.html#a1d49078334969b776c5dfd9949759898" title="Number of active audio channels, 2 to DAI_W_MAX_AUDIO_CHANNELS. ">dai_w_extended_cfg_t::channel_count</a> x the sample size, which is 2 bytes for I2S_PCM_WIDTH_16_BITS and 4 bytes for the other PCM widths). </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>The required DMA has not been instantiated. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls: <a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a7fd4d96709c77a309492d13fd43fd048">transfer_api_t::enable</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga65b4d2c9e24c70f99dfa6bdb049f40ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga65b4d2c9e24c70f99dfa6bdb049f40ee">&#9670;&nbsp;</a></span>R_DAI_W_Read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_Read </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_dest</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t const&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Starts a receive only transfer. Each frame contains one sample per active receive channel. The sample width is set by <a class="el" href="group___i2_s___a_p_i.html#a97756d5c5c3eeefdb72a5bc812ccba55" title="Audio PCM data width. ">i2s_cfg_t::pcm_width</a> (16, 20, 24 or 32 bits). Implements <a class="el" href="group___i2_s___a_p_i.html#ae4d0afd7d33ccf206e4dc3ca5227ecd9">i2s_api_t::read</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>The expected type of p_dest is (int16_t *) when <a class="el" href="group___i2_s___a_p_i.html#a97756d5c5c3eeefdb72a5bc812ccba55" title="Audio PCM data width. ">i2s_cfg_t::pcm_width</a> is configured as I2S_PCM_WIDTH_16_BITS; otherwise, (int32_t *) is expected. </dd>
+<dd>
+Samples in p_dest are interleaved by sample across the 2 to 6 active receive channels specified by <a class="el" href="group___d_a_i___w.html#a1d49078334969b776c5dfd9949759898" title="Number of active audio channels, 2 to DAI_W_MAX_AUDIO_CHANNELS. ">dai_w_extended_cfg_t::channel_count</a>. For N active channels, the order is channel 1 sample 1, channel 2 sample 1, ..., channel N sample 1, followed by channel 1 sample 2, channel 2 sample 2, ..., and so on. </dd>
+<dd>
+Calling this API starts continuous reception, which continues until R_DAI_W_Stop is called. Received data is copied to p_dest before the I2S_EVENT_RX_FULL callback is invoked. Call R_DAI_W_Read again from this callback to read subsequent data. </dd>
+<dd>
+The bytes argument must be set to <a class="el" href="group___d_a_i___w.html#a1d49078334969b776c5dfd9949759898" title="Number of active audio channels, 2 to DAI_W_MAX_AUDIO_CHANNELS. ">dai_w_extended_cfg_t::channel_count</a> x <a class="el" href="group___d_a_i___w.html#a0bc41e4c53b10853f084b32727164e1e">dai_w_extended_cfg_t::transfer_length</a> x data width. The data width is 2 when the <a class="el" href="group___i2_s___a_p_i.html#a97756d5c5c3eeefdb72a5bc812ccba55" title="Audio PCM data width. ">i2s_cfg_t::pcm_width</a> is 16 bits, and 4 otherwise. </dd>
+<dd>
+When the SRC is used for DAI reception and the DAI operates in slave mode, the Read API must be called after the external clock is supplied. </dd>
+<dd>
+When the SRC is used for DAI reception and the PDM is routed to the SRC output, the p_dest and bytes arguments are ignored and can be set to any values. </dd>
+<dd>
+When the SRC is used for DAI reception and the PDM is routed to the SRC output, the SRC is enabled and data transfer begins after both the DAI and PDM have started their transfers.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">        <span class="comment">/* The received frames have been copied to the buffer passed to the previous R_DAI_W_Read() call.</span></div><div class="line"><span class="comment">         * Request the next transfer_length frames into an unused block so the previously received data is not</span></div><div class="line"><span class="comment">         * overwritten before it can be inspected. */</span></div><div class="line">        p_dest = &amp;g_dai_w_app_read_buf[g_callback_count_rx * DAI_W_EXAMPLE_SAMPLES];</div><div class="line">        err    = <a class="code" href="group___d_a_i___w.html#ga65b4d2c9e24c70f99dfa6bdb049f40ee">R_DAI_W_Read</a>(&amp;g_dai_w_ctrl, p_dest, DAI_W_EXAMPLE_BYTES);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The transfer was started. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl or p_dest is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_SIZE</td><td>bytes is not equal to <a class="el" href="group___d_a_i___w.html#a0bc41e4c53b10853f084b32727164e1e">dai_w_extended_cfg_t::transfer_length</a> x the frame size (<a class="el" href="group___d_a_i___w.html#a1d49078334969b776c5dfd9949759898" title="Number of active audio channels, 2 to DAI_W_MAX_AUDIO_CHANNELS. ">dai_w_extended_cfg_t::channel_count</a> x the sample size, which is 2 bytes for I2S_PCM_WIDTH_16_BITS and 4 bytes for the other PCM widths). </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>The required DMA has not been instantiated. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls: <a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a7fd4d96709c77a309492d13fd43fd048">transfer_api_t::enable</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga36d452149498f4ed10ec8d6ba111a876"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga36d452149498f4ed10ec8d6ba111a876">&#9670;&nbsp;</a></span>R_DAI_W_WriteRead()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_WriteRead </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void const *const&#160;</td>
+          <td class="paramname"><em>p_src</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_dest</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t const&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Starts a simultaneous transmit and receive transfer. The same number of bytes is transmitted and received. Implements <a class="el" href="group___i2_s___a_p_i.html#a0268adf9536947ac5cd8ac2795416a18">i2s_api_t::writeRead</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>Refer to the notes for R_DAI_W_Write and R_DAI_W_Read. </dd>
+<dd>
+This API can only be called to start a transfer while the DAI is stopped. For subsequent data, call R_DAI_W_Write from the I2S_EVENT_TX_EMPTY callback and R_DAI_W_Read from the I2S_EVENT_RX_FULL callback.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Start simultaneous transmission and reception. This API can only be called while the DAI is stopped. */</span></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga36d452149498f4ed10ec8d6ba111a876">R_DAI_W_WriteRead</a>(&amp;g_dai_w_ctrl, g_dai_w_app_write_buf, g_dai_w_app_read_buf, DAI_W_EXAMPLE_BYTES);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The transfer was started. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl, p_src, or p_dest is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_STATE</td><td>The interface is not in the stopped state. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_SIZE</td><td>bytes is not equal to <a class="el" href="group___d_a_i___w.html#a0bc41e4c53b10853f084b32727164e1e">dai_w_extended_cfg_t::transfer_length</a> x the frame size (<a class="el" href="group___d_a_i___w.html#a1d49078334969b776c5dfd9949759898" title="Number of active audio channels, 2 to DAI_W_MAX_AUDIO_CHANNELS. ">dai_w_extended_cfg_t::channel_count</a> x the sample size, which is 2 bytes for I2S_PCM_WIDTH_16_BITS and 4 bytes for the other PCM widths). </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>The required DMA has not been instantiated. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls: <a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a7fd4d96709c77a309492d13fd43fd048">transfer_api_t::enable</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga69da41c63a1a856c9e0ce811bc40de36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga69da41c63a1a856c9e0ce811bc40de36">&#9670;&nbsp;</a></span>R_DAI_W_StatusGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_StatusGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#structi2s__status__t">i2s_status_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_status</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Returns the current driver state. Implements <a class="el" href="group___i2_s___a_p_i.html#a1f88823bc677660a18881e9a348e6af0">i2s_api_t::statusGet</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#ga69da41c63a1a856c9e0ce811bc40de36">R_DAI_W_StatusGet</a>(&amp;g_dai_w_ctrl, &amp;status);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">    assert(<a class="code" href="group___i2_s___a_p_i.html#ggafb6d21added6199b37798749c4771d81acab2e4d4905d5bc04e49477685b6faf6">I2S_STATE_IN_USE</a> == status.<a class="code" href="group___i2_s___a_p_i.html#a3ffcaf98ed8f2617ec328d6d19bd6fb0">state</a>);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The status was written to p_status. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl or p_status is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae7d3166da0e3852e232300b0a59e2234"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae7d3166da0e3852e232300b0a59e2234">&#9670;&nbsp;</a></span>R_DAI_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops the DAI, disables the audio clock. Implements <a class="el" href="group___i2_s___a_p_i.html#a8c2a70075e8e8b976cf1664f034cc68e">i2s_api_t::close</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#gae7d3166da0e3852e232300b0a59e2234">R_DAI_W_Close</a>(&amp;g_dai_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The driver was closed. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gacb2b9688e41cd5942821eafbc9ba4cd0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacb2b9688e41cd5942821eafbc9ba4cd0">&#9670;&nbsp;</a></span>R_DAI_W_CallbackSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_DAI_W_CallbackSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#ga0fa2b29e32a127c3151b9da8b91e67d6">i2s_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(<a class="el" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> *)&#160;</td>
+          <td class="paramname"><em>p_callback</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_context</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i2_s___a_p_i.html#structi2s__callback__args__t">i2s_callback_args_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_callback_memory</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Updates the user callback, the context and the optional callback argument memory. Implements <a class="el" href="group___i2_s___a_p_i.html#abfa80234b4d0d03cc916ac431aa49527">i2s_api_t::callbackSet</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Change the callback after the driver is opened. */</span></div><div class="line">    err = <a class="code" href="group___d_a_i___w.html#gacb2b9688e41cd5942821eafbc9ba4cd0">R_DAI_W_CallbackSet</a>(&amp;g_dai_w_ctrl, dai_w_example_callback, NULL, NULL);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The callback was updated. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl or p_callback is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure but p_callback_memory is not in non-secure memory. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

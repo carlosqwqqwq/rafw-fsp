@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -821,13 +821,35 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___u_a_r_t___a_p_i.html#gaf739f04f788018b4b59fb7ad75da0a8d">uart_event_t</a></td>
+          <td class="memname">enum uart_event_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>UART Event codes </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8dabe2b1428416bd300ee15a2608df30837"></a>UART_EVENT_RX_COMPLETE&#160;</td><td class="fielddoc"><p>Receive complete event. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8da6ccb01ec2a6a3225ea4669fbbcf9ce84"></a>UART_ERR_NOERROR&#160;</td><td class="fielddoc"><p>Νο-error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8dad0a9535b5e37984c64ed9c8b9c7b0273"></a>UART_ERR_OE&#160;</td><td class="fielddoc"><p>Overrun error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8daea3df88faf3e11836de58524974075fb"></a>UART_ERR_PE&#160;</td><td class="fielddoc"><p>Parity error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8daff89ace01430a7a0487669bf91e7062d"></a>UART_ERR_FE&#160;</td><td class="fielddoc"><p>Framing error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8daaf3360179d183ef9ba0cbf2370a1dd18"></a>UART_ERR_BI&#160;</td><td class="fielddoc"><p>Break interrupt indication. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8daf505c4caad6b01860a5484d929b9a146"></a>UART_ERR_RFE&#160;</td><td class="fielddoc"><p>Receive FIFO error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8da56867c1db03ea3ee2c704604ac94b767"></a>UART_EVENT_TX_COMPLETE&#160;</td><td class="fielddoc"><p>Transmit complete event. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8dabe2b1428416bd300ee15a2608df30837"></a>UART_EVENT_RX_COMPLETE&#160;</td><td class="fielddoc"><p>Receive complete event. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8da03e2fd44218712f18f3cceb0a0ad7442"></a>UART_EVENT_TX_DATA_EMPTY&#160;</td><td class="fielddoc"><p>Last byte is transmitting, ready for more data. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8da794925d1c74f16bde84152508e66a6bd"></a>UART_EVENT_RX_CHAR&#160;</td><td class="fielddoc"><p>Character received. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8da8d69cdaade01e30756d71594aa1977da"></a>UART_EVENT_RX_TIMEOUT&#160;</td><td class="fielddoc"><p>Receive timeout event. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8dabe2b1428416bd300ee15a2608df30837"></a>UART_EVENT_RX_COMPLETE&#160;</td><td class="fielddoc"><p>Receive complete event. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaf739f04f788018b4b59fb7ad75da0a8da56867c1db03ea3ee2c704604ac94b767"></a>UART_EVENT_TX_COMPLETE&#160;</td><td class="fielddoc"><p>Transmit complete event. </p>
 </td></tr>
@@ -854,13 +876,23 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___u_a_r_t___a_p_i.html#gadc68b8fd9ded3990f84129df23fee798">uart_data_bits_t</a></td>
+          <td class="memname">enum uart_data_bits_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>UART Data bit length definition </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798a57a012c58e476a76ed8f54db28d94810"></a>UART_DATA_BITS_9&#160;</td><td class="fielddoc"><p>Data bits 9-bit. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798a20932d2daf15a9ac33d71d9d91550e01"></a>UART_DATA_BITS_5&#160;</td><td class="fielddoc"><p>Data bits 5-bit. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798a12ee42f7fd9804e1315391151603d405"></a>UART_DATA_BITS_6&#160;</td><td class="fielddoc"><p>Data bits 6-bit. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798a317e473e32315f1632829d176fbfd545"></a>UART_DATA_BITS_7&#160;</td><td class="fielddoc"><p>Data bits 7-bit. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798ad768185f3773e2d5953b28f3345561db"></a>UART_DATA_BITS_8&#160;</td><td class="fielddoc"><p>Data bits 8-bit. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798a57a012c58e476a76ed8f54db28d94810"></a>UART_DATA_BITS_9&#160;</td><td class="fielddoc"><p>Invalid. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798a57a012c58e476a76ed8f54db28d94810"></a>UART_DATA_BITS_9&#160;</td><td class="fielddoc"><p>Data bits 9-bit. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggadc68b8fd9ded3990f84129df23fee798ad768185f3773e2d5953b28f3345561db"></a>UART_DATA_BITS_8&#160;</td><td class="fielddoc"><p>Data bits 8-bit. </p>
 </td></tr>
@@ -877,13 +909,19 @@ Pointer to the API structure for this instance. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___u_a_r_t___a_p_i.html#ga6bcc37e31dd40c204b4ac6f6189e8878">uart_parity_t</a></td>
+          <td class="memname">enum uart_parity_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>UART Parity definition </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga6bcc37e31dd40c204b4ac6f6189e8878acdbc0c60cf74e4febad92afc44b88641"></a>UART_PARITY_OFF&#160;</td><td class="fielddoc"><p>No parity. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6bcc37e31dd40c204b4ac6f6189e8878ad90cc425f5ba447773a44a75be6593e2"></a>UART_PARITY_ODD&#160;</td><td class="fielddoc"><p>Odd parity. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6bcc37e31dd40c204b4ac6f6189e8878ad908a637b1dd23f93b149dd2d8bdfdb8"></a>UART_PARITY_EVEN&#160;</td><td class="fielddoc"><p>Even parity. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6bcc37e31dd40c204b4ac6f6189e8878acdbc0c60cf74e4febad92afc44b88641"></a>UART_PARITY_OFF&#160;</td><td class="fielddoc"><p>No parity. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga6bcc37e31dd40c204b4ac6f6189e8878aa59d216d22b58e7d95e093c8e7ca1c84"></a>UART_PARITY_ZERO&#160;</td><td class="fielddoc"><p>Zero parity. </p>
 </td></tr>
@@ -945,7 +983,7 @@ Pointer to the API structure for this instance. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

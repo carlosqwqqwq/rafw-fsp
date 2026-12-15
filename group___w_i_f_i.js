@@ -1,6 +1,9 @@
 var group___w_i_f_i =
 [
-    [ "wifi_coex_cfg_t", "group___w_i_f_i.html#structwifi__coex__cfg__t", null ],
+    [ "wifi_coex_cfg_t", "group___w_i_f_i.html#structwifi__coex__cfg__t", [
+      [ "coex_asc1_used", "group___w_i_f_i.html#a4c1d40818bed98a202433dba5a54a8a8", null ],
+      [ "coex_asc2_used", "group___w_i_f_i.html#a826d4481cb317f46def351e0081800f7", null ]
+    ] ],
     [ "WIFINetworkParamsExt_t", "group___w_i_f_i.html#struct_w_i_f_i_network_params_ext__t", [
       [ "xNetworkParams", "group___w_i_f_i.html#a84f8e1e3399cd4508b86d130813aaf04", null ],
       [ "xEntNetParams", "group___w_i_f_i.html#a7ec28a9926e9305e8856ba80f2860802", null ],
@@ -43,8 +46,15 @@ var group___w_i_f_i =
       [ "eWiFiSecurityWPA2_WPA3_ext", "group___w_i_f_i.html#gga08b50d320b2a3062d97e7ec68b0326cba1d817b2653a4cefa0f3c028381ca4e25", null ],
       [ "eWiFiSecurityWPA3_OWE_ext", "group___w_i_f_i.html#gga08b50d320b2a3062d97e7ec68b0326cba20acebd5454ccf25c85f4c03fdc372a0", null ]
     ] ],
+    [ "WIFI_11DEvent_t", "group___w_i_f_i.html#ga9b393ce36b6deedf34a9344f61657341", [
+      [ "WIFI_11D_EVENT_COUNTRY_CHANGE_SUCCESSFUL", "group___w_i_f_i.html#gga9b393ce36b6deedf34a9344f61657341ab3bbb350441f212037125f2f0b0fd9fe", null ],
+      [ "WIFI_11D_EVENT_ERR_NO_COUNTRY_IE", "group___w_i_f_i.html#gga9b393ce36b6deedf34a9344f61657341a305d791539d9e93156c0ecbe864d9603", null ],
+      [ "WIFI_11D_EVENT_ERR_COUNTRY_CODE_INVALID", "group___w_i_f_i.html#gga9b393ce36b6deedf34a9344f61657341ad0b5b6a8fcbddb085f3c32facf418d87", null ],
+      [ "WIFI_11D_EVENT_ERR_COUNTRY_CHANGE_FAIL", "group___w_i_f_i.html#gga9b393ce36b6deedf34a9344f61657341a4c9127068a2b5022a17153a5822960d2", null ]
+    ] ],
     [ "WIFIEventExtType_t", "group___w_i_f_i.html#gae7f468be04d10fc605d58f5a6ea3510a", [
-      [ "eWiFiEventExtTWT", "group___w_i_f_i.html#ggae7f468be04d10fc605d58f5a6ea3510aa55317af4f264034184cf9b02daa86bd2", null ]
+      [ "eWiFiEventExtTWT", "group___w_i_f_i.html#ggae7f468be04d10fc605d58f5a6ea3510aa55317af4f264034184cf9b02daa86bd2", null ],
+      [ "eWiFiEventExt11D", "group___w_i_f_i.html#ggae7f468be04d10fc605d58f5a6ea3510aa87bc49f60b2f670ba563a10825d3c8c2", null ]
     ] ],
     [ "rm_wifi_wep_network_params_check", "group___w_i_f_i.html#ga7664375d90bd485886faab962077f915", null ],
     [ "rm_wifi_enterprise_network_params_check", "group___w_i_f_i.html#ga032f2c144d671a0ced0edc2062aecb52", null ],
@@ -62,6 +72,7 @@ var group___w_i_f_i =
     [ "rm_wifi_p2p_connect", "group___w_i_f_i.html#ga6ef6fa0db8e53f0b4062efbc7da37870", null ],
     [ "rm_wifi_p2p_group_remove", "group___w_i_f_i.html#ga1983c488a4b43c84613c1f074bd1f7eb", null ],
     [ "rm_wifi_p2p_group_add", "group___w_i_f_i.html#ga2dfc81408a137ca8e1ed889a85cd6449", null ],
+    [ "rm_wifi_p2p_group_add_on_channel", "group___w_i_f_i.html#ga491a36626be84b1173af8727a18e218f", null ],
     [ "rm_wifi_p2p_peers", "group___w_i_f_i.html#gaa003fa1191f188e902f8d34dc1b1169c", null ],
     [ "rm_wifi_p2p_accept", "group___w_i_f_i.html#ga23d9cc049fd7c1909bd91c10026462a7", null ],
     [ "rm_wifi_p2p_set_oper_chan", "group___w_i_f_i.html#ga8561552c8a6946ea3a065117b6ed3cf0", null ],
@@ -70,6 +81,7 @@ var group___w_i_f_i =
     [ "rm_wifi_p2p_set_find_timeout", "group___w_i_f_i.html#ga2a17ab4870b13edca390183161355870", null ],
     [ "rm_wifi_p2p_set_ssid_postfix", "group___w_i_f_i.html#ga09c130db8d2cfaa079ebd2823a127f1c", null ],
     [ "rm_wifi_p2p_get", "group___w_i_f_i.html#ga3fe7f8ddf3e35da2fac2b624d3026b6d", null ],
+    [ "rm_wifi_read_p2p_settings_and_reinit", "group___w_i_f_i.html#gaef82f7dd94fb905ed0deee1df1bcb662", null ],
     [ "rm_wifi_isolate", "group___w_i_f_i.html#gacce08b65f720664a3ec86c01da86da6f", null ],
     [ "rm_wifi_acl_mac", "group___w_i_f_i.html#ga06f665003ee0a627d6c4621343216e76", null ],
     [ "rm_wifi_acl", "group___w_i_f_i.html#ga6bdfaca0001b6a75fb152607d5b84c67", null ],
@@ -98,5 +110,6 @@ var group___w_i_f_i =
     [ "rm_wifi_get_netif", "group___w_i_f_i.html#ga6b351ad57185dec40342407886314a15", null ],
     [ "WIFI_ConfigureAPExt", "group___w_i_f_i.html#ga09c097315f8157c80d14a2c920a1a2e8", null ],
     [ "rm_wifi_get_station_list", "group___w_i_f_i.html#gabfe5dcaae1f91a934247b0d24a218710", null ],
-    [ "WIFI_RegisterEventExt", "group___w_i_f_i.html#gab2e4c6e196e039dfae0f498d0a508291", null ]
+    [ "WIFI_RegisterEventExt", "group___w_i_f_i.html#gab2e4c6e196e039dfae0f498d0a508291", null ],
+    [ "WIFI_GetRegisteredEventExtHandler", "group___w_i_f_i.html#gac3de962287f3e7e6a05f2172ee96880c", null ]
 ];

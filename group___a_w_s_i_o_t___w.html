@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -255,7 +255,7 @@ Functions</h2></td></tr>
 <p>Application stack for the AWSIOT_W on RAFW. This module implements the <a class="el" href="group___a_w_s_i_o_t___w___a_p_i.html">AWSIOT_W Application (rm_awsiot_w)</a>. </p>
 <h1><a class="anchor" id="rm-awsiot-w-app-overview"></a>
 Overview</h1>
-<p>The AWSIOT_W platform reference application provides a demonstration of an use case such as a door lock using the AWSIOT_W services provided by Amazon. AWSIOT_W is implemented using the MQTT protocol and utilizes the platform provided by Amazon. MQTT (Message Queue Telemetry Transport) is an ISO standard (ISO/IEC PRF 20922) publish-subscribe-based messaging protocol. It works on top of the TCP/IP protocol. The publisher sends (PUBLISH) messages to the subscriber through the broker. The subscriber needs to keep the connection with the broker by TCP session while the publisher can disconnect the session with the broker after sending a message. Once the broker receives a message with a specific topic the message is sent to subscribers that already registered with the topic. A subscriber can register with more than one topic. There can be many or no subscribers which registered with a specific topic. The exchange of MQTT messages supports QoS (Quality of Service). Various applications can be implemented for the AWSIOT_W platform by following this reference applicaiton.</p>
+<p>The AWSIOT_W platform reference application provides a demonstration of an use case such as a door lock using the AWSIOT_W services provided by Amazon. AWSIOT_W is implemented using the MQTT protocol and utilizes the platform provided by Amazon. MQTT (Message Queue Telemetry Transport) is an ISO standard (ISO/IEC PRF 20922) publish-subscribe-based messaging protocol. It works on top of the TCP/IP protocol. The publisher sends (PUBLISH) messages to the subscriber through the broker. The subscriber needs to keep the connection with the broker by TCP session while the publisher can disconnect the session with the broker after sending a message. Once the broker receives a message with a specific topic the message is sent to subscribers that already registered with the topic. A subscriber can register with more than one topic. There can be many or no subscribers which registered with a specific topic. The exchange of MQTT messages supports QoS (Quality of Service). Various applications can be implemented for the AWSIOT_W platform by following this reference application.</p>
 <h2><a class="anchor" id="rm-awsiot-w-app-features"></a>
 Features</h2>
 <p>The MQTT Port module has the following key features:</p><ul>
@@ -355,7 +355,7 @@ Limitations</h2>
 Examples</h1>
 <h2>Basic Example</h2>
 <p>This is a basic example of minimal use of the AWSIOT_W application.</p>
-<div class="fragment"><div class="line"><span class="keywordtype">void</span> rm_awsiot_w_example(<span class="keywordtype">void</span>) { </div><div class="line">    <a class="code" href="group___w_i_f_i.html#ga2c660a142a5efa7c5af31f79dfcb6b07">rm_wifi_open</a>(&amp;g_wifi_cfg);</div><div class="line">    vTaskDelay(portCONVERT_MS_2_TICKS(200)); </div><div class="line"></div><div class="line">    <a class="code" href="group___a_w_s_i_o_t___w.html#gaefdda2c08f0a8afde357c7b05fea90f3">RM_AWSIOT_W_Open</a>(&amp;g_rm_awsiot_w_app_ctrl, &amp;g_rm_awsiot_w_app_cfg);</div><div class="line">    <span class="keywordflow">while</span> (1)</div><div class="line">    {</div><div class="line">        vTaskDelay(portCONVERT_MS_2_TICKS(100)); </div><div class="line">    }</div><div class="line">}</div></div><!-- fragment --><table class="memberdecls">
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> rm_awsiot_w_example(<span class="keywordtype">void</span>) {</div><div class="line"><span class="preprocessor">#if CFG_WIFI</span></div><div class="line">    <a class="code" href="group___w_i_f_i.html#ga2c660a142a5efa7c5af31f79dfcb6b07">rm_wifi_open</a>(&amp;g_wifi_cfg);</div><div class="line"><span class="preprocessor">#endif </span><span class="comment">/* CFG_WIFI */</span><span class="preprocessor"></span></div><div class="line"></div><div class="line">    vTaskDelay(portCONVERT_MS_2_TICKS(200)); </div><div class="line"></div><div class="line">    <a class="code" href="group___a_w_s_i_o_t___w.html#gaefdda2c08f0a8afde357c7b05fea90f3">RM_AWSIOT_W_Open</a>(&amp;g_rm_awsiot_w_app_ctrl, &amp;g_rm_awsiot_w_app_cfg);</div><div class="line">    <span class="keywordflow">while</span> (1)</div><div class="line">    {</div><div class="line">        vTaskDelay(portCONVERT_MS_2_TICKS(100)); </div><div class="line">    }</div><div class="line">}</div></div><!-- fragment --><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Data Structures</h2></td></tr>
 <tr class="memitem:structrm__awsiot__w__app__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_w_s_i_o_t___w.html#structrm__awsiot__w__app__instance__ctrl__t">rm_awsiot_w_app_instance_ctrl_t</a></td></tr>
@@ -483,7 +483,7 @@ Placeholder for user data. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

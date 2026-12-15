@@ -1,7 +1,10 @@
 var searchData=
 [
-  ['lwip_5fw_5fcfg_5ft',['lwip_w_cfg_t',['../group__lw_i_p.html#structlwip__w__cfg__t',1,'']]],
-  ['lwiperf_5fsettings_5ft',['lwiperf_settings_t',['../structlwiperf__settings__t.html',1,'']]],
-  ['lwiperf_5fstate_5ftcp_5ft',['lwiperf_state_tcp_t',['../structlwiperf__state__tcp__t.html',1,'']]],
-  ['lwiperf_5fstate_5fudp_5ft',['lwiperf_state_udp_t',['../structlwiperf__state__udp__t.html',1,'']]]
+  ['kbscn_5fapi_5ft',['kbscn_api_t',['../group___k_b_s_c_n___a_p_i.html#structkbscn__api__t',1,'']]],
+  ['kbscn_5fcallback_5fargs_5ft',['kbscn_callback_args_t',['../group___k_b_s_c_n___a_p_i.html#structkbscn__callback__args__t',1,'']]],
+  ['kbscn_5fcfg_5ft',['kbscn_cfg_t',['../group___k_b_s_c_n___a_p_i.html#structkbscn__cfg__t',1,'']]],
+  ['kbscn_5ffifo_5fmessage_5ft',['kbscn_fifo_message_t',['../group___k_b_s_c_n___a_p_i.html#structkbscn__fifo__message__t',1,'']]],
+  ['kbscn_5finstance_5ft',['kbscn_instance_t',['../group___k_b_s_c_n___a_p_i.html#structkbscn__instance__t',1,'']]],
+  ['kbscn_5fw_5fextended_5fcfg_5ft',['kbscn_w_extended_cfg_t',['../group___k_b_s_c_n___w.html#structkbscn__w__extended__cfg__t',1,'']]],
+  ['kbscn_5fw_5finstance_5fctrl_5ft',['kbscn_w_instance_ctrl_t',['../group___k_b_s_c_n___w.html#structkbscn__w__instance__ctrl__t',1,'']]]
 ];

@@ -19,13 +19,6 @@ var group___p_m_g_r___w =
       [ "PMGR_DEBUG_RAM_ENABLED", "group___p_m_g_r___w.html#ggaa30cad9f6b0000087b5304c51886711caa569c3994d30c2087e3fafb9ed91a020", null ]
     ] ],
     [ "pmgr_wake_source_t", "group___p_m_g_r___w.html#gaeef2fec4abe5aca403c8d00f5d05124a", [
-      [ "PMGR_WAKE_SOURCE_NON", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aad7713b85c5095e505ea8f3d4bf9c4f52", null ],
-      [ "PMGR_WAKE_SOURCE_RTC", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aa14f9187b71b371d5a5d5470008e3c309", null ],
-      [ "PMGR_WAKE_SOURCE_GPT", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aaeba9eb1c1cadbee50ae69fd261436efb", null ],
-      [ "PMGR_WAKE_SOURCE_GPIO", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aaf4f17ab5abf118dbc9e9766e71d062e3", null ],
-      [ "PMGR_WAKE_SOURCE_ADC", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aa8225456a74e71f30d5e7bfbe54e59ae1", null ],
-      [ "PMGR_WAKE_SOURCE_WIFI", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aa016ec6a3cd61b17e935ee0b947a364e1", null ],
-      [ "PMGR_WAKE_SOURCE_BLE", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aa1ea793b8676b4bc3b2ed7f69e9c00088", null ],
       [ "PMGR_WAKE_SOURCE_NONE", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aaef73d2c02828f5e6120a4fe04156e3a8", null ],
       [ "PMGR_WAKE_SOURCE_RTC", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aa14f9187b71b371d5a5d5470008e3c309", null ],
       [ "PMGR_WAKE_SOURCE_GPT", "group___p_m_g_r___w.html#ggaeef2fec4abe5aca403c8d00f5d05124aaeba9eb1c1cadbee50ae69fd261436efb", null ],

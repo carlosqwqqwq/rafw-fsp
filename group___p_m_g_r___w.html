@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.13"/>
-<title>RAFW Flexible Software Package Documentation: PMGR_W (rm_pmgr_w)</title>
+<title>RAFW Flexible Software Package Documentation: Power Manager (rm_pmgr_w)</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -241,7 +241,7 @@ $(document).ready(function(){initNavTree('group___p_m_g_r___w.html','');});
 <a href="#nested-classes">Data Structures</a> &#124;
 <a href="#enum-members">Enumerations</a>  </div>
   <div class="headertitle">
-<div class="title">PMGR_W (rm_pmgr_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___p_o_w_e_r___m_o_d_u_l_e_s.html">Power</a></div></div>  </div>
+<div class="title">Power Manager (rm_pmgr_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___p_o_w_e_r___m_o_d_u_l_e_s.html">Power</a></div></div>  </div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
@@ -481,28 +481,13 @@ Power mode for distinction if its force. </td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum pmgr_wake_source_t</td>
+          <td class="memname">enum <a class="el" href="group___p_m_g_r___w.html#gaeef2fec4abe5aca403c8d00f5d05124a">pmgr_wake_source_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>LLD wakeup source </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aad7713b85c5095e505ea8f3d4bf9c4f52"></a>PMGR_WAKE_SOURCE_NON&#160;</td><td class="fielddoc"><p>no wake source defined </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aa14f9187b71b371d5a5d5470008e3c309"></a>PMGR_WAKE_SOURCE_RTC&#160;</td><td class="fielddoc"><p>RTC wake source. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aaeba9eb1c1cadbee50ae69fd261436efb"></a>PMGR_WAKE_SOURCE_GPT&#160;</td><td class="fielddoc"><p>GPT wake source. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aaf4f17ab5abf118dbc9e9766e71d062e3"></a>PMGR_WAKE_SOURCE_GPIO&#160;</td><td class="fielddoc"><p>GPIO wake source. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aa8225456a74e71f30d5e7bfbe54e59ae1"></a>PMGR_WAKE_SOURCE_ADC&#160;</td><td class="fielddoc"><p>ADC wake source. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aa016ec6a3cd61b17e935ee0b947a364e1"></a>PMGR_WAKE_SOURCE_WIFI&#160;</td><td class="fielddoc"><p>WIFI/MAC wake source. </p>
-<p>connectivity wake source. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aa1ea793b8676b4bc3b2ed7f69e9c00088"></a>PMGR_WAKE_SOURCE_BLE&#160;</td><td class="fielddoc"><p>BLE wake source. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aaef73d2c02828f5e6120a4fe04156e3a8"></a>PMGR_WAKE_SOURCE_NONE&#160;</td><td class="fielddoc"><p>no wake source defined </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aaef73d2c02828f5e6120a4fe04156e3a8"></a>PMGR_WAKE_SOURCE_NONE&#160;</td><td class="fielddoc"><p>no wake source defined </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaeef2fec4abe5aca403c8d00f5d05124aa14f9187b71b371d5a5d5470008e3c309"></a>PMGR_WAKE_SOURCE_RTC&#160;</td><td class="fielddoc"><p>RTC wake source. </p>
 </td></tr>
@@ -893,7 +878,7 @@ Power mode for distinction if its force. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

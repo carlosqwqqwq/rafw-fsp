@@ -1,0 +1,904 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Infrared Generator (r_irgen_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___i_r_g_e_n___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">Infrared Generator (r_irgen_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___c_o_n_n_e_c_t_i_v_i_t_y___m_o_d_u_l_e_s.html">Connectivity</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:gac8aa6b304818339514a2b0b73a5eef51"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#gac8aa6b304818339514a2b0b73a5eef51">R_IRGEN_W_Open</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__cfg__t">irgen_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:gac8aa6b304818339514a2b0b73a5eef51"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8e8680eca6b3571a11dbea393e1bb2b1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#ga8e8680eca6b3571a11dbea393e1bb2b1">R_IRGEN_W_Close</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ga8e8680eca6b3571a11dbea393e1bb2b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga246464f4b2c1444774657824d1ecb66b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#ga246464f4b2c1444774657824d1ecb66b">R_IRGEN_W_Start</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:ga246464f4b2c1444774657824d1ecb66b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gacec325dac0d40db2ab10baf906a77b56"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:gacec325dac0d40db2ab10baf906a77b56"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae833424d88a7413dc53adf1ca2b069fa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#gae833424d88a7413dc53adf1ca2b069fa">R_IRGEN_W_Write</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, uint8_t const *p_data, uint16_t const data_bits)</td></tr>
+<tr class="separator:gae833424d88a7413dc53adf1ca2b069fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga05ad4547eca7a88b0559d08ae82c798a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#ga05ad4547eca7a88b0559d08ae82c798a">R_IRGEN_W_PaintWrite</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *p_data, uint16_t const data_length)</td></tr>
+<tr class="separator:ga05ad4547eca7a88b0559d08ae82c798a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac28aa15269c023f1492b64b0e38f39a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#gac28aa15269c023f1492b64b0e38f39a9">R_IRGEN_W_RepeatWrite</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, uint8_t const *p_data, uint16_t const data_bits)</td></tr>
+<tr class="separator:gac28aa15269c023f1492b64b0e38f39a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa2e69caf5661629d5c3d5648febf1bf6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#gaa2e69caf5661629d5c3d5648febf1bf6">R_IRGEN_W_PaintRepeatWrite</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *p_data, uint16_t const data_length)</td></tr>
+<tr class="separator:gaa2e69caf5661629d5c3d5648febf1bf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae11d85683abc3b75f535034abb909089"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#gae11d85683abc3b75f535034abb909089">R_IRGEN_W_StatusGet</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__status__t">irgen_status_t</a> *const p_status)</td></tr>
+<tr class="separator:gae11d85683abc3b75f535034abb909089"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae05b7f644e8f025638b41f8ab7fc80cb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#gae05b7f644e8f025638b41f8ab7fc80cb">R_IRGEN_W_CallbackSet</a> (<a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const p_ctrl, void(*p_callback)(<a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *), void *const p_context, <a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:gae05b7f644e8f025638b41f8ab7fc80cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the Infrared Generator (IRGEN_W) peripheral on RAFW MCUs. This module implements the <a class="el" href="group___i_r_g_e_n___a_p_i.html">IRGEN Interface</a>. </p>
+<h1><a class="anchor" id="r_irgen_w-overview"></a>
+Overview</h1>
+<h2><a class="anchor" id="r_irgen_w-features"></a>
+Features</h2>
+<p>The IRGEN module supports the following features:</p>
+<ul>
+<li>Configurable carrier frequency and duty cycle ratio</li>
+<li>Logical symbol timing with configurable Mark and Space durations for both logic 0 and logic 1</li>
+<li>Mark-Space or Space-Mark format selection for each bit value</li>
+<li>Code FIFO for primary IR command data</li>
+<li>Repeat FIFO for repeat transmission data</li>
+<li>Paint data insertion (Mark or Space with duration) into either the Code or Repeat FIFO</li>
+<li>Configurable repeat transmission with settable time interval and iteration count</li>
+<li>Output inversion option</li>
+<li>Transmission end interrupt with user callback support</li>
+</ul>
+<h1><a class="anchor" id="r_irgen_w-configuration"></a>
+Configuration</h1>
+<p><a class="anchor" id="um_irgen_carrier_config"></a><a class="anchor" id="um_irgen_time_mode_config"></a><a class="anchor" id="um_irgen_output_invert_config"></a><a class="anchor" id="um_irgen_repeat_config"></a><a class="anchor" id="um_irgen_symbol_config"></a><a class="anchor" id="um_irgen_symbol_format_config"></a> <h2>Build Time Configurations for r_irgen_w</h2>
+The following build time configurations are defined in fsp_cfg/r_irgen_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for Connectivity &gt; Infrared Generator (r_irgen_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Connectivity &gt; Infrared Generator (r_irgen_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Carrier  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Carrier Frequency (Hz)</td><td>Must be a valid integer</td><td>38000 </td><td>Set carrier frequency in Hz. (0, 30000 - 60000). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Carrier Duty Ratio (%)</td><td>Must be between 5.00 and 95.00</td><td>33.33 </td><td>Set carrier duty ratio (5.00-95.00). </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Symbol  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Logic One Mark (carrier cycles)</td><td>Must be a valid integer</td><td>21 </td><td>Set mark duration for logic one in carrier clock cycles. Must be &gt; 0. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Logic One Space (carrier cycles)</td><td>Must be a valid integer</td><td>64 </td><td>Set space duration for logic one in carrier clock cycles. Must be &gt; 0. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Logic Zero Mark (carrier cycles)</td><td>Must be a valid integer</td><td>21 </td><td>Set mark duration for logic zero in carrier clock cycles. Must be &gt; 0. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Logic Zero Space (carrier cycles)</td><td>Must be a valid integer</td><td>21 </td><td>Set space duration for logic zero in carrier clock cycles. Must be &gt; 0. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Logic Zero Format</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Mark-Space</li>
+<li>
+Space-Mark</li>
+</ul>
+</td><td>Mark-Space </td><td>Set transmission order for logical zero symbol. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Logic One Format</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Mark-Space</li>
+<li>
+Space-Mark</li>
+</ul>
+</td><td>Mark-Space </td><td>Set transmission order for logical one symbol. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Repeat  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Repeat Source</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Code FIFO</li>
+<li>
+Repeat FIFO</li>
+</ul>
+</td><td>Code FIFO </td><td>Select which FIFO to use for repeat transmissions. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Repeat Time (carrier cycles)</td><td>Must be a valid integer</td><td>0 </td><td>Set repeat time between transmissions in carrier clock cycles. Set zero if repeat function is unused. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Repeat Iterations</td><td>Must be a valid integer</td><td>0 </td><td>Set number of retransmissions after initial transmission. Set zero if repeat function is unused. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Output  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Invert Output</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Invert the IR output signal. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interrupts  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>A user callback function. If provided, the callback is invoked from the interrupt service routine (ISR) when transmission completes. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Transmit End Interrupt Priority Level</td><td>MCU Specific Options</td><td></td><td>Select Transmit End interrupt priority level. </td></tr>
+<tr class="tree_none">
+<td>Name</td><td>Name must be a valid C symbol</td><td>g_irgen_w0 </td><td>Module name. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="r_irgen_w-clock-configuration"></a>
+Clock Configuration</h2>
+<p>The IRGEN peripheral clock is gated via the CRG_COM clock register. The driver automatically enables the clock during <a class="el" href="group___i_r_g_e_n___w.html#gac8aa6b304818339514a2b0b73a5eef51">R_IRGEN_W_Open()</a> and disables it during <a class="el" href="group___i_r_g_e_n___w.html#ga8e8680eca6b3571a11dbea393e1bb2b1">R_IRGEN_W_Close()</a>. No user configuration is required.</p>
+<h2><a class="anchor" id="r_irgen_w-pin-configuration"></a>
+Pin Configuration</h2>
+<p>The IRGEN peripheral output pin must be configured in the pin configuration tool.</p>
+<h1><a class="anchor" id="r_irgen_w-usage_notes"></a>
+Usage Notes</h1>
+<h2><a class="anchor" id="r_irgen_w-carrier-frequency_and_duty_ratio"></a>
+Carrier Frequency and Duty Ratio</h2>
+<p>The pulse bursts transmitted from the IRGEN output are configured by the carrier frequency and carrier duty ratio.</p>
+<h2><a class="anchor" id="r_irgen_w-paint-data"></a>
+Paint Data</h2>
+<p>Paint data represents a Mark or Space symbol along with its duration, allowing the specification of a fully custom "painted" waveform. This data can be transmitted by writing to the Code FIFO or Repeat FIFO using <a class="el" href="group___i_r_g_e_n___w.html#ga05ad4547eca7a88b0559d08ae82c798a">R_IRGEN_W_PaintWrite()</a> or <a class="el" href="group___i_r_g_e_n___w.html#gaa2e69caf5661629d5c3d5648febf1bf6">R_IRGEN_W_PaintRepeatWrite()</a>.</p>
+<h2><a class="anchor" id="r_irgen_w-digital-data"></a>
+Digital Data</h2>
+<p>Digital data represents a logic 1 or logic 0 and is explicitly defined in terms of Mark and Space durations and their sequence. This data can be transmitted by writing to the Code FIFO or Repeat FIFO using <a class="el" href="group___i_r_g_e_n___w.html#gae833424d88a7413dc53adf1ca2b069fa">R_IRGEN_W_Write()</a> or <a class="el" href="group___i_r_g_e_n___w.html#gac28aa15269c023f1492b64b0e38f39a9">R_IRGEN_W_RepeatWrite()</a>.</p>
+<h2><a class="anchor" id="r_irgen_w-fifo-management"></a>
+FIFO Management</h2>
+<ul>
+<li><b>Code FIFO</b>: Used for the primary IR command. Check whether the FIFO is full using <a class="el" href="group___i_r_g_e_n___w.html#gae11d85683abc3b75f535034abb909089">R_IRGEN_W_StatusGet()</a>.</li>
+<li><b>Repeat FIFO</b>: Used for repeat frame data. Check whether the FIFO is full using <a class="el" href="group___i_r_g_e_n___w.html#gae11d85683abc3b75f535034abb909089">R_IRGEN_W_StatusGet()</a>.</li>
+<li><a class="el" href="group___i_r_g_e_n___w.html#gae833424d88a7413dc53adf1ca2b069fa">R_IRGEN_W_Write()</a>, <a class="el" href="group___i_r_g_e_n___w.html#gac28aa15269c023f1492b64b0e38f39a9">R_IRGEN_W_RepeatWrite()</a>, <a class="el" href="group___i_r_g_e_n___w.html#ga05ad4547eca7a88b0559d08ae82c798a">R_IRGEN_W_PaintWrite()</a>, and <a class="el" href="group___i_r_g_e_n___w.html#gaa2e69caf5661629d5c3d5648febf1bf6">R_IRGEN_W_PaintRepeatWrite()</a> return FSP_ERR_OVERFLOW when the write data exceeds the available space in the target FIFO.</li>
+</ul>
+<h1><a class="anchor" id="r_irgen_w-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>This is a basic example of minimal use of the IRGEN in an application. It demonstrates configuring a 38 kHz carrier and transmitting a single paint burst.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="preprocessor">#define LEADER_BURST_CYCLES    (342U)  </span><span class="comment">/* Leader burst duration (9 ms) in carrier cycles. */</span><span class="preprocessor"></span></div><div class="line"><span class="preprocessor">#define LEADER_SPACE_CYCLES    (171U)  </span><span class="comment">/* Leader space duration (4.5 ms) in carrier cycles. */</span><span class="preprocessor"></span></div><div class="line"></div><div class="line"><span class="keywordtype">void</span> irgen_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> paint_data[2];</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>          err = FSP_SUCCESS;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Initialize the IRGEN module. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gac8aa6b304818339514a2b0b73a5eef51">R_IRGEN_W_Open</a>(&amp;g_irgen_w0_ctrl, &amp;g_irgen_w0_cfg);</div><div class="line"></div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Write paint data to the Code FIFO. */</span></div><div class="line">    paint_data[0].<a class="code" href="group___i_r_g_e_n___a_p_i.html#ac70aa79603dd7820e8ec895b820833ea">symbol_type</a> = <a class="code" href="group___i_r_g_e_n___a_p_i.html#ggaa504547f47739d2119bee477fee87d2aa3f57ad288ad87c4a24d0bc48ea7b4802">IRGEN_SYMBOL_TYPE_MARK</a>;</div><div class="line">    paint_data[0].<a class="code" href="group___i_r_g_e_n___a_p_i.html#a45d45040817d5aae46fb76381292a4ac">duration</a>    = LEADER_BURST_CYCLES;</div><div class="line">    paint_data[1].<a class="code" href="group___i_r_g_e_n___a_p_i.html#ac70aa79603dd7820e8ec895b820833ea">symbol_type</a> = <a class="code" href="group___i_r_g_e_n___a_p_i.html#ggaa504547f47739d2119bee477fee87d2aa43a4a52a90f41dc8b141183ffa6e4361">IRGEN_SYMBOL_TYPE_SPACE</a>;</div><div class="line">    paint_data[1].<a class="code" href="group___i_r_g_e_n___a_p_i.html#a45d45040817d5aae46fb76381292a4ac">duration</a>    = LEADER_SPACE_CYCLES;</div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga05ad4547eca7a88b0559d08ae82c798a">R_IRGEN_W_PaintWrite</a>(&amp;g_irgen_w0_ctrl, paint_data, <span class="keyword">sizeof</span>(paint_data) / <span class="keyword">sizeof</span>(paint_data[0]));</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start IR transmission. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga246464f4b2c1444774657824d1ecb66b">R_IRGEN_W_Start</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Poll until transmission completes. */</span></div><div class="line">    <a class="code" href="group___i_r_g_e_n___a_p_i.html#structirgen__status__t">irgen_status_t</a> status;</div><div class="line">    status.<a class="code" href="group___i_r_g_e_n___a_p_i.html#a1ad8788b95bedc92913e3ede7f7fa589">busy</a> = <span class="keyword">true</span>;</div><div class="line">    <span class="keywordflow">while</span> (status.<a class="code" href="group___i_r_g_e_n___a_p_i.html#a1ad8788b95bedc92913e3ede7f7fa589">busy</a>)</div><div class="line">    {</div><div class="line">        err = <a class="code" href="group___i_r_g_e_n___w.html#gae11d85683abc3b75f535034abb909089">R_IRGEN_W_StatusGet</a>(&amp;g_irgen_w0_ctrl, &amp;status);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line">    }</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Stop transmission and reset the Code FIFO and the Repeat FIFO. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Close the IRGEN module. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga8e8680eca6b3571a11dbea393e1bb2b1">R_IRGEN_W_Close</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(err);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>Repeat Transmission Example</h2>
+<p>This example demonstrates using the Repeat FIFO for automatic retransmission with interrupt notification.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="preprocessor">#define REPEAT_BURST_CYCLES    (760U)  </span><span class="comment">/* Repeat burst duration (20 ms) in carrier cycles. */</span><span class="preprocessor"></span></div><div class="line"><span class="preprocessor">#define TX_COMPLETE_TIMEOUT    (10000000U)</span></div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keyword">volatile</span> uint8_t g_irgen_tx_complete = 0U;</div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> irgen_callback (<a class="code" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(p_args);</div><div class="line">    g_irgen_tx_complete = 1U;</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> irgen_w_repeat_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    uint8_t            digital_data[] = {0x11, 0x22, 0x33, 0x44};</div><div class="line">    <a class="code" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> paint_data;</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>          err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    g_irgen_tx_complete = 0U;</div><div class="line"></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gac8aa6b304818339514a2b0b73a5eef51">R_IRGEN_W_Open</a>(&amp;g_irgen_w0_ctrl, &amp;g_irgen_w0_repeat_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Write digital data for the initial transmission to the Code FIFO. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gae833424d88a7413dc53adf1ca2b069fa">R_IRGEN_W_Write</a>(&amp;g_irgen_w0_ctrl, digital_data, <span class="keyword">sizeof</span>(digital_data) * 8U);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Write paint data for the repeat transmission to the Repeat FIFO. */</span></div><div class="line">    paint_data.<a class="code" href="group___i_r_g_e_n___a_p_i.html#ac70aa79603dd7820e8ec895b820833ea">symbol_type</a> = <a class="code" href="group___i_r_g_e_n___a_p_i.html#ggaa504547f47739d2119bee477fee87d2aa3f57ad288ad87c4a24d0bc48ea7b4802">IRGEN_SYMBOL_TYPE_MARK</a>;</div><div class="line">    paint_data.<a class="code" href="group___i_r_g_e_n___a_p_i.html#a45d45040817d5aae46fb76381292a4ac">duration</a>    = REPEAT_BURST_CYCLES;</div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gaa2e69caf5661629d5c3d5648febf1bf6">R_IRGEN_W_PaintRepeatWrite</a>(&amp;g_irgen_w0_ctrl, &amp;paint_data, 1U);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start transmission. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga246464f4b2c1444774657824d1ecb66b">R_IRGEN_W_Start</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait for callback to signal completion. */</span></div><div class="line">    <span class="keyword">volatile</span> uint32_t timeout = TX_COMPLETE_TIMEOUT;</div><div class="line">    <span class="keywordflow">while</span> (0U == g_irgen_tx_complete &amp;&amp; --timeout)</div><div class="line">    {</div><div class="line">    }</div><div class="line"></div><div class="line">    assert(0U != timeout);</div><div class="line"></div><div class="line">    <span class="comment">/* Clear the Code FIFO and the Repeat FIFO. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Close the IRGEN module. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga8e8680eca6b3571a11dbea393e1bb2b1">R_IRGEN_W_Close</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:unionirgen__w__message__t"><td class="memItemLeft" align="right" valign="top">union &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#unionirgen__w__message__t">irgen_w_message_t</a></td></tr>
+<tr class="separator:unionirgen__w__message__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structirgen__w__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#structirgen__w__instance__ctrl__t">irgen_w_instance_ctrl_t</a></td></tr>
+<tr class="separator:structirgen__w__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga2936c55dcf7e753e1e0bc99b79e9b715"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#ga2936c55dcf7e753e1e0bc99b79e9b715">irgen_message_type_t</a> </td></tr>
+<tr class="separator:ga2936c55dcf7e753e1e0bc99b79e9b715"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="unionirgen__w__message__t" id="unionirgen__w__message__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#unionirgen__w__message__t">&#9670;&nbsp;</a></span>irgen_w_message_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">union irgen_w_message_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>IRGEN digital/paint message structure. </p>
+</div>
+</div>
+</div>
+<a name="structirgen__w__instance__ctrl__t" id="structirgen__w__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structirgen__w__instance__ctrl__t">&#9670;&nbsp;</a></span>irgen_w_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct irgen_w_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>IRGEN instance control block. DO NOT INITIALIZE. Initialized in <a class="el" href="group___i_r_g_e_n___a_p_i.html#a22a5f14a37b902821c15cf68c0c67216">irgen_api_t::open()</a>. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:a8a3bec1e017fc3fd9ed2a0ccfb3b5884"><td class="memItemLeft" align="right" valign="top"><a id="a8a3bec1e017fc3fd9ed2a0ccfb3b5884"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#a8a3bec1e017fc3fd9ed2a0ccfb3b5884">open</a></td></tr>
+<tr class="memdesc:a8a3bec1e017fc3fd9ed2a0ccfb3b5884"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open status of IRGEN. <br /></td></tr>
+<tr class="separator:a8a3bec1e017fc3fd9ed2a0ccfb3b5884"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a078811c9785b11a24e8f88f4ba5cf9e7"><td class="memItemLeft" align="right" valign="top"><a id="a078811c9785b11a24e8f88f4ba5cf9e7"></a>
+<a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__cfg__t">irgen_cfg_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#a078811c9785b11a24e8f88f4ba5cf9e7">p_cfg</a></td></tr>
+<tr class="memdesc:a078811c9785b11a24e8f88f4ba5cf9e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to the configuration structure. <br /></td></tr>
+<tr class="separator:a078811c9785b11a24e8f88f4ba5cf9e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c1877e903dd5514f2009871b5d8a837"><td class="memItemLeft" align="right" valign="top"><a id="a7c1877e903dd5514f2009871b5d8a837"></a>
+void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#a7c1877e903dd5514f2009871b5d8a837">p_context</a></td></tr>
+<tr class="memdesc:a7c1877e903dd5514f2009871b5d8a837"><td class="mdescLeft">&#160;</td><td class="mdescRight">User defined context passed into callback. <br /></td></tr>
+<tr class="separator:a7c1877e903dd5514f2009871b5d8a837"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a84025d720c1596d1db59d278b4ae1c68"><td class="memItemLeft" align="right" valign="top"><a id="a84025d720c1596d1db59d278b4ae1c68"></a>
+void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#a84025d720c1596d1db59d278b4ae1c68">p_callback</a> )(<a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *)</td></tr>
+<tr class="memdesc:a84025d720c1596d1db59d278b4ae1c68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to callback function. <br /></td></tr>
+<tr class="separator:a84025d720c1596d1db59d278b4ae1c68"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac5a18ba4a87f8057ddc46f4fc7e9f144"><td class="memItemLeft" align="right" valign="top"><a id="ac5a18ba4a87f8057ddc46f4fc7e9f144"></a>
+<a class="el" href="group___i_r_g_e_n___w.html#unionirgen__w__message__t">irgen_w_message_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#ac5a18ba4a87f8057ddc46f4fc7e9f144">pending_message_code_fifo</a></td></tr>
+<tr class="memdesc:ac5a18ba4a87f8057ddc46f4fc7e9f144"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pending digital/paint messages for Code FIFO. <br /></td></tr>
+<tr class="separator:ac5a18ba4a87f8057ddc46f4fc7e9f144"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae9971cb78b72e46c5df0feea591e6bbc"><td class="memItemLeft" align="right" valign="top"><a id="ae9971cb78b72e46c5df0feea591e6bbc"></a>
+<a class="el" href="group___i_r_g_e_n___w.html#unionirgen__w__message__t">irgen_w_message_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___i_r_g_e_n___w.html#ae9971cb78b72e46c5df0feea591e6bbc">pending_message_repeat_fifo</a></td></tr>
+<tr class="memdesc:ae9971cb78b72e46c5df0feea591e6bbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pending digital/paint messages for Repeat FIFO. <br /></td></tr>
+<tr class="separator:ae9971cb78b72e46c5df0feea591e6bbc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga2936c55dcf7e753e1e0bc99b79e9b715"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2936c55dcf7e753e1e0bc99b79e9b715">&#9670;&nbsp;</a></span>irgen_message_type_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___i_r_g_e_n___w.html#ga2936c55dcf7e753e1e0bc99b79e9b715">irgen_message_type_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>IRGEN message type </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga2936c55dcf7e753e1e0bc99b79e9b715a1474f1d13a9575f3550f2cfa33c54cd9"></a>IRGEN_W_MESSAGE_TYPE_PAINT&#160;</td><td class="fielddoc"><p>Paint message. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2936c55dcf7e753e1e0bc99b79e9b715a0dd1332aa0e008c13df5dc90e74dd38e"></a>IRGEN_W_MESSAGE_TYPE_DIGITAL&#160;</td><td class="fielddoc"><p>Digital message. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="gac8aa6b304818339514a2b0b73a5eef51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac8aa6b304818339514a2b0b73a5eef51">&#9670;&nbsp;</a></span>R_IRGEN_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__cfg__t">irgen_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initialize the IRGEN peripheral. Enables the clock, configures carrier frequency, symbol timing, control settings, and repeat configuration. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#a22a5f14a37b902821c15cf68c0c67216">irgen_api_t::open</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Initialize the IRGEN module. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gac8aa6b304818339514a2b0b73a5eef51">R_IRGEN_W_Open</a>(&amp;g_irgen_w0_ctrl, &amp;g_irgen_w0_cfg);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Module is ready for use. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>The instance control structure has already been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_IRQ_BSP_DISABLED</td><td>A callback is provided, but the interrupt is not enabled. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga8e8680eca6b3571a11dbea393e1bb2b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8e8680eca6b3571a11dbea393e1bb2b1">&#9670;&nbsp;</a></span>R_IRGEN_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops any transmission in progress, disables the IRGEN peripheral and its clock, and disables interrupts. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#a3d9731698012b5b045b1c76d22ce3c33">irgen_api_t::close</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Close the IRGEN module. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga8e8680eca6b3571a11dbea393e1bb2b1">R_IRGEN_W_Close</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Module closed. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga246464f4b2c1444774657824d1ecb66b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga246464f4b2c1444774657824d1ecb66b">&#9670;&nbsp;</a></span>R_IRGEN_W_Start()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_Start </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Starts IR transmission from the Code FIFO. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#ae619f1c13ca7fcf9e230bb37dc754f66">irgen_api_t::start</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Start IR transmission. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga246464f4b2c1444774657824d1ecb66b">R_IRGEN_W_Start</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Transmission started. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_STATE</td><td>Code FIFO is empty. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gacec325dac0d40db2ab10baf906a77b56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacec325dac0d40db2ab10baf906a77b56">&#9670;&nbsp;</a></span>R_IRGEN_W_Stop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_Stop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Stops IR transmission. Clearing TX_START automatically flushes the Code FIFO and the Repeat FIFO. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#a1d6e8610938ed5348cf8d0c071176cff">irgen_api_t::stop</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Stop transmission and reset the Code FIFO and the Repeat FIFO. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop</a>(&amp;g_irgen_w0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Transmission stopped. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae833424d88a7413dc53adf1ca2b069fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae833424d88a7413dc53adf1ca2b069fa">&#9670;&nbsp;</a></span>R_IRGEN_W_Write()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_Write </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t const *&#160;</td>
+          <td class="paramname"><em>p_data</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t const&#160;</td>
+          <td class="paramname"><em>data_bits</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Writes digital IR data to the Code FIFO. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#a88917332e98854a1c93d2743de69f798">irgen_api_t::write</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>If the specified number of data bits (data_bits) exceeds the available space in the Code FIFO, this function returns FSP_ERR_OVERFLOW. In this case, the FIFO becomes full and no additional data can be written. To recover from this condition, call <a class="el" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop()</a> to clear both the Code FIFO and the Repeat FIFO.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Write digital data for the initial transmission to the Code FIFO. */</span></div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gae833424d88a7413dc53adf1ca2b069fa">R_IRGEN_W_Write</a>(&amp;g_irgen_w0_ctrl, digital_data, <span class="keyword">sizeof</span>(digital_data) * 8U);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data written to Code FIFO. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_OVERFLOW</td><td>Code FIFO is full. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga05ad4547eca7a88b0559d08ae82c798a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga05ad4547eca7a88b0559d08ae82c798a">&#9670;&nbsp;</a></span>R_IRGEN_W_PaintWrite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_PaintWrite </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *&#160;</td>
+          <td class="paramname"><em>p_data</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t const&#160;</td>
+          <td class="paramname"><em>data_length</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Writes paint-type IR data to the Code FIFO. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#afe2c6f226ac308af941671827c916808">irgen_api_t::paintWrite</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>The duration member of p_data must be between 1 and 0x3FFF. </dd>
+<dd>
+If the specified data length (data_length) exceeds the available space in the Code FIFO, this function returns FSP_ERR_OVERFLOW. In this case, the FIFO becomes full and no additional data can be written. To recover from this condition, call <a class="el" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop()</a> to clear both the Code FIFO and the Repeat FIFO.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Write paint data to the Code FIFO. */</span></div><div class="line">    paint_data[0].<a class="code" href="group___i_r_g_e_n___a_p_i.html#ac70aa79603dd7820e8ec895b820833ea">symbol_type</a> = <a class="code" href="group___i_r_g_e_n___a_p_i.html#ggaa504547f47739d2119bee477fee87d2aa3f57ad288ad87c4a24d0bc48ea7b4802">IRGEN_SYMBOL_TYPE_MARK</a>;</div><div class="line">    paint_data[0].<a class="code" href="group___i_r_g_e_n___a_p_i.html#a45d45040817d5aae46fb76381292a4ac">duration</a>    = LEADER_BURST_CYCLES;</div><div class="line">    paint_data[1].<a class="code" href="group___i_r_g_e_n___a_p_i.html#ac70aa79603dd7820e8ec895b820833ea">symbol_type</a> = <a class="code" href="group___i_r_g_e_n___a_p_i.html#ggaa504547f47739d2119bee477fee87d2aa43a4a52a90f41dc8b141183ffa6e4361">IRGEN_SYMBOL_TYPE_SPACE</a>;</div><div class="line">    paint_data[1].<a class="code" href="group___i_r_g_e_n___a_p_i.html#a45d45040817d5aae46fb76381292a4ac">duration</a>    = LEADER_SPACE_CYCLES;</div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#ga05ad4547eca7a88b0559d08ae82c798a">R_IRGEN_W_PaintWrite</a>(&amp;g_irgen_w0_ctrl, paint_data, <span class="keyword">sizeof</span>(paint_data) / <span class="keyword">sizeof</span>(paint_data[0]));</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data written to Code FIFO. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_OVERFLOW</td><td>Code FIFO is full. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gac28aa15269c023f1492b64b0e38f39a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac28aa15269c023f1492b64b0e38f39a9">&#9670;&nbsp;</a></span>R_IRGEN_W_RepeatWrite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_RepeatWrite </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t const *&#160;</td>
+          <td class="paramname"><em>p_data</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t const&#160;</td>
+          <td class="paramname"><em>data_bits</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Writes digital IR data to the Repeat FIFO. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#aad7acc4e25ec55196bb708b1566fa78b">irgen_api_t::repeatWrite</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>If the specified number of data bits (data_bits) exceeds the available space in the Repeat FIFO, this function returns FSP_ERR_OVERFLOW. In this case, the FIFO becomes full and no additional data can be written. To recover from this condition, call <a class="el" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop()</a> to clear both the Code FIFO and the Repeat FIFO.</dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data written to Repeat FIFO. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_OVERFLOW</td><td>Repeat FIFO is full. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaa2e69caf5661629d5c3d5648febf1bf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa2e69caf5661629d5c3d5648febf1bf6">&#9670;&nbsp;</a></span>R_IRGEN_W_PaintRepeatWrite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_PaintRepeatWrite </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__paint__data__t">irgen_paint_data_t</a> const *&#160;</td>
+          <td class="paramname"><em>p_data</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t const&#160;</td>
+          <td class="paramname"><em>data_length</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Writes paint-type IR data to the Repeat FIFO. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#a590dc959a5e958a5ace550a7edf59796">irgen_api_t::paintRepeatWrite</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>The duration member of p_data must be between 1 and 0x3FFF. </dd>
+<dd>
+If the specified data length (data_length) exceeds the available space in the Repeat FIFO, this function returns FSP_ERR_OVERFLOW. In this case, the FIFO becomes full and no additional data can be written. To recover from this condition, call <a class="el" href="group___i_r_g_e_n___w.html#gacec325dac0d40db2ab10baf906a77b56">R_IRGEN_W_Stop()</a> to clear both the Code FIFO and the Repeat FIFO.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Write paint data for the repeat transmission to the Repeat FIFO. */</span></div><div class="line">    paint_data.<a class="code" href="group___i_r_g_e_n___a_p_i.html#ac70aa79603dd7820e8ec895b820833ea">symbol_type</a> = <a class="code" href="group___i_r_g_e_n___a_p_i.html#ggaa504547f47739d2119bee477fee87d2aa3f57ad288ad87c4a24d0bc48ea7b4802">IRGEN_SYMBOL_TYPE_MARK</a>;</div><div class="line">    paint_data.<a class="code" href="group___i_r_g_e_n___a_p_i.html#a45d45040817d5aae46fb76381292a4ac">duration</a>    = REPEAT_BURST_CYCLES;</div><div class="line">    err = <a class="code" href="group___i_r_g_e_n___w.html#gaa2e69caf5661629d5c3d5648febf1bf6">R_IRGEN_W_PaintRepeatWrite</a>(&amp;g_irgen_w0_ctrl, &amp;paint_data, 1U);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data written to Repeat FIFO. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_OVERFLOW</td><td>Repeat FIFO is full. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae11d85683abc3b75f535034abb909089"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae11d85683abc3b75f535034abb909089">&#9670;&nbsp;</a></span>R_IRGEN_W_StatusGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_StatusGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__status__t">irgen_status_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_status</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Returns the current status of the IRGEN peripheral including FIFO levels and busy flag. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#ab4659b69f19511b392dc307173571066">irgen_api_t::statusGet</a>.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Poll until transmission completes. */</span></div><div class="line">    <a class="code" href="group___i_r_g_e_n___a_p_i.html#structirgen__status__t">irgen_status_t</a> status;</div><div class="line">    status.<a class="code" href="group___i_r_g_e_n___a_p_i.html#a1ad8788b95bedc92913e3ede7f7fa589">busy</a> = <span class="keyword">true</span>;</div><div class="line">    <span class="keywordflow">while</span> (status.<a class="code" href="group___i_r_g_e_n___a_p_i.html#a1ad8788b95bedc92913e3ede7f7fa589">busy</a>)</div><div class="line">    {</div><div class="line">        err = <a class="code" href="group___i_r_g_e_n___w.html#gae11d85683abc3b75f535034abb909089">R_IRGEN_W_StatusGet</a>(&amp;g_irgen_w0_ctrl, &amp;status);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line">    }</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Status read successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae05b7f644e8f025638b41f8ab7fc80cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae05b7f644e8f025638b41f8ab7fc80cb">&#9670;&nbsp;</a></span>R_IRGEN_W_CallbackSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_IRGEN_W_CallbackSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#gaf1e9d983000dd149a9b1e89e4e38f524">irgen_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(<a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *)&#160;</td>
+          <td class="paramname"><em>p_callback</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_context</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___i_r_g_e_n___a_p_i.html#structirgen__callback__args__t">irgen_callback_args_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_callback_memory</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Updates the user callback. Implements <a class="el" href="group___i_r_g_e_n___a_p_i.html#a08763f2bd6b4e167933998ee2c5182a0">irgen_api_t::callbackSet</a>.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>IRGEN is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.13"/>
-<title>RAFW Flexible Software Package Documentation: QSPI_W (r_qspi_w)</title>
+<title>RAFW Flexible Software Package Documentation: QSPI (r_qspi_w)</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -242,7 +242,7 @@ $(document).ready(function(){initNavTree('group___q_s_p_i___w.html','');});
 <a href="#define-members">Macros</a> &#124;
 <a href="#enum-members">Enumerations</a>  </div>
   <div class="headertitle">
-<div class="title">QSPI_W (r_qspi_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___s_t_o_r_a_g_e___m_o_d_u_l_e_s.html">Storage</a></div></div>  </div>
+<div class="title">QSPI (r_qspi_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___s_t_o_r_a_g_e___m_o_d_u_l_e_s.html">Storage</a></div></div>  </div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
@@ -274,7 +274,7 @@ Functions</h2></td></tr>
 <tr class="separator:gae90ed5c3780af0a9e819b385ef3e454f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<p>Driver for the QSPI peripheral on RRQ MCUs. This module implements the <a class="el" href="group___s_p_i___f_l_a_s_h___a_p_i.html">SPI Flash Interface</a>. </p>
+<p>Driver for the QSPI peripheral on RA MCUs. This module implements the <a class="el" href="group___s_p_i___f_l_a_s_h___a_p_i.html">SPI Flash Interface</a>. </p>
 <h1><a class="anchor" id="r-qspi_w-overview"></a>
 Overview</h1>
 <h2><a class="anchor" id="r-qspi_w-features"></a>
@@ -286,7 +286,7 @@ Features</h2>
 <li>Erasing the QSPI flash device<a class="anchor" id="um_qspi_w_erase"></a></li>
 <li>Sending device specific commands and reading back responses<a class="anchor" id="um_qspi_w_custom_write"></a><a class="anchor" id="um_qspi_w_custom_read"></a></li>
 <li>Entering and exiting QPI mode</li>
-<li>Entering and exiting XIP mode<a class="anchor" id="um_qspi_w_xip_mode"></a></li>
+<li>Entering and exiting performance enhance mode for XIP read access<a class="anchor" id="um_qspi_w_xip_mode"></a></li>
 <li>3 or 4 byte addressing<a class="anchor" id="um_qspi_w_4byte_address"></a> </li>
 </ul>
 <h1><a class="anchor" id="r-qspi_w-configuration"></a>
@@ -308,7 +308,7 @@ Disabled</li>
 </td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
 </table>
  <h2>Configurations for Storage &gt; QSPI FLASH (r_qspi_w)</h2>
-This module can be added to the Stacks tab via New Stack &gt; Storage &gt; QSPI FLASH (r_qspi_w).<br />
+This module can be added to the Stacks tab via New Stack &gt; Storage &gt; QSPI FLASH (r_qspi_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
 </p><table class="doxtable">
 <tr>
 <th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
@@ -377,7 +377,7 @@ Disabled</li>
 <li>
 Enabled</li>
 </ul>
-</td><td>Disabled </td><td>Enable the transmission of the extra byte. </td></tr>
+</td><td>Disabled </td><td>Enable the transmission of the extra byte. This option must be enabled to use <a class="el" href="group___q_s_p_i___w.html#ga55812e3aad4ad743a654df7a282ec28e">R_QSPI_W_XipEnter()</a> or <a class="el" href="group___q_s_p_i___w.html#ga58da5de0e55ec0009aec8fdf0ce5f189">R_QSPI_W_XipExit()</a>. When parameter checking is enabled, these APIs return FSP_ERR_INVALID_MODE if this option is disabled. </td></tr>
 <tr class="tree_lvl_2_item">
 <td class="tree_lvl_2_cell">CS High Minimum Cycles</td><td>Value must be a non-negative integer</td><td>0x01 </td><td>Between the transmissions of two different instructions to the memory device, the SPI bus stays in idle state (QSPI_CS high) for at least this number of QSPI_SCK clock cycles. </td></tr>
 <tr class="tree_lvl_2_item">
@@ -531,9 +531,9 @@ TX Instr Only At First Access</li>
 <tr class="tree_lvl_2">
 <td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Command Definitions &gt; XIP Command  </td></tr>
 <tr class="tree_lvl_2_item">
-<td class="tree_lvl_2_cell">Enter Command</td><td>Must be an 8-bit QSPI XIP Enter M7-M0 command under Command Definitions|XIPCommand</td><td>0xA5 </td><td>How to set M7-M0 to enter XIP mode. </td></tr>
+<td class="tree_lvl_2_cell">Enter Command</td><td>Must be an 8-bit performance enhance enter value</td><td>0xA5 </td><td>The M7-M0 value used to enter performance enhance mode for XIP read access. This value is transmitted during the extra-byte phase when <a class="el" href="group___q_s_p_i___w.html#ga55812e3aad4ad743a654df7a282ec28e">R_QSPI_W_XipEnter()</a> is called. </td></tr>
 <tr class="tree_lvl_2_item">
-<td class="tree_lvl_2_cell">Exit Command</td><td>Must be an 8-bit QSPI XIP Exit M7-M0 command under Command Definitions|XIPCommand</td><td>0xFF </td><td>How to set M7-M0 exit XIP mode. </td></tr>
+<td class="tree_lvl_2_cell">Exit Command</td><td>Must be an 8-bit performance enhance exit value</td><td>0xFF </td><td>The M7-M0 value used to exit performance enhance mode for memory-mapped QSPI read access. This value is transmitted during the extra-byte phase when <a class="el" href="group___q_s_p_i___w.html#ga58da5de0e55ec0009aec8fdf0ce5f189">R_QSPI_W_XipExit()</a> is called. </td></tr>
 </table>
 </p>
 <h2><a class="anchor" id="r-qspi_w-clock-configuration"></a>
@@ -553,12 +553,13 @@ Pin Configuration</h2>
 <h1><a class="anchor" id="r-qspi_w-usage_notes"></a>
 Usage Notes</h1>
 <h2>QSPI Memory Mapped Access</h2>
-<p>After R_QSPI_W_Open() completes successfully, the QSPI flash device contents are mapped to address 0x16000000 and can be read like on-chip flash.</p>
+<p>After R_QSPI_W_Open() completes successfully, the QSPI flash device contents are mapped to address 0x16000000 and can be read like on-chip flash. <a class="el" href="group___q_s_p_i___w.html#ga55812e3aad4ad743a654df7a282ec28e">R_QSPI_W_XipEnter()</a> and <a class="el" href="group___q_s_p_i___w.html#ga58da5de0e55ec0009aec8fdf0ce5f189">R_QSPI_W_XipExit()</a> do not enable or disable memory-mapped access. These APIs enter or exit the flash device's performance enhance mode for XIP read access.</p>
+<p>Before using either API, set <code>Command Definitions &gt; Read Command &gt; Extra Byte Enable</code> to <code>Enabled</code> and configure the corresponding enter and exit command values. When parameter checking is enabled, the APIs return <code>FSP_ERR_INVALID_MODE</code> if Extra Byte Enable is disabled.</p>
 <h1><a class="anchor" id="r-qspi_w-examples"></a>
 Examples</h1>
 <h2>Basic Example</h2>
 <p><a class="anchor" id="um_qspi_w_sections"></a> This is a basic example of minimal use of the QSPI in an application.</p>
-<div class="fragment"><div class="line"><span class="preprocessor">#define QSPI_W_EXAMPLE_DATA_LENGTH    (1024)</span></div><div class="line"></div><div class="line">uint8_t g_dest[QSPI_W_EXAMPLE_DATA_LENGTH];</div><div class="line"></div><div class="line"><span class="comment">/* Place data in the .qspi_flash section to flash it during programming. */</span></div><div class="line"><span class="keyword">const</span> uint8_t g_src[QSPI_W_EXAMPLE_DATA_LENGTH] BSP_PLACE_IN_SECTION(<span class="stringliteral">&quot;.qspi_flash&quot;</span>) = <span class="stringliteral">&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;</span>;</div><div class="line"></div><div class="line"><span class="comment">/* Place code in the .qspi_flash_code section to flash it during programming. */</span></div><div class="line"><span class="keywordtype">void</span> r_qspi_w_example_function(<span class="keywordtype">void</span>) BSP_PLACE_IN_SECTION(<span class="stringliteral">&quot;.qspi_flash_code&quot;</span>) __attribute__((noinline));</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> r_qspi_w_example_function (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <span class="comment">/* Add code here. */</span></div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> r_qspi_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line"></div><div class="line">    <span class="comment">/* Open the QSPI instance. */</span></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = R_QSPI_W_Open(&amp;g_qspi0_ctrl, &amp;g_qspi0_cfg);</div><div class="line"></div><div class="line">    <span class="keywordflow">if</span> (FSP_SUCCESS != err)</div><div class="line">    {</div><div class="line">        __BKPT(0);</div><div class="line">    }</div><div class="line"></div><div class="line">    <span class="comment">/* (Optional) Send device specific initialization commands. */</span></div><div class="line">    r_qspi_w_example_init();</div><div class="line"></div><div class="line">    <span class="comment">/* After R_QSPI_W_Open() and any required device specific intiialization, data can be read directly from the QSPI flash. */</span></div><div class="line">    memcpy(&amp;g_dest[0], &amp;g_src[0], QSPI_W_EXAMPLE_DATA_LENGTH);</div><div class="line"></div><div class="line">    <span class="comment">/* After R_QSPI_W_Open() and any required device specific intiialization, functions in the QSPI flash can be called. */</span></div><div class="line">    r_qspi_w_example_function();</div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>Initialization Command Structure Example</h2>
+<div class="fragment"><div class="line"><span class="preprocessor">#define QSPI_W_EXAMPLE_DATA_LENGTH    (1024)</span></div><div class="line"></div><div class="line">uint8_t g_dest[QSPI_W_EXAMPLE_DATA_LENGTH];</div><div class="line"></div><div class="line"><span class="comment">/* Place data in the .qspi_flash section to flash it during programming. */</span></div><div class="line"><span class="keyword">const</span> uint8_t g_src[QSPI_W_EXAMPLE_DATA_LENGTH] BSP_PLACE_IN_SECTION(<span class="stringliteral">&quot;.qspi_flash&quot;</span>) = <span class="stringliteral">&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;</span>;</div><div class="line"></div><div class="line"><span class="comment">/* Place code in the .qspi_flash_code section to flash it during programming. */</span></div><div class="line"><span class="keywordtype">void</span> r_qspi_w_example_function(<span class="keywordtype">void</span>) BSP_PLACE_IN_SECTION(<span class="stringliteral">&quot;.qspi_flash_code&quot;</span>) __attribute__((noinline));</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> r_qspi_w_example_function (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <span class="comment">/* Add code here. */</span></div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> r_qspi_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line"></div><div class="line">    <span class="comment">/* Open the QSPI instance. */</span></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = R_QSPI_W_Open(&amp;g_qspi0_ctrl, &amp;g_qspi0_cfg);</div><div class="line"></div><div class="line">    <span class="keywordflow">if</span> (FSP_SUCCESS != err)</div><div class="line">    {</div><div class="line">        __BKPT(0);</div><div class="line">    }</div><div class="line"></div><div class="line">    <span class="comment">/* (Optional) Send device specific initialization commands. */</span></div><div class="line">    r_qspi_w_example_init();</div><div class="line"></div><div class="line">    <span class="comment">/* After R_QSPI_W_Open() and any required device specific initialization, data can be read directly from the QSPI flash. */</span></div><div class="line">    memcpy(&amp;g_dest[0], &amp;g_src[0], QSPI_W_EXAMPLE_DATA_LENGTH);</div><div class="line"></div><div class="line">    <span class="comment">/* After R_QSPI_W_Open() and any required device specific initialization, functions in the QSPI flash can be called. */</span></div><div class="line">    r_qspi_w_example_function();</div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>Initialization Command Structure Example</h2>
 <p>This is an example of the types of commands that can be used to initialize the QSPI.</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#define QSPI_W_COMMAND_WRITE_ENABLE             (0x06U)</span></div><div class="line"><span class="preprocessor">#define QSPI_W_COMMAND_WRITE_STATUS_REGISTER    (0x01U)</span></div><div class="line"><span class="preprocessor">#define QSPI_W_COMMAND_ENTER_QPI_MODE           (0x35U)</span></div><div class="line"></div><div class="line"><span class="preprocessor">#define QSPI_W_EXAMPLE_STATUS_REGISTER_1        (0x40)</span></div><div class="line"><span class="preprocessor">#define QSPI_W_EXAMPLE_STATUS_REGISTER_2        (0x00)</span></div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> r_qspi_w_example_init (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <span class="comment">/* Write status registers */</span></div><div class="line">    <span class="comment">/* Write one byte to enable writing to the status register, then deassert QSSL. */</span></div><div class="line">    uint8_t   data[4];</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err;</div><div class="line">    data[0] = QSPI_W_COMMAND_WRITE_ENABLE;</div><div class="line">    err     = <a class="code" href="group___q_s_p_i___w.html#ga5cd02409d5c29d24e026d56bb4d00123">R_QSPI_W_DirectWrite</a>(&amp;g_qspi0_ctrl, &amp;data[0], 1, <span class="keyword">false</span>);</div><div class="line">    <span class="keywordflow">if</span> (FSP_SUCCESS != err)</div><div class="line">    {</div><div class="line">        __BKPT(0);</div><div class="line">    }</div><div class="line"></div><div class="line">    <span class="comment">/* Write 3 bytes, including the write status register command followed by values for both status registers. In the</span></div><div class="line"><span class="comment">     * status registers, set QE to 1 and other bits to their default setting. After all data is written, deassert the</span></div><div class="line"><span class="comment">     * QSSL line. */</span></div><div class="line">    data[0] = QSPI_W_COMMAND_WRITE_STATUS_REGISTER;</div><div class="line">    data[1] = QSPI_W_EXAMPLE_STATUS_REGISTER_1;</div><div class="line">    data[2] = QSPI_W_EXAMPLE_STATUS_REGISTER_2;</div><div class="line">    err     = <a class="code" href="group___q_s_p_i___w.html#ga5cd02409d5c29d24e026d56bb4d00123">R_QSPI_W_DirectWrite</a>(&amp;g_qspi0_ctrl, &amp;data[0], 3, <span class="keyword">false</span>);</div><div class="line">    <span class="keywordflow">if</span> (FSP_SUCCESS != err)</div><div class="line">    {</div><div class="line">        __BKPT(0);</div><div class="line">    }</div><div class="line"></div><div class="line">    <span class="comment">/* Wait for status register to update. */</span></div><div class="line">    <a class="code" href="group___s_p_i___f_l_a_s_h___a_p_i.html#structspi__flash__status__t">spi_flash_status_t</a> status;</div><div class="line">    <span class="keywordflow">do</span></div><div class="line">    {</div><div class="line">        (void) <a class="code" href="group___q_s_p_i___w.html#gab09bb0121aa42364b0866be470234987">R_QSPI_W_StatusGet</a>(&amp;g_qspi0_ctrl, &amp;status);</div><div class="line">    } <span class="keywordflow">while</span> (<span class="keyword">true</span> == status.<a class="code" href="group___s_p_i___f_l_a_s_h___a_p_i.html#ae20d4bed523ca4e802f5da6fdec4ca43">write_in_progress</a>);</div><div class="line"></div><div class="line">    <span class="comment">/* Write one byte to enter QSPI mode, then deassert QSSL. After entering QPI mode on the device, change the SPI</span></div><div class="line"><span class="comment">     * protocol to QPI mode on the MCU peripheral. */</span></div><div class="line">    data[0] = QSPI_W_COMMAND_ENTER_QPI_MODE;</div><div class="line">    err     = <a class="code" href="group___q_s_p_i___w.html#ga5cd02409d5c29d24e026d56bb4d00123">R_QSPI_W_DirectWrite</a>(&amp;g_qspi0_ctrl, &amp;data[0], 1, <span class="keyword">false</span>);</div><div class="line">    <span class="keywordflow">if</span> (FSP_SUCCESS != err)</div><div class="line">    {</div><div class="line">        __BKPT(0);</div><div class="line">    }</div><div class="line"></div><div class="line">    (void) <a class="code" href="group___q_s_p_i___w.html#ga144e07a35584486828c4d6569d2df812">R_QSPI_W_SpiProtocolSet</a>(&amp;g_qspi0_ctrl, <a class="code" href="group___s_p_i___f_l_a_s_h___a_p_i.html#gga17c347a498a8a9d38ffc36c0de49a535abf7718fe53c0e4daa1dcad6f4d6d215e">SPI_FLASH_PROTOCOL_QPI</a>);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>Reading Status Register Example (R_QSPI_W_DirectWrite, R_QSPI_W_DirectRead)</h2>
 <p>This is an example of using R_QSPI_W_DirectWrite followed by R_QSPI_W_DirectRead to send the read status register command and read back the status register from the device.</p>
@@ -2302,8 +2303,8 @@ XiP mode is enabled or disabled. </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Enters XiP (execute in place) mode.</p>
-<dl class="section note"><dt>Note</dt><dd>XiP mode refers to random access read mode, also known as Fast Read Quad I/O (EBh), 4READ: 4 x I/O READ (EBh), etc.</dd></dl>
+<p>Enters performance enhance mode for memory-mapped QSPI read access.</p>
+<dl class="section note"><dt>Note</dt><dd>The QSPI_W driver configures the controller for memory-mapped auto access during R_QSPI_W_Open(). This API does not enable execute-in-place access itself. Instead, it configures the read instruction sequence to use the configured extra byte and to transmit the instruction only on the first access, which is used by some flash devices for continuous read/performance mode.</dd></dl>
 <p>Implements <a class="el" href="group___s_p_i___f_l_a_s_h___a_p_i.html#a48a9a0db1f5bcb24acc9cc1cea14f0ab">spi_flash_api_t::xipEnter</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -2313,9 +2314,10 @@ XiP mode is enabled or disabled. </td></tr>
 </dl>
 <dl class="retval"><dt>Return values</dt><dd>
   <table class="retval">
-    <tr><td class="paramname">FSP_SUCCESS</td><td>The flash enters XiP mode successfully. </td></tr>
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The controller is configured for performance enhance mode successfully. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Driver is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>API is not supported in current configuration. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2337,7 +2339,7 @@ XiP mode is enabled or disabled. </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Exits XiP (execute in place) mode.</p>
+<p>Exits performance enhance mode for memory-mapped QSPI read access.</p>
 <p>Implements <a class="el" href="group___s_p_i___f_l_a_s_h___a_p_i.html#a00317079cf31b5311592d0845caa4d8a">spi_flash_api_t::xipExit</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -2347,9 +2349,10 @@ XiP mode is enabled or disabled. </td></tr>
 </dl>
 <dl class="retval"><dt>Return values</dt><dd>
   <table class="retval">
-    <tr><td class="paramname">FSP_SUCCESS</td><td>The flash exits XiP mode successfully. </td></tr>
+    <tr><td class="paramname">FSP_SUCCESS</td><td>The controller is configured for normal read operation successfully </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Driver is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>API is not supported in current configuration. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2679,7 +2682,7 @@ XiP mode is enabled or disabled. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

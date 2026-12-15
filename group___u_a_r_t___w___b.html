@@ -1,0 +1,1278 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: UART (r_uart_w_b)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___u_a_r_t___w___b.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">UART (r_uart_w_b)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___c_o_n_n_e_c_t_i_v_i_t_y___m_o_d_u_l_e_s.html">Connectivity</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ga5fc2e3781d7b29439a1f034d7ed4b99f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga5fc2e3781d7b29439a1f034d7ed4b99f">R_UART_W_B_Open</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___u_a_r_t___a_p_i.html#structuart__cfg__t">uart_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:ga5fc2e3781d7b29439a1f034d7ed4b99f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4b05fc4565dc8b11a069ebe2b7b2f28a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga4b05fc4565dc8b11a069ebe2b7b2f28a">R_UART_W_B_Close</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:ga4b05fc4565dc8b11a069ebe2b7b2f28a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae05493fe921faef589a76037015eb7db"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gae05493fe921faef589a76037015eb7db">R_UART_W_B_Read</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, uint8_t *const p_dest, uint32_t const bytes)</td></tr>
+<tr class="separator:gae05493fe921faef589a76037015eb7db"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad3cf9ea1d8a6d24fef2d386707cb5c83"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gad3cf9ea1d8a6d24fef2d386707cb5c83">R_UART_W_B_Write</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, uint8_t const *const p_src, uint32_t const bytes)</td></tr>
+<tr class="separator:gad3cf9ea1d8a6d24fef2d386707cb5c83"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5df74ca7c906e133176f3e9b2c619b43"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga5df74ca7c906e133176f3e9b2c619b43">R_UART_W_B_CallbackSet</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, void(*p_callback)(<a class="el" href="group___u_a_r_t___a_p_i.html#structuart__callback__args__t">uart_callback_args_t</a> *), void *const p_context, <a class="el" href="group___u_a_r_t___a_p_i.html#structuart__callback__args__t">uart_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:ga5df74ca7c906e133176f3e9b2c619b43"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga73f788ed4836604566e445614e0a0cc7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga73f788ed4836604566e445614e0a0cc7">R_UART_W_B_BaudSet</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, void const *const p_baud_setting)</td></tr>
+<tr class="separator:ga73f788ed4836604566e445614e0a0cc7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae99bddb197da8f2b42fab31a5db87c48"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gae99bddb197da8f2b42fab31a5db87c48">R_UART_W_B_InfoGet</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___u_a_r_t___a_p_i.html#structuart__info__t">uart_info_t</a> *const p_info)</td></tr>
+<tr class="separator:gae99bddb197da8f2b42fab31a5db87c48"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf4ff4b5e7faf7b414436471b1a7f7a61"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gaf4ff4b5e7faf7b414436471b1a7f7a61">R_UART_W_B_Abort</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___u_a_r_t___a_p_i.html#gac36c5a0dffa37b418fb9425a76c57740">uart_dir_t</a> communication_to_abort)</td></tr>
+<tr class="separator:gaf4ff4b5e7faf7b414436471b1a7f7a61"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga85e3e9628ad5a9c856a7e5b4a87b2913"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga85e3e9628ad5a9c856a7e5b4a87b2913">R_UART_W_B_ReadStop</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, uint32_t *remaining_bytes)</td></tr>
+<tr class="separator:ga85e3e9628ad5a9c856a7e5b4a87b2913"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaba4e1eed957af77398a9bb96200241ac"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gaba4e1eed957af77398a9bb96200241ac">R_UART_W_B_BaudCalculate</a> (<a class="el" href="group___u_a_r_t___w___b.html#ga89f38ad49a2f855efb03923bc815c533">uart_w_b_baud_rate_t</a> baudrate, <a class="el" href="group___u_a_r_t___w___b.html#structuart__w__b__baud__setting__t">uart_w_b_baud_setting_t</a> *const p_baud_setting)</td></tr>
+<tr class="separator:gaba4e1eed957af77398a9bb96200241ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5c6b5ab04d0c32a617978c186e74be43"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga5c6b5ab04d0c32a617978c186e74be43">R_UART_W_B_TxReady</a> (<a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const p_api_ctrl, bool *tx_is_ready)</td></tr>
+<tr class="separator:ga5c6b5ab04d0c32a617978c186e74be43"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the UART_W_B peripheral on RA for Wireless (RAFW) MCUs. This module implements the <a class="el" href="group___u_a_r_t___a_p_i.html">UART Interface</a>. </p>
+<h1><a class="anchor" id="r-uart_w_b-overview"></a>
+Overview</h1>
+<h2><a class="anchor" id="r-uart_w_b-features"></a>
+Features</h2>
+<p>The UART_W_B module supports the following features:</p>
+<ul>
+<li>Full-duplex UART communication<a class="anchor" id="um_uart_read"></a><a class="anchor" id="um_uart_write"></a></li>
+<li>Interrupt-driven data transmission and reception<a class="anchor" id="um_uart_transmission_end_notification"></a><a class="anchor" id="um_uart_back_to_back_writes"></a><a class="anchor" id="um_uart_reception_complete_notification"></a></li>
+<li>Invoking the user-callback function with an event code (RX/TX complete, TX data empty, RX char, error, etc)</li>
+<li>Baud-rate change at run-time<a class="anchor" id="um_uart_baud_rate"></a></li>
+<li>Auto flow control (with an associated pin)<a class="anchor" id="um_uart_flow_control"></a></li>
+<li>Integration with the DTC/DMAC transfer module</li>
+<li>Abort in-progress read/write operations<a class="anchor" id="um_uart_abort"></a></li>
+<li>FIFO support on all channels<a class="anchor" id="um_uart_fifo_disabled"></a> </li>
+</ul>
+<h1><a class="anchor" id="r-uart_w_b-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for r_uart_w_b</h2>
+The following build time configurations are defined in fsp_cfg/r_uart_w_b_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+<tr class="tree_none">
+<td>FIFO Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enable</li>
+<li>
+Disable</li>
+</ul>
+</td><td>Enable </td><td>Enable FIFO support for the UART module. </td></tr>
+<tr class="tree_none">
+<td>DTC Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enable</li>
+<li>
+Disable</li>
+</ul>
+</td><td>Disable </td><td>Enable DTC support for the UART module. </td></tr>
+<tr class="tree_none">
+<td>DMA Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enable</li>
+<li>
+Disable</li>
+</ul>
+</td><td>Disable </td><td>Enable DMA support for the UART module. </td></tr>
+<tr class="tree_none">
+<td>Flow Control Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enable</li>
+<li>
+Disable</li>
+</ul>
+</td><td>Disable </td><td>Enable auto flow control. </td></tr>
+</table>
+ <h2>Configurations for Connectivity &gt; UART_W_B (r_uart_w_b)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Connectivity &gt; UART_W_B (r_uart_w_b). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Name</td><td>Name must be a valid C symbol</td><td>g_uart_w_b0 </td><td>Module name. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Channel</td><td>Value must be a positive integer</td><td>1 </td><td>Select the UART_W_B channel. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Data Bits</td><td>MCU Specific Options</td><td></td><td>Select the number of bits per word. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Parity</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+None</li>
+<li>
+Odd</li>
+<li>
+Even</li>
+</ul>
+</td><td>None </td><td>Select the parity mode. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Stop Bits</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+1bit</li>
+<li>
+2bits</li>
+</ul>
+</td><td>1bit </td><td>Select the number of stop bits. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Auto Flow Control</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Disabled </td><td>Select either  </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Baud  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Baud Rate</td><td>Refer to the RAFW Configuration tool for available options.</td><td>115200 </td><td>Select the desired baud rate. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Extra  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Receive FIFO Trigger Level</td><td>MCU Specific Options</td><td></td><td>Unused if DTC is used for reception. Set to One to get a callback immediately when each byte is received. Set to 2LESS_THAN_FULL to get a callback when FIFO is 2 bytes less than full or after 13 bit times with no data (fewer interrupts). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Transmit FIFO Trigger Level</td><td>MCU Specific Options</td><td></td><td>Unused if DTC is used for transmission. Set to Empty to get a callback immediately when each byte is sent. Set to half full to get a callback when FIFO is half full or after 7 bit times with no data (fewer interrupts). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Transmit DMA burst mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>Works only if DMA and FIFO are supported and may override tx FIFO trigger level setting. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Receive DMA burst mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disabled</li>
+<li>
+Enabled</li>
+</ul>
+</td><td>Disabled </td><td>Works only if DMA and FIFO are supported and may override rx FIFO trigger level setting.. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interrupts  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>A user callback function can be provided. If this callback function is provided, it will be called from the interrupt service routine (ISR). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Receive Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the receive interrupt priority. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Transmit Data Empty Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the transmit interrupt priority. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Transmit End Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the transmit end interrupt priority. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Generic Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the error interrupt priority. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="r-uart_w_b-clock-configuration"></a>
+Clock Configuration</h2>
+<p>The UART_W_B peripheral module uses the System Clock (Div1/DivN) as its clock source. The actual baud rate will be calculated and set by the tooling depending on the selected transfer rate. If the clock source is configured in such a manner that the selected baud rate cannot be achieved, an error will be returned.</p>
+<h2><a class="anchor" id="r-uart_w_b-pin-configuration"></a>
+Pin Configuration</h2>
+<p>This module uses TX and RX to communicate to external devices. CTS or RTS or both (CTS and RTS) can be controlled by the hardware. MCU supports hardware flow control for both CTS and RTS on some channels.</p>
+<h1><a class="anchor" id="r-uart_w_b-usage_notes"></a>
+Usage Notes</h1>
+<ul>
+<li>The driver uses auto flow control function when CTSn and RTSn pins are configured and connected and auto flow control is enabled. The data will still be transferred when RTSn and CTSn are disconnected as the CTSn pin is internally pulled low on the hardware when CTSn pin is configured as a peripheral pin for UART_W_B module. Do not configure CTSn pin if the hardware flow control is not desired. </li>
+</ul>
+<h2><a class="anchor" id="r-uart_w_b-limitations"></a>
+Limitations</h2>
+<ul>
+<li>Reception is still enabled after <a class="el" href="group___u_a_r_t___a_p_i.html#af4aeab25d6aa83e0d47307043c053d11">uart_api_t::communicationAbort</a> API is called. Any characters received after abort and before the next call to read will arrive via the callback function with event UART_EVENT_RX_CHAR.</li>
+<li>The <a class="el" href="group___u_a_r_t___w___b.html#gaba4e1eed957af77398a9bb96200241ac">R_UART_W_B_BaudCalculate()</a> and <a class="el" href="group___u_a_r_t___w___b.html#ga5fc2e3781d7b29439a1f034d7ed4b99f">R_UART_W_B_Open()</a> APIs are used to obtain the baud rate register settings for a specific baudrate.</li>
+</ul>
+<h2><a class="anchor" id="r-uart_w_b-transfer-api-support"></a>
+Transfer API Support Limitations</h2>
+<ul>
+<li>Transfer API support is available for reception, but labeled as [Not recommended]. This is because the UART_W_B bytes are received asynchronously. Bytes can be received between calls to <a class="el" href="group___u_a_r_t___w___b.html#gae05493fe921faef589a76037015eb7db">R_UART_W_B_Read()</a>. The logic required to combine bytes received through <a class="el" href="group___u_a_r_t___w___b.html#gae05493fe921faef589a76037015eb7db">R_UART_W_B_Read()</a> (UART_EVENT_RX_COMPLETE) and bytes received between calls (UART_EVENT_RX_CHAR) is complex. Reception length may also be unknown, and the driver will not issue an interrupt unless the entire DTC buffer is filled.</li>
+<li>Transfer size must be less than or equal to 64K bytes for both DTC and DMA interfaces.Transfer size must be greater or equal to 1 byte when DMA interface is used for transfer. <a class="el" href="group___u_a_r_t___a_p_i.html#aa6d5231c2b45a6479fc513d087924a50">uart_api_t::infoGet</a> API can be used to get the max transfer size allowed.</li>
+</ul>
+<h2><a class="anchor" id="r-uart_w_b-irda"></a>
+IrDA Limitations</h2>
+<ul>
+<li>The IrDA interface works in cooperation with a particular UART_W_B channel based on the IrDA standard 1.0.</li>
+<li>If optics placement yields the echo of transmitted data on the receiver, the application should disable the RX irq during transmission.</li>
+<li><code>R_UART_W_B_BaudCalculate</code> shall not be called for IrDA baud rate calculation. The correct use is to create the baud rate by using the configurator. If run-time changes to baud rate are required, multiple instances of different baud rates should be created with the configurator.</li>
+</ul>
+<h1><a class="anchor" id="r-uart_w_b-examples"></a>
+Examples</h1>
+<h2>UART_W_B Example</h2>
+<div class="fragment"><div class="line">uint8_t  g_dest[TRANSFER_LENGTH];</div><div class="line">uint8_t  g_src[TRANSFER_LENGTH];</div><div class="line">uint8_t  g_out_of_band_received[TRANSFER_LENGTH];</div><div class="line">uint32_t g_transfer_complete = 0;</div><div class="line">uint32_t g_receive_complete  = 0;</div><div class="line">uint32_t g_out_of_band_index = 0;</div><div class="line"><span class="keywordtype">void</span> r_uart_w_b_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <span class="comment">/* Initialize p_src to known data */</span></div><div class="line">    <span class="keywordflow">for</span> (uint32_t i = 0; i &lt; TRANSFER_LENGTH; i++)</div><div class="line">    {</div><div class="line">        g_src[i] = (uint8_t) (<span class="charliteral">&#39;A&#39;</span> + (i % 26));</div><div class="line">    }</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Open the transfer instance with initial configuration. */</span></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = <a class="code" href="group___u_a_r_t___w___b.html#ga5fc2e3781d7b29439a1f034d7ed4b99f">R_UART_W_B_Open</a>(&amp;g_uart0_ctrl, &amp;g_uart0_cfg);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    err = <a class="code" href="group___u_a_r_t___w___b.html#gae05493fe921faef589a76037015eb7db">R_UART_W_B_Read</a>(&amp;g_uart0_ctrl, g_dest, TRANSFER_LENGTH);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    err = <a class="code" href="group___u_a_r_t___w___b.html#gad3cf9ea1d8a6d24fef2d386707cb5c83">R_UART_W_B_Write</a>(&amp;g_uart0_ctrl, g_src, TRANSFER_LENGTH);</div><div class="line"></div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (!g_transfer_complete)</div><div class="line">    {</div><div class="line">        ;</div><div class="line">    }</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (!g_receive_complete)</div><div class="line">    {</div><div class="line">        ;</div><div class="line">    }</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> example_callback (<a class="code" href="group___u_a_r_t___a_p_i.html#structuart__callback__args__t">uart_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <span class="comment">/* Handle the UART_W_B event */</span></div><div class="line">    <span class="keywordflow">switch</span> (p_args-&gt;<a class="code" href="group___u_a_r_t___a_p_i.html#a558f63e26549462cf3a893ed73fd26ad">event</a>)</div><div class="line">    {</div><div class="line">        <span class="comment">/* Received a character */</span></div><div class="line">        <span class="keywordflow">case</span> <a class="code" href="group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da794925d1c74f16bde84152508e66a6bd">UART_EVENT_RX_CHAR</a>:</div><div class="line">        {</div><div class="line">            <span class="comment">/* Only put the next character in the receive buffer if there is space for it */</span></div><div class="line">            <span class="keywordflow">if</span> (<span class="keyword">sizeof</span>(g_out_of_band_received) &gt; g_out_of_band_index)</div><div class="line">            {</div><div class="line">                <span class="comment">/* Write either the next one or two bytes depending on the receive data size */</span></div><div class="line">                <span class="keywordflow">if</span> (<a class="code" href="group___u_a_r_t___a_p_i.html#ggadc68b8fd9ded3990f84129df23fee798ad768185f3773e2d5953b28f3345561db">UART_DATA_BITS_8</a> &gt;= g_uart0_cfg.data_bits)</div><div class="line">                {</div><div class="line">                    g_out_of_band_received[g_out_of_band_index++] = (uint8_t) p_args-&gt;<a class="code" href="group___u_a_r_t___a_p_i.html#a828d44762a5e4d11aead4d811a1c5c70">data</a>;</div><div class="line">                }</div><div class="line">                <span class="keywordflow">else</span></div><div class="line">                {</div><div class="line">                    uint16_t * p_dest = (uint16_t *) &amp;g_out_of_band_received[g_out_of_band_index];</div><div class="line">                    *p_dest              = (uint16_t) p_args-&gt;<a class="code" href="group___u_a_r_t___a_p_i.html#a828d44762a5e4d11aead4d811a1c5c70">data</a>;</div><div class="line">                    g_out_of_band_index += 2;</div><div class="line">                }</div><div class="line">            }</div><div class="line"></div><div class="line">            <span class="keywordflow">break</span>;</div><div class="line">        }</div><div class="line"></div><div class="line">        <span class="comment">/* Receive complete */</span></div><div class="line">        <span class="keywordflow">case</span> <a class="code" href="group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8dabe2b1428416bd300ee15a2608df30837">UART_EVENT_RX_COMPLETE</a>:</div><div class="line">        {</div><div class="line">            g_receive_complete = 1;</div><div class="line">            <span class="keywordflow">break</span>;</div><div class="line">        }</div><div class="line"></div><div class="line">        <span class="comment">/* Transmit complete */</span></div><div class="line">        <span class="keywordflow">case</span> <a class="code" href="group___u_a_r_t___a_p_i.html#ggaf739f04f788018b4b59fb7ad75da0a8da56867c1db03ea3ee2c704604ac94b767">UART_EVENT_TX_COMPLETE</a>:</div><div class="line">        {</div><div class="line">            g_transfer_complete = 1;</div><div class="line">            <span class="keywordflow">break</span>;</div><div class="line">        }</div><div class="line"></div><div class="line">        <span class="keywordflow">default</span>:</div><div class="line">        {</div><div class="line">        }</div><div class="line">    }</div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>UART_W_B Baud Set Example</h2>
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> r_uart_w_b_baud_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___u_a_r_t___w___b.html#structuart__w__b__baud__setting__t">uart_w_b_baud_setting_t</a> baud_setting;</div><div class="line">    uint32_t                baud_rate = UART_W_B_BAUDRATE_19200;</div><div class="line"></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = <a class="code" href="group___u_a_r_t___w___b.html#gaba4e1eed957af77398a9bb96200241ac">R_UART_W_B_BaudCalculate</a>((<a class="code" href="group___u_a_r_t___w___b.html#ga89f38ad49a2f855efb03923bc815c533">uart_w_b_baud_rate_t</a>) baud_rate, &amp;baud_setting);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    err = <a class="code" href="group___u_a_r_t___w___b.html#ga73f788ed4836604566e445614e0a0cc7">R_UART_W_B_BaudSet</a>(&amp;g_uart0_ctrl, (<span class="keywordtype">void</span> *) &amp;baud_setting);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structuart__w__b__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#structuart__w__b__instance__ctrl__t">uart_w_b_instance_ctrl_t</a></td></tr>
+<tr class="separator:structuart__w__b__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structuart__w__b__baud__setting__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#structuart__w__b__baud__setting__t">uart_w_b_baud_setting_t</a></td></tr>
+<tr class="separator:structuart__w__b__baud__setting__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structuart__w__b__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#structuart__w__b__extended__cfg__t">uart_w_b_extended_cfg_t</a></td></tr>
+<tr class="separator:structuart__w__b__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:gae51914aee21c0ac68eb894e503f59ffd"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gae51914aee21c0ac68eb894e503f59ffd">uart_w_b_rx_fifo_trigger_t</a> </td></tr>
+<tr class="separator:gae51914aee21c0ac68eb894e503f59ffd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4353c19a8d3ef15bcac50e5c1ad9472e"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga4353c19a8d3ef15bcac50e5c1ad9472e">uart_w_b_tx_fifo_trigger_t</a> </td></tr>
+<tr class="separator:ga4353c19a8d3ef15bcac50e5c1ad9472e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad2f6276f352148f74f9db921c8e6fdbb"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gad2f6276f352148f74f9db921c8e6fdbb">uart_w_b_interrupt_source_t</a> </td></tr>
+<tr class="separator:gad2f6276f352148f74f9db921c8e6fdbb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab73dbdc4360fba7610332326683a83cc"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#gab73dbdc4360fba7610332326683a83cc">uart_w_b_clk_sel_div_t</a> </td></tr>
+<tr class="separator:gab73dbdc4360fba7610332326683a83cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga89f38ad49a2f855efb03923bc815c533"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___u_a_r_t___w___b.html#ga89f38ad49a2f855efb03923bc815c533">uart_w_b_baud_rate_t</a> <tr class="memdesc:ga89f38ad49a2f855efb03923bc815c533"><td class="mdescLeft">&#160;</td><td class="mdescRight">Baud rates dividers.  <a href="group___u_a_r_t___w___b.html#ga89f38ad49a2f855efb03923bc815c533">More...</a><br /></td></tr>
+</td></tr>
+<tr class="separator:ga89f38ad49a2f855efb03923bc815c533"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structuart__w__b__instance__ctrl__t" id="structuart__w__b__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structuart__w__b__instance__ctrl__t">&#9670;&nbsp;</a></span>uart_w_b_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct uart_w_b_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Offset to make the UART HW channels 0-based for the r_uart_w_b driver. UART instance control block. </p>
+</div>
+</div>
+</div>
+<a name="structuart__w__b__baud__setting__t" id="structuart__w__b__baud__setting__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structuart__w__b__baud__setting__t">&#9670;&nbsp;</a></span>uart_w_b_baud_setting_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct uart_w_b_baud_setting_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Register settings to achieve a desired baud rate and modulation duty. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a9ec03ba6299dfb63fb4f9fb9f10893cf"></a><a class="el" href="group___u_a_r_t___w___b.html#gab73dbdc4360fba7610332326683a83cc">uart_w_b_clk_sel_div_t</a></td>
+<td class="fieldname">
+uart_clk_sel_div: 1</td>
+<td class="fielddoc">
+Divider setting. </td></tr>
+<tr><td class="fieldtype">
+<a id="a8796627549e869320bc25140d8eab31b"></a>uint8_t</td>
+<td class="fieldname">
+ier_dlh: 8</td>
+<td class="fielddoc">
+High byte of baud rate. </td></tr>
+<tr><td class="fieldtype">
+<a id="ad9decb5106d132fdc2f1b724c0c909f8"></a>uint8_t</td>
+<td class="fieldname">
+thr_dll: 8</td>
+<td class="fielddoc">
+Low byte of baud rate. </td></tr>
+<tr><td class="fieldtype">
+<a id="a7139178035d60343690285f1a9044cfd"></a>uint8_t</td>
+<td class="fieldname">
+dlf: 8</td>
+<td class="fielddoc">
+Fraction byte of baud rate. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structuart__w__b__extended__cfg__t" id="structuart__w__b__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structuart__w__b__extended__cfg__t">&#9670;&nbsp;</a></span>uart_w_b_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct uart_w_b_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>UART device Configuration </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a073aed2ffa26da1699ab9acbbb7d27b9"></a><a class="el" href="group___u_a_r_t___w___b.html#structuart__w__b__baud__setting__t">uart_w_b_baud_setting_t</a> *</td>
+<td class="fieldname">
+p_baud_setting</td>
+<td class="fielddoc">
+Register settings for a desired baud rate. </td></tr>
+<tr><td class="fieldtype">
+<a id="aeef2d6b6d20ddf292a87c9d6e215ca3f"></a><a class="el" href="group___u_a_r_t___w___b.html#gae51914aee21c0ac68eb894e503f59ffd">uart_w_b_rx_fifo_trigger_t</a></td>
+<td class="fieldname">
+rx_fifo_trigger</td>
+<td class="fielddoc">
+Receive FIFO data available trigger level, unused if channel has no FIFO or if DTC is used. </td></tr>
+<tr><td class="fieldtype">
+<a id="a7cd567bbc9dc051ee2a38b4c93695ecd"></a><a class="el" href="group___u_a_r_t___w___b.html#ga4353c19a8d3ef15bcac50e5c1ad9472e">uart_w_b_tx_fifo_trigger_t</a></td>
+<td class="fieldname">
+tx_fifo_trigger</td>
+<td class="fielddoc">
+Transmit FIFO empty trigger level, unused if channel has no FIFO or if DTC is used. </td></tr>
+<tr><td class="fieldtype">
+<a id="a6e85b8bd8764d4c75a5b9443f1843344"></a>bool</td>
+<td class="fieldname">
+flow_control</td>
+<td class="fielddoc">
+CTS/RTS flow controlled enabled. </td></tr>
+<tr><td class="fieldtype">
+<a id="ad9417ced5175f5def57eeedcf24a6afd"></a>uint8_t</td>
+<td class="fieldname">
+gen_ipl</td>
+<td class="fielddoc">
+Generic interrupt priority. </td></tr>
+<tr><td class="fieldtype">
+<a id="ab110f77fd671435630c1d1761bd96fd9"></a>IRQn_Type</td>
+<td class="fieldname">
+gen_irq</td>
+<td class="fielddoc">
+Generic interrupt IRQ number. </td></tr>
+<tr><td class="fieldtype">
+<a id="ab441f2f51a606716f1aa515a85365946"></a>bool</td>
+<td class="fieldname">
+tx_dma_burst_enabled</td>
+<td class="fielddoc">
+DMA burst mode setting for tx. </td></tr>
+<tr><td class="fieldtype">
+<a id="a4437cd0c38458813dc7c0c69a78c59d6"></a>bool</td>
+<td class="fieldname">
+rx_dma_burst_enabled</td>
+<td class="fielddoc">
+DMA burst mode setting for rx. </td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="gae51914aee21c0ac68eb894e503f59ffd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae51914aee21c0ac68eb894e503f59ffd">&#9670;&nbsp;</a></span>uart_w_b_rx_fifo_trigger_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___u_a_r_t___w___b.html#gae51914aee21c0ac68eb894e503f59ffd">uart_w_b_rx_fifo_trigger_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Receive FIFO trigger configuration. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae51914aee21c0ac68eb894e503f59ffdac73af141e6d8cd2719ffc203236ce2ca"></a>UART_W_B_RX_FIFO_1BYTE_TRIGGER&#160;</td><td class="fielddoc"><p>1 byte FIFO level for rx interrupt </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae51914aee21c0ac68eb894e503f59ffda287a72c508debfd49616a11010647fdb"></a>UART_W_B_RX_FIFO_QUARTERLY_FULL_TRIGGER&#160;</td><td class="fielddoc"><p>1/4 FULL FIFO level for rx interrupt </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae51914aee21c0ac68eb894e503f59ffdae6970e9a0d948c1f589c46a86116c455"></a>UART_W_B_RX_FIFO_HALF_FULL_TRIGGER&#160;</td><td class="fielddoc"><p>1/2 FULL FIFO level for rx interrupt </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae51914aee21c0ac68eb894e503f59ffda79df7749fe901660b9b6a518032fb686"></a>UART_W_B_RX_FIFO_2LESS_THAN_FULL_TRIGGER&#160;</td><td class="fielddoc"><p>2 bytes less than FULL FIFO level for rx interrupt </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga4353c19a8d3ef15bcac50e5c1ad9472e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4353c19a8d3ef15bcac50e5c1ad9472e">&#9670;&nbsp;</a></span>uart_w_b_tx_fifo_trigger_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___u_a_r_t___w___b.html#ga4353c19a8d3ef15bcac50e5c1ad9472e">uart_w_b_tx_fifo_trigger_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Transmit FIFO trigger configuration. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga4353c19a8d3ef15bcac50e5c1ad9472ea7db28c4f3e87f171d2cfc758cff5e024"></a>UART_W_B_TX_FIFO_EMPTY_TRIGGER&#160;</td><td class="fielddoc"><p>0 bytes FIFO level for tx interrupt </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4353c19a8d3ef15bcac50e5c1ad9472ea9fb422c34bc1bfc662ebdaeada8b6e89"></a>UART_W_B_TX_FIFO_2CHAR_TRIGGER&#160;</td><td class="fielddoc"><p>2 bytes FIFO level for tx interrupt </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4353c19a8d3ef15bcac50e5c1ad9472ead3eea5e7fae5e7ff6c7e0a22e6950cbb"></a>UART_W_B_TX_FIFO_QUARTERLY_FULL_TRIGGER&#160;</td><td class="fielddoc"><p>1/4 FULL FIFO level for tx interrupt </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4353c19a8d3ef15bcac50e5c1ad9472ea1efdb561b84631c485bd221235f1f01e"></a>UART_W_B_TX_FIFO_HALF_FULL_TRIGGER&#160;</td><td class="fielddoc"><p>1/2 FULL FIFO level for tx interrupt </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gad2f6276f352148f74f9db921c8e6fdbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad2f6276f352148f74f9db921c8e6fdbb">&#9670;&nbsp;</a></span>uart_w_b_interrupt_source_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___u_a_r_t___w___b.html#gad2f6276f352148f74f9db921c8e6fdbb">uart_w_b_interrupt_source_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Interrupt sources for generic isr. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggad2f6276f352148f74f9db921c8e6fdbbaff004ea6ec8756c9a3ed788f3950c994"></a>UART_W_B_INT_MODEM_STAT&#160;</td><td class="fielddoc"><p>Modem status interrupt. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2f6276f352148f74f9db921c8e6fdbba79b7c218fcac53adbbaf4a6db85a0039"></a>UART_W_B_INT_NO_INT_PEND&#160;</td><td class="fielddoc"><p>No interrupt pending. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2f6276f352148f74f9db921c8e6fdbba4b8bf2148ee412ce76c82d11e03243fc"></a>UART_W_B_INT_THR_EMPTY&#160;</td><td class="fielddoc"><p>Transmit holding register empty interrupt. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2f6276f352148f74f9db921c8e6fdbbadc71dea689e7367ca60313d3850f70f5"></a>UART_W_B_INT_RECEIVED_AVAILABLE&#160;</td><td class="fielddoc"><p>Receiver data available interrupt. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2f6276f352148f74f9db921c8e6fdbba0b143a562dd9330afa69e6d46fcd03be"></a>UART_W_B_INT_RECEIVE_LINE_STAT&#160;</td><td class="fielddoc"><p>Error interrupt. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2f6276f352148f74f9db921c8e6fdbbac6e8038eaa8e47e3d1890d2751fc820b"></a>UART_W_B_INT_BUSY_DETECTED&#160;</td><td class="fielddoc"><p>Busy interrupt. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad2f6276f352148f74f9db921c8e6fdbba3687b449361b1c4a09f4905cb0df204b"></a>UART_W_B_INT_TIMEOUT&#160;</td><td class="fielddoc"><p>Rx timeout interrupt. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gab73dbdc4360fba7610332326683a83cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab73dbdc4360fba7610332326683a83cc">&#9670;&nbsp;</a></span>uart_w_b_clk_sel_div_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___u_a_r_t___w___b.html#gab73dbdc4360fba7610332326683a83cc">uart_w_b_clk_sel_div_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggab73dbdc4360fba7610332326683a83cca266af5aeeb9a1d3fe62191f5bd8d4538"></a>UART_W_B_DIVN&#160;</td><td class="fielddoc"><p>Use DIVN as clock source. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggab73dbdc4360fba7610332326683a83cca8727aff8750187bf4f08a11323c0c3b5"></a>UART_W_B_DIV1&#160;</td><td class="fielddoc"><p>Use DIV1 as clock source. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga89f38ad49a2f855efb03923bc815c533"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga89f38ad49a2f855efb03923bc815c533">&#9670;&nbsp;</a></span>uart_w_b_baud_rate_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___u_a_r_t___w___b.html#ga89f38ad49a2f855efb03923bc815c533">uart_w_b_baud_rate_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Baud rates dividers. </p>
+<p>The defined values comprise the values of 3 registers: DLH, DLL, DLF. The encoding of the values for each register is:</p>
+<p>+-----&mdash;+-----&mdash;+-----&mdash;+-----&mdash;+ | unused | DLH | DLL | DLF | +-----&mdash;+-----&mdash;+-----&mdash;+-----&mdash;+</p>
+<dl class="section note"><dt>Note</dt><dd>Baud rate values higher than 2000000 can only be selected when clock source is either 64MHz or 128 MHz is used as system clock! Otherwise, a warning-assertion will be triggered!</dd>
+<dd>
+In the case of high baud rates (the ones greater than 2000000), the enumerated values do not represent the actual values that are applied to the divider registers (DLH, DLL, DLF). They are internally translated to a different set of divider values based on the type of high speed clock that is used. </dd></dl>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga89f38ad49a2f855efb03923bc815c533a52c5e34899fe019b8130da6ce442171f"></a>UART_W_B_BAUDRATE_6000000&#160;</td><td class="fielddoc"><p>Requires either PLL128M or RCHS@64MHz! </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga89f38ad49a2f855efb03923bc815c533a8a65244736fdc1ee417fb146b7b27c0d"></a>UART_W_B_BAUDRATE_3000000&#160;</td><td class="fielddoc"><p>Requires either PLL128M or RCHS@64MHz! </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="ga5fc2e3781d7b29439a1f034d7ed4b99f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5fc2e3781d7b29439a1f034d7ed4b99f">&#9670;&nbsp;</a></span>R_UART_W_B_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#structuart__cfg__t">uart_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Configures the UART_W_B driver based on the input configurations. If reception is enabled at compile time, reception is enabled at the end of this function. Implements <a class="el" href="group___u_a_r_t___a_p_i.html#a962363eebf6d497894b5ca569ebb87bb">uart_api_t::open</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_cfg</td><td>Configuration structure which contains all the user provided configurations.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Channel opened successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block or configuration structure is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_IP_CHANNEL_NOT_PRESENT</td><td>The requested channel does not exist on this MCU. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Flow control not supported on selected channel, or invalid FIFO trigger level. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>Control block has already been opened or channel is being used by another instance. Call close() then open() to reconfigure.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls:<ul>
+<li><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a84d48960cdfe867ef54fd4635a85ceeb">transfer_api_t::open</a> </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="ga4b05fc4565dc8b11a069ebe2b7b2f28a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4b05fc4565dc8b11a069ebe2b7b2f28a">&#9670;&nbsp;</a></span>R_UART_W_B_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Aborts any in progress transfers. Disables interrupts, receiver, and transmitter. Closes lower level transfer drivers if used. Removes power. Implements <a class="el" href="group___u_a_r_t___a_p_i.html#a4e7e47514702ff0e3515280590dd9659">uart_api_t::close</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Channel successfully closed. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae05493fe921faef589a76037015eb7db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae05493fe921faef589a76037015eb7db">&#9670;&nbsp;</a></span>R_UART_W_B_Read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_Read </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *const&#160;</td>
+          <td class="paramname"><em>p_dest</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t const&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Receives user specified number of bytes into destination buffer pointer. Implements <a class="el" href="group___u_a_r_t___a_p_i.html#a75ba1611c4bba17f25f1957348991829">uart_api_t::read</a></p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_dest</td><td>Pointer to the destination buffer. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">bytes</td><td>Number of bytes to read.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data reception successfully ends. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block is NULL. Number of transfers outside the max or min boundary when transfer instance used </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened </td></tr>
+    <tr><td class="paramname">FSP_ERR_IN_USE</td><td>A previous read operation is still in progress. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Destination address or data size is not valid for 9-bit mode. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>UART_W_B_CFG_RX_ENABLE is set to 0. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>FIFO not enabled when DMA burst mode is enabled.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls:<ul>
+<li><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a9c096c8d0e78dfbf8b3809a4598b8619">transfer_api_t::reset</a></li>
+</ul>
+</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If 9-bit data length is specified at R_UART_W_B_Open call, p_dest must be aligned 16-bit boundary. </dd></dl>
+
+</div>
+</div>
+<a id="gad3cf9ea1d8a6d24fef2d386707cb5c83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad3cf9ea1d8a6d24fef2d386707cb5c83">&#9670;&nbsp;</a></span>R_UART_W_B_Write()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_Write </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t const *const&#160;</td>
+          <td class="paramname"><em>p_src</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t const&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Transmits user specified number of bytes from the source buffer pointer. Implements <a class="el" href="group___u_a_r_t___a_p_i.html#a9a87e8764518ac3268cf1c9df3b6aad3">uart_api_t::write</a></p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_src</td><td>Pointer to the source buffer. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">bytes</td><td>Number of bytes to write.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data transmission finished successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block is NULL. Number of transfers outside the max or min boundary when transfer instance used </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_IN_USE</td><td>A UART_W_B transmission is in progress. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Source address or data size is not valid for 9-bit mode. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>UART_W_B_CFG_TX_ENABLE is set to 0. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>FIFO not enabled when DMA burst mode is enabled.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls:<ul>
+<li><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a9c096c8d0e78dfbf8b3809a4598b8619">transfer_api_t::reset</a></li>
+</ul>
+</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>If 9-bit data length is specified at R_UART_W_B_Open call, p_src must be aligned on a 16-bit boundary. </dd></dl>
+
+</div>
+</div>
+<a id="ga5df74ca7c906e133176f3e9b2c619b43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5df74ca7c906e133176f3e9b2c619b43">&#9670;&nbsp;</a></span>R_UART_W_B_CallbackSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_CallbackSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(<a class="el" href="group___u_a_r_t___a_p_i.html#structuart__callback__args__t">uart_callback_args_t</a> *)&#160;</td>
+          <td class="paramname"><em>p_callback</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_context</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#structuart__callback__args__t">uart_callback_args_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_callback_memory</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Updates the user callback and has option of providing memory for callback structure. Implements <a class="el" href="group___u_a_r_t___a_p_i.html#a1cf0382f2cc7b1e292042eb058ee2e61">uart_api_t::callbackSet</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback</td><td>Pointer to callback. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_context</td><td>Pointer to context to be passed into callback function. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback_memory</td><td>Pointer to non-secure memory.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga73f788ed4836604566e445614e0a0cc7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga73f788ed4836604566e445614e0a0cc7">&#9670;&nbsp;</a></span>R_UART_W_B_BaudSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_BaudSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void const *const&#160;</td>
+          <td class="paramname"><em>p_baud_setting</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Updates the baud rate using the clock selected in Open. p_baud_setting is a pointer to a <a class="el" href="group___u_a_r_t___w___b.html#structuart__w__b__baud__setting__t">uart_w_b_baud_setting_t</a> structure.Implements <a class="el" href="group___u_a_r_t___a_p_i.html#a8b0f901bcc26bd6836fe620235585f98">uart_api_t::baudSet</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_baud_setting</td><td>Register settings for a desired baud rate.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section warning"><dt>Warning</dt><dd>This terminates any in-progress transmission.</dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Baud rate was successfully changed. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block is NULL or the UART_W_B is not configured to use the internal clock. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae99bddb197da8f2b42fab31a5db87c48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae99bddb197da8f2b42fab31a5db87c48">&#9670;&nbsp;</a></span>R_UART_W_B_InfoGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_InfoGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#structuart__info__t">uart_info_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_info</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provides the driver information, including the maximum number of bytes that can be received or transmitted at a time.Implements <a class="el" href="group___u_a_r_t___a_p_i.html#aa6d5231c2b45a6479fc513d087924a50">uart_api_t::infoGet</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_info</td><td>Maximum number of byte information .</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Information stored in provided p_info. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaf4ff4b5e7faf7b414436471b1a7f7a61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf4ff4b5e7faf7b414436471b1a7f7a61">&#9670;&nbsp;</a></span>R_UART_W_B_Abort()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_Abort </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gac36c5a0dffa37b418fb9425a76c57740">uart_dir_t</a>&#160;</td>
+          <td class="paramname"><em>communication_to_abort</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provides API to abort ongoing transfer. Transmission is aborted after the current character is transmitted. Reception is still enabled after abort(). Any characters received after abort() and before the transfer is reset in the next call to read(), will arrive via the callback function with event UART_W_B_EVENT_RX_CHAR. Implements <a class="el" href="group___u_a_r_t___a_p_i.html#af4aeab25d6aa83e0d47307043c053d11">uart_api_t::communicationAbort</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">communication_to_abort</td><td>Abort direction .</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>UART_W_B transaction aborted successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>The requested Abort direction is unsupported.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls:<ul>
+<li><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a3188207ba386da0ec85946e134b4327a">transfer_api_t::disable</a> </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="ga85e3e9628ad5a9c856a7e5b4a87b2913"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga85e3e9628ad5a9c856a7e5b4a87b2913">&#9670;&nbsp;</a></span>R_UART_W_B_ReadStop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_ReadStop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t *&#160;</td>
+          <td class="paramname"><em>remaining_bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provides API to abort ongoing read. Reception is still enabled after abort(). Any characters received after abort() and before the transfer is reset in the next call to read(), will arrive via the callback function with event UART_W_B_EVENT_RX_CHAR. Implements <a class="el" href="group___u_a_r_t___a_p_i.html#acb47c360a2ac4ddd36e53f0a4ad71b92">uart_api_t::readStop</a></p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">remaining_bytes</td><td>Pointer to the remaining bytes.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>UART_W_B transaction aborted successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>The requested Abort direction is unsupported.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html">Common Error Codes</a> or functions called by this function for other possible return codes. This function calls:<ul>
+<li><a class="el" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a3188207ba386da0ec85946e134b4327a">transfer_api_t::disable</a> </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="gaba4e1eed957af77398a9bb96200241ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaba4e1eed957af77398a9bb96200241ac">&#9670;&nbsp;</a></span>R_UART_W_B_BaudCalculate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_BaudCalculate </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___w___b.html#ga89f38ad49a2f855efb03923bc815c533">uart_w_b_baud_rate_t</a>&#160;</td>
+          <td class="paramname"><em>baudrate</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___w___b.html#structuart__w__b__baud__setting__t">uart_w_b_baud_setting_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_baud_setting</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Calculates baud rate register settings. Evaluates and determines the best possible settings set to the baud rate related registers.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">baudrate</td><td>Baud rate [bps]. For example, 19200, 57600, 115200, etc. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">p_baud_setting</td><td>Baud setting information stored here if successful.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Baud rate is set successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Null pointer or invalid system clock. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Baud rate is '0',or invalid. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga5c6b5ab04d0c32a617978c186e74be43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5c6b5ab04d0c32a617978c186e74be43">&#9670;&nbsp;</a></span>R_UART_W_B_TxReady()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_UART_W_B_TxReady </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___u_a_r_t___a_p_i.html#gad04bd656a84140eaef1e8aa0f86564a8">uart_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool *&#160;</td>
+          <td class="paramname"><em>tx_is_ready</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Checks if transmission is finished, or if tx line is ready for next transmission.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to the instance control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">tx_is_ready</td><td>Maximum number of byte information .</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Information stored in provided p_info. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>Pointer to UART_W_B control block or tx_is_ready is NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -7,5 +7,6 @@ var searchData=
   ['https_5fcallback_5fargs_5ft',['https_callback_args_t',['../group___h_t_t_p_s___a_p_i.html#structhttps__callback__args__t',1,'']]],
   ['https_5fcfg_5ft',['https_cfg_t',['../group___h_t_t_p_s___a_p_i.html#structhttps__cfg__t',1,'']]],
   ['https_5finstance_5ft',['https_instance_t',['../group___h_t_t_p_s___a_p_i.html#structhttps__instance__t',1,'']]],
-  ['https_5fw_5finstance_5fctrl_5ft',['https_w_instance_ctrl_t',['../group___h_t_t_p_s___w.html#structhttps__w__instance__ctrl__t',1,'']]]
+  ['https_5fw_5finstance_5fctrl_5ft',['https_w_instance_ctrl_t',['../group___h_t_t_p_s___w.html#structhttps__w__instance__ctrl__t',1,'']]],
+  ['huk_5fdata_5ft',['huk_data_t',['../structhuk__data__t.html',1,'']]]
 ];

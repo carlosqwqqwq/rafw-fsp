@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.13"/>
-<title>RAFW Flexible Software Package Documentation: SPI_W (r_spi_w)</title>
+<title>RAFW Flexible Software Package Documentation: SPI (r_spi_w)</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -242,7 +242,7 @@ $(document).ready(function(){initNavTree('group___s_p_i___w.html','');});
 <a href="#define-members">Macros</a> &#124;
 <a href="#enum-members">Enumerations</a>  </div>
   <div class="headertitle">
-<div class="title">SPI_W (r_spi_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___c_o_n_n_e_c_t_i_v_i_t_y___m_o_d_u_l_e_s.html">Connectivity</a></div></div>  </div>
+<div class="title">SPI (r_spi_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___c_o_n_n_e_c_t_i_v_i_t_y___m_o_d_u_l_e_s.html">Connectivity</a></div></div>  </div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
@@ -298,7 +298,7 @@ Features</h2>
 </li>
 <li>Interrupt generation based on configurable TX or RX FIFO thresholds</li>
 <li>Support Full Duplex Mode</li>
-<li>DTC Support (RA6B1, RA6W3, RA6U1)</li>
+<li>DTC Support (RA6B1)</li>
 <li>DMAC Support</li>
 <li>Callback Events<ul>
 <li>Transfer Complete <a class="anchor" id="um_spi_api_rx_overflow_callback"></a></li>
@@ -398,7 +398,7 @@ High when idle</li>
 <tr class="tree_none">
 <td>Bit Order</td><td>MSB First</td><td>MSB First </td><td>Select the data bit order. LSB First is not supported. </td></tr>
 <tr class="tree_none">
-<td>Callback</td><td>Name must be a valid C symbol</td><td>spi_callback </td><td>A user callback function can be provided. If this callback function is provided, it will be called from the interrupt service routine (ISR). </td></tr>
+<td>Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>A user callback function can be provided. If this callback function is provided, it will be called from the interrupt service routine (ISR). </td></tr>
 <tr class="tree_none">
 <td>Select Chip(Chip Select)</td><td><ul style="margin-top:0;margin-bottom:0;">
 <li>
@@ -450,7 +450,7 @@ Disabled</li>
 <h2><a class="anchor" id="r-spi_w-clock-configuration"></a>
 Clock Configuration</h2>
 <p>(RA6W1/RA6W2) The clock for SPI can be configured via the <b>Clocks</b> tab of the RA6W1/RA6W2 Configuration editor or by using the CGC Interface at run-time.</p>
-<p>(RA6B1/RA6W3/RA6U1) The driver's clock for each SPI channel is controlled by DivN, derived from the SYSCLK. You can adjust the clock frequency for each channel by setting the desired bitrate. The driver will automatically compute and set the closest achievable clock frequency to match your specified bitrate. The formula used to calculate the divider value is:</p>
+<p>(RA6B1) The driver's clock for each SPI channel is controlled by DivN, derived from the SYSCLK. You can adjust the clock frequency for each channel by setting the desired bitrate. The driver will automatically compute and set the closest achievable clock frequency to match your specified bitrate. The formula used to calculate the divider value is:</p>
 <p>Divider = Input Clock Frequency / Desired Bitrate</p>
 <p>This formula ensures efficient operation of the SPI interface at the desired data rate by adjusting the clock frequency appropriately.</p>
 <h2><a class="anchor" id="r-spi_w-pin-configuration"></a>
@@ -567,7 +567,7 @@ Generic interrupt priority. </td></tr>
 <td class="fieldname">
 gen_irq</td>
 <td class="fielddoc">
-Generic interrrupt IRQ number. </td></tr>
+Generic interrupt IRQ number. </td></tr>
 <tr><td class="fieldtype">
 <a id="a10204162fc1644ca5d4283b67787adb2"></a>bool</td>
 <td class="fieldname">
@@ -1021,6 +1021,7 @@ uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="g
   <table class="retval">
     <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
     <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
     <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
   </table>
   </dd>
@@ -1122,7 +1123,7 @@ uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="g
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

@@ -1,0 +1,333 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: BLE Driver (r_ble_w_lite)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___b_l_e___l_i_t_e.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="headertitle">
+<div class="title">BLE Driver (r_ble_w_lite)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___n_e_t_w_o_r_k_i_n_g___m_o_d_u_l_e_s.html">Networking</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<p>Driver for the Bluetooth protocol subsystem on RAFW MCUs. This module implements the <a class="el" href="group___b_l_e___a_p_i.html">BLE Interface</a>. </p>
+<h1><a class="anchor" id="r-ble-lite-overview"></a>
+Overview</h1>
+<p>The Bluetooth Low Energy (BLE) library in Lite variant configuration (r_ble_w) provides the R_BLE API for the RAFW Bluetooth protocol subsystem. The Lite variant supports Peripheral and Broadcaster applications with a GATT Server. This module can be used with application and profile code generated by <a href="https://www.renesas.com/qe-ble">QE for BLE</a>.</p>
+<h2><a class="anchor" id="r-ble-lite-features"></a>
+Features</h2>
+<ul>
+<li>Common<ul>
+<li>Open/Close the BLE protocol stack.</li>
+<li>Execute BLE protocol stack processing.</li>
+<li>Add an event to the BLE protocol stack internal queue.</li>
+</ul>
+</li>
+<li><a class="el" href="group___g_a_p___a_p_i.html">GAP</a><ul>
+<li>Legacy advertising in Peripheral and Broadcaster roles.</li>
+<li>Peripheral connections, pairing, and LE Secure Connections.</li>
+<li>LE 2M PHY, LE Coded PHY, and LE Data Packet Length Extension.</li>
+</ul>
+</li>
+<li><a class="el" href="group___g_a_t_t___c_o_m_m_o_n___a_p_i.html">GATT Common</a><ul>
+<li>Get MTU size.</li>
+</ul>
+</li>
+<li><a class="el" href="group___g_a_t_t___s_e_r_v_e_r___a_p_i.html">GATT Server</a><ul>
+<li>Initialize the GATT Server.</li>
+<li>Send notifications and indications.</li>
+</ul>
+</li>
+<li><a class="el" href="group___l2_c_a_p___a_p_i.html">L2CAP</a><ul>
+<li>LE L2CAP connection-oriented channels.</li>
+</ul>
+</li>
+</ul>
+<h2><a class="anchor" id="r-ble-lite-supported-features"></a>
+Supported features</h2>
+<p>For feature availability across the variants, see <a class="el" href="group___b_l_e___a_b_s___w.html#rm-ble-abs-w-library-variant-catalog">BLE Library Variant Catalog</a>.</p>
+<h2><a class="anchor" id="r-ble-lite-target-devices"></a>
+Target Devices</h2>
+<ul>
+<li>RA6B1</li>
+</ul>
+<h1><a class="anchor" id="r-ble-lite-configuration"></a>
+Configuration</h1>
+<p>Select the Lite variant to use the <code>libr_ble_lite</code> library and the corresponding Lite CMAC controller image. The module requires FreeRTOS and the CMAC.</p>
+<ul>
+<li>Enable FreeRTOS dynamic memory allocation and recursive mutexes.</li>
+<li>Set FreeRTOS Total Heap Size to at least 10240 bytes, as required by the module configuration. Application tasks and other modules may require additional heap memory.</li>
+<li>Enable <code>CMAC|IPC Used</code> and <code>CMAC|Save NMI Context</code> in the BSP configuration.</li>
+</ul>
+<h2><a class="anchor" id="r-ble-lite-pin-configuration"></a>
+Pin Configuration</h2>
+<p>This module does not use I/O pins.</p>
+<h1><a class="anchor" id="r-ble-lite-usage_notes"></a>
+Usage Notes</h1>
+<p>The following figure shows the software structure of the BLE FSP module. </p><div class="image">
+<object type="image/svg+xml" data="r_ble_fsp_ble_software_structure.svg">r_ble_fsp_ble_software_structure.svg</object>
+<div class="caption">
+BLE software structure</div></div>
+<p> The BLE FSP module consists of the BLE library. The BLE Application uses the <a class="el" href="group___b_l_e___a_p_i.html">R_BLE API</a> provided by the BLE library. QE for BLE generates the BLE base skeleton program as a starting point for the BLE Application, along with BLE Profile code including the Profile API.</p>
+<p>Use <a class="el" href="group___b_l_e___a_p_i.html#ga96e018e46221096ede90c56659b4be86">R_BLE_Open</a> to open the protocol stack and call <a class="el" href="group___b_l_e___a_p_i.html#gae2474ef5857658b666c558bab4faa5aa">R_BLE_Execute</a> to process BLE events.</p>
+<p>After adding the BLE Abstraction module, select the BLE library variant that supports the roles and features required by your application.</p>
+<h2><a class="anchor" id="r-ble-lite-limitations"></a>
+Limitations</h2>
+<ul>
+<li>After selecting a BLE library variant, manually configure the linker settings in each project to reference the corresponding CMAC binary image. Selecting a variant does not automatically update these linker settings. Update them whenever the selected variant changes.</li>
+<li>Configuration properties shared with other variants do not enable features absent from the Lite library. Select a variant supporting the required feature rather than relying on the presence of a configuration property.</li>
+</ul>
+<h3><a class="anchor" id="r-ble-lite-cmac-linker-settings"></a>
+CMAC Binary Linker Settings</h3>
+<p>For a GNU toolchain project in e2 studio:</p>
+<ol type="1">
+<li>Generate the project content to copy the selected variant's CMAC binary image into the project.</li>
+<li>Right-click the project and select <b>Properties &gt; C/C++ Build &gt; Settings</b>. Select each build configuration that will be used, such as Debug and Release.</li>
+<li>Under <b>Tool Settings &gt; GNU Arm Cross C Linker &gt; Miscellaneous</b>, set the <b>Linker flags (-Xlinker [option])</b> entries in the following order:</li>
+</ol>
+<div class="fragment"><div class="line">--format=binary</div><div class="line">&quot;../ra/fsp/lib/r_ble_w/ble_controller_images/ra6b1/ftdf_none-le_lite/ra6b1-CMAC_FW.bin&quot;</div><div class="line">--format=default</div></div><!-- fragment --><p>In the path above, replace <code>ra6b1</code> with the model name of the MCU used in your project, including the MCU name in <code>ra6b1-CMAC_FW.bin</code>. Use the corresponding CMAC binary image provided for that MCU and the selected BLE library variant.</p>
+<ol type="1">
+<li>Replace the existing CMAC binary path if one is already configured; do not add a second CMAC image. Adjust the relative path if the build output directory differs from the usual Debug or Release directory.</li>
+<li>Select <b>Apply and Close</b>, then rebuild the project. Repeat the path update whenever the BLE library variant changes.</li>
+</ol>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

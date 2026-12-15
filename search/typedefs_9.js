@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['ota_5fctrl_5ft',['ota_ctrl_t',['../group___o_t_a___a_p_i.html#ga02dc241703d79917f2f118d4ad092b60',1,'rm_ota_w_api.h']]]
+  ['lvd_5fctrl_5ft',['lvd_ctrl_t',['../group___l_v_d___a_p_i.html#gafc2fa0c7d61c75abca4c3446af93fb3a',1,'r_lvd_api.h']]]
 ];

@@ -1,0 +1,1806 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: ADC (r_adc_w_b)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___a_d_c___w___b.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">ADC (r_adc_w_b)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___a_n_a_l_o_g___m_o_d_u_l_e_s.html">Analog</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:gad447ffc9045b1e92d70f6dbae8aee640"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gad447ffc9045b1e92d70f6dbae8aee640">R_ADC_W_B_Open</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#structadc__cfg__t">adc_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:gad447ffc9045b1e92d70f6dbae8aee640"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga62f2881279918c128faa1ce78a929129"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga62f2881279918c128faa1ce78a929129">R_ADC_W_B_ScanCfg</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, void const *const p_scan_cfg)</td></tr>
+<tr class="separator:ga62f2881279918c128faa1ce78a929129"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gada04f6f21baae43b5cd93be2bc2e234f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gada04f6f21baae43b5cd93be2bc2e234f">R_ADC_W_B_CallbackSet</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *const p_api_ctrl, void(*p_callback)(<a class="el" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> *), void *const p_context, <a class="el" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:gada04f6f21baae43b5cd93be2bc2e234f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9b4f2d18a93399448f9049ba3f3ca0ef"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga9b4f2d18a93399448f9049ba3f3ca0ef">R_ADC_W_B_ScanStart</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl)</td></tr>
+<tr class="separator:ga9b4f2d18a93399448f9049ba3f3ca0ef"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga00cbd5cbba64ff1354c5ab31beed6b7d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga00cbd5cbba64ff1354c5ab31beed6b7d">R_ADC_W_B_ScanGroupStart</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#gaee17c30275c1c9376cc485a62ea121eb">adc_group_mask_t</a> group_mask)</td></tr>
+<tr class="separator:ga00cbd5cbba64ff1354c5ab31beed6b7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga29eaaaf2ae81709312d8a2ed03d4ee0c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga29eaaaf2ae81709312d8a2ed03d4ee0c">R_ADC_W_B_ScanStop</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl)</td></tr>
+<tr class="separator:ga29eaaaf2ae81709312d8a2ed03d4ee0c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab439413ea8049aefd0301c24cf759356"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gab439413ea8049aefd0301c24cf759356">R_ADC_W_B_StatusGet</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#structadc__status__t">adc_status_t</a> *p_status)</td></tr>
+<tr class="separator:gab439413ea8049aefd0301c24cf759356"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7a29aeb0830725fb7217629b1b613f82"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga7a29aeb0830725fb7217629b1b613f82">R_ADC_W_B_Read</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a> const channel_id, uint16_t *const p_data)</td></tr>
+<tr class="separator:ga7a29aeb0830725fb7217629b1b613f82"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabefe5de3971a0f93e3fee0604ec39729"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gabefe5de3971a0f93e3fee0604ec39729">R_ADC_W_B_Read32</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a> const channel_id, uint32_t *const p_data)</td></tr>
+<tr class="separator:gabefe5de3971a0f93e3fee0604ec39729"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1332524135f09039bd36efce6b86c1f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga1332524135f09039bd36efce6b86c1f5">R_ADC_W_B_FifoRead</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#gaee17c30275c1c9376cc485a62ea121eb">adc_group_mask_t</a> const group_mask, <a class="el" href="group___a_d_c___w___b.html#structadc__w__b__fifo__read__t">adc_w_b_fifo_read_t</a> *const p_data)</td></tr>
+<tr class="separator:ga1332524135f09039bd36efce6b86c1f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadc4922efa38acaaafa8b2c8e795f54ec"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gadc4922efa38acaaafa8b2c8e795f54ec">R_ADC_W_B_InfoGet</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#structadc__info__t">adc_info_t</a> *p_adc_info)</td></tr>
+<tr class="separator:gadc4922efa38acaaafa8b2c8e795f54ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2ea5965c19f00f3988f6d2037c737e1d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga2ea5965c19f00f3988f6d2037c737e1d">R_ADC_W_B_Close</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *p_ctrl)</td></tr>
+<tr class="separator:ga2ea5965c19f00f3988f6d2037c737e1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf576a2db15beef90192696d3dc82003c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gaf576a2db15beef90192696d3dc82003c">R_ADC_W_B_Calibrate</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *const p_ctrl, void const *p_extend)</td></tr>
+<tr class="separator:gaf576a2db15beef90192696d3dc82003c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabe316e4f522c30e7e6f6b43f26855fae"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gabe316e4f522c30e7e6f6b43f26855fae">R_ADC_W_B_OffsetSet</a> (<a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *const p_ctrl, <a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a> const reg_id, int32_t offset)</td></tr>
+<tr class="separator:gabe316e4f522c30e7e6f6b43f26855fae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the ADC_W_B peripheral on RA MCUs. This module implements the <a class="el" href="group___a_d_c___a_p_i.html">ADC Interface</a>. </p>
+<h1><a class="anchor" id="r-adc_w_b-overview"></a>
+Overview</h1>
+<h2><a class="anchor" id="r-adc_w_b-features"></a>
+Features</h2>
+<p>The ADC_W_B module supports the following features:</p>
+<ul>
+<li>16 bit resolution</li>
+<li>Selectable Effective Number of Bits (ENOB) to trade off accuracy versus throughput via hardware oversampling (ADC_CONV_NRS).<ul>
+<li>ENOB &gt;10 (16 conversions averaged): up to ~15.6 kS/s (single channel, 120-cycle sample duration)</li>
+<li>ENOB &gt;9 (2 conversions averaged): up to ~1 MS/s (single channel, 8-cycle sample duration)</li>
+<li>ENOB &gt;8 (single conversion, Single-Ended only): up to ~250 kS/s (single channel, 120-cycle sample duration)</li>
+</ul>
+</li>
+<li>8 single-ended or 4 differential channels</li>
+<li>Battery and internal supplies monitoring channels</li>
+<li>Configurable scan modes:<ul>
+<li>Single Scan: Performs one scan of configured channels and stops.</li>
+<li>Continuous Scan: Continuously scans configured channels until stopped.</li>
+<li>Group Single Scan: Scans two distinct groups of channels once upon trigger.</li>
+<li>Group Continuous Scan: Continuously scans groups.</li>
+</ul>
+</li>
+<li>Configurable Vbat attenuation</li>
+<li>Oversampling and configurable sample intervals.</li>
+<li>Optional digital filters (moving average or CIC filters).</li>
+<li>Compare/threshold windows on up to 8 logical compare channels.</li>
+<li>Optional ADC circular buffer.</li>
+<li>Internal or external reference voltage of 1.5V</li>
+<li>Self-calibration</li>
+<li>Manual-calibration</li>
+<li>Group scan compare interrupts.</li>
+<li>Optional callback when scan completes</li>
+</ul>
+<h1><a class="anchor" id="r-adc_w_b-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for r_adc_w_b</h2>
+The following build time configurations are defined in fsp_cfg/r_adc_w_b_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected, code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for Analog &gt; ADC (r_adc_w_b)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Analog &gt; ADC (r_adc_w_b). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Name</td><td>Name must be a valid C symbol</td><td>g_adc_w_b0 </td><td>Module Name </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Operation Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Single Scan</li>
+<li>
+Continuous Scan</li>
+<li>
+Group Single Scan</li>
+<li>
+Group Continuous Scan</li>
+</ul>
+</td><td>Single Scan </td><td>Specifies the operation mode for ADC. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Input Signal</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Single Ended</li>
+<li>
+Differential</li>
+</ul>
+</td><td>Single Ended </td><td>Select ADC signal input type. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Effective Number of Bits (ENOB)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+ENOB &gt;8</li>
+<li>
+ENOB &gt;9</li>
+<li>
+ENOB &gt;10</li>
+</ul>
+</td><td>ENOB &gt;10 </td><td>Selects the target ENOB (Table 127). The required ADC_CONV_NRS oversampling ratio is automatically derived from this selection and the Input Signal mode. ENOB &gt;8 is only achievable in Single-Ended mode. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Sampling Configuration  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Sample Duration</td><td>Refer to the RAFW Configuration tool for available options.</td><td>120 Clock Cycles </td><td>Specify the duration of the sample period at adc clock cycles </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Sample Rate (HZ)</td><td>Must be a valid number between 3.815 and 2666666.</td><td>976.5625 </td><td>Specify the desired sample rate. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Chopper Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Enable </td><td>Enables ADC chopper stabilization (ADC_CTRL3_REG[ADC_CHOP]), which cancels DC offset and improves conversion accuracy. Recommended enabled, especially in Differential mode. In Single-Ended mode this is optional but cannot be enabled when Sample Duration is 2 or 8 ADC clock cycles (ADC_SMPL_TIME &lt;= 1). </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interrupts  </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority  </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 0 / Non-Group  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 0 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 0 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 0 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 1  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 1 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 1 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 1 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 2  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 2 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 2 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 2 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 3  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 3 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 3 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 3 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 4  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 4 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 4 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 4 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 5  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 5 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 5 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 5 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 6  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 6 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 6 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 6 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_3">
+<td class="tree_lvl_3" colspan="4"><span class="chevron-collapsed"></span> Interrupts &gt; Thresholds Priority &gt; Channel 7  </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Upper Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 7 interrupt priority for Upper threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Lower Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 7 interrupt priority for Lower threshold exceed. </td></tr>
+<tr class="tree_lvl_3_item">
+<td class="tree_lvl_3_cell">Within Threshold</td><td>MCU Specific Options</td><td></td><td>Select Channel 7 interrupt priority for Within threshold limits. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Callback</td><td>Must be a valid C symbol</td><td>NULL </td><td>A user callback function. If this callback function is provided, it is called from the interrupt service routine (ISR) each time and ADC operation completes. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Scan End Priority</td><td>MCU Specific Options</td><td></td><td>Select interrupt priority for scan end. Common isr for both scan and group scan mode </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Inputs  </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Inputs &gt; Scan Mode  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Positive Input (Ch. 0)</td><td>MCU Specific Options</td><td></td><td>ADC positive input selection (CMP0 path in Standard Scan). Used in Single Scan and Continuous Scan; not used in Group Scan modes. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Negative Input</td><td>MCU Specific Options</td><td></td><td>ADC negative input selection. Used only when Input Signal is Differential in Single Scan and Continuous Scan; not used in Group Scan modes. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Inputs &gt; Group Scan Mode  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 0 (Pair 0)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 0 at P022 for group scan mode. In Differential mode, pairs with Channel 1. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 1 (Pair 0)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 1 at P021 for group scan mode. In Differential mode, pairs with Channel 0. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 2 (Pair 1)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 2 at P020 for group scan mode. In Differential mode, pairs with Channel 3. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 3 (Pair 1)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 3 at P019 for group scan mode. In Differential mode, pairs with Channel 2. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 4 (Pair 2)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 4 at P018 for group scan mode. In Differential mode, pairs with Channel 5. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 5 (Pair 2)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 5 at P009 for group scan mode. In Differential mode, pairs with Channel 4. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 6 (Pair 3)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 6 at P007 for group scan mode. In Differential mode, pairs with Channel 7. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 7 (Pair 3)</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable Channel 7 at P008 for group scan mode. In Differential mode, pairs with Channel 6. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Overwrite Fifo</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Select if data in circular buffer can be overwritten if buffer is full. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Voltage Thresholds (mV)  </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Voltage Thresholds (mV) &gt; Upper Threshold  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 0 / Non-Group</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 0 or Non-Group upper voltage threshold. Also used for rail inputs </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 1</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 1 upper voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 2</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 2 upper voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 3</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 3 upper voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 4</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 4 upper voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 5</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 5 upper voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 6</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 6 upper voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 7</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 7 upper voltage threshold. </td></tr>
+<tr class="tree_lvl_2">
+<td class="tree_lvl_2" colspan="4"><span class="chevron-collapsed"></span> Voltage Thresholds (mV) &gt; Lower Threshold  </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 0 / Non-Group</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 0 or Non-Group lower voltage threshold. Also used for rail inputs. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 1</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 1 lower voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 2</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 2 lower voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 3</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 3 lower voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 4</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 4 lower voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 5</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 5 lower voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 6</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 6 lower voltage threshold. </td></tr>
+<tr class="tree_lvl_2_item">
+<td class="tree_lvl_2_cell">Group Channel 7</td><td>Must be a valid integer</td><td>0 </td><td>Select Group Channel 7 lower voltage threshold. </td></tr>
+<tr class="tree_none">
+<td>Vbat Attenuation</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+4X Attenuator (input voltages up to 5.75 V allowed)</li>
+<li>
+2X Attenuator (input voltages up to 3 V allowed)</li>
+<li>
+1.33X Attenuator (input voltages up to 2 V allowed)</li>
+<li>
+3X Attenuator (input voltages up to 4.5 V allowed)</li>
+</ul>
+</td><td>4X Attenuator (input voltages up to 5.75 V allowed) </td><td>Specify the desired attenuation level on Vbat. </td></tr>
+<tr class="tree_none">
+<td>Reference Voltage</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Internal</li>
+<li>
+External (P017)</li>
+</ul>
+</td><td>Internal </td><td>Select the reference voltage. External reference should be 1.5V typical </td></tr>
+<tr class="tree_none">
+<td>Enable DMA Transfer</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable</li>
+<li>
+Enable</li>
+</ul>
+</td><td>Disable </td><td>Enable the DMA transfer of ADC results. </td></tr>
+</table>
+</p>
+<h1><a class="anchor" id="r-adc_w_b-Prerequisite"></a>
+Prerequisite</h1>
+<p>Before calling the driver API, ensure the hardware environment is prepared:</p>
+<p>Clocks: The ADC peripheral clock must be enabled. Pins: Any external analog input pins (Channels 0-7) must be configured as Analog Inputs in the Pin Function Controller.</p>
+<h1><a class="anchor" id="r-adc_w_b-usage_notes"></a>
+Usage Notes</h1>
+<h2>Configurable ENOB</h2>
+<p>The ADC hardware is 16-bit wide, but one raw conversion produces approximately 9 effective bits of accuracy. Higher ENOB is achieved by hardware oversampling: the ADC performs multiple internal conversions and averages them, controlled by the ADC_CONV_NRS field (Number of Redundant Samples). The driver derives the required NRS automatically from the ENOB selection and input mode.</p>
+<table class="doxtable">
+<tr>
+<th>e2studio Option </th><th>SE NRS </th><th>Conversions per sample (N_CONV)  </th></tr>
+<tr>
+<td>ENOB &gt;8 </td><td>0 </td><td>1 (Single-Ended only) </td></tr>
+<tr>
+<td>ENOB &gt;9 </td><td>1 </td><td>2 </td></tr>
+<tr>
+<td>ENOB &gt;10 </td><td>4 </td><td>16 </td></tr>
+</table>
+<p>The <code>&gt;</code> notation is a minimum guarantee; actual ENOB depends on source impedance and PCB noise.</p>
+<p><b>Differential mode:</b> ENOB &gt;8 is not available in Differential mode. The hardware minimum for Differential input is NRS=0 with chopper active, which forces N_CONV=2. Use ENOB &gt;9 or ENOB &gt;10 for Differential measurements.</p>
+<p><b>Chopper interaction:</b> When Chopper Mode is enabled (always active in Differential mode, optional in Single-Ended mode), N_CONV is forced to a minimum of 2 even when ENOB &gt;8 is selected.</p>
+<p>The output data format remains 16-bit regardless of this setting.</p>
+<h2>Input mode</h2>
+<ul>
+<li>Supports Single-Ended inputs.</li>
+<li>Supports Differential inputs (selecting specific Positive and Negative terminals).</li>
+<li>Internal rail monitoring (e.g., VBAT) in Standard Scan Modes.</li>
+</ul>
+<h2>Sample Duration</h2>
+<p>The Sample Duration controls how long the ADC connects the input pin to its internal sampling capacitor before beginning the conversion. It is specified in ADC clock cycles (ADC clock = 32 MHz, 1 cycle = 31.25 ns). Options range from 2 cycles (62.5 ns) to 120 cycles (3750 ns).</p>
+<p>A longer duration improves accuracy for high-impedance sources (e.g. resistor dividers, thermistors) by allowing the sampling capacitor to fully charge. For low-impedance sources a shorter duration increases throughput.</p>
+<dl class="section note"><dt>Note</dt><dd>In Single-Ended mode with Chopper Mode enabled, Sample Duration must be at least 16 ADC clock cycles; the 2-cycle and 8-cycle options are forbidden.</dd></dl>
+<h2>Sample Rate</h2>
+<p>The Sample Rate (Hz) sets how frequently a complete conversion cycle fires, programmed into the 21-bit ADC_INTERVAL register (125 ns resolution). The driver converts the Hz value automatically: </p><pre class="fragment">ADC_INTERVAL = floor(1e9 / sample_rate / 125)
+</pre><h3>Speed-Accuracy-Channel Count Tradeoff</h3>
+<p>The achievable sample rate is constrained by the total time each conversion cycle requires (RA6B1 datasheet, Chapter 28): </p><pre class="fragment">T_total = N_channels x N_CONV x (T_SAMPLE + 250 ns)
+sample_rate &lt;= 1 / T_total
+</pre><p>Where:</p><ul>
+<li><code>N_channels</code> = number of enabled channels (differential pairs each count as 1)</li>
+<li><code>N_CONV</code> = conversions averaged per sample (1, 2, or 16, see Configurable ENOB)</li>
+<li><code>T_SAMPLE</code> = sample duration in ns (clock cycles x 31.25 ns)</li>
+<li><code>250 ns</code> = fixed conversion time (hardware constant)</li>
+</ul>
+<p>Setting a Sample Rate that exceeds this limit triggers a constraint error in e2studio. To achieve a higher rate: reduce Sample Duration, select a lower ENOB, or reduce the number of active channels.</p>
+<h2>Filter</h2>
+<p>Selects the digital filter applied to oversampled data if filtering is enabled (moving average or CIC orders).</p>
+<h2>Reference</h2>
+<p>Selects the reference voltage source (ADC_VREF_INTERNAL, ADC_VREF_EXTERNAL)</p>
+<h2>Vbat attenuator</h2>
+<p>Specify the desired attenuation level on Vbat (4x, 2x, 1.33x, 3x). </p><dl class="section note"><dt>Note</dt><dd>Enabling the attenuator requires a longer sampling time. </dd>
+<dd>
+The attenuation can only be used during VBAT measurements, otherwise this setting is ignored.</dd></dl>
+<h2>ADC buffer</h2>
+<p>The ADC features a data storage buffer. This is a ring buffer consisting of eight entries to sequentially store up to eight ADC converted data values of the corresponding eight ADC channels. If the ADC_SCAN_BUFFER_MODE bit of the ADC_SCAN_MODE_REG is set and the group scan is on continuous mode, the A/D results are overwritten on each A/D conversion. If a channel group scan sampling cycle is completed, a maskable IRQ is generated and the stored results are read through the ADC_RESULT_REG. SW must read several times to gather results from all selected ADC channels. Samples are stored in order, from the lowest to highest channel number.</p>
+<p>Data can be retrieved using the read API or the <a class="el" href="group___a_d_c___w___b.html#ga1332524135f09039bd36efce6b86c1f5">R_ADC_W_B_FifoRead</a> function.</p>
+<h2>ADC_W_B Operation Modes</h2>
+<p>The driver supports four primary operational modes, single-scan and continuous-scan, group-single-scan and group-continuous-scan. In continues modes scans continue until <a class="el" href="group___a_d_c___w___b.html#ga29eaaaf2ae81709312d8a2ed03d4ee0c">R_ADC_W_B_ScanStop()</a> is called.</p>
+<h3>Single Scan Mode</h3>
+<ul>
+<li>Performs a one-time conversion of a selected channel or available power rail</li>
+</ul>
+<h3>Continuous Scan Mode</h3>
+<ul>
+<li>Continuously converts the selected channel or power rail until stopped.</li>
+</ul>
+<h3>Group Single Scan Mode</h3>
+<ul>
+<li>Allows scanning a mask of multiple external channels sequentially</li>
+</ul>
+<h3>Group Continuous Scan Mode</h3>
+<ul>
+<li>Allows scanning a mask of multiple external channels sequentially until stopped.</li>
+</ul>
+<h3>Channel Configuration &amp; Scan Modes</h3>
+<p>The method for selecting channels differs fundamentally between Standard Scan and Group Scan modes.</p>
+<p>Standard Scan Mode (Positive/Negative Selection): In ADC_MODE_SINGLE_SCAN or ADC_MODE_CONTINUOUS_SCAN, the driver does not use a channel mask. Instead, it focuses on a specific signal path(channel/rail). The user explicitly selects a Positive Channel input and, if required for differential mode, a Negative Channel input. The ADC performs conversions exclusively on this selected positive/negative pair.</p>
+<p>Read validation in Standard Scan Mode: In <a class="el" href="group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164a1ac4130959b24d8426fd8f59326a5630">ADC_MODE_SINGLE_SCAN</a> and <a class="el" href="group___a_d_c___a_p_i.html#gga760a8dafdcddcfadfea0aa3e01159164adb8344d57ee438ee90c65b79ff4f3e12">ADC_MODE_CONTINUOUS_SCAN</a>, <a class="el" href="group___a_d_c___w___b.html#ga7a29aeb0830725fb7217629b1b613f82">R_ADC_W_B_Read</a> accepts only the channel(s) configured as active inputs. Any other channel returns FSP_ERR_INVALID_CHANNEL.</p><ul>
+<li><b>Single-Ended</b>: only <a class="el" href="group___a_d_c___w___b.html#a3945b2a4ab9c3b135bef00a4878afb7c">adc_w_b_scan_cfg_t::channel_input_p</a> is valid.</li>
+<li><b>Differential</b>: <a class="el" href="group___a_d_c___w___b.html#a3945b2a4ab9c3b135bef00a4878afb7c">adc_w_b_scan_cfg_t::channel_input_p</a> and <a class="el" href="group___a_d_c___w___b.html#a0d7804167a008f793f2539936971df3d">adc_w_b_scan_cfg_t::channel_input_n</a> are both valid, but both return the same differential result. The ADC measures the difference between the two inputs, so no independent result exists for the negative channel.</li>
+<li><b>Internal Rail</b> (VBAT, VDDA, VDD, ...): only ADC_CHANNEL_0 is valid; internal rail results are cached at index 0.</li>
+</ul>
+<p>Validation is always performed against the scan configuration passed to the most recent successful <a class="el" href="group___a_d_c___w___b.html#ga62f2881279918c128faa1ce78a929129">R_ADC_W_B_ScanCfg</a> call, so reconfiguring the driver with a different <a class="el" href="group___a_d_c___w___b.html#structadc__w__b__scan__cfg__t">adc_w_b_scan_cfg_t</a> also updates the set of channels accepted by <a class="el" href="group___a_d_c___w___b.html#ga7a29aeb0830725fb7217629b1b613f82">R_ADC_W_B_Read</a>.</p>
+<p>Group Scan Mode (Channel Masking): In ADC_MODE_GROUP_SINGLE_SCAN or ADC_MODE_GROUP_CONTINUOUS_SCAN, the driver allows for scanning multiple channels defined by a bitmask. The user provides a Channel Mask (e.g., ADC_CHANNEL_0 | ADC_CHANNEL_1). Restriction: Internal rails (such as VBAT, VDDA, VDD) cannot be selected in Group Scan mode. Only external analog inputs are supported here. The ADC iterates through every channel enabled in this mask. This mode is designed for monitoring multiple channels in a sequence.</p>
+<p>Read validation in Group Scan Mode: When using <a class="el" href="group___a_d_c___w___b.html#ga7a29aeb0830725fb7217629b1b613f82">R_ADC_W_B_Read</a> in group scan modes, only channels included in the configured group mask are valid read targets. Reading a channel not present in the group mask returns FSP_ERR_INVALID_CHANNEL.</p>
+<h2>Window Comparator Settings</h2>
+<ul>
+<li>Compare thresholds (low, high):<ul>
+<li>Configured through <a class="el" href="group___a_d_c___w___b.html#structadc__w__b__compare__cfg__t">adc_w_b_compare_cfg_t</a> entries in <a class="el" href="group___a_d_c___w___b.html#a619aa7064ae8eea55817fe643820e6dd">adc_w_b_scan_cfg_t.compare_trhs</a>[0..7].</li>
+<li>compare_trhs[0] is also used for rail detection and non‑group measurements.</li>
+</ul>
+</li>
+</ul>
+<h2>Calibration</h2>
+<p>Supports both a hardware FSM-based auto-calibration and manual calibration (for offset and common-mode voltage trimming).</p>
+<ul>
+<li>The ADC unit includes a hardware Finite State Machine (FSM) that performs auto-calibration, typically during initialization. The FSM automatically adjusts internal trim registers to compensate for offset and common-mode errors.</li>
+</ul>
+<dl class="section note"><dt>Note</dt><dd>The automatic hardware FSM does not report a success/failure status flag. It is a self-contained hardware process.</dd></dl>
+<ul>
+<li>The driver also supports a manual calibration sequence.</li>
+</ul>
+<dl class="section note"><dt>Note</dt><dd>The calibration_status found in the <a class="el" href="group___a_d_c___a_p_i.html#structadc__info__t">adc_info_t</a> structure is only valid and updated after performing a manual calibration. It does not reflect the status of the automatic hardware FSM.</dd></dl>
+<h3>Trim Values</h3>
+<p>Offset Errors: Adjustments for positive and negative offsets (trim_off_p, trim_off_n). Common Mode Errors: Adjustments for comparator offsets (trim_cmp_p, trim_cmp_n).</p>
+<p>Regardless of the calibration method (Auto or Manual), the calculated trim values (trim_off_n, trim_off_p, trim_cmp_n, trim_cmp_p) can be retrieved using the infoGet API.</p>
+<h2>Interrupts (IRQs) and Events</h2>
+<p>The driver relies on specific hardware interrupts to manage data flow and events. Special attention must be paid to the Channel 0 / Compare interrupts, as their routing changes based on the active scan mode.</p>
+<h3>Scan Complete IRQ</h3>
+<p>Fires when the ADC finishes converting the configured sequence. This interrupt triggers the ADC_EVENT_SCAN_COMPLETE callback event, indicating data is ready to be read.</p>
+<h3>Channel 0 / Window Compare IRQs</h3>
+<p>The hardware interrupts often labeled as "Channel 0 Compare" (Upper, Lower, Within) are dynamic resources. Their behavior depends entirely on the Scan Mode:</p>
+<p>In Standard Scan Mode: These IRQs are routed to the currently selected Positive/Negative pair or internal power rail. Even though the hardware vector is named "Channel 0," it effectively acts as the "Active Conversion Compare" interrupt for whatever single ended or differential measure is currently being converted.</p>
+<p>In Group Scan Mode: These IRQs are strictly bound to group Channel 0.</p>
+<p>If ADC_CHANNEL_0 is selected in the group mask, the compare events will fire based on Channel 0's voltage. If ADC_CHANNEL_0 is not in the mask, these compare interrupts are unused and will not trigger for other channels in the group.</p>
+<p>The same logic applies for every ADC_CHANNEL_N group channel selected in the group mask and the activation of Channel N Compare (Upper, Lower, Within) irqs.</p>
+<h3>Callback Events</h3>
+<p>The user-defined callback function receives an <a class="el" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> structure containing the event type:</p>
+<p>ADC_EVENT_SCAN_COMPLETE: Data is ready. ADC_EVENT_WINDOW_COMPARE_UPPER: Input voltage exceeded the upper threshold. ADC_EVENT_WINDOW_COMPARE_LOWER: Input voltage dropped below the lower threshold. ADC_EVENT_WINDOW_COMPARE_WITHIN: Input voltage is inside the defined range.</p>
+<h2>GPIO Pins</h2>
+<p>For all scan modes the user can explicitly select the inputs below.</p>
+<p>Channel 0 at P0[22] Channel 1 at P0[21] Channel 2 at P0[20] Channel 3 at P0[19] Channel 4 at P0[18] Channel 5 at P0[9] Channel 6 at P0[7] Channel 7 at P0[8]</p>
+<p>If differential mode is enabled within a group scan, the channel pairings are hard-coded by hardware:</p>
+<p>Pair 0: Group Channel 0 &amp; Group Channel 1 Pair 1: Group Channel 2 &amp; Group Channel 3 Pair 2: Group Channel 4 &amp; Group Channel 5 Pair 3: Group Channel 6 &amp; Group Channel 7</p>
+<dl class="section note"><dt>Note</dt><dd>A pair can have only one member enabled. For example, if only Group Channel 0 is enabled (Channel 1 disabled), the ADC will produce one differential measurement result (Channel 0 - Channel 1) instead of two results. If both channels in the pair are enabled, two separate differential results are produced. This flexibility allows users to configure differential measurements on a single channel if needed. <h2>When Interrupts Are Not Enabled</h2>
+</dd></dl>
+<p>Interrupt functionality is enabled by default. If the user does not provide a callback scan complete interrupt is disabled, <a class="el" href="group___a_d_c___w___b.html#gab439413ea8049aefd0301c24cf759356">R_ADC_W_B_StatusGet()</a> can be used to poll the ADC_W_B driver to determine when the scan has completed. <a class="el" href="group___a_d_c___w___b.html#ga7a29aeb0830725fb7217629b1b613f82">R_ADC_W_B_Read()</a> is used to access the converted ADC_W_B result.</p>
+<h1><a class="anchor" id="r-adc_w_b-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>This is a basic example of minimal use of the ADC_W_B in an application.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="keyword">extern</span> <span class="keyword">const</span> <a class="code" href="group___a_d_c___w___b.html#structadc__w__b__scan__cfg__t">adc_w_b_scan_cfg_t</a> g_adc_w_b0_scan_cfg;</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> adc_w_b_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Initializes the module. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#gad447ffc9045b1e92d70f6dbae8aee640">R_ADC_W_B_Open</a>(&amp;g_adc_w_b0_ctrl, &amp;g_adc_w_b0_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Enable channels. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga62f2881279918c128faa1ce78a929129">R_ADC_W_B_ScanCfg</a>(&amp;g_adc_w_b0_ctrl, &amp;g_adc_w_b0_scan_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start one or more scan groups by calling R_ADC_W_B_ScanStart(). */</span></div><div class="line">    (void) <a class="code" href="group___a_d_c___w___b.html#ga9b4f2d18a93399448f9049ba3f3ca0ef">R_ADC_W_B_ScanStart</a>(&amp;g_adc_w_b0_ctrl);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Wait for conversion to complete. */</span></div><div class="line">    <a class="code" href="group___a_d_c___a_p_i.html#structadc__status__t">adc_status_t</a> status = {.<a class="code" href="group___a_d_c___a_p_i.html#a276869569116678c7838ef506fceb77b">state</a> = <a class="code" href="group___a_d_c___a_p_i.html#gga2783ab2e29809bf0a50bc66c6fa8d3c6abe1c11b191e48669cc5129aca45800d7">ADC_STATE_SCAN_IN_PROGRESS</a>};</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (<a class="code" href="group___a_d_c___a_p_i.html#gga2783ab2e29809bf0a50bc66c6fa8d3c6a618306d7336575e80aa3d79865a52c2d">ADC_STATE_IDLE</a> != status.<a class="code" href="group___a_d_c___a_p_i.html#a276869569116678c7838ef506fceb77b">state</a>)</div><div class="line">    {</div><div class="line">        (void) <a class="code" href="group___a_d_c___w___b.html#gab439413ea8049aefd0301c24cf759356">R_ADC_W_B_StatusGet</a>(&amp;g_adc_w_b0_ctrl, &amp;status);</div><div class="line">    }</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Read converted data. */</span></div><div class="line">    uint16_t channel_0_conversion_result;</div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga7a29aeb0830725fb7217629b1b613f82">R_ADC_W_B_Read</a>(&amp;g_adc_w_b0_ctrl, <a class="code" href="group___a_d_c___a_p_i.html#ggaafc4060027875f8fe46242b0656d7814a69dddf5b6edfe54ac25b653d8f62d104">ADC_CHANNEL_0</a>, &amp;channel_0_conversion_result);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>DMAC Transfer Example</h2>
+<p>This example demonstrates the transfer of ADC results in the group scan mode with two channels through DMAC using Normal Transfer mode, where an ADC result is transferred each time a conversion is completed.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="preprocessor">#define ADC_SCAN_CHANNELS    (2)</span></div><div class="line"><span class="preprocessor">#define ADC_NUM_OF_SCANS     (128)</span></div><div class="line"><span class="preprocessor">#define ADC_DATA0_SIZE       (ADC_SCAN_CHANNELS * ADC_NUM_OF_SCANS)</span></div><div class="line"></div><div class="line"><span class="keyword">static</span> uint32_t         g_adc_data0[ADC_DATA0_SIZE];</div><div class="line"><span class="keyword">static</span> <span class="keyword">volatile</span> uint8_t g_adc_w_b_dmac_callback_count = 0U;</div><div class="line"></div><div class="line"><span class="comment">/* DMAC callback */</span></div><div class="line"><span class="keywordtype">void</span> adc_w_b_dmac_callback (<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#structtransfer__callback__args__t">dmac_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(p_args);</div><div class="line"></div><div class="line">    g_adc_w_b_dmac_callback_count = 1;</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> adc_w_b_dmac_transfer_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    <span class="comment">/* Initializes ADC_W_B module. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#gad447ffc9045b1e92d70f6dbae8aee640">R_ADC_W_B_Open</a>(&amp;g_adc_w_b0_ctrl, &amp;g_adc_w_b0_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Enable channels. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga62f2881279918c128faa1ce78a929129">R_ADC_W_B_ScanCfg</a>(&amp;g_adc_w_b0_ctrl, &amp;g_adc_w_b0_scan_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Set destination address and number of transfers for DMA. */</span></div><div class="line">    g_transfer0_cfg.<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#af99b114594ac2d55aae0c9e11f703164">p_info</a>-&gt;<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#acc20817272cf1db573a1dbc54a9cb3bf">p_dest</a> = g_adc_data0;</div><div class="line">    g_transfer0_cfg.<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#af99b114594ac2d55aae0c9e11f703164">p_info</a>-&gt;<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#aa92c5d06d07e7d13c16f9704a431c7cb">length</a> = ADC_SCAN_CHANNELS * ADC_NUM_OF_SCANS;</div><div class="line"></div><div class="line">    <span class="comment">/* Open and enable DMAC channel to transfer ADC results. */</span></div><div class="line">    err = <a class="code" href="group___d_m_a_c___w___b.html#ga5331b721a1bb0dca699161f6d106bf19">R_DMAC_W_B_Open</a>(&amp;g_transfer0_ctrl, &amp;g_transfer0_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___d_m_a_c___w___b.html#ga2a316a466ade68f91ac57a2bd200d38a">R_DMAC_W_B_Enable</a>(&amp;g_transfer0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Initialize DMA callback counter */</span></div><div class="line">    g_adc_w_b_dmac_callback_count = 0;</div><div class="line"></div><div class="line">    <span class="comment">/* Start one or more scan groups. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga9b4f2d18a93399448f9049ba3f3ca0ef">R_ADC_W_B_ScanStart</a>(&amp;g_adc_w_b0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait for DMA transfer to complete. */</span></div><div class="line">    <span class="keywordflow">while</span> (!g_adc_w_b_dmac_callback_count)</div><div class="line">    {</div><div class="line">    }</div><div class="line"></div><div class="line">    <span class="comment">/* Stop scan. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga29eaaaf2ae81709312d8a2ed03d4ee0c">R_ADC_W_B_ScanStop</a>(&amp;g_adc_w_b0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Converted data can be read from g_adc_data0[] */</span></div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>DTC Transfer Example</h2>
+<p>This example demonstrates the transfer of ADC results in the group scan mode with two channels through DTC using Block Transfer mode, where two ADC results are transferred as a block each time a scan is completed.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="preprocessor">#define ADC_SCAN_CHANNELS    (2)</span></div><div class="line"><span class="preprocessor">#define ADC_NUM_OF_SCANS     (128)</span></div><div class="line"><span class="preprocessor">#define ADC_DATA1_SIZE       (ADC_SCAN_CHANNELS * ADC_NUM_OF_SCANS)</span></div><div class="line"></div><div class="line"><span class="keyword">static</span> uint32_t         g_adc_data1[ADC_DATA1_SIZE];</div><div class="line"><span class="keyword">static</span> <span class="keyword">volatile</span> uint8_t g_adc_w_b_dtc_callback_count = 0U;</div><div class="line"></div><div class="line"><span class="comment">/* DTC callback */</span></div><div class="line"><span class="keywordtype">void</span> adc_w_b_dtc_callback (<a class="code" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(p_args);</div><div class="line"></div><div class="line">    g_adc_w_b_dtc_callback_count = 1;</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keywordtype">void</span> adc_w_b_dtc_transfer_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = FSP_SUCCESS;</div><div class="line"></div><div class="line">    <span class="comment">/* Initializes ADC_W_B module. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#gad447ffc9045b1e92d70f6dbae8aee640">R_ADC_W_B_Open</a>(&amp;g_adc_w_b0_ctrl, &amp;g_adc_w_b0_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Enable channels. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga62f2881279918c128faa1ce78a929129">R_ADC_W_B_ScanCfg</a>(&amp;g_adc_w_b0_ctrl, &amp;g_adc_w_b0_scan_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Set destination address and number of blocks for DTC. */</span></div><div class="line">    g_transfer0_cfg.<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#af99b114594ac2d55aae0c9e11f703164">p_info</a>-&gt;<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#acc20817272cf1db573a1dbc54a9cb3bf">p_dest</a>     = g_adc_data1;</div><div class="line">    g_transfer0_cfg.<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#af99b114594ac2d55aae0c9e11f703164">p_info</a>-&gt;<a class="code" href="group___t_r_a_n_s_f_e_r___a_p_i.html#a9781e58bb7cb2ee40de446936d523814">num_blocks</a> = ADC_NUM_OF_SCANS;</div><div class="line"></div><div class="line">    <span class="comment">/* Open and enable DTC channel to transfer ADC results. */</span>    </div><div class="line">    err = <a class="code" href="group___d_t_c___w.html#ga308baa3b2af45039b415060954088b4c">R_DTC_W_Open</a>(&amp;g_transfer1_ctrl, &amp;g_transfer1_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    err = <a class="code" href="group___d_t_c___w.html#ga88b4f23e9c66973f81ee674bc499123a">R_DTC_W_Enable</a>(&amp;g_transfer1_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Initialize DTC callback counter */</span></div><div class="line">    g_adc_w_b_dtc_callback_count = 0;</div><div class="line"></div><div class="line">    <span class="comment">/* Start one or more scan groups. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga9b4f2d18a93399448f9049ba3f3ca0ef">R_ADC_W_B_ScanStart</a>(&amp;g_adc_w_b0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait for DTC transfer to complete. */</span></div><div class="line">    <span class="keywordflow">while</span> (!g_adc_w_b_dtc_callback_count)</div><div class="line">    {</div><div class="line">    }</div><div class="line"></div><div class="line">    <span class="comment">/* Stop scan. */</span></div><div class="line">    err = <a class="code" href="group___a_d_c___w___b.html#ga29eaaaf2ae81709312d8a2ed03d4ee0c">R_ADC_W_B_ScanStop</a>(&amp;g_adc_w_b0_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Converted data can be read from g_adc_data1[] */</span></div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structadc__w__b__compare__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__compare__cfg__t">adc_w_b_compare_cfg_t</a></td></tr>
+<tr class="separator:structadc__w__b__compare__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structadc__w__b__scan__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__scan__cfg__t">adc_w_b_scan_cfg_t</a></td></tr>
+<tr class="separator:structadc__w__b__scan__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structadc__w__b__channels__isr__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__channels__isr__cfg__t">adc_w_b_channels_isr_cfg_t</a></td></tr>
+<tr class="separator:structadc__w__b__channels__isr__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structadc__w__b__fifo__data__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__fifo__data__t">adc_w_b_fifo_data_t</a></td></tr>
+<tr class="separator:structadc__w__b__fifo__data__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structadc__w__b__fifo__read__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__fifo__read__t">adc_w_b_fifo_read_t</a></td></tr>
+<tr class="separator:structadc__w__b__fifo__read__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structadc__w__b__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__extended__cfg__t">adc_w_b_extended_cfg_t</a></td></tr>
+<tr class="separator:structadc__w__b__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structadc__w__b__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__instance__ctrl__t">adc_w_b_instance_ctrl_t</a></td></tr>
+<tr class="separator:structadc__w__b__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga9ca6217b586be05330dd0dd7c60a8a5f"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga9ca6217b586be05330dd0dd7c60a8a5f">adc_w_b_input_mode_t</a> </td></tr>
+<tr class="separator:ga9ca6217b586be05330dd0dd7c60a8a5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6b31cdaf092a28bb3bb48b21b2806ef1"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga6b31cdaf092a28bb3bb48b21b2806ef1">adc_w_b_channel_mask_t</a> </td></tr>
+<tr class="separator:ga6b31cdaf092a28bb3bb48b21b2806ef1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6884810860f461aa7180a3003a14d4c5"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga6884810860f461aa7180a3003a14d4c5">adc_w_b_vref_control_t</a> </td></tr>
+<tr class="separator:ga6884810860f461aa7180a3003a14d4c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae51b23bf59cef4577b9219da87a0e84e"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#gae51b23bf59cef4577b9219da87a0e84e">adc_w_b_attenuation_lvl_t</a> </td></tr>
+<tr class="separator:gae51b23bf59cef4577b9219da87a0e84e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga102e50eb66cef2f12df2bdd2c2225c27"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga102e50eb66cef2f12df2bdd2c2225c27">adc_w_b_sample_period_t</a> </td></tr>
+<tr class="separator:ga102e50eb66cef2f12df2bdd2c2225c27"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4926f3d44e366bbb8a8f910d6273a2dc"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ga4926f3d44e366bbb8a8f910d6273a2dc">adc_w_b_nrs_t</a> </td></tr>
+<tr class="separator:ga4926f3d44e366bbb8a8f910d6273a2dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structadc__w__b__compare__cfg__t" id="structadc__w__b__compare__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structadc__w__b__compare__cfg__t">&#9670;&nbsp;</a></span>adc_w_b_compare_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct adc_w_b_compare_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ADC comparison settings </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ac95730c0883654555e213f07026f9dea"></a>uint16_t</td>
+<td class="fieldname">
+compare_low_thr</td>
+<td class="fielddoc">
+Specify the low threshold. </td></tr>
+<tr><td class="fieldtype">
+<a id="a65ae3769dd2dd5b565e7c4f4917fcef5"></a>uint16_t</td>
+<td class="fieldname">
+compare_high_thr</td>
+<td class="fielddoc">
+Specify the high threshold. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structadc__w__b__scan__cfg__t" id="structadc__w__b__scan__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structadc__w__b__scan__cfg__t">&#9670;&nbsp;</a></span>adc_w_b_scan_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct adc_w_b_scan_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ADC_W_B active channels configuration </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a4a0e79a0f14e7256f33c33ba2d878a67"></a>bool</td>
+<td class="fieldname">
+override_buf</td>
+<td class="fielddoc">
+Select if data in circular buffer can be overwritten. </td></tr>
+<tr><td class="fieldtype">
+<a id="a5b9c617efe2e47baf55d6709db3155de"></a><a class="el" href="group___a_d_c___a_p_i.html#gaee17c30275c1c9376cc485a62ea121eb">adc_group_mask_t</a></td>
+<td class="fieldname">
+group_mask</td>
+<td class="fielddoc">
+Specify the used channels at group scan mode. </td></tr>
+<tr><td class="fieldtype">
+<a id="a3945b2a4ab9c3b135bef00a4878afb7c"></a><a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a></td>
+<td class="fieldname">
+channel_input_p</td>
+<td class="fielddoc">
+ADC positive input selection. </td></tr>
+<tr><td class="fieldtype">
+<a id="a0d7804167a008f793f2539936971df3d"></a><a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a></td>
+<td class="fieldname">
+channel_input_n</td>
+<td class="fielddoc">
+ADC negative input selection. </td></tr>
+<tr><td class="fieldtype">
+<a id="a043c55602cdd26164e556a6b5173e1ab"></a><a class="el" href="group___a_d_c___w___b.html#gae51b23bf59cef4577b9219da87a0e84e">adc_w_b_attenuation_lvl_t</a></td>
+<td class="fieldname">
+vbat_attenuator</td>
+<td class="fielddoc">
+Attenuation level on Vbat. </td></tr>
+<tr><td class="fieldtype">
+<a id="aca5105be4956d016ef06b7e7a59cd8a2"></a>bool</td>
+<td class="fieldname">
+enable_dma</td>
+<td class="fielddoc">
+Enable/disable DMA functionality. </td></tr>
+<tr><td class="fieldtype">
+<a id="a619aa7064ae8eea55817fe643820e6dd"></a><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__compare__cfg__t">adc_w_b_compare_cfg_t</a></td>
+<td class="fieldname">
+compare_trhs[ADC_W_B_MAX_NUM_CHANNELS]</td>
+<td class="fielddoc">
+<p>Comparison settings for group channels (active channels at ADC_SCAN_MODE_REG) compare_trhs[0] is used for rails and non group measurements </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="ab9b67c3cfefe291aaf8925cba5a00a88"></a>bool</td>
+<td class="fieldname">
+chopper_mode</td>
+<td class="fielddoc">
+Enable/disable chopper mode. </td></tr>
+<tr><td class="fieldtype">
+<a id="a77318a230dcd547919b3fa4f060b37e2"></a>bool</td>
+<td class="fieldname">
+sign_change</td>
+<td class="fielddoc">
+Enable/disable conversion with opposite sign at input and output. </td></tr>
+<tr><td class="fieldtype">
+<a id="a005e91eff81317e9c2bfa2929dda4f4d"></a>bool</td>
+<td class="fieldname">
+mute_input</td>
+<td class="fielddoc">
+Enable/disable ADC mute. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structadc__w__b__channels__isr__cfg__t" id="structadc__w__b__channels__isr__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structadc__w__b__channels__isr__cfg__t">&#9670;&nbsp;</a></span>adc_w_b_channels_isr_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct adc_w_b_channels_isr_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ADC ISR configuration structure </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a71cf9580c92f2e1483609a70890adffb"></a>uint8_t</td>
+<td class="fieldname">
+compare_window_u_ipl_ch[ADC_W_B_MAX_NUM_CHANNELS]</td>
+<td class="fielddoc">
+ADC Compare Channel Upper threshold exceed IPL. </td></tr>
+<tr><td class="fieldtype">
+<a id="a5a0578fe3ec857bcbaac40d5ee492b94"></a>uint8_t</td>
+<td class="fieldname">
+compare_window_l_ipl_ch[ADC_W_B_MAX_NUM_CHANNELS]</td>
+<td class="fielddoc">
+ADC Compare Channel Lower threshold exceed IPL. </td></tr>
+<tr><td class="fieldtype">
+<a id="ace2e33f2442b9007f329a3c4dda12f95"></a>uint8_t</td>
+<td class="fieldname">
+compare_window_w_ipl_ch[ADC_W_B_MAX_NUM_CHANNELS]</td>
+<td class="fielddoc">
+ADC Compare Channel within threshold limits IPL. </td></tr>
+<tr><td class="fieldtype">
+<a id="a52d6a3e94ec22fa96c895ae5fbb143a5"></a>IRQn_Type</td>
+<td class="fieldname">
+compare_window_u_irq_ch[ADC_W_B_MAX_NUM_CHANNELS]</td>
+<td class="fielddoc">
+ADC Compare Channel Upper threshold exceed IRQ. </td></tr>
+<tr><td class="fieldtype">
+<a id="ae6a1d3b8b30ba05610c94a3acf2d9413"></a>IRQn_Type</td>
+<td class="fieldname">
+compare_window_l_irq_ch[ADC_W_B_MAX_NUM_CHANNELS]</td>
+<td class="fielddoc">
+ADC Compare Channel Lower threshold exceed IRQ. </td></tr>
+<tr><td class="fieldtype">
+<a id="a0a17a63bd90413d57856068241c5039b"></a>IRQn_Type</td>
+<td class="fieldname">
+compare_window_w_irq_ch[ADC_W_B_MAX_NUM_CHANNELS]</td>
+<td class="fielddoc">
+ADC Compare Channel within threshold limits IRQ. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structadc__w__b__fifo__data__t" id="structadc__w__b__fifo__data__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structadc__w__b__fifo__data__t">&#9670;&nbsp;</a></span>adc_w_b_fifo_data_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct adc_w_b_fifo_data_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ADC FIFO data type </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ab109916c5c1ef4bd4b8031687de36646"></a>uint16_t</td>
+<td class="fieldname">
+data</td>
+<td class="fielddoc">
+Conversion Data. </td></tr>
+<tr><td class="fieldtype">
+<a id="ab33fada6305522f8e92b8cfefb1a31c9"></a><a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a></td>
+<td class="fieldname">
+channel: 7</td>
+<td class="fielddoc">
+Channel number for data. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structadc__w__b__fifo__read__t" id="structadc__w__b__fifo__read__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structadc__w__b__fifo__read__t">&#9670;&nbsp;</a></span>adc_w_b_fifo_read_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct adc_w_b_fifo_read_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ADC FIFO Read data structure </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a6da0ea3b0dd87dbd99b1667226a9bec9"></a>uint8_t</td>
+<td class="fieldname">
+count</td>
+<td class="fielddoc">
+Number of valid FIFO data read. </td></tr>
+<tr><td class="fieldtype">
+<a id="a15d0167102ec4614eda46d2dec4e9d1d"></a><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__fifo__data__t">adc_w_b_fifo_data_t</a></td>
+<td class="fieldname">
+fifo_data[8]</td>
+<td class="fielddoc">
+FIFO data. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structadc__w__b__extended__cfg__t" id="structadc__w__b__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structadc__w__b__extended__cfg__t">&#9670;&nbsp;</a></span>adc_w_b_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct adc_w_b_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Extended configuration structure for ADC. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a27e8b6807b64d61105ab4a3444e924b2"></a><a class="el" href="group___a_d_c___w___b.html#ga9ca6217b586be05330dd0dd7c60a8a5f">adc_w_b_input_mode_t</a></td>
+<td class="fieldname">
+input_signal</td>
+<td class="fielddoc">
+Select between single or differential mode. </td></tr>
+<tr><td class="fieldtype">
+<a id="acdd8011a59093185bcd0050dcac9e553"></a><a class="el" href="group___a_d_c___w___b.html#ga4926f3d44e366bbb8a8f910d6273a2dc">adc_w_b_nrs_t</a></td>
+<td class="fieldname">
+nrs</td>
+<td class="fielddoc">
+Number of samples averaged per conversion (2^nrs). Higher values reduce noise and improve effective resolution at the cost of conversion time. See adc_w_b_nrs_t for ENOB values. </td></tr>
+<tr><td class="fieldtype">
+<a id="a77a8e83b71990dc5c2f2a487e6e43f40"></a><a class="el" href="group___a_d_c___w___b.html#ga102e50eb66cef2f12df2bdd2c2225c27">adc_w_b_sample_period_t</a></td>
+<td class="fieldname">
+sample_time</td>
+<td class="fielddoc">
+Specify the duration of the sample period. </td></tr>
+<tr><td class="fieldtype">
+<a id="ab6f5da011746b498ea4a9bb9d8f6f4d7"></a>uint32_t</td>
+<td class="fieldname">
+samples_interval_time</td>
+<td class="fielddoc">
+Interval between consecutive conversions in continuous and group scan modes, in 125 ns steps (max ~262 ms). Must be greater than or equal to the total ADC conversion time: N_CHANNELS x 2^nrs x (T_SAMPLE + 250 ns). </td></tr>
+<tr><td class="fieldtype">
+<a id="aba5f37c1706e8f92ef4204e7fb5fd870"></a><a class="el" href="group___a_d_c___w___b.html#ga6884810860f461aa7180a3003a14d4c5">adc_w_b_vref_control_t</a></td>
+<td class="fieldname">
+vref_control</td>
+<td class="fielddoc">
+VREF configuration options. </td></tr>
+<tr><td class="fieldtype">
+<a id="a6ee511f60bc010a9073975db45107057"></a>const <a class="el" href="group___a_d_c___w___b.html#structadc__w__b__channels__isr__cfg__t">adc_w_b_channels_isr_cfg_t</a> *</td>
+<td class="fieldname">
+p_channels_isr_cfg</td>
+<td class="fielddoc">
+Pointer to channels ISR configuration. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structadc__w__b__instance__ctrl__t" id="structadc__w__b__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structadc__w__b__instance__ctrl__t">&#9670;&nbsp;</a></span>adc_w_b_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct adc_w_b_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>ADC_W_B instance control block. DO NOT INITIALIZE. Initialized in <a class="el" href="group___a_d_c___a_p_i.html#afa184c06541e3fd9f90fc12ed775f468">adc_api_t::open()</a>. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:abe81e67e9a8792e75aa5f348cc5ff444"><td class="memItemLeft" align="right" valign="top"><a id="abe81e67e9a8792e75aa5f348cc5ff444"></a>
+ADC_Type *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#abe81e67e9a8792e75aa5f348cc5ff444">p_reg</a></td></tr>
+<tr class="memdesc:abe81e67e9a8792e75aa5f348cc5ff444"><td class="mdescLeft">&#160;</td><td class="mdescRight">Base register for this ADC. <br /></td></tr>
+<tr class="separator:abe81e67e9a8792e75aa5f348cc5ff444"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1900665a8acadffa7cb1137bd03c0e63"><td class="memItemLeft" align="right" valign="top"><a id="a1900665a8acadffa7cb1137bd03c0e63"></a>
+<a class="el" href="group___a_d_c___a_p_i.html#structadc__cfg__t">adc_cfg_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#a1900665a8acadffa7cb1137bd03c0e63">p_cfg</a></td></tr>
+<tr class="memdesc:a1900665a8acadffa7cb1137bd03c0e63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to configuration structure. <br /></td></tr>
+<tr class="separator:a1900665a8acadffa7cb1137bd03c0e63"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af8cb408ec48c1b3e503e3b4fcf04e0a2"><td class="memItemLeft" align="right" valign="top"><a id="af8cb408ec48c1b3e503e3b4fcf04e0a2"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#af8cb408ec48c1b3e503e3b4fcf04e0a2">opened</a></td></tr>
+<tr class="memdesc:af8cb408ec48c1b3e503e3b4fcf04e0a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Boolean to verify that the ADC has been initialized. <br /></td></tr>
+<tr class="separator:af8cb408ec48c1b3e503e3b4fcf04e0a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac1edb1cd3408e77bec82107188911c73"><td class="memItemLeft" align="right" valign="top"><a id="ac1edb1cd3408e77bec82107188911c73"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ac1edb1cd3408e77bec82107188911c73">initialized</a></td></tr>
+<tr class="memdesc:ac1edb1cd3408e77bec82107188911c73"><td class="mdescLeft">&#160;</td><td class="mdescRight">ADC is fully configured and ready for scanning. <br /></td></tr>
+<tr class="separator:ac1edb1cd3408e77bec82107188911c73"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aca2aee8ec946073c4324ee6dbb462e39"><td class="memItemLeft" align="right" valign="top"><a id="aca2aee8ec946073c4324ee6dbb462e39"></a>
+<a class="el" href="group___a_d_c___w___b.html#structadc__w__b__scan__cfg__t">adc_w_b_scan_cfg_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#aca2aee8ec946073c4324ee6dbb462e39">scan_cfg</a></td></tr>
+<tr class="memdesc:aca2aee8ec946073c4324ee6dbb462e39"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scan configuration for the ADC_W_B instance. <br /></td></tr>
+<tr class="separator:aca2aee8ec946073c4324ee6dbb462e39"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa02c1e0195e823d01d6020e2c6140c63"><td class="memItemLeft" align="right" valign="top"><a id="aa02c1e0195e823d01d6020e2c6140c63"></a>
+void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#aa02c1e0195e823d01d6020e2c6140c63">p_callback</a> )(<a class="el" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> *)</td></tr>
+<tr class="memdesc:aa02c1e0195e823d01d6020e2c6140c63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to callback that is called when an adc_event_t occurs. <br /></td></tr>
+<tr class="separator:aa02c1e0195e823d01d6020e2c6140c63"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad16141c859d80e373c1e0f71734b1c4b"><td class="memItemLeft" align="right" valign="top"><a id="ad16141c859d80e373c1e0f71734b1c4b"></a>
+<a class="el" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#ad16141c859d80e373c1e0f71734b1c4b">p_callback_memory</a></td></tr>
+<tr class="memdesc:ad16141c859d80e373c1e0f71734b1c4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to non-secure memory that can be used to pass arguments to a callback in non-secure memory. <br /></td></tr>
+<tr class="separator:ad16141c859d80e373c1e0f71734b1c4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8b67703c753c1e17c2235a0eeb800a5b"><td class="memItemLeft" align="right" valign="top"><a id="a8b67703c753c1e17c2235a0eeb800a5b"></a>
+uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___a_d_c___w___b.html#a8b67703c753c1e17c2235a0eeb800a5b">adc_channel_results</a> [BSP_FEATURE_ADC_W_B_MAX_NUM_CHANNELS]</td></tr>
+<tr class="memdesc:a8b67703c753c1e17c2235a0eeb800a5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cached per-channel conversion results (group scan mode) <br /></td></tr>
+<tr class="separator:a8b67703c753c1e17c2235a0eeb800a5b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga9ca6217b586be05330dd0dd7c60a8a5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9ca6217b586be05330dd0dd7c60a8a5f">&#9670;&nbsp;</a></span>adc_w_b_input_mode_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_d_c___w___b.html#ga9ca6217b586be05330dd0dd7c60a8a5f">adc_w_b_input_mode_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>ADC input mode. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga9ca6217b586be05330dd0dd7c60a8a5fa2e6230a92f68115912a7ac3de6aa1dd8"></a>ADC_W_B_INPUT_DIFFERENTIAL&#160;</td><td class="fielddoc"><p>Differential mode. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga9ca6217b586be05330dd0dd7c60a8a5fad2b1877171ba4e350ea4dd4803dc356a"></a>ADC_W_B_INPUT_SINGLE_ENDED&#160;</td><td class="fielddoc"><p>Single ended mode. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga6b31cdaf092a28bb3bb48b21b2806ef1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6b31cdaf092a28bb3bb48b21b2806ef1">&#9670;&nbsp;</a></span>adc_w_b_channel_mask_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_d_c___w___b.html#ga6b31cdaf092a28bb3bb48b21b2806ef1">adc_w_b_channel_mask_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Indexer for channels inputs used to non group mode. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1ac8a0724e446d2abf4d77a04835c3c9c2"></a>ADC_W_B_MASK_CHANNEL_OFF&#160;</td><td class="fielddoc"><p>No channels selected. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1aed700cc2b40ea9f5b480be80f3d6d5a9"></a>ADC_W_B_MASK_CHANNEL_0&#160;</td><td class="fielddoc"><p>Channel 0 mask. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1af99b9b05b2da0bf2de9df30fceae2eb0"></a>ADC_W_B_MASK_CHANNEL_1&#160;</td><td class="fielddoc"><p>Channel 1 mask. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1aae8e0003aee712f7c269b5f28e67a995"></a>ADC_W_B_MASK_CHANNEL_2&#160;</td><td class="fielddoc"><p>Channel 2 mask. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1a7b32a27e3087df7fe096cbd2385e18aa"></a>ADC_W_B_MASK_CHANNEL_3&#160;</td><td class="fielddoc"><p>Channel 3 mask. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1aa2706543ed052414687cb25ccc0c37f9"></a>ADC_W_B_MASK_CHANNEL_4&#160;</td><td class="fielddoc"><p>Channel 4 mask. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1a2b1136975f12c4619068921ede765778"></a>ADC_W_B_MASK_CHANNEL_5&#160;</td><td class="fielddoc"><p>Channel 5 mask. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1aba30f6d7b4a3e3c9ec374f02dadf428e"></a>ADC_W_B_MASK_CHANNEL_6&#160;</td><td class="fielddoc"><p>Channel 6 mask. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6b31cdaf092a28bb3bb48b21b2806ef1a33efe64c62c9724a3887539bd1ef5462"></a>ADC_W_B_MASK_CHANNEL_7&#160;</td><td class="fielddoc"><p>Channel 7 mask. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga6884810860f461aa7180a3003a14d4c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6884810860f461aa7180a3003a14d4c5">&#9670;&nbsp;</a></span>adc_w_b_vref_control_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_d_c___w___b.html#ga6884810860f461aa7180a3003a14d4c5">adc_w_b_vref_control_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga6884810860f461aa7180a3003a14d4c5aac95bd90d2c38921f610fe17917f5c6c"></a>ADC_W_B_VREF_CONTROL_INTERNAL&#160;</td><td class="fielddoc"><p>Internal reference voltage. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6884810860f461aa7180a3003a14d4c5af59c26e70b09bf44400adbfefc27763d"></a>ADC_W_B_VREF_CONTROL_EXTERNAL&#160;</td><td class="fielddoc"><p>External reference voltage from P0[17]. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gae51b23bf59cef4577b9219da87a0e84e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae51b23bf59cef4577b9219da87a0e84e">&#9670;&nbsp;</a></span>adc_w_b_attenuation_lvl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_d_c___w___b.html#gae51b23bf59cef4577b9219da87a0e84e">adc_w_b_attenuation_lvl_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Specify the desired attenuation level on Vbat </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae51b23bf59cef4577b9219da87a0e84ea62fea26f7d0162f7acd37ea2e373ead6"></a>ADC_W_B_ATTENUATOR_400X&#160;</td><td class="fielddoc"><p>Enabling 4X attenuator (input voltages up to 5.75 V allowed) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae51b23bf59cef4577b9219da87a0e84ea5ab5abc75857b661544146a22bfb9b0c"></a>ADC_W_B_ATTENUATOR_200X&#160;</td><td class="fielddoc"><p>Enabling 2X attenuator (input voltages up to 3 V allowed) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae51b23bf59cef4577b9219da87a0e84ea69f22c35516f7952be159e76da411e65"></a>ADC_W_B_ATTENUATOR_133X&#160;</td><td class="fielddoc"><p>Enabling 1.33X attenuator (input voltages up to 2 V allowed) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae51b23bf59cef4577b9219da87a0e84ea5c3c030769680d57b8ea1084dfe33674"></a>ADC_W_B_ATTENUATOR_300X&#160;</td><td class="fielddoc"><p>Enabling 3X attenuator (input voltages up to 4.5 V allowed) </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga102e50eb66cef2f12df2bdd2c2225c27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga102e50eb66cef2f12df2bdd2c2225c27">&#9670;&nbsp;</a></span>adc_w_b_sample_period_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_d_c___w___b.html#ga102e50eb66cef2f12df2bdd2c2225c27">adc_w_b_sample_period_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Specify the duration of the sample period in adc clock cycles </p>
+
+</div>
+</div>
+<a id="ga4926f3d44e366bbb8a8f910d6273a2dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4926f3d44e366bbb8a8f910d6273a2dc">&#9670;&nbsp;</a></span>adc_w_b_nrs_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___a_d_c___w___b.html#ga4926f3d44e366bbb8a8f910d6273a2dc">adc_w_b_nrs_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Number of averages per conversion (ADC_CONV_NRS). N_CONV = 2^NRS. ENOB values are from RA6B1 datasheet Table 127. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dca7152af80aaca63f326914cbe73488eb9"></a>ADC_W_B_NRS_0&#160;</td><td class="fielddoc"><p>SE &gt;8b / DIFF &gt;9b, 1 sample (2 if ADC_CHOP) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dca08ac5d6d8165030b0de116302a3eccf6"></a>ADC_W_B_NRS_1&#160;</td><td class="fielddoc"><p>SE/DIFF &gt;9b, 2 samples. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dca68a05e09289e6d9bb6a2b5b0208f7f5a"></a>ADC_W_B_NRS_2&#160;</td><td class="fielddoc"><p>SE &gt;9b / DIFF &gt;10b, 4 samples. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dca535183406ba9fb03816113392901ff3d"></a>ADC_W_B_NRS_3&#160;</td><td class="fielddoc"><p>SE &gt;9b / DIFF &gt;10b, 8 samples. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dca63bcdb30d0391a0f1f1eb6949edf37c0"></a>ADC_W_B_NRS_4&#160;</td><td class="fielddoc"><p>SE/DIFF &gt;10b, 16 samples. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dcab177adb97dccd0694c380f882a866e95"></a>ADC_W_B_NRS_5&#160;</td><td class="fielddoc"><p>SE/DIFF &gt;10b, 32 samples. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dcacebf0b46c2458f0b14a2a063f257e92c"></a>ADC_W_B_NRS_6&#160;</td><td class="fielddoc"><p>SE/DIFF &gt;10b, 64 samples. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga4926f3d44e366bbb8a8f910d6273a2dcaec879ad7c69a818de8d7da8c485ac2a9"></a>ADC_W_B_NRS_7&#160;</td><td class="fielddoc"><p>SE/DIFF &gt;10b, 128 samples. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="gad447ffc9045b1e92d70f6dbae8aee640"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad447ffc9045b1e92d70f6dbae8aee640">&#9670;&nbsp;</a></span>R_ADC_W_B_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#structadc__cfg__t">adc_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Configures ADC general setting like operation mode, selects auto calibration option. If provided, the function registers a callback function pointer for notifying the user whenever a scan has completed. Implements <a class="el" href="group___a_d_c___a_p_i.html#afa184c06541e3fd9f90fc12ed775f468">adc_api_t::open</a>.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Module is ready for use. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_HW_CONDITION</td><td>Required power domains are not enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>The instance control structure has already been opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga62f2881279918c128faa1ce78a929129"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga62f2881279918c128faa1ce78a929129">&#9670;&nbsp;</a></span>R_ADC_W_B_ScanCfg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_ScanCfg </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void const *const&#160;</td>
+          <td class="paramname"><em>p_scan_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Configures the ADC_W_B scan parameters. Also configures the adc sampling. Pass a pointer to <a class="el" href="group___a_d_c___w___b.html#structadc__w__b__scan__cfg__t">adc_w_b_scan_cfg_t</a> to p_scan_cfg. Implements <a class="el" href="group___a_d_c___a_p_i.html#a44289d7822720544751eb22e3d7d38ea">adc_api_t::scanCfg</a>.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Adc successfully configured either at scan mode or group scan mode. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Adc is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_STATE</td><td>Invalid Scan Configuration. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_CHANNEL</td><td>Invalid configured channel for group converter id. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gada04f6f21baae43b5cd93be2bc2e234f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gada04f6f21baae43b5cd93be2bc2e234f">&#9670;&nbsp;</a></span>R_ADC_W_B_CallbackSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_CallbackSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(<a class="el" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> *)&#160;</td>
+          <td class="paramname"><em>p_callback</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_context</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#structadc__callback__args__t">adc_callback_args_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_callback_memory</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Updates the user callback and has option of providing memory for callback structure. Implements <a class="el" href="group___a_d_c___a_p_i.html#a25d62d18aadd36fe959e71aa9e3d3dc5">adc_api_t::callbackSet</a></p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga9b4f2d18a93399448f9049ba3f3ca0ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9b4f2d18a93399448f9049ba3f3ca0ef">&#9670;&nbsp;</a></span>R_ADC_W_B_ScanStart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_ScanStart </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Start an ADC conversion</p>
+<dl class="section pre"><dt>Precondition</dt><dd>Call R_ADC_W_B_ScanCfg after R_ADC_W_B_Open before starting a scan.</dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Scan or group scan starts successfully </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Unit is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_INITIALIZED</td><td>Unit not initialized. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga00cbd5cbba64ff1354c5ab31beed6b7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga00cbd5cbba64ff1354c5ab31beed6b7d">&#9670;&nbsp;</a></span>R_ADC_W_B_ScanGroupStart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_ScanGroupStart </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaee17c30275c1c9376cc485a62ea121eb">adc_group_mask_t</a>&#160;</td>
+          <td class="paramname"><em>group_mask</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><a class="el" href="group___a_d_c___a_p_i.html#a2f9e091ca57ca2c58262f66ab5c341c9">adc_api_t::scanStart</a> is not supported. Use scanStart instead.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>Function not supported in this implementation. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga29eaaaf2ae81709312d8a2ed03d4ee0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga29eaaaf2ae81709312d8a2ed03d4ee0c">&#9670;&nbsp;</a></span>R_ADC_W_B_ScanStop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_ScanStop </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Force stop ADC operation.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>All scans stopped. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Adc is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_INITIALIZED</td><td>Adc is not initialized. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gab439413ea8049aefd0301c24cf759356"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab439413ea8049aefd0301c24cf759356">&#9670;&nbsp;</a></span>R_ADC_W_B_StatusGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_StatusGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#structadc__status__t">adc_status_t</a> *&#160;</td>
+          <td class="paramname"><em>p_status</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provides the status of any scan process that was started.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Module status stored in the provided pointer p_status </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Unit is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga7a29aeb0830725fb7217629b1b613f82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7a29aeb0830725fb7217629b1b613f82">&#9670;&nbsp;</a></span>R_ADC_W_B_Read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_Read </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a> const&#160;</td>
+          <td class="paramname"><em>channel_id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t *const&#160;</td>
+          <td class="paramname"><em>p_data</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Reads conversion results from a single channel or sensor.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data read into provided p_data. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Adc is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_INITIALIZED</td><td>Adc is not initialized. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_CHANNEL</td><td>Invalid channel requested for the current scan mode. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gabefe5de3971a0f93e3fee0604ec39729"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabefe5de3971a0f93e3fee0604ec39729">&#9670;&nbsp;</a></span>R_ADC_W_B_Read32()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_Read32 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a> const&#160;</td>
+          <td class="paramname"><em>channel_id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t *const&#160;</td>
+          <td class="paramname"><em>p_data</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Reads conversion results into a 32-bit result.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data read into provided p_data. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Adc is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_INITIALIZED</td><td>Adc is not initialized. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga1332524135f09039bd36efce6b86c1f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1332524135f09039bd36efce6b86c1f5">&#9670;&nbsp;</a></span>R_ADC_W_B_FifoRead()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_FifoRead </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaee17c30275c1c9376cc485a62ea121eb">adc_group_mask_t</a> const&#160;</td>
+          <td class="paramname"><em>group_mask</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___w___b.html#structadc__w__b__fifo__read__t">adc_w_b_fifo_read_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_data</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Reads conversion results from FIFO for the given group mask.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data read into provided p_data. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Adc is not open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_INITIALIZED</td><td>Adc is not initialized. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>Invalid group provided. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gadc4922efa38acaaafa8b2c8e795f54ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadc4922efa38acaaafa8b2c8e795f54ec">&#9670;&nbsp;</a></span>R_ADC_W_B_InfoGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_InfoGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#structadc__info__t">adc_info_t</a> *&#160;</td>
+          <td class="paramname"><em>p_adc_info</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provides the calibration data.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>Call R_ADC_W_B_Calibrate before calling this api.</dd></dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Info is read into p_adc_info. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Adc is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga2ea5965c19f00f3988f6d2037c737e1d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2ea5965c19f00f3988f6d2037c737e1d">&#9670;&nbsp;</a></span>R_ADC_W_B_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *&#160;</td>
+          <td class="paramname"><em>p_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>This function ends any scan in progress, disables interrupts, resets any compare thresholds and calibration data.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Module closed. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Unit is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaf576a2db15beef90192696d3dc82003c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf576a2db15beef90192696d3dc82003c">&#9670;&nbsp;</a></span>R_ADC_W_B_Calibrate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_Calibrate </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void const *&#160;</td>
+          <td class="paramname"><em>p_extend</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initiates a manual offset error calibration of the ADC_W_B. This function must be called before starting a scan and again whenever ADC_W_B configuration or state is changed.</p>
+<dl class="section note"><dt>Note</dt><dd>The application must wait for calibration to complete before using other ADC_W_B functionality.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_ctrl</td><td>Pointer to the instance control structure </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_extend</td><td>Unused argument</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Calibration successfully initiated. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_HW_CONDITION</td><td>Required adc power supplies are not enabled. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>An input argument is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>Unit is not open. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gabe316e4f522c30e7e6f6b43f26855fae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabe316e4f522c30e7e6f6b43f26855fae">&#9670;&nbsp;</a></span>R_ADC_W_B_OffsetSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_ADC_W_B_OffsetSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaff9488cd90102a90e5c5cbd45394d426">adc_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___a_d_c___a_p_i.html#gaafc4060027875f8fe46242b0656d7814">adc_channel_t</a> const&#160;</td>
+          <td class="paramname"><em>reg_id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t&#160;</td>
+          <td class="paramname"><em>offset</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><a class="el" href="group___a_d_c___a_p_i.html#a305b2c2466cd88fdddf6134db542dc7e">adc_api_t::offsetSet</a> is not supported on the ADC_W_B.</p>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_ERR_UNSUPPORTED</td><td>Function not supported in this implementation. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

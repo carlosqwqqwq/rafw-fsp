@@ -3,9 +3,12 @@ var searchData=
   ['xapnetparams',['xApNetParams',['../group___w_i_f_i.html#a909ea599fc72b19ceb405b02ff89d494',1,'WIFINetworkParamsExt_t']]],
   ['xband',['xBand',['../group___w_i_f_i___a_p_i.html#abc6f695b21555ff821ddedeb7d99b0b9',1,'WIFICapabilityInfo_t']]],
   ['xbandwidth',['xBandwidth',['../group___w_i_f_i___a_p_i.html#a417f6ccc63d76e056aae94fbbb8559c7',1,'WIFICapabilityInfo_t']]],
+  ['xdlmsinitiaterequestdecrypt',['xdlmsInitiateRequestDecrypt',['../group___r_s_i_p___p_r_o_t_e_c_t_e_d___a_p_i.html#ab92785b69704292a7e5c35848867a1ea',1,'rsip_api_t']]],
   ['xdns1',['xDns1',['../group___w_i_f_i___a_p_i.html#a4a054fbbf444287b4cd3a1c7e7e25d87',1,'WIFIIPConfiguration_t']]],
   ['xdns2',['xDns2',['../group___w_i_f_i___a_p_i.html#a86329f066deffb9e87d6f1ca09033b0a',1,'WIFIIPConfiguration_t']]],
   ['xentnetparams',['xEntNetParams',['../group___w_i_f_i.html#a7ec28a9926e9305e8856ba80f2860802',1,'WIFINetworkParamsExt_t']]],
+  ['xferabort',['xferAbort',['../structusbd__api__t.html#ae94691f0fc697e931130354c2ae50131',1,'usbd_api_t']]],
+  ['xferstart',['xferStart',['../structusbd__api__t.html#a574af493cf8d8a8b2b6712d2d9e867c3',1,'usbd_api_t']]],
   ['xgateway',['xGateway',['../group___w_i_f_i___a_p_i.html#a187b462b0e587cccd5cf3836e852d876',1,'WIFIIPConfiguration_t']]],
   ['xip_5fenter_5fcommand',['xip_enter_command',['../group___s_p_i___f_l_a_s_h___a_p_i.html#accd8433fbfc03e8a8bdb209c583c6ce9',1,'spi_flash_cfg_t']]],
   ['xip_5fexit_5fcommand',['xip_exit_command',['../group___s_p_i___f_l_a_s_h___a_p_i.html#a315a0b4fc25c20262fdbf762c389c109',1,'spi_flash_cfg_t']]],
@@ -20,5 +23,7 @@ var searchData=
   ['xreason',['xReason',['../group___w_i_f_i___a_p_i.html#a976e0d2c4bc9b0e59a7740cf03b965ff',1,'WiFiEventInfoDisconnected_t::xReason()'],['../group___w_i_f_i___a_p_i.html#ab619d23d660e9fb257291a26051b1d4c',1,'WiFiEventInfoConnectionFailed_t::xReason()'],['../group___w_i_f_i___a_p_i.html#a3242fbf68231f2a857d987c5a872c36b',1,'WiFiEventInfoAPStationDisconnected_t::xReason()']]],
   ['xregionssettings',['xRegionsSettings',['../structx_m_p_u___s_e_t_t_i_n_g_s.html#abe271f8ea47271a114bc8a0bebc285c4',1,'xMPU_SETTINGS']]],
   ['xsecurity',['xSecurity',['../group___w_i_f_i___a_p_i.html#a069e5ebdba235bdc5f7b151175e59c82',1,'WIFINetworkParams_t::xSecurity()'],['../group___w_i_f_i___a_p_i.html#aeab8da0d63ce4ffc7a3018a4a61bc0d1',1,'WIFIScanResult_t::xSecurity()'],['../group___w_i_f_i___a_p_i.html#adb17eee7fa43600fce3a8cba0d9165f3',1,'WIFINetworkProfile_t::xSecurity()'],['../group___w_i_f_i___a_p_i.html#a8d86cc12be9c5a977aefd0bd0ccff82e',1,'WIFIConnectionInfo_t::xSecurity()']]],
+  ['xtalk_5fstate',['xtalk_state',['../group___c_g_c___a_p_i.html#af974d3acc915bb3efc25bb6af8287644',1,'cgc_clocks_cfg_t']]],
+  ['xtalm_5fstate',['xtalm_state',['../group___c_g_c___a_p_i.html#ac3d3578f943c91eddb072a69f34a0641',1,'cgc_clocks_cfg_t']]],
   ['xtype',['xType',['../group___w_i_f_i___a_p_i.html#a2e8547e94dd12a62d599fba66420c435',1,'WIFIIPAddress_t']]]
 ];

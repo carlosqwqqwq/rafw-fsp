@@ -1,0 +1,559 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: TinyUSB Port (rm_tinyusb_port)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___r_m___t_i_n_y_u_s_b___p_o_r_t.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="headertitle">
+<div class="title">TinyUSB Port (rm_tinyusb_port)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___c_o_n_n_e_c_t_i_v_i_t_y___m_o_d_u_l_e_s.html">Connectivity</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<p>Port of the TinyUSB device stack to the USB Device Driver (r_usb_device_w) on RAFW MCUs. </p>
+<h1><a class="anchor" id="rm-tinyusb-port-overview"></a>
+Overview</h1>
+<p>The TinyUSB Port module connects the open-source <a href="https://docs.tinyusb.org/en/latest/">TinyUSB</a> device stack to the USB Device Driver (r_usb_device_w). It implements the TinyUSB Device Controller Driver (DCD) interface on top of the USB Device Driver, forwards USB Device Driver events (bus reset, suspend, resume, setup, transfer complete, VBUS) to TinyUSB, and provides ready-made device, configuration, BOS, and string descriptors generated from the e2 studio configuration.</p>
+<p>USB device classes are added to the TinyUSB Core stack as separate modules:</p>
+<ul>
+<li>TinyUSB CDC Class (virtual COM port)</li>
+<li>TinyUSB MSC Class (mass storage)</li>
+<li>TinyUSB HID Class (human interface device)</li>
+<li>TinyUSB DFU Class (device firmware upgrade)</li>
+</ul>
+<h2><a class="anchor" id="rm-tinyusb-port-features"></a>
+Features</h2>
+<p>The TinyUSB Port module supports the following features:</p>
+<ul>
+<li>USB device role, Full-Speed</li>
+<li>Bare-metal and FreeRTOS operation (selected automatically from the BSP RTOS setting)</li>
+<li>Composite devices built from any combination of the class modules that fits the endpoint budget (see <a class="el" href="group___r_m___t_i_n_y_u_s_b___p_o_r_t.html#rm-tinyusb-port-endpoint-budget">Endpoint Budget</a>)<ul>
+<li>CDC: 1 or 2 ports</li>
+<li>MSC: 1 interface</li>
+<li>HID: 1 or 2 interfaces, optional boot protocol (keyboard or mouse) and optional OUT endpoint</li>
+<li>DFU: 1 to 4 alternate settings</li>
+</ul>
+</li>
+<li>Configurable VID, PID, bcdDevice, manufacturer and product strings, configuration attributes and maximum power</li>
+<li>Automatic class-based PID when PID is set to <code>USB_PID</code></li>
+<li>Microsoft OS 2.0 (WinUSB) descriptors when the DFU class is used, so Windows hosts bind a driver automatically</li>
+<li>Weak application hooks for device, DFU, MSC, and HID events</li>
+<li>DFU download, manifest, and upload status callback registration</li>
+</ul>
+<h2><a class="anchor" id="rm-tinyusb-port-supported-devices"></a>
+Supported Devices</h2>
+<table class="doxtable">
+<tr>
+<th>RA6B1  </th></tr>
+<tr>
+<td>Supported </td></tr>
+</table>
+<h1><a class="anchor" id="rm-tinyusb-port-configuration"></a>
+Configuration</h1>
+<p>Add <b>TinyUSB Core (rm_tinyusb_port)</b> to the project by adding one or more TinyUSB class modules from <b>New Stack &gt; Connectivity</b>. The core module and the USB Device Driver (r_usb_device_w) are added automatically. Only one instance of the core and of each class module is allowed.</p>
+<p><h2>Build Time Configurations for rm_tinyusb_port</h2>
+The following build time configurations are defined in fsp_cfg/rm_tinyusb_port_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> USB Device  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">VID</td><td>Value must be an integer.</td><td>0xCafe </td><td>USB Vendor ID. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PID</td><td>Value must be USB_PID or an integer.</td><td>USB_PID </td><td>USB Product ID. Use USB_PID for automatic class-based PID, or set a fixed integer (for example 0x4003). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">bcdDevice</td><td>Value must be an integer.</td><td>0x0100 </td><td>Device release number in binary-coded decimal. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> USB Strings  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Manufacturer</td><td>String length must be 31 characters or less.</td><td>TinyUSB </td><td>USB manufacturer string descriptor. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Product</td><td>String length must be 31 characters or less.</td><td>TinyUSB Device </td><td>USB product string descriptor. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> USB Configuration  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Attributes</td><td>Value must be an integer.</td><td>0x00 </td><td>Configuration attributes bitfield: 0x00 bus-powered, 0x20 remote wakeup, 0x40 self-powered. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Max Power (mA)</td><td>Value must be an integer.</td><td>100 </td><td>Maximum bus power in mA reported in configuration descriptor. </td></tr>
+<tr class="tree_none">
+<td>Parameter checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for Connectivity &gt; TinyUSB Core (rm_tinyusb_port)</h2>
+<table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Name</td><td>Name must be a valid C symbol</td><td>g_rm_tinyusb_port0 </td><td>Module name. </td></tr>
+<tr class="tree_none">
+<td>USB role</td><td>USB Device</td><td>USB Device </td><td>USB role for TinyUSB. </td></tr>
+<tr class="tree_none">
+<td>USB speed</td><td>USB AUTO</td><td>USB AUTO </td><td>USB speed mode. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="rm-tinyusb-port-class-configuration"></a>
+Class Configuration</h2>
+<p><h2>Build Time Configurations for tinyusb_cdc_class</h2>
+The following build time configurations are defined in fsp_cfg/tinyusb_cdc_class_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Strings  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">CDC Port 1</td><td>String length must be 31 characters or less.</td><td>CDC Port 1 </td><td>USB interface string for CDC port 1. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">CDC Port 2</td><td>String length must be 31 characters or less.</td><td>CDC Port 2 </td><td>USB interface string for CDC port 2 (used only when 2 ports are enabled). </td></tr>
+<tr class="tree_none">
+<td>Number of CDC ports</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+1 port</li>
+<li>
+2 ports</li>
+</ul>
+</td><td>1 port </td><td>Number of CDC ports (1 or 2). Each port requires 3 endpoints (1 IN notification + 2 for bulk data IN/OUT). </td></tr>
+</table>
+ <h2>Build Time Configurations for tinyusb_msc_class</h2>
+The following build time configurations are defined in fsp_cfg/tinyusb_msc_class_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Strings  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">MSC 1 Interface</td><td>String length must be 31 characters or less.</td><td>TinyUSB MSC 1 </td><td>USB interface string for MSC interface 1. </td></tr>
+<tr class="tree_none">
+<td>LUN count</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+1 LUN</li>
+<li>
+2 LUNs</li>
+<li>
+3 LUNs</li>
+<li>
+4 LUNs</li>
+<li>
+5 LUNs</li>
+<li>
+6 LUNs</li>
+<li>
+7 LUNs</li>
+<li>
+8 LUNs</li>
+</ul>
+</td><td>1 LUN </td><td>Number of logical units (disks) exposed by the single MSC interface. </td></tr>
+</table>
+ <h2>Build Time Configurations for tinyusb_hid_class</h2>
+The following build time configurations are defined in fsp_cfg/tinyusb_hid_class_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interface 1  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Boot Protocol</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+None (generic HID)</li>
+<li>
+Keyboard</li>
+<li>
+Mouse</li>
+</ul>
+</td><td>None (generic HID) </td><td>HID boot protocol for interface 1. None: generic HID (no boot protocol). Keyboard or Mouse: enables HID boot protocol for compatibility with BIOS/UEFI. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">OUT Endpoint</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable (IN only)</li>
+<li>
+Enable (IN + OUT)</li>
+</ul>
+</td><td>Disable (IN only) </td><td>Enable interrupt OUT endpoint for HID interface 1. Required for output reports such as keyboard LED state. Uses one additional endpoint slot. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">String</td><td>String length must be 31 characters or less.</td><td>TinyUSB HID 1 </td><td>USB interface string for HID interface 1. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interface 2  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Boot Protocol</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+None (generic HID)</li>
+<li>
+Keyboard</li>
+<li>
+Mouse</li>
+</ul>
+</td><td>None (generic HID) </td><td>HID boot protocol for interface 2 (used when 2 interfaces are enabled). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">OUT Endpoint</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Disable (IN only)</li>
+<li>
+Enable (IN + OUT)</li>
+</ul>
+</td><td>Disable (IN only) </td><td>Enable interrupt OUT endpoint for HID interface 2 (used when 2 interfaces are enabled). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">String</td><td>String length must be 31 characters or less.</td><td>TinyUSB HID 2 </td><td>USB interface string for HID interface 2 (used when 2 interfaces are enabled). </td></tr>
+<tr class="tree_none">
+<td>Number of HID interfaces</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+1 interface</li>
+<li>
+2 interfaces</li>
+</ul>
+</td><td>1 interface </td><td>Number of HID interfaces (1 or 2). Each interface uses 1 interrupt endpoint (IN only) or 2 interrupt endpoints (IN + OUT). RA6B1 has 4 non-control endpoint slots shared with CDC and MSC: with 1 CDC 1 or 2 HID interfaces are possible; with 1 CDC + 1 MSC only 1 HID interface is possible. </td></tr>
+<tr class="tree_none">
+<td>Poll Interval (ms)</td><td>Must be between 1 and 255</td><td>10 </td><td>Interrupt endpoint polling interval in milliseconds. The host polls the HID device at this rate. Range: 1-255. </td></tr>
+</table>
+ <h2>Build Time Configurations for tinyusb_dfu_class</h2>
+The following build time configurations are defined in fsp_cfg/tinyusb_dfu_class_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Strings  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Alt 0 Label</td><td>String length must be 31 characters or less.</td><td>FLASH </td><td>DFU alternate setting 0 string label. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Alt 1 Label</td><td>String length must be 31 characters or less.</td><td>EEPROM </td><td>DFU alternate setting 1 string label (used when Alt Count &gt;= 2). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Alt 2 Label</td><td>String length must be 31 characters or less.</td><td>ALT2 </td><td>DFU alternate setting 2 string label (used when Alt Count &gt;= 3). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Alt 3 Label</td><td>String length must be 31 characters or less.</td><td>ALT3 </td><td>DFU alternate setting 3 string label (used when Alt Count &gt;= 4). </td></tr>
+<tr class="tree_none">
+<td>DFU alternate settings count</td><td>Must be between 1 and 4</td><td>2 </td><td>Number of DFU alternate settings (memory regions exposed for firmware update). Each alternate setting represents one region, e.g., alt 0 = FLASH, alt 1 = EEPROM. Each gets its own string label and a separate write callback. Range: 1-4. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="rm-tinyusb-port-clock-configuration"></a>
+Clock Configuration</h2>
+<p>The following clock settings are required in the <b>Clocks</b> tab of the RA Configuration editor:</p>
+<ul>
+<li>USBPLL 48 MHz must be enabled.</li>
+<li>SYS_CLK must not be PLL 128 MHz.</li>
+<li>PCLK must be configured and must be 64 MHz or less.</li>
+</ul>
+<h2><a class="anchor" id="rm-tinyusb-port-pin-configuration"></a>
+Pin Configuration</h2>
+<p>This module does not use I/O pins directly. The USB signals are controlled by the USB Device Driver (r_usb_device_w).</p>
+<h1><a class="anchor" id="rm-tinyusb-port-usage-notes"></a>
+Usage Notes</h1>
+<h2><a class="anchor" id="rm-tinyusb-port-starting"></a>
+Starting the USB Device</h2>
+<p>The generated code provides <code>start_usb()</code>. It registers the generated USB Device Driver instance with the port (rm_tinyusb_port_device_instance_set()), calls the <code>ext_usb_hw_init()</code> hook, and initializes the TinyUSB device stack on root hub port 0. The device connects to the bus automatically when VBUS is detected and disconnects when VBUS is removed; the application does not need to call <code>tud_connect()</code>.</p>
+<p>After <code>start_usb()</code>, the application must call <code>tud_task()</code> periodically. In a bare-metal project call it from the main loop. In a FreeRTOS project call it from a dedicated task.</p>
+<h2><a class="anchor" id="rm-tinyusb-port-endpoint-budget"></a>
+Endpoint Budget</h2>
+<p>The USB controller provides 4 non-control endpoint slots (EP1 to EP4) and 64-byte endpoint FIFOs. The class modules use these slots as follows:</p>
+<table class="doxtable">
+<tr>
+<th>Class </th><th>Endpoint slots used  </th></tr>
+<tr>
+<td>CDC </td><td>2 per port </td></tr>
+<tr>
+<td>MSC </td><td>1 </td></tr>
+<tr>
+<td>HID </td><td>1 per interface </td></tr>
+<tr>
+<td>DFU </td><td>0 (uses the control endpoint only) </td></tr>
+</table>
+<p>Valid combinations are: 2 CDC, 1 CDC + MSC + 1 HID, 1 CDC + 2 HID, 1 CDC + MSC, 1 CDC + 1 HID, MSC + 2 HID, MSC + 1 HID, MSC, 2 HID, and 1 HID. DFU can be added to any valid combination or used alone. The RA Configuration editor reports an error for invalid combinations, and the build stops with a preprocessor error if the budget is exceeded.</p>
+<h2><a class="anchor" id="rm-tinyusb-port-application-hooks"></a>
+Application Hooks</h2>
+<p>The module implements the TinyUSB device, DFU, MSC, and HID callbacks (<code>tud_mount_cb()</code>, <code>tud_dfu_download_cb()</code>, <code>tud_msc_read10_cb()</code>, and so on). Do not define these TinyUSB callbacks in the application. Instead, the module calls the following weak hooks declared in usb_support.h, which the application can override:</p>
+<table class="doxtable">
+<tr>
+<th>Hook </th><th>Called when </th><th>Default behavior  </th></tr>
+<tr>
+<td><code>ext_usb_hw_init()</code> </td><td>From <code>start_usb()</code>, before TinyUSB is initialized </td><td>Does nothing </td></tr>
+<tr>
+<td><code>ext_tud_mount_cb()</code>, <code>ext_tud_umount_cb()</code> </td><td>Device is configured or unconfigured by the host </td><td>Does nothing </td></tr>
+<tr>
+<td><code>ext_tud_suspend_cb()</code>, <code>ext_tud_resume_cb()</code> </td><td>Bus is suspended or resumed </td><td>Does nothing </td></tr>
+<tr>
+<td><code>ext_usb_get_serial_str()</code> </td><td>Host requests the serial number string </td><td>Formats the unique ID as a hex string </td></tr>
+<tr>
+<td><code>ext_tud_dfu_*()</code> </td><td>DFU download, manifest, upload, abort, detach, and get timeout requests </td><td>Does nothing; upload returns 0 bytes </td></tr>
+<tr>
+<td><code>ext_tud_msc_*()</code> </td><td>MSC requests </td><td>Reports the unit as not ready, with 0 capacity and read-only </td></tr>
+<tr>
+<td><code>ext_tud_hid_*()</code> </td><td>HID report descriptor, GET_REPORT, and SET_REPORT requests </td><td>Returns no descriptor and no data </td></tr>
+</table>
+<p>TinyUSB class callbacks that the module does not implement, such as <code>tud_cdc_rx_cb()</code> and <code>tud_cdc_line_state_cb()</code>, can be defined directly by the application.</p>
+<h2><a class="anchor" id="rm-tinyusb-port-dfu-status-callbacks"></a>
+DFU Status Callbacks</h2>
+<p>DFU download and manifest requests are completed synchronously: after the <code>ext_tud_dfu_download_cb()</code> or <code>ext_tud_dfu_manifest_cb()</code> hook returns, the module calls the callback registered with usb_register_dfu_download_status_cb() or usb_register_dfu_manifest_status_cb() and reports its <code>dfu_status_t</code> result to the host. If no callback is registered, <code>DFU_STATUS_OK</code> is reported. The data must be written before the callback returns.</p>
+<p>For uploads, <code>ext_tud_dfu_upload_cb()</code> fills the buffer and returns the number of bytes. If a callback registered with usb_register_dfu_upload_status_cb() returns a status other than <code>DFU_STATUS_OK</code>, 0 bytes are returned and the transfer ends.</p>
+<h2><a class="anchor" id="rm-tinyusb-port-msc-hid"></a>
+MSC and HID</h2>
+<ul>
+<li>MSC: The default hooks report the medium as not ready. Override at least <code>ext_tud_msc_test_unit_ready_cb()</code>, <code>ext_tud_msc_capacity_cb()</code>, <code>ext_tud_msc_read10_cb()</code>, and <code>ext_tud_msc_is_writable_cb()</code> (and <code>ext_tud_msc_write10_cb()</code> for writable media).</li>
+<li>HID: The configuration descriptor uses <code>CFG_TUD_HID_1_REPORT_DESC_DEFAULT</code> and <code>CFG_TUD_HID_2_REPORT_DESC_DEFAULT</code> (mouse report by default) to calculate the report descriptor length. To use another report, define these macros before usb_support.h is included (for example, as compiler definitions). Override <code>ext_tud_hid_descriptor_report_cb()</code> to return the same report descriptor.</li>
+</ul>
+<h2><a class="anchor" id="rm-tinyusb-port-identification"></a>
+USB Identification</h2>
+<ul>
+<li>The default VID (0xCafe) is for evaluation only. Products must use a VID assigned by the USB-IF.</li>
+<li>When PID is <code>USB_PID</code>, changing the class set changes the PID, so the host enumerates the device as a new device.</li>
+</ul>
+<h2><a class="anchor" id="rm-tinyusb-port-limitations"></a>
+Limitations</h2>
+<p>Developers should be aware of the following limitations when using the TinyUSB Port module:</p>
+<ul>
+<li>Only the USB device role is supported. USB host and OTG are not supported.</li>
+<li>Only Full-Speed is supported.</li>
+<li>Only one USB device instance (root hub port 0) is supported.</li>
+<li>The default serial number is fixed, so every board reports the same serial number. Override <code>ext_usb_get_serial_str()</code> to report a unique serial number.</li>
+<li>The DFU poll timeout (bwPollTimeout) is fixed: 1 ms for alternate setting 0 and 100 ms for other alternate settings during download, and 0 ms during manifest.</li>
+<li>SOF events cannot be enabled or disabled.</li>
+</ul>
+<h1><a class="anchor" id="rm-tinyusb-port-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>This is a basic example of minimal use of the TinyUSB Port. It starts the USB device and processes USB events.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="keywordtype">void</span> tinyusb_port_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <span class="comment">/* Register the USB Device Driver instance with the port and initialize the TinyUSB device stack. */</span></div><div class="line">    start_usb();</div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (<span class="keyword">true</span>)</div><div class="line">    {</div><div class="line">        <span class="comment">/* Process USB events. This must be called periodically. */</span></div><div class="line">        tud_task();</div><div class="line">    }</div><div class="line">}</div><div class="line"></div></div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

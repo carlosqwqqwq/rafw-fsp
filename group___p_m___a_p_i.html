@@ -1,0 +1,814 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Power Modes Interface</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___p_m___a_p_i.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">Power Modes Interface<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___i_n_t_e_r_f_a_c_e_s.html">Interfaces</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___p_o_w_e_r___i_n_t_e_r_f_a_c_e_s.html">Power</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Interface for accessing low power modes. </p>
+<h1><a class="anchor" id="PM_API_SUMMARY"></a>
+Summary</h1>
+<p>This section defines the API for the PM (Power Modes) Driver. The PM Driver provides functions for controlling power consumption by configuring the state of the available power domains, the retainability of memory cells and by transitioning to low power modes. The PM driver supports low power modes idle, sleep, sense and react, and hibernation.</p>
+<dl class="section note"><dt>Note</dt><dd>Not all low power modes are available on all MCUs. </dd></dl>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structpm__wake__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#structpm__wake__cfg__t">pm_wake_cfg_t</a></td></tr>
+<tr class="separator:structpm__wake__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structpm__hibern__wake__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#structpm__hibern__wake__cfg__t">pm_hibern_wake_cfg_t</a></td></tr>
+<tr class="separator:structpm__hibern__wake__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structpm__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a></td></tr>
+<tr class="separator:structpm__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structpm__api__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#structpm__api__t">pm_api_t</a></td></tr>
+<tr class="separator:structpm__api__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structpm__instance__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#structpm__instance__t">pm_instance_t</a></td></tr>
+<tr class="separator:structpm__instance__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:gacb2ec919ed4d482334d800e90c2180a9"><td class="memItemLeft" align="right" valign="top">typedef uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#gacb2ec919ed4d482334d800e90c2180a9">pm_wake_gpio_t</a></td></tr>
+<tr class="separator:gacb2ec919ed4d482334d800e90c2180a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa9d9a24632700fd8a409cf3d1af56d66"><td class="memItemLeft" align="right" valign="top">typedef void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a></td></tr>
+<tr class="separator:gaa9d9a24632700fd8a409cf3d1af56d66"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:gad68f0f1a7d5e0cc311f261c21716f8c1"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#gad68f0f1a7d5e0cc311f261c21716f8c1">pm_mode_t</a> </td></tr>
+<tr class="separator:gad68f0f1a7d5e0cc311f261c21716f8c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga977d157193cdb73a656cdc9c99dd69ef"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#ga977d157193cdb73a656cdc9c99dd69ef">pm_wake_source_t</a> </td></tr>
+<tr class="separator:ga977d157193cdb73a656cdc9c99dd69ef"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6428e001795e9f2ff44028632b1a1d82"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#ga6428e001795e9f2ff44028632b1a1d82">pm_wake_peripheral_t</a> </td></tr>
+<tr class="separator:ga6428e001795e9f2ff44028632b1a1d82"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad6dfe9118f79513a410a2811629ce026"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#gad6dfe9118f79513a410a2811629ce026">pm_wake_enable_options_t</a> </td></tr>
+<tr class="separator:gad6dfe9118f79513a410a2811629ce026"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac751343a5c8f5cfa2a558b44f8b824cb"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#gac751343a5c8f5cfa2a558b44f8b824cb">pm_wake_master_t</a> </td></tr>
+<tr class="separator:gac751343a5c8f5cfa2a558b44f8b824cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga96e77ce73396911a9c1551012e80c534"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#ga96e77ce73396911a9c1551012e80c534">pm_hibern_wake_pin_edge_t</a> </td></tr>
+<tr class="separator:ga96e77ce73396911a9c1551012e80c534"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga64059e33866cf7b7972836da9d70b3b5"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#ga64059e33866cf7b7972836da9d70b3b5">pm_hibern_wake_source_t</a> </td></tr>
+<tr class="separator:ga64059e33866cf7b7972836da9d70b3b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structpm__wake__cfg__t" id="structpm__wake__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structpm__wake__cfg__t">&#9670;&nbsp;</a></span>pm_wake_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct pm_wake_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Wake-up entries from SnR or sleep mode. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a4f40aec5ee9623a110a97c5a2dd1ad4c"></a><a class="el" href="group___p_m___a_p_i.html#ga977d157193cdb73a656cdc9c99dd69ef">pm_wake_source_t</a></td>
+<td class="fieldname">
+source</td>
+<td class="fielddoc">
+Source of the wakeup trigger. </td></tr>
+<tr><td class="fieldtype">
+<a id="a497a5feb052da943253ce78b94d0b213"></a>uint8_t</td>
+<td class="fieldname">
+trigger</td>
+<td class="fielddoc">
+Either the pin or the peripheral that will wakeup the system. </td></tr>
+<tr><td class="fieldtype">
+<a id="aef778473c831eab5f341292900a48add"></a><a class="el" href="group___p_m___a_p_i.html#gad6dfe9118f79513a410a2811629ce026">pm_wake_enable_options_t</a></td>
+<td class="fieldname">
+en_options</td>
+<td class="fielddoc">
+Additional options for enabling power domains and/or the XTAL clock on wakeup. </td></tr>
+<tr><td class="fieldtype">
+<a id="a531f3622b37f0fdbb37d6682126810d0"></a><a class="el" href="group___p_m___a_p_i.html#gac751343a5c8f5cfa2a558b44f8b824cb">pm_wake_master_t</a></td>
+<td class="fieldname">
+master</td>
+<td class="fielddoc">
+The master to be woken up. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structpm__hibern__wake__cfg__t" id="structpm__hibern__wake__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structpm__hibern__wake__cfg__t">&#9670;&nbsp;</a></span>pm_hibern_wake_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct pm_hibern_wake_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Wake-up sources from hibernation mode. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ad1a3c108a4cd4d9c115c96e1b4c85bcf"></a><a class="el" href="group___p_m___a_p_i.html#ga64059e33866cf7b7972836da9d70b3b5">pm_hibern_wake_source_t</a></td>
+<td class="fieldname">
+sources</td>
+<td class="fielddoc">
+Sources that can trigger exit from hibernation. </td></tr>
+<tr><td class="fieldtype">
+<a id="aded0ab3146ce2d6387d40f26efb6e944"></a>uint8_t</td>
+<td class="fieldname">
+edges</td>
+<td class="fielddoc">
+Signal edges for the sources that can trigger exit from hibernation. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structpm__cfg__t" id="structpm__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structpm__cfg__t">&#9670;&nbsp;</a></span>pm_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct pm_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>User configuration structure, used in open function </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a4ee85cae12dc97f1dc418d928f38dba9"></a><a class="el" href="group___p_m___a_p_i.html#gad68f0f1a7d5e0cc311f261c21716f8c1">pm_mode_t</a></td>
+<td class="fieldname">
+power_mode</td>
+<td class="fielddoc">
+<p>Power Mode to be entered </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="aa1ea6cc9f293643f76925b8141ec2ffe"></a>pm_domain_cfg_t const  *</td>
+<td class="fieldname">
+p_domain_cfg</td>
+<td class="fielddoc">
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a08fae1ef6ff386a2fc6dc5037b3a9423"></a>uint8_t</td>
+<td class="fieldname">
+domain_cfg_len</td>
+<td class="fielddoc">
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a1d805d2b5f089d306f95fbd25302417d"></a>pm_ram_retain_t</td>
+<td class="fieldname">
+ram_cfg</td>
+<td class="fielddoc">
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a10d8edb6f801e539a5b85688320a5cb3"></a><a class="el" href="group___p_m___a_p_i.html#structpm__wake__cfg__t">pm_wake_cfg_t</a> const  *</td>
+<td class="fieldname">
+p_wake_cfg</td>
+<td class="fielddoc">
+<p>Array of wake up entries for sense and react or sleep mode </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a2c4114a7abf939059d2b703bdc6633af"></a>uint8_t</td>
+<td class="fieldname">
+wake_cfg_len</td>
+<td class="fielddoc">
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a5e04d58c6a0a290e8ddcdfae3f6249e3"></a><a class="el" href="group___p_m___a_p_i.html#structpm__hibern__wake__cfg__t">pm_hibern_wake_cfg_t</a> const  *</td>
+<td class="fieldname">
+p_hibern_wake_cfg</td>
+<td class="fielddoc">
+<p>Pointer to wakeup configuration for hibernation mode. </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a415b272f195c8bca1fd0cb4c6eecb46c"></a>void const  *</td>
+<td class="fieldname">
+p_extend</td>
+<td class="fielddoc">
+<p>Placeholder for extension. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a name="structpm__api__t" id="structpm__api__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structpm__api__t">&#9670;&nbsp;</a></span>pm_api_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct pm_api_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>PM driver structure. General PM functions implemented at the HAL layer will follow this API. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:a0d04b1b5a34260f0bc4d0ebd46471015"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#a0d04b1b5a34260f0bc4d0ebd46471015">open</a> )(<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl, <a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:a0d04b1b5a34260f0bc4d0ebd46471015"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a306feafcffc09a7e5dde2c8a80b7963a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#a306feafcffc09a7e5dde2c8a80b7963a">close</a> )(<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:a306feafcffc09a7e5dde2c8a80b7963a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1b320a9f881397dbd46002fc1698e10c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#a1b320a9f881397dbd46002fc1698e10c">reconfigure</a> )(<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl, <a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:a1b320a9f881397dbd46002fc1698e10c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb10ef7077b6dba03bd29bb65aa4928c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___p_m___a_p_i.html#afb10ef7077b6dba03bd29bb65aa4928c">modeEnter</a> )(<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl)</td></tr>
+<tr class="separator:afb10ef7077b6dba03bd29bb65aa4928c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<h4 class="groupheader">Field Documentation</h4>
+<a id="a0d04b1b5a34260f0bc4d0ebd46471015"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d04b1b5a34260f0bc4d0ebd46471015">&#9670;&nbsp;</a></span>open</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  pm_api_t::open) (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl, <a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const p_cfg)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initialization function </p>
+
+</div>
+</div>
+<a id="a306feafcffc09a7e5dde2c8a80b7963a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a306feafcffc09a7e5dde2c8a80b7963a">&#9670;&nbsp;</a></span>close</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  pm_api_t::close) (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initialization function </p>
+
+</div>
+</div>
+<a id="a1b320a9f881397dbd46002fc1698e10c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b320a9f881397dbd46002fc1698e10c">&#9670;&nbsp;</a></span>reconfigure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  pm_api_t::reconfigure) (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl, <a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const *const p_cfg)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Configure a low power mode.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_cfg</td><td>Pointer to configuration structure. All elements of this structure must be set by user. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="afb10ef7077b6dba03bd29bb65aa4928c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb10ef7077b6dba03bd29bb65aa4928c">&#9670;&nbsp;</a></span>modeEnter</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>(*  pm_api_t::modeEnter) (<a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *const p_ctrl)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enter low power mode using WFI macro. </p>
+
+</div>
+</div>
+
+</div>
+</div>
+<a name="structpm__instance__t" id="structpm__instance__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structpm__instance__t">&#9670;&nbsp;</a></span>pm_instance_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct pm_instance_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>This structure encompasses everything that is needed to use an instance of this interface. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ac3b3f40886c62b8c854ca9e1facaa110"></a><a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a> *</td>
+<td class="fieldname">
+p_ctrl</td>
+<td class="fielddoc">
+Pointer to the control structure for this instance. </td></tr>
+<tr><td class="fieldtype">
+<a id="aaa2089d60c10d0e230312f56f1645215"></a><a class="el" href="group___p_m___a_p_i.html#structpm__cfg__t">pm_cfg_t</a> const  *const</td>
+<td class="fieldname">
+p_cfg</td>
+<td class="fielddoc">
+Pointer to the configuration structure for this instance. </td></tr>
+<tr><td class="fieldtype">
+<a id="adcf172a601f12f0bd0088ee451ab1706"></a><a class="el" href="group___p_m___a_p_i.html#structpm__api__t">pm_api_t</a> const  *const</td>
+<td class="fieldname">
+p_api</td>
+<td class="fielddoc">
+Pointer to the API structure for this instance. </td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Typedef Documentation</h2>
+<a id="gacb2ec919ed4d482334d800e90c2180a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacb2ec919ed4d482334d800e90c2180a9">&#9670;&nbsp;</a></span>pm_wake_gpio_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef uint8_t <a class="el" href="group___p_m___a_p_i.html#gacb2ec919ed4d482334d800e90c2180a9">pm_wake_gpio_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Triggering GPIO pins for wake-up from SnR or sleep mode. </p>
+
+</div>
+</div>
+<a id="gaa9d9a24632700fd8a409cf3d1af56d66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa9d9a24632700fd8a409cf3d1af56d66">&#9670;&nbsp;</a></span>pm_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef void <a class="el" href="group___p_m___a_p_i.html#gaa9d9a24632700fd8a409cf3d1af56d66">pm_ctrl_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>PM control block. Allocate an instance specific control block to pass into the LPM API calls. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="gad68f0f1a7d5e0cc311f261c21716f8c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad68f0f1a7d5e0cc311f261c21716f8c1">&#9670;&nbsp;</a></span>pm_mode_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m___a_p_i.html#gad68f0f1a7d5e0cc311f261c21716f8c1">pm_mode_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Low power modes </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggad68f0f1a7d5e0cc311f261c21716f8c1aef3decbc7218fd9b9e282a16db316866"></a>PM_MODE_IDLE&#160;</td><td class="fielddoc"><p>Idle mode. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad68f0f1a7d5e0cc311f261c21716f8c1a7f72cb1eff8d0a943b7029b3e93c4e67"></a>PM_MODE_SLEEP&#160;</td><td class="fielddoc"><p>Sleep mode. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad68f0f1a7d5e0cc311f261c21716f8c1a3cf448dd5509a1df3430f014006a3b21"></a>PM_MODE_HIBERNATION&#160;</td><td class="fielddoc"><p>Hibernation mode. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggad68f0f1a7d5e0cc311f261c21716f8c1a9010491448c42228bc9ee1983855e9c0"></a>PM_MODE_SENSE_REACT&#160;</td><td class="fielddoc"><p>Sense and React mode. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga977d157193cdb73a656cdc9c99dd69ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga977d157193cdb73a656cdc9c99dd69ef">&#9670;&nbsp;</a></span>pm_wake_source_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m___a_p_i.html#ga977d157193cdb73a656cdc9c99dd69ef">pm_wake_source_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Wakeup source of wake-up from sense and react or sleep mode. </p>
+
+</div>
+</div>
+<a id="ga6428e001795e9f2ff44028632b1a1d82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6428e001795e9f2ff44028632b1a1d82">&#9670;&nbsp;</a></span>pm_wake_peripheral_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m___a_p_i.html#ga6428e001795e9f2ff44028632b1a1d82">pm_wake_peripheral_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Triggering peripheral IRQs for wake-up from SnR or sleep. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a39799dafe29712811adf0813cf577c0f"></a>PM_WAKE_PERIPHERAL_TIM&#160;</td><td class="fielddoc"><p>Timer IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ad84283f5474e9e2c5fe613146888a624"></a>PM_WAKE_PERIPHERAL_TIM2&#160;</td><td class="fielddoc"><p>Timer2 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ad70eb59fcf9a7407173adeffa856004b"></a>PM_WAKE_PERIPHERAL_TIM3&#160;</td><td class="fielddoc"><p>Timer3 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a3203f45d3d8ab08c2caa573d9677921e"></a>PM_WAKE_PERIPHERAL_TIM4&#160;</td><td class="fielddoc"><p>Timer4 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ae20bfd23075ac931bad4fc00a48a6f5e"></a>PM_WAKE_PERIPHERAL_TIM5&#160;</td><td class="fielddoc"><p>Timer5 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a3a66c476e356b4b6c88dd40e093614e6"></a>PM_WAKE_PERIPHERAL_TIM6&#160;</td><td class="fielddoc"><p>Timer6 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a95e25265dd2ff6366741a99c4149b061"></a>PM_WAKE_PERIPHERAL_TIM7&#160;</td><td class="fielddoc"><p>Timer7 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a05b619e85811408785707f184ca21151"></a>PM_WAKE_PERIPHERAL_TIM8&#160;</td><td class="fielddoc"><p>Timer8 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a936724966b8973fadda08b17717ced5a"></a>PM_WAKE_PERIPHERAL_TIM9&#160;</td><td class="fielddoc"><p>Timer9 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a260b9ccbf4a38f9badb4d42f67b7bcf7"></a>PM_WAKE_PERIPHERAL_TIM10&#160;</td><td class="fielddoc"><p>Timer10 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a57e4815327285ca9182a6b5f26cc7993"></a>PM_WAKE_PERIPHERAL_RTC_ALARM&#160;</td><td class="fielddoc"><p>RTC Alarm Event. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a22e00d7c6031895f2b7d13a2fb8336fb"></a>PM_WAKE_PERIPHERAL_RTC_RO&#160;</td><td class="fielddoc"><p>RTC Rollover. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82af27bcb6aba60bb62941eb8cb14fc00cd"></a>PM_WAKE_PERIPHERAL_CMAC_SLPTIM&#160;</td><td class="fielddoc"><p>CMAC Sleep Timer. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a042993359688d4e1ed6f1a69c8275811"></a>PM_WAKE_PERIPHERAL_SYS2CMAC&#160;</td><td class="fielddoc"><p>SYSCPU to CMAC IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a8401e628a70b2ac71c63f1f062aacc99"></a>PM_WAKE_PERIPHERAL_XTALRDY&#160;</td><td class="fielddoc"><p>XTAL32M Clock Ready IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a7ded91cae804213aa2fbd2b6d8088087"></a>PM_WAKE_PERIPHERAL_KEY_WKUP&#160;</td><td class="fielddoc"><p>Debounced Button Press IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a877edbbc6c2c66e36e59eaf56fd31bbf"></a>PM_WAKE_PERIPHERAL_DBG&#160;</td><td class="fielddoc"><p>Debugger Present IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a4900d7fa5648edca86a972d799f4f24a"></a>PM_WAKE_PERIPHERAL_CMAC2SYS&#160;</td><td class="fielddoc"><p>CMAC to SYSCPU IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82aee1c72a92c13bfe02c99ed55e7947dbf"></a>PM_WAKE_PERIPHERAL_NVMC&#160;</td><td class="fielddoc"><p>NVM Controller IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a49275b54e79bf9db5a60f7ff436a241a"></a>PM_WAKE_PERIPHERAL_PDC_PEND_SW&#160;</td><td class="fielddoc"><p>Software Trigger Only. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a62acf74cfcc907e36f3851083cfc8b1a"></a>PM_WAKE_PERIPHERAL_QDEC&#160;</td><td class="fielddoc"><p>Quadrature decoder IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a6ee891c5030ba235dae454fd210cc20b"></a>PM_WAKE_PERIPHERAL_QDEC2&#160;</td><td class="fielddoc"><p>Quadrature decoder 2 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a9ba83534cb04133b988258afe5c651f1"></a>PM_WAKE_PERIPHERAL_KBSCN&#160;</td><td class="fielddoc"><p>Keyboard Scanner IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ad08213fea28baf6cda41e8f0eec9eb2a"></a>PM_WAKE_PERIPHERAL_DTC_COMPLETE&#160;</td><td class="fielddoc"><p>Triggers per DTC transaction end, not DTC descriptor end. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a7156d1381a3eca1da6d1556d05d6c6a9"></a>PM_WAKE_PERIPHERAL_ELC_PDC&#160;</td><td class="fielddoc"><p>ELC output. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ad93708e3080ce90ddbfd8a5dc3c09b70"></a>PM_WAKE_PERIPHERAL_GPIO_P0&#160;</td><td class="fielddoc"><p>GPIO Port 0 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ab917f7d2c4266885c8dc04c58caf2805"></a>PM_WAKE_PERIPHERAL_GPIO_P1&#160;</td><td class="fielddoc"><p>GPIO Port 1 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ac5140c1b085c717205d3ca5ae2f32203"></a>PM_WAKE_PERIPHERAL_GPIO_P2&#160;</td><td class="fielddoc"><p>GPIO Port 2 IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a4d8f6de7486a3d5cec8909de43cf27e1"></a>PM_WAKE_PERIPHERAL_I3C_IB&#160;</td><td class="fielddoc"><p>I3C Inbound IRQ received. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82ac811726c5a1fd886c7fa2ce8f97e95c5"></a>PM_WAKE_PERIPHERAL_ACOMP&#160;</td><td class="fielddoc"><p>Analog Comparator IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82a9103f90b62783c9e5d00bab59580bfa7"></a>PM_WAKE_PERIPHERAL_TEMPSEN_THR&#160;</td><td class="fielddoc"><p>Temperature Sensor Threshold Matched IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga6428e001795e9f2ff44028632b1a1d82af328597eed5a1514f014b95fb69cbc34"></a>PM_WAKE_PERIPHERAL_VUSB&#160;</td><td class="fielddoc"><p>VUSB Presence. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gad6dfe9118f79513a410a2811629ce026"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad6dfe9118f79513a410a2811629ce026">&#9670;&nbsp;</a></span>pm_wake_enable_options_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m___a_p_i.html#gad6dfe9118f79513a410a2811629ce026">pm_wake_enable_options_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Flags for enabling power domains or XTAL during wake-up. </p>
+
+</div>
+</div>
+<a id="gac751343a5c8f5cfa2a558b44f8b824cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac751343a5c8f5cfa2a558b44f8b824cb">&#9670;&nbsp;</a></span>pm_wake_master_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m___a_p_i.html#gac751343a5c8f5cfa2a558b44f8b824cb">pm_wake_master_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Master to be woken up. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggac751343a5c8f5cfa2a558b44f8b824cbae078caaea90615a42a45b63960a97133"></a>PM_WAKE_MASTER_NONE&#160;</td><td class="fielddoc"><p>Wakeup entry is disabled. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac751343a5c8f5cfa2a558b44f8b824cbabe60dc7e8e0da7d524d9c8933ba77a6e"></a>PM_WAKE_MASTER_SYSCPU&#160;</td><td class="fielddoc"><p>SYSCPU will be woken up. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac751343a5c8f5cfa2a558b44f8b824cba3c466ba86a00f4d221ec1bc7d2cf2c6e"></a>PM_WAKE_MASTER_CMACCPU&#160;</td><td class="fielddoc"><p>CMACCPU will be woken up. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga96e77ce73396911a9c1551012e80c534"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga96e77ce73396911a9c1551012e80c534">&#9670;&nbsp;</a></span>pm_hibern_wake_pin_edge_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m___a_p_i.html#ga96e77ce73396911a9c1551012e80c534">pm_hibern_wake_pin_edge_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Polarity of wake-up from hibernation pin sources. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga96e77ce73396911a9c1551012e80c534a02bd3878fbbc592784a23aca4bcaac76"></a>PM_HIBERN_WAKE_PIN_0_FALLING&#160;</td><td class="fielddoc"><p>Pin 0 triggers wakeup on falling edge. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga96e77ce73396911a9c1551012e80c534a4076e765fb71cda2778bf97c32b94d18"></a>PM_HIBERN_WAKE_PIN_1_FALLING&#160;</td><td class="fielddoc"><p>Pin 0 triggers wakeup on falling edge. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga64059e33866cf7b7972836da9d70b3b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga64059e33866cf7b7972836da9d70b3b5">&#9670;&nbsp;</a></span>pm_hibern_wake_source_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___p_m___a_p_i.html#ga64059e33866cf7b7972836da9d70b3b5">pm_hibern_wake_source_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Trigger source of wake-up from SnR or sleep mode. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga64059e33866cf7b7972836da9d70b3b5a1d670eb5f70f2184707ad2aa7c13ccdd"></a>PM_HIBERN_WAKE_SOURCE_VUSB&#160;</td><td class="fielddoc"><p>VUSB Presence. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga64059e33866cf7b7972836da9d70b3b5ad4959177d385e0fb2c7cc86a61bad931"></a>PM_HIBERN_WAKE_SOURCE_PIN1&#160;</td><td class="fielddoc"><p>Hib_WkkUp1. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga64059e33866cf7b7972836da9d70b3b5a268b9a054601ec1a5c553423038da705"></a>PM_HIBERN_WAKE_SOURCE_PIN2&#160;</td><td class="fielddoc"><p>Hib_WkkUp2. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga64059e33866cf7b7972836da9d70b3b5a5b8239f49c00b6771875f514b2f17e60"></a>PM_HIBERN_WAKE_SOURCE_RTC_CAP&#160;</td><td class="fielddoc"><p>RTC Capture IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga64059e33866cf7b7972836da9d70b3b5a95de54c4a6f7fa28fa7828b710972e87"></a>PM_HIBERN_WAKE_SOURCE_RTC_RO&#160;</td><td class="fielddoc"><p>RTC Rollover IRQ. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga64059e33866cf7b7972836da9d70b3b5a5116d513f2c99c3bb65bc4e3d0e0979b"></a>PM_HIBERN_WAKE_SOURCE_RTC_ALRM&#160;</td><td class="fielddoc"><p>RTC Alarm IRQ. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

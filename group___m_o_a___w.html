@@ -1,0 +1,682 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Matrix Operation Accelerator (r_moa_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___m_o_a___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#define-members">Macros</a>  </div>
+  <div class="headertitle">
+<div class="title">Matrix Operation Accelerator (r_moa_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___d_s_p___m_o_d_u_l_e_s.html">DSP</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:gaf959638edd96a2b7d7e0406b809e97d4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a> (<a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___m_o_a___a_p_i.html#structmoa__cfg__t">moa_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:gaf959638edd96a2b7d7e0406b809e97d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga22e1dcd1eac29025a4041d40296545a3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#ga22e1dcd1eac29025a4041d40296545a3">R_MOA_W_Close</a> (<a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:ga22e1dcd1eac29025a4041d40296545a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9c8596820830f0f5ecc707a67a393ece"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#ga9c8596820830f0f5ecc707a67a393ece">R_MOA_W_MatrixOp</a> (<a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___m_o_a___a_p_i.html#structmoa__operation__request__t">moa_operation_request_t</a> const *const p_request)</td></tr>
+<tr class="separator:ga9c8596820830f0f5ecc707a67a393ece"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab8bcd606319c7f176d9d4209888a0a1d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#gab8bcd606319c7f176d9d4209888a0a1d">R_MOA_W_CallbackSet</a> (<a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const p_api_ctrl, void(*p_callback)(<a class="el" href="group___m_o_a___a_p_i.html#structmoa__callback__args__t">moa_callback_args_t</a> *), void *const p_context, <a class="el" href="group___m_o_a___a_p_i.html#structmoa__callback__args__t">moa_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:gab8bcd606319c7f176d9d4209888a0a1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the Matrix Operations Accelerator (MOA) peripheral. This module implements the <a class="el" href="group___m_o_a___a_p_i.html">Matrix Operations Accelerator Interface</a>. </p>
+<h1><a class="anchor" id="r-moa_w-overview"></a>
+Overview</h1>
+<h2><a class="anchor" id="r-moa_w-features"></a>
+Features</h2>
+<p>The MOA module supports the following features:</p>
+<ul>
+<li>Matrix add, subtract, multiply, element-wise multiply, scale (scalar multiply), shift (scalar add), and clip</li>
+<li>Real and complex 32-bit floating-point matrices (<code>f32</code>)</li>
+<li>16-bit fixed-point matrices in Q1.15 format (<code>q15</code>)</li>
+<li>Mixed-format operands (<code>f32</code> x <code>q15</code>, <code>q15</code> x <code>f32</code>)</li>
+<li>Blocking and IRQ-driven operation start</li>
+<li>User callback delivered from the MOA end-of-operation interrupt with an event code (<a class="el" href="group___m_o_a___a_p_i.html#gga89b15ad93ff46405c179a5c98de05163a5ff85e3ce2d7b93d0ca1a8a0441c456e">MOA_EVENT_COMPLETE</a> and per-error codes)</li>
+</ul>
+<h1><a class="anchor" id="r-moa_w-configuration"></a>
+Configuration</h1>
+<p><h2>Build Time Configurations for r_moa_w</h2>
+The following build time configurations are defined in fsp_cfg/r_moa_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+</table>
+ <h2>Configurations for DSP &gt; Matrix Operations Accelerator (r_moa_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; DSP &gt; Matrix Operations Accelerator (r_moa_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> General  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Name</td><td>Name must be a valid C symbol</td><td>g_moa0 </td><td>Module name. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Interrupts  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>A user callback function can be provided. If this callback function is provided, it will be called from the interrupt service routine (ISR). </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Interrupt Priority</td><td>MCU Specific Options</td><td></td><td>Select the MOA end-of-operation interrupt priority. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="r-moa_w-clock-configuration"></a>
+Clock Configuration</h2>
+<p>The MOA runs from the peripheral clock. No dedicated clock configuration is required beyond enabling the peripheral bus clock supplied by the BSP.</p>
+<h2><a class="anchor" id="r-moa_w-pin-configuration"></a>
+Pin Configuration</h2>
+<p>The MOA has no external pins.</p>
+<h1><a class="anchor" id="r-moa_w-usage-notes"></a>
+Usage Notes</h1>
+<ul>
+<li>Input matrices are described by a <a class="el" href="group___m_o_a___a_p_i.html#structmoa__matrix__src__t">moa_matrix_src_t</a>. Its <code>format</code> selects the data format (<a class="el" href="group___m_o_a___a_p_i.html#gga96facffdd84aa401a94195200a252313a635fb5e735de005074e82c88fe1f519f">MOA_FORMAT_F32</a> or <a class="el" href="group___m_o_a___a_p_i.html#gga96facffdd84aa401a94195200a252313aa23ddd2c3e3a0e76e67090050f939075">MOA_FORMAT_Q15</a>) and the member of <code>data</code> that points to the data (<code>p_f32</code> or <code>p_q15</code>). The MOA converts Q1.15 data to f32 by dividing it by 2^15.</li>
+<li>The destination matrix is described by a <a class="el" href="group___m_o_a___a_p_i.html#structmoa__matrix__dst__t">moa_matrix_dst_t</a>. The MOA always writes f32 data. The driver sets <code>is_complex</code> of the destination matrix according to the input matrices.</li>
+<li>The first input matrix (<code>p_src_a</code>) may be located in SYSRAM or eNVM. The second input matrix (<code>p_src_b</code>) and the destination matrix (<code>p_dst</code>) must be located in SYSRAM. Buffers linked at the code-bus address are supported; the driver converts them to the data-bus address before writing <code>MOA_I0_BADDR</code>, <code>MOA_I1_BADDR</code>, and <code>MOA_O0_BADDR</code>. Buffer location is not validated.</li>
+<li>The data of all input and output matrices must be aligned to a 32-byte boundary, <a class="el" href="group___m_o_a___w.html#ga366997b8a0886658f0f8cb6b15c8447a">MOA_W_DATA_ALIGNMENT</a> (e.g. using <code>BSP_ALIGN_VARIABLE(MOA_W_DATA_ALIGNMENT)</code>). Otherwise <a class="el" href="group___m_o_a___w.html#ga9c8596820830f0f5ecc707a67a393ece">R_MOA_W_MatrixOp</a> returns <code>FSP_ERR_INVALID_ALIGNMENT</code>.</li>
+<li>The number of rows and the number of columns of all input and output matrices must be multiples of 8, <a class="el" href="group___m_o_a___w.html#gaa3da74f97314b3e75964d7caa6306b07">MOA_W_DIMENSION_MULTIPLE</a>. Otherwise <a class="el" href="group___m_o_a___w.html#ga9c8596820830f0f5ecc707a67a393ece">R_MOA_W_MatrixOp</a> returns <code>FSP_ERR_INVALID_SIZE</code>.</li>
+<li>Both requirements are checked by the driver when parameter checking is enabled, before the MOA is configured. When parameter checking is disabled, the MOA hardware detects the violation and the same error codes are returned (for IRQ-driven operations, the error may instead be reported through the callback with <a class="el" href="group___m_o_a___a_p_i.html#gga89b15ad93ff46405c179a5c98de05163a4487a4c32b48c91aef87c85a7e4bc014">MOA_EVENT_ERR_ALIGNMENT</a> or <a class="el" href="group___m_o_a___a_p_i.html#gga89b15ad93ff46405c179a5c98de05163a06e8105c71fb3077026c532109f653af">MOA_EVENT_ERR_SIZE</a>).</li>
+<li>Maximum operand dimensions are enforced by hardware. Matrices exceeding <code>MOA_I0_ROWS_MAX</code> / <code>MOA_I0_COLS_MAX</code> / <code>MOA_I1_ROWS_MAX</code> / <code>MOA_I1_COLS_MAX</code> / <code>MOA_O0_ROWS_MAX</code> / <code>MOA_O0_COLS_MAX</code> return <code>FSP_ERR_INVALID_SIZE</code>.</li>
+<li>Scalar operations (<code>MOA_OPERATION_SCALAR_ADD</code>, <code>MOA_OPERATION_SCALAR_MUL</code>, <code>MOA_OPERATION_CLIP</code>) ignore <code>p_src_b</code> and use <code>scalar_x</code> / <code>scalar_y</code> from <a class="el" href="group___m_o_a___a_p_i.html#structmoa__operation__request__t">moa_operation_request_t</a> instead. <code>scalar_x</code> holds the real component (or clip minimum) and <code>scalar_y</code> the imaginary component (or clip maximum).</li>
+<li>IRQ-driven operations return <code>FSP_SUCCESS</code> immediately after starting the peripheral. Wait for the callback with <a class="el" href="group___m_o_a___a_p_i.html#gga89b15ad93ff46405c179a5c98de05163a5ff85e3ce2d7b93d0ca1a8a0441c456e">MOA_EVENT_COMPLETE</a> before reading the destination matrix.</li>
+<li>Blocking operations do not require the MOA IRQ to be enabled; the driver still configures it in <a class="el" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a> so the same instance can serve both call styles.</li>
+<li>A bus error (e.g. an input or output matrix located at an address the MOA cannot access) is reported as <code>FSP_ERR_ABORTED</code> for blocking operations, or through the callback with <a class="el" href="group___m_o_a___a_p_i.html#gga89b15ad93ff46405c179a5c98de05163af766f0a5b2ae1469ac711fcc06928660">MOA_EVENT_ERR_BUS</a> for IRQ-driven operations. The bus error remains latched in the MOA until the MOA is disabled (<code>MOA_CTRL_REG.MOA_EN = 0</code>); until then, subsequent operations fail with <code>FSP_ERR_ABORTED</code>. To recover, call <a class="el" href="group___m_o_a___w.html#ga22e1dcd1eac29025a4041d40296545a3">R_MOA_W_Close</a> followed by <a class="el" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a>, both of which disable the MOA. <a class="el" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a> also clears any bus error left latched by a previous user of the MOA.</li>
+</ul>
+<h2><a class="anchor" id="r-moa_w-trustzone-support"></a>
+TrustZone Support</h2>
+<p>The MOA can be used from a non-secure project through the Non-Secure Callable (NSC) guard functions generated for a secure-side MOA instance.</p>
+<ul>
+<li>The guard of <code>R_MOA_W_MatrixOp</code> copies the operation request and the matrix descriptors to secure memory and verifies that they, as well as the data of all input and output matrices, are located in non-secure memory. Otherwise it returns <code>FSP_ERR_ASSERTION</code>.</li>
+<li>A non-secure callback must be registered with <a class="el" href="group___m_o_a___w.html#gab8bcd606319c7f176d9d4209888a0a1d">R_MOA_W_CallbackSet</a>, providing <code>p_callback_memory</code> in non-secure memory. The callback arguments are stored there before the non-secure callback is called. Otherwise the guard returns <code>FSP_ERR_ASSERTION</code> (or the driver returns <code>FSP_ERR_NO_CALLBACK_MEMORY</code> when called directly from secure code). Passing a NULL callback disables notifications; <code>p_callback_memory</code> is not needed in that case.</li>
+</ul>
+<h1><a class="anchor" id="r-moa_w-examples"></a>
+Examples</h1>
+<h2>MOA Blocking Example</h2>
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> r_moa_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = <a class="code" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a>(&amp;g_moa_ctrl, &amp;g_moa_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__matrix__src__t">moa_matrix_src_t</a> src_a =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a2b44c356b23a982b9131eb68e66cd59e">num_rows</a>   = MOA_EXAMPLE_ROWS,</div><div class="line">        .num_cols   = MOA_EXAMPLE_COLS,</div><div class="line">        .format     = <a class="code" href="group___m_o_a___a_p_i.html#gga96facffdd84aa401a94195200a252313a635fb5e735de005074e82c88fe1f519f">MOA_FORMAT_F32</a>,</div><div class="line">        .data.p_f32 = g_matrix_a,</div><div class="line">    };</div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__matrix__src__t">moa_matrix_src_t</a> src_b =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a2b44c356b23a982b9131eb68e66cd59e">num_rows</a>   = MOA_EXAMPLE_ROWS,</div><div class="line">        .num_cols   = MOA_EXAMPLE_COLS,</div><div class="line">        .format     = <a class="code" href="group___m_o_a___a_p_i.html#gga96facffdd84aa401a94195200a252313a635fb5e735de005074e82c88fe1f519f">MOA_FORMAT_F32</a>,</div><div class="line">        .data.p_f32 = g_matrix_b,</div><div class="line">    };</div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__matrix__dst__t">moa_matrix_dst_t</a> dst =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a0a3ba5b77e3ea4c06bd6bf27c7dd50f8">num_rows</a> = MOA_EXAMPLE_ROWS,</div><div class="line">        .num_cols = MOA_EXAMPLE_COLS,</div><div class="line">        .p_data   = g_matrix_o,</div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__operation__request__t">moa_operation_request_t</a> request =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a75db83892e4af2d9914c42e683b53e46">operation</a> = <a class="code" href="group___m_o_a___a_p_i.html#gga75026a46ddda2ebda55c2f6dbeb07529a0ef9267c8bc1925055fbe8f1b62c9460">MOA_OPERATION_ADD</a>,</div><div class="line">        .p_src_a   = &amp;src_a,</div><div class="line">        .p_src_b   = &amp;src_b,</div><div class="line">        .p_dst     = &amp;dst,</div><div class="line">        .blocking  = <span class="keyword">true</span>,</div><div class="line">    };</div><div class="line"></div><div class="line">    err = <a class="code" href="group___m_o_a___w.html#ga9c8596820830f0f5ecc707a67a393ece">R_MOA_W_MatrixOp</a>(&amp;g_moa_ctrl, &amp;request);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    (void) <a class="code" href="group___m_o_a___w.html#ga22e1dcd1eac29025a4041d40296545a3">R_MOA_W_Close</a>(&amp;g_moa_ctrl);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --> <h2>MOA IRQ-Driven Example</h2>
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> r_moa_w_irq_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err = <a class="code" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a>(&amp;g_moa_ctrl, &amp;g_moa_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Input matrices can be in Q1.15 format. The destination matrix is always f32. */</span></div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__matrix__src__t">moa_matrix_src_t</a> src_a =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a2b44c356b23a982b9131eb68e66cd59e">num_rows</a>   = MOA_EXAMPLE_ROWS,</div><div class="line">        .num_cols   = MOA_EXAMPLE_COLS,</div><div class="line">        .format     = <a class="code" href="group___m_o_a___a_p_i.html#gga96facffdd84aa401a94195200a252313aa23ddd2c3e3a0e76e67090050f939075">MOA_FORMAT_Q15</a>,</div><div class="line">        .data.p_q15 = g_matrix_q15,</div><div class="line">    };</div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__matrix__src__t">moa_matrix_src_t</a> src_b =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a2b44c356b23a982b9131eb68e66cd59e">num_rows</a>   = MOA_EXAMPLE_COLS,</div><div class="line">        .num_cols   = MOA_EXAMPLE_ROWS,</div><div class="line">        .format     = <a class="code" href="group___m_o_a___a_p_i.html#gga96facffdd84aa401a94195200a252313a635fb5e735de005074e82c88fe1f519f">MOA_FORMAT_F32</a>,</div><div class="line">        .data.p_f32 = g_matrix_b,</div><div class="line">    };</div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__matrix__dst__t">moa_matrix_dst_t</a> dst =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a0a3ba5b77e3ea4c06bd6bf27c7dd50f8">num_rows</a> = MOA_EXAMPLE_ROWS,</div><div class="line">        .num_cols = MOA_EXAMPLE_ROWS,</div><div class="line">        .p_data   = g_matrix_o,</div><div class="line">    };</div><div class="line"></div><div class="line">    <a class="code" href="group___m_o_a___a_p_i.html#structmoa__operation__request__t">moa_operation_request_t</a> request =</div><div class="line">    {</div><div class="line">        .<a class="code" href="group___m_o_a___a_p_i.html#a75db83892e4af2d9914c42e683b53e46">operation</a> = <a class="code" href="group___m_o_a___a_p_i.html#gga75026a46ddda2ebda55c2f6dbeb07529a5977458059574adbc38fde09bd927233">MOA_OPERATION_MULT</a>,</div><div class="line">        .p_src_a   = &amp;src_a,</div><div class="line">        .p_src_b   = &amp;src_b,</div><div class="line">        .p_dst     = &amp;dst,</div><div class="line">        .blocking  = <span class="keyword">false</span>,</div><div class="line">    };</div><div class="line"></div><div class="line">    g_callback_event_counter = 0U;</div><div class="line"></div><div class="line">    err = <a class="code" href="group___m_o_a___w.html#ga9c8596820830f0f5ecc707a67a393ece">R_MOA_W_MatrixOp</a>(&amp;g_moa_ctrl, &amp;request);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    <span class="comment">/* Wait for the callback. Real code should sleep on WFI or a semaphore. */</span></div><div class="line">    uint32_t timeout = MOA_EXAMPLE_TIMEOUT;</div><div class="line">    <span class="keywordflow">while</span> ((0U == g_callback_event_counter) &amp;&amp; (timeout &gt; 0U))</div><div class="line">    {</div><div class="line">        timeout--;</div><div class="line">    }</div><div class="line"></div><div class="line">    assert(g_callback_event_counter &gt;= 1U);</div><div class="line">    assert(<a class="code" href="group___m_o_a___a_p_i.html#gga89b15ad93ff46405c179a5c98de05163a5ff85e3ce2d7b93d0ca1a8a0441c456e">MOA_EVENT_COMPLETE</a> == g_last_event);</div><div class="line"></div><div class="line">    (void) <a class="code" href="group___m_o_a___w.html#ga22e1dcd1eac29025a4041d40296545a3">R_MOA_W_Close</a>(&amp;g_moa_ctrl);</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structmoa__w__cb__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#structmoa__w__cb__ctrl__t">moa_w_cb_ctrl_t</a></td></tr>
+<tr class="separator:structmoa__w__cb__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structmoa__w__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#structmoa__w__extended__cfg__t">moa_w_extended_cfg_t</a></td></tr>
+<tr class="separator:structmoa__w__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structmoa__w__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#structmoa__w__instance__ctrl__t">moa_w_instance_ctrl_t</a></td></tr>
+<tr class="separator:structmoa__w__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:ga366997b8a0886658f0f8cb6b15c8447a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#ga366997b8a0886658f0f8cb6b15c8447a">MOA_W_DATA_ALIGNMENT</a></td></tr>
+<tr class="separator:ga366997b8a0886658f0f8cb6b15c8447a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa3da74f97314b3e75964d7caa6306b07"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#gaa3da74f97314b3e75964d7caa6306b07">MOA_W_DIMENSION_MULTIPLE</a></td></tr>
+<tr class="separator:gaa3da74f97314b3e75964d7caa6306b07"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structmoa__w__cb__ctrl__t" id="structmoa__w__cb__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structmoa__w__cb__ctrl__t">&#9670;&nbsp;</a></span>moa_w_cb_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct moa_w_cb_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>MOA IRQ context, registered with the BSP as the MOA IRQ context. The HAL binds it to its own handler in <a class="el" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a>; the low-level helper moa_callback_set() lets tests bind a raw handler instead. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:a60f1b99c7bfc02e6612bd7997b93310b"><td class="memItemLeft" align="right" valign="top"><a id="a60f1b99c7bfc02e6612bd7997b93310b"></a>
+void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#a60f1b99c7bfc02e6612bd7997b93310b">p_callback</a> )(uint32_t moa_status_reg, void const *<a class="el" href="group___m_o_a___w.html#a704d02f18df5dc125061261e7358c187">p_context</a>)</td></tr>
+<tr class="memdesc:a60f1b99c7bfc02e6612bd7997b93310b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called from moa_w_int_isr() <br /></td></tr>
+<tr class="separator:a60f1b99c7bfc02e6612bd7997b93310b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a704d02f18df5dc125061261e7358c187"><td class="memItemLeft" align="right" valign="top"><a id="a704d02f18df5dc125061261e7358c187"></a>
+void const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#a704d02f18df5dc125061261e7358c187">p_context</a></td></tr>
+<tr class="memdesc:a704d02f18df5dc125061261e7358c187"><td class="mdescLeft">&#160;</td><td class="mdescRight">Context passed to p_callback. <br /></td></tr>
+<tr class="separator:a704d02f18df5dc125061261e7358c187"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+
+</div>
+</div>
+<a name="structmoa__w__extended__cfg__t" id="structmoa__w__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structmoa__w__extended__cfg__t">&#9670;&nbsp;</a></span>moa_w_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct moa_w_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>MOA extended configuration. Reserved for future hardware-specific fields. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ac65a77841579a50760fa1e81640b76a0"></a>uint8_t</td>
+<td class="fieldname">
+reserved</td>
+<td class="fielddoc">
+Reserved for future use. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structmoa__w__instance__ctrl__t" id="structmoa__w__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structmoa__w__instance__ctrl__t">&#9670;&nbsp;</a></span>moa_w_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct moa_w_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>MOA instance control block. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:ac117fea6e6ff549e6ab1de275f8ea946"><td class="memItemLeft" align="right" valign="top"><a id="ac117fea6e6ff549e6ab1de275f8ea946"></a>
+<a class="el" href="group___m_o_a___a_p_i.html#structmoa__cfg__t">moa_cfg_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#ac117fea6e6ff549e6ab1de275f8ea946">p_cfg</a></td></tr>
+<tr class="memdesc:ac117fea6e6ff549e6ab1de275f8ea946"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to configuration. <br /></td></tr>
+<tr class="separator:ac117fea6e6ff549e6ab1de275f8ea946"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a819eaf39b61387d61d77f49fb6cdf8ff"><td class="memItemLeft" align="right" valign="top"><a id="a819eaf39b61387d61d77f49fb6cdf8ff"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#a819eaf39b61387d61d77f49fb6cdf8ff">open</a></td></tr>
+<tr class="memdesc:a819eaf39b61387d61d77f49fb6cdf8ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open marker (MOA_W_OPEN when the driver is initialized) <br /></td></tr>
+<tr class="separator:a819eaf39b61387d61d77f49fb6cdf8ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6d62470d7a8c72b3b3484ee421a5a06c"><td class="memItemLeft" align="right" valign="top"><a id="a6d62470d7a8c72b3b3484ee421a5a06c"></a>
+void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#a6d62470d7a8c72b3b3484ee421a5a06c">p_callback</a> )(<a class="el" href="group___m_o_a___a_p_i.html#structmoa__callback__args__t">moa_callback_args_t</a> *)</td></tr>
+<tr class="memdesc:a6d62470d7a8c72b3b3484ee421a5a06c"><td class="mdescLeft">&#160;</td><td class="mdescRight">HAL-level user callback. <br /></td></tr>
+<tr class="separator:a6d62470d7a8c72b3b3484ee421a5a06c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e046ae968957677575aa3db8b5b3a40"><td class="memItemLeft" align="right" valign="top"><a id="a2e046ae968957677575aa3db8b5b3a40"></a>
+<a class="el" href="group___m_o_a___a_p_i.html#structmoa__callback__args__t">moa_callback_args_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#a2e046ae968957677575aa3db8b5b3a40">p_callback_memory</a></td></tr>
+<tr class="memdesc:a2e046ae968957677575aa3db8b5b3a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional scratch args (non-secure callback support) <br /></td></tr>
+<tr class="separator:a2e046ae968957677575aa3db8b5b3a40"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a60252e018f362fb3cbd7031fa7c23c8a"><td class="memItemLeft" align="right" valign="top"><a id="a60252e018f362fb3cbd7031fa7c23c8a"></a>
+void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#a60252e018f362fb3cbd7031fa7c23c8a">p_context</a></td></tr>
+<tr class="memdesc:a60252e018f362fb3cbd7031fa7c23c8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">HAL-level user context. <br /></td></tr>
+<tr class="separator:a60252e018f362fb3cbd7031fa7c23c8a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9accf8a7a3a5deb2bed1c016908bcc8f"><td class="memItemLeft" align="right" valign="top"><a id="a9accf8a7a3a5deb2bed1c016908bcc8f"></a>
+<a class="el" href="group___m_o_a___w.html#structmoa__w__cb__ctrl__t">moa_w_cb_ctrl_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___m_o_a___w.html#a9accf8a7a3a5deb2bed1c016908bcc8f">irq_ctx</a></td></tr>
+<tr class="memdesc:a9accf8a7a3a5deb2bed1c016908bcc8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bridge to the low-level IRQ handler. <br /></td></tr>
+<tr class="separator:a9accf8a7a3a5deb2bed1c016908bcc8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="ga366997b8a0886658f0f8cb6b15c8447a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga366997b8a0886658f0f8cb6b15c8447a">&#9670;&nbsp;</a></span>MOA_W_DATA_ALIGNMENT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MOA_W_DATA_ALIGNMENT</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Required alignment, in bytes, of the data of every input and output matrix (e.g. use BSP_ALIGN_VARIABLE(MOA_W_DATA_ALIGNMENT) on the data arrays). </p>
+
+</div>
+</div>
+<a id="gaa3da74f97314b3e75964d7caa6306b07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa3da74f97314b3e75964d7caa6306b07">&#9670;&nbsp;</a></span>MOA_W_DIMENSION_MULTIPLE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MOA_W_DIMENSION_MULTIPLE</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The number of rows and columns of every input and output matrix must be a multiple of this value. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="gaf959638edd96a2b7d7e0406b809e97d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf959638edd96a2b7d7e0406b809e97d4">&#9670;&nbsp;</a></span>R_MOA_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_MOA_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___m_o_a___a_p_i.html#structmoa__cfg__t">moa_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Open the MOA driver. Resets the MOA, binds the caller-supplied control block to the MOA IRQ and enables the interrupt.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">p_api_ctrl</td><td>Pointer to a caller-allocated <a class="el" href="group___m_o_a___w.html#structmoa__w__instance__ctrl__t">moa_w_instance_ctrl_t</a>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_cfg</td><td>Pointer to the MOA configuration.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>MOA opened successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>The control block is already open. </td></tr>
+    <tr><td class="paramname">FSP_ERR_IRQ_BSP_DISABLED</td><td>The configured IRQ is invalid. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga22e1dcd1eac29025a4041d40296545a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga22e1dcd1eac29025a4041d40296545a3">&#9670;&nbsp;</a></span>R_MOA_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_MOA_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Close the MOA driver. Disables the MOA IRQ, disables the MOA (which also clears any latched bus error) and marks the control block as closed.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to a previously opened control block.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>MOA closed successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_api_ctrl is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga9c8596820830f0f5ecc707a67a393ece"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9c8596820830f0f5ecc707a67a393ece">&#9670;&nbsp;</a></span>R_MOA_W_MatrixOp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_MOA_W_MatrixOp </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___m_o_a___a_p_i.html#structmoa__operation__request__t">moa_operation_request_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_request</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Execute a matrix operation on the MOA. Blocking or IRQ-driven based on <a class="el" href="group___m_o_a___a_p_i.html#a879fbfbf70fb3c3ce9c7b11ac8f842f4">moa_operation_request_t::blocking</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>The data of all input and output matrices must be aligned to a 32-byte boundary (<a class="el" href="group___m_o_a___w.html#ga366997b8a0886658f0f8cb6b15c8447a">MOA_W_DATA_ALIGNMENT</a>), and their number of rows and columns must be multiples of 8 (<a class="el" href="group___m_o_a___w.html#gaa3da74f97314b3e75964d7caa6306b07">MOA_W_DIMENSION_MULTIPLE</a>). </dd>
+<dd>
+A bus error (<a class="el" href="group___m_o_a___a_p_i.html#gga89b15ad93ff46405c179a5c98de05163af766f0a5b2ae1469ac711fcc06928660">MOA_EVENT_ERR_BUS</a>) remains latched in the MOA until the MOA is disabled (MOA_CTRL_REG.MOA_EN = 0). Until then, subsequent operations fail with FSP_ERR_ABORTED. To recover, call <a class="el" href="group___m_o_a___w.html#ga22e1dcd1eac29025a4041d40296545a3">R_MOA_W_Close</a> and then <a class="el" href="group___m_o_a___w.html#gaf959638edd96a2b7d7e0406b809e97d4">R_MOA_W_Open</a>, both of which disable the MOA.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to a previously opened control block. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_request</td><td>Description of the operation to execute.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Operation started (IRQ-driven) or completed (blocking). </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ARGUMENT</td><td>One or more arguments are inconsistent with the requested operation, or the format of an input matrix is invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_ALIGNMENT</td><td>The data of an input or output matrix is not aligned to a 32-byte boundary. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_SIZE</td><td>The number of rows or columns of a matrix is not a multiple of 8, or matrix dimensions exceed hardware limits. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ABORTED</td><td>The hardware reported an error (size mismatch, bus error, etc.). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gab8bcd606319c7f176d9d4209888a0a1d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab8bcd606319c7f176d9d4209888a0a1d">&#9670;&nbsp;</a></span>R_MOA_W_CallbackSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_MOA_W_CallbackSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___m_o_a___a_p_i.html#ga457a58ab2b3831f9eec56233afd7178e">moa_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(<a class="el" href="group___m_o_a___a_p_i.html#structmoa__callback__args__t">moa_callback_args_t</a> *)&#160;</td>
+          <td class="paramname"><em>p_callback</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_context</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___m_o_a___a_p_i.html#structmoa__callback__args__t">moa_callback_args_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_callback_memory</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Replace the user callback and context pointers at runtime, and optionally provide memory for the callback arguments.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to a previously opened control block. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback</td><td>New callback function pointer, or NULL to disable notifications. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_context</td><td>New context pointer passed back to the callback. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_callback_memory</td><td>Memory for the callback arguments. Required (in non-secure memory) when p_callback is a non-secure function called from a secure project; may be NULL otherwise.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>p_api_ctrl is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The control block has not been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_callback is non-secure and p_context is secure or invalid. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.2.1</span>
+   &#160;<span id="projectnumber">Release v2.3.2</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -239,6 +239,7 @@ $(document).ready(function(){initNavTree('group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_
   <div class="summary">
 <a href="#func-members">Functions</a> &#124;
 <a href="#nested-classes">Data Structures</a> &#124;
+<a href="#define-members">Macros</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle">
 <div class="title">Watchdog Service (rm_watchdog_service_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___m_o_n_i_t_o_r_i_n_g___m_o_d_u_l_e_s.html">Monitoring</a></div></div>  </div>
@@ -269,8 +270,8 @@ Functions</h2></td></tr>
 <tr class="separator:gace7396cc71aec0ff3d11569d106ac0c6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gafa17f2118504233e689bba0cb7bbbf9d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gafa17f2118504233e689bba0cb7bbbf9d">RM_WATCHDOG_SERVICE_W_IsMonitorMaskEmpty</a> (<a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___a_p_i.html#ga57160539ab130451de6de09e10f3e2cf">watchdog_service_ctrl_t</a> *const p_api_ctrl)</td></tr>
 <tr class="separator:gafa17f2118504233e689bba0cb7bbbf9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaa432c1b9a3c0f48475ccffbcb653131f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gaa432c1b9a3c0f48475ccffbcb653131f">rm_watchdog_service_w_nmi_reset</a> (uint32_t *p_exception_args)</td></tr>
-<tr class="separator:gaa432c1b9a3c0f48475ccffbcb653131f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadf1784a22b9a87a7793017b02a8403b5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gadf1784a22b9a87a7793017b02a8403b5">rm_watchdog_service_w_nmi_reset</a> (uint32_t *p_exception_args, TaskHandle_t failed_handle)</td></tr>
+<tr class="separator:gadf1784a22b9a87a7793017b02a8403b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Watchdog Service to monitor system tasks and avoid system freezes. This module implements the <a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___a_p_i.html">Watchdog Service Interface</a>. </p>
@@ -310,6 +311,14 @@ Enabled</li>
 Disabled</li>
 </ul>
 </td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+<tr class="tree_none">
+<td>Watchdog Service Enable</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+True</li>
+<li>
+False</li>
+</ul>
+</td><td>True </td><td>If True, Watchdog Service is enabled globally, if False, disabled globally </td></tr>
 </table>
  <h2>Configurations for Monitoring &gt; Watchdog Service (rm_watchdog_service_w)</h2>
 This module can be added to the Stacks tab via New Stack &gt; Monitoring &gt; Watchdog Service (rm_watchdog_service_w).<br />
@@ -346,10 +355,23 @@ Data Structures</h2></td></tr>
 <tr class="memitem:structwatchdog__service__w__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#structwatchdog__service__w__instance__ctrl__t">watchdog_service_w_instance_ctrl_t</a></td></tr>
 <tr class="separator:structwatchdog__service__w__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:gaaadcd79307053dba64ede3d21a3a69e8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gaaadcd79307053dba64ede3d21a3a69e8">WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER</a></td></tr>
+<tr class="separator:gaaadcd79307053dba64ede3d21a3a69e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga03946c96868a80ad7eb60d947c4a92a4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga03946c96868a80ad7eb60d947c4a92a4">WATCHDOG_SERVICE_W_NMI_DATA_WORDS</a></td></tr>
+<tr class="separator:ga03946c96868a80ad7eb60d947c4a92a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadf700f685130185b41560dbe08fefe0f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gadf700f685130185b41560dbe08fefe0f">WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX</a></td></tr>
+<tr class="separator:gadf700f685130185b41560dbe08fefe0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaad96f3cc58632783fb19f9043758f383"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gaad96f3cc58632783fb19f9043758f383">WATCHDOG_SERVICE_W_NMI_TASK_NAME_WORDS</a></td></tr>
+<tr class="separator:gaad96f3cc58632783fb19f9043758f383"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab17df054b50c0ae28b7edd97db791ca7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gab17df054b50c0ae28b7edd97db791ca7">WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN</a></td></tr>
+<tr class="separator:gab17df054b50c0ae28b7edd97db791ca7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:gab55f45841042a3682c3475531588ae9f"><td class="memItemLeft" align="right" valign="top">volatile uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#gab55f45841042a3682c3475531588ae9f">g_watchdog_service_w_nmi_event_data</a> [9]</td></tr>
-<tr class="separator:gab55f45841042a3682c3475531588ae9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga58fd2af91db9dcbd371ad18689e29fd0"><td class="memItemLeft" align="right" valign="top">volatile uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga58fd2af91db9dcbd371ad18689e29fd0">g_watchdog_service_w_nmi_event_data</a> [<a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga03946c96868a80ad7eb60d947c4a92a4">WATCHDOG_SERVICE_W_NMI_DATA_WORDS</a>]</td></tr>
+<tr class="separator:ga58fd2af91db9dcbd371ad18689e29fd0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <hr/><h2 class="groupheader">Data Structure Documentation</h2>
 <a name="structwatchdog__service__w__instance__ctrl__t" id="structwatchdog__service__w__instance__ctrl__t"></a>
@@ -421,6 +443,82 @@ tasks_handle[WATCHDOG_SERVICE_W_MAX_TASKS]</td>
 <td class="fielddoc">
 Handles of monitored tasks. </td></tr>
 </table>
+
+</div>
+</div>
+<h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="gaaadcd79307053dba64ede3d21a3a69e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaaadcd79307053dba64ede3d21a3a69e8">&#9670;&nbsp;</a></span>WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WATCHDOG_SERVICE_W_NMI_MAGIC_NUMBER</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Magic number stored in the NMI data block to mark its contents as valid. </p>
+
+</div>
+</div>
+<a id="ga03946c96868a80ad7eb60d947c4a92a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga03946c96868a80ad7eb60d947c4a92a4">&#9670;&nbsp;</a></span>WATCHDOG_SERVICE_W_NMI_DATA_WORDS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WATCHDOG_SERVICE_W_NMI_DATA_WORDS</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Number of words in the NMI data block. Use this instead of hard coding the size of g_watchdog_service_w_nmi_event_data, which grows as more information is recorded. </p>
+
+</div>
+</div>
+<a id="gadf700f685130185b41560dbe08fefe0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadf700f685130185b41560dbe08fefe0f">&#9670;&nbsp;</a></span>WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WATCHDOG_SERVICE_W_NMI_TASK_NAME_IDX</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Index of the first word holding the name of the task that failed to notify. </p>
+
+</div>
+</div>
+<a id="gaad96f3cc58632783fb19f9043758f383"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaad96f3cc58632783fb19f9043758f383">&#9670;&nbsp;</a></span>WATCHDOG_SERVICE_W_NMI_TASK_NAME_WORDS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WATCHDOG_SERVICE_W_NMI_TASK_NAME_WORDS</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Number of words reserved for the name of the task that failed to notify. </p>
+
+</div>
+</div>
+<a id="gab17df054b50c0ae28b7edd97db791ca7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab17df054b50c0ae28b7edd97db791ca7">&#9670;&nbsp;</a></span>WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WATCHDOG_SERVICE_W_NMI_TASK_NAME_LEN</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Maximum number of task name characters recorded. The remaining byte is the null terminator. </p>
 
 </div>
 </div>
@@ -859,8 +957,8 @@ Handles of monitored tasks. </td></tr>
 
 </div>
 </div>
-<a id="gaa432c1b9a3c0f48475ccffbcb653131f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaa432c1b9a3c0f48475ccffbcb653131f">&#9670;&nbsp;</a></span>rm_watchdog_service_w_nmi_reset()</h2>
+<a id="gadf1784a22b9a87a7793017b02a8403b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadf1784a22b9a87a7793017b02a8403b5">&#9670;&nbsp;</a></span>rm_watchdog_service_w_nmi_reset()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -869,8 +967,18 @@ Handles of monitored tasks. </td></tr>
           <td class="memname">void rm_watchdog_service_w_nmi_reset </td>
           <td>(</td>
           <td class="paramtype">uint32_t *&#160;</td>
-          <td class="paramname"><em>p_exception_args</em></td><td>)</td>
+          <td class="paramname"><em>p_exception_args</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">TaskHandle_t&#160;</td>
+          <td class="paramname"><em>failed_handle</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -878,6 +986,7 @@ Handles of monitored tasks. </td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">p_exception_args</td><td>Pointer to system register values at NMI. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">failed_handle</td><td>Handle of a task that failed to kick watchdog </td></tr>
   </table>
   </dd>
 </dl>
@@ -885,14 +994,14 @@ Handles of monitored tasks. </td></tr>
 </div>
 </div>
 <h2 class="groupheader">Variable Documentation</h2>
-<a id="gab55f45841042a3682c3475531588ae9f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gab55f45841042a3682c3475531588ae9f">&#9670;&nbsp;</a></span>g_watchdog_service_w_nmi_event_data</h2>
+<a id="ga58fd2af91db9dcbd371ad18689e29fd0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga58fd2af91db9dcbd371ad18689e29fd0">&#9670;&nbsp;</a></span>g_watchdog_service_w_nmi_event_data</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">volatile uint32_t g_watchdog_service_w_nmi_event_data[9]</td>
+          <td class="memname">volatile uint32_t g_watchdog_service_w_nmi_event_data[<a class="el" href="group___w_a_t_c_h_d_o_g___s_e_r_v_i_c_e___w.html#ga03946c96868a80ad7eb60d947c4a92a4">WATCHDOG_SERVICE_W_NMI_DATA_WORDS</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -906,7 +1015,7 @@ Handles of monitored tasks. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.2.1 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

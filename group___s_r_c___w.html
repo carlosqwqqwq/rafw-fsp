@@ -1,0 +1,1425 @@
+<!-- HTML header for doxygen 1.8.7-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.8.13"/>
+<title>RAFW Flexible Software Package Documentation: Sample Rate Converter (r_src_w)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript">
+  $(document).ready(initResizable);
+</script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <script type="text/javascript" src="search/lunr.js"></script>
+    <link href="search/lunrsearch.css" rel="stylesheet" type="text/css">
+    <script src="search/lunr_index.js"></script>
+    <script src="search/lunrclient.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() { init_search(); });
+</script>
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("tr.tree_lvl_1").nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+		$("tr.tree_lvl_1").data("expanded","0");
+		$("tr.tree_lvl_2").data("expanded","0");
+		$("tr.tree_lvl_3").data("expanded","0");
+		$("tr.tree_lvl_4").data("expanded","0");
+		$("tr.tree_lvl_5").data("expanded","0");
+        $("tr.tree_lvl_1").click(function() {
+		    var lvl_1_is_open = $(this).data("expanded");
+		    if (lvl_1_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2, tr.tree_lvl_1_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_2,tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_2").click(function() {
+		    var lvl_2_is_open = $(this).data("expanded");
+		    if (lvl_2_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3, tr.tree_lvl_2_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_3,tr.tree_lvl_4,tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_3").click(function() {
+		    var lvl_3_is_open = $(this).data("expanded");
+		    if (lvl_3_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_3_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_4, tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_4").click(function() {
+		    var lvl_4_is_open = $(this).data("expanded");
+		    if (lvl_4_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5, tr.tree_lvl_4_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+                $(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).nextUntil("tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5").data("expanded","0");
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+		$("tr.tree_lvl_5").click(function() {
+		    var lvl_5_is_open = $(this).data("expanded");
+		    if (lvl_5_is_open == "0") {
+                $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4,tr.tree_lvl_3,tr.tree_lvl_2,tr.tree_lvl_1,tr.tree_none", "tr.tree_lvl_5_item").show();
+                $(this).find("span").removeClass("chevron-collapsed").addClass("chevron-expanded");
+				$(this).data("expanded","1");
+			} else {
+			    $(this).nextUntil("tr.tree_lvl_5,tr.tree_lvl_4_item,tr.tree_lvl_4,tr.tree_lvl_3_item,tr.tree_lvl_3,tr.tree_lvl_2_item,tr.tree_lvl_2,tr.tree_lvl_1_item,tr.tree_lvl_1,tr.tree_none").hide();
+				$(this).find("span").removeClass("chevron-expanded").addClass("chevron-collapsed");
+				$(this).data("expanded","0");
+			    }
+        });
+     });
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
+  <td style="padding-left: 0.5em;">
+   <div id="projectname">RAFW Flexible Software Package Documentation
+   &#160;<span id="projectnumber">Release v2.3.2</span>
+   </div>
+  </td>
+   <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
+
+    <form id="lunrSearchForm" name="lunrSearchForm">
+      <span class="left" >
+          <img id="MSearchSelect" src="search/mag_sel.png"
+               alt=""/>
+         <input class="search-input" id="MSearchField" name="q" placeholder="Search" type="text">
+      </span>
+      <span class="right">
+          &nbsp;
+      </span>
+        <!--<input type="submit" value="Search">-->
+    </form>
+</div>
+</td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.8.13 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search",false,'Search');
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){initNavTree('group___s_r_c___w.html','');});
+</script>
+
+<script src="search/mark.min.js"></script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var options = {         // allows highlighting across element boundaries.
+      "acrossElements": true
+    };
+    var bodyText = $("div.contents").text(); // try contents instead of body.
+    // If using body: Problem may be that text inside <script> tags is included in .text() - but not in cheerio?
+    // If using div.contents - works
+    var fullURL = $(location).attr('href');
+    var splitURL = fullURL.split("?");  // Get param string: content after "?" in URL
+    if (splitURL.length > 1) {          // If any content after "?"
+      var paramStr = splitURL[1];
+      var params = paramStr.split("&"); // Split params on "&"
+      for (i = 0; i < params.length; i++) {
+        var paramPair = params[i].split("=");
+        if (paramPair[0] == "pos") {     // If any param starts "pos", get the content after "="
+          posStr = paramPair[1];
+          var splitPos = posStr.split(",");
+          var termArray = [];
+        // termArray will have the search terms
+            for (i=0; i < splitPos.length; i += 2) {
+            start = splitPos[i];
+            len = splitPos[i+1]; // Needs error detection! Vulnerable if non-even # of pos entries
+            term = bodyText.substr(start,len);
+            if (termArray.includes(term) == false) {     // List all unique terms
+                termArray.push(bodyText.substr(start,len));
+            }
+          }
+    //      console.log(termArray);
+          var context = document.querySelector("div.contents");
+          var instance = new Mark(context);
+          for(i=0;i<termArray.length; i+=1) {
+            instance.mark(termArray[i],options);  // Use Mark.js to mark all terms in termArray
+            }
+          var firstMark = document.querySelector("mark");
+          firstMark.scrollIntoView(true);
+          //      console.log($("mark").first().text()); // Trying to scroll to first Mark element.
+        }
+            }
+    }
+  });
+</script>
+
+<link href="fsp_customdoxygen.css" rel="stylesheet" type="text/css" />
+
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+
+<!-- Lunr search results -->
+<div id="lunrResultBox" style="
+        position: fixed;
+        border: 1px solid black;
+        background-color: WhiteSmoke;
+        padding: 10px;
+        width: 500px;
+        height: 500px;
+        top: 30;
+        right: 0;
+        overflow: auto;
+        display: none">
+    <button onclick="closeLunrResults()" style="float: right;">X</button>
+    <div class="resultCount" id="resultCount"></div>
+    <div id="searchResults"></div>
+</div>
+<div class="header">
+  <div class="summary">
+<a href="#func-members">Functions</a> &#124;
+<a href="#nested-classes">Data Structures</a> &#124;
+<a href="#enum-members">Enumerations</a>  </div>
+  <div class="headertitle">
+<div class="title">Sample Rate Converter (r_src_w)<div class="ingroups"><a class="el" href="group___r_e_n_e_s_a_s___m_o_d_u_l_e_s.html">Modules</a> &raquo; <a class="el" href="group___r_e_n_e_s_a_s___a_u_d_i_o___m_o_d_u_l_e_s.html">Audio</a></div></div>  </div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:gafdc38c535bcb64b95123abf6b4ac22e3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gafdc38c535bcb64b95123abf6b4ac22e3">R_SRC_W_Open</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a> const *const p_cfg)</td></tr>
+<tr class="separator:gafdc38c535bcb64b95123abf6b4ac22e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga00f493d3033dbda50f752bf670090ec2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga00f493d3033dbda50f752bf670090ec2">R_SRC_W_Write</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl, void const *const p_src, uint32_t const bytes)</td></tr>
+<tr class="separator:ga00f493d3033dbda50f752bf670090ec2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf34b6f43304a59c610e7ea6f20b49886"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gaf34b6f43304a59c610e7ea6f20b49886">R_SRC_W_Read</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl, void *const p_dest, uint32_t const bytes)</td></tr>
+<tr class="separator:gaf34b6f43304a59c610e7ea6f20b49886"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5d4567e2eba038b16ab888c47fa24a8b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga5d4567e2eba038b16ab888c47fa24a8b">R_SRC_W_Enable</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:ga5d4567e2eba038b16ab888c47fa24a8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga035cd4ca41c7f1ec03bca6c698d35f5f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga035cd4ca41c7f1ec03bca6c698d35f5f">R_SRC_W_Disable</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:ga035cd4ca41c7f1ec03bca6c698d35f5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga07e790d48905876d3adafdbd924da9f1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga07e790d48905876d3adafdbd924da9f1">R_SRC_W_InfoGet</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__info__t">src_info_t</a> *const p_info)</td></tr>
+<tr class="separator:ga07e790d48905876d3adafdbd924da9f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa681a02fb1f5be07fd735f0551f16c7d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gaa681a02fb1f5be07fd735f0551f16c7d">R_SRC_W_Close</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl)</td></tr>
+<tr class="separator:gaa681a02fb1f5be07fd735f0551f16c7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7dd081a5a0076f93c88685a92effb3c0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga7dd081a5a0076f93c88685a92effb3c0">R_SRC_W_CallbackSet</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl, void(*p_callback)(<a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *), void *const p_context, <a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *const p_callback_memory)</td></tr>
+<tr class="separator:ga7dd081a5a0076f93c88685a92effb3c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab921dde3ef0e27beedc226820843cb62"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gab921dde3ef0e27beedc226820843cb62">R_SRC_W_ErrorClear</a> (<a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const p_api_ctrl, <a class="el" href="group___s_r_c___w.html#gafb521f8c0bdf039e772259e7f11b1898">src_w_error_t</a> error)</td></tr>
+<tr class="separator:gab921dde3ef0e27beedc226820843cb62"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<p>Driver for the SRC_W peripheral on RAFW MCUs. This module implements the <a class="el" href="group___s_r_c___a_p_i.html">SRC Interface</a>. </p>
+<h1><a class="anchor" id="r-src-w-overview"></a>
+Overview</h1>
+<p>The Sample Rate Converter is used to convert the sample rate of audio samples between various interface between DAI and PDM.</p>
+<h2><a class="anchor" id="r-src-w-features"></a>
+Features</h2>
+<p>The SRC_W module supports the following features:</p><ul>
+<li>Sample-rate conversion between supported audio rates from 8 kHz to 192 kHz</li>
+<li>Input and output routing for register, DAI, and PDM paths</li>
+<li>Programmable conversion modes for input and output channels<ul>
+<li>PCM gain setting</li>
+<li>Dithering support</li>
+<li>Wideband(16-48kHz) and narrowband(8-16kHz) filter support</li>
+</ul>
+</li>
+<li>Optional DMA-based data movement through transfer instances</li>
+<li>Optional callback notification on transfer requests</li>
+</ul>
+<h1><a class="anchor" id="r-src-w-configuration"></a>
+Configuration</h1>
+<p><a class="anchor" id="um_src_w_bypass_filter"></a><a class="anchor" id="um_src_w_coeff_set"></a><a class="anchor" id="um_src_w_dithering"></a><a class="anchor" id="um_src_w_pcm_gain"></a><a class="anchor" id="um_src_w_pcm_width_in"></a><a class="anchor" id="um_src_w_pcm_width_out"></a><a class="anchor" id="um_src_w_sample_rate_in"></a><a class="anchor" id="um_src_w_sample_rate_out"></a> <h2>Build Time Configurations for r_src_w</h2>
+The following build time configurations are defined in fsp_cfg/r_src_w_cfg.h:<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_none">
+<td>Parameter Checking</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Default (BSP)</li>
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Default (BSP) </td><td>If selected code for parameter checking is included in the build. </td></tr>
+<tr class="tree_none">
+<td>DMA Support</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>If enabled, DMA support code is included. </td></tr>
+</table>
+ <h2>Configurations for Audio &gt; Sample Rate Converter (r_src_w)</h2>
+This module can be added to the Stacks tab via New Stack &gt; Audio &gt; Sample Rate Converter (r_src_w). Non-secure callable guard functions can be generated for this module by right clicking the module in the RA Configuration tool and checking the "Non-secure Callable" box.<br />
+</p><table class="doxtable">
+<tr>
+<th>Configuration</th><th>Options</th><th>Default</th><th>Description </th></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Input  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Input Source</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Register</li>
+<li>
+DAI</li>
+<li>
+PDM</li>
+</ul>
+</td><td>Register </td><td>Input source selection. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Conversion Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Manual</li>
+<li>
+Auto</li>
+</ul>
+</td><td>Manual </td><td>Manual: Samples the input signal at the configured Input Sample Rate. Auto: Automatically determines the Sample Rate based on the configuration of the audio interface specified as the Input Source. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Sample Rate</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+8000 Hz</li>
+<li>
+11025 Hz</li>
+<li>
+16000 Hz</li>
+<li>
+22050 Hz</li>
+<li>
+32000 Hz</li>
+<li>
+44100 Hz</li>
+<li>
+48000 Hz</li>
+<li>
+96000 Hz</li>
+<li>
+192000 Hz</li>
+</ul>
+</td><td>44100 Hz </td><td>Input sample rate. This configuration is used only when Input Conversion Mode is set to Manual. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PCM Data Width</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+16 bits</li>
+<li>
+20 bits</li>
+<li>
+24 bits</li>
+<li>
+32 bits</li>
+</ul>
+</td><td>32 bits </td><td>Input audio PCM data width. This configuration is used only when Input Source is set to Register. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Transfer Length</td><td>Must be a valid integer</td><td>32 </td><td>Number of samples written by write API. This configuration is used only when Input Source is set to Register. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PDM Clock Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Normal</li>
+<li>
+Invert</li>
+</ul>
+</td><td>Normal </td><td>PDM input clock mode. This configuration is used only when Input Source is set to PDM. </td></tr>
+<tr class="tree_lvl_1">
+<td class="tree_lvl_1" colspan="4"><span class="chevron-collapsed"></span> Output  </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Output Destination</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Register</li>
+<li>
+PDM Right</li>
+<li>
+PDM Left</li>
+<li>
+PDM Left/Right</li>
+<li>
+DAI</li>
+</ul>
+</td><td>Register </td><td>Output destination selection. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Conversion Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Manual</li>
+<li>
+Auto</li>
+</ul>
+</td><td>Manual </td><td>Manual: Samples the output signal at the configured Output Sample Rate. Auto: Automatically determines the Sample Rate based on the configuration of the audio interface specified as the Output Destination. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Sample Rate</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+8000 Hz</li>
+<li>
+11025 Hz</li>
+<li>
+16000 Hz</li>
+<li>
+22050 Hz</li>
+<li>
+32000 Hz</li>
+<li>
+44100 Hz</li>
+<li>
+48000 Hz</li>
+<li>
+96000 Hz</li>
+<li>
+192000 Hz</li>
+</ul>
+</td><td>44100 Hz </td><td>Output sample rate. This configuration is used only when Output Conversion Mode is set to Manual. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PCM Data Width</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+16 bits</li>
+<li>
+20 bits</li>
+<li>
+24 bits</li>
+<li>
+32 bits</li>
+</ul>
+</td><td>32 bits </td><td>Output audio PCM data width. This configuration is used only when Output Destination is set to Register. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">Transfer Length</td><td>Must be a valid integer</td><td>32 </td><td>Number of samples read by read API. This configuration is used only when Output Destination is set to Register. </td></tr>
+<tr class="tree_lvl_1_item">
+<td class="tree_lvl_1_cell">PDM Clock Mode</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Normal</li>
+<li>
+Invert</li>
+</ul>
+</td><td>Normal </td><td>PDM output clock mode. This configuration is used only when Output Destination is set to PDM. </td></tr>
+<tr class="tree_none">
+<td>Name</td><td>Name must be a valid C symbol</td><td>g_src_w0 </td><td>Module name. </td></tr>
+<tr class="tree_none">
+<td>Bypass Filter</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Normal</li>
+<li>
+Bypass</li>
+</ul>
+</td><td>Normal </td><td>Bypass input upsampling and output downsampling filter. Filtering can be bypassed to reduce input-to-output latency only when the Sample Rate is 192000 Hz. </td></tr>
+<tr class="tree_none">
+<td>Dithering</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Enabled</li>
+<li>
+Disabled</li>
+</ul>
+</td><td>Enabled </td><td>Dithering setting. </td></tr>
+<tr class="tree_none">
+<td>PCM Gain</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+0 dB</li>
+<li>
++3 dB</li>
+<li>
+-3 dB</li>
+</ul>
+</td><td>0 dB </td><td>PCM downsampler gain setting. </td></tr>
+<tr class="tree_none">
+<td>Coefficient Set</td><td><ul style="margin-top:0;margin-bottom:0;">
+<li>
+Set 1: Wideband and Full-band Audio (16-48 kHz)</li>
+<li>
+Set 2: Narrowband and Wideband Voice Audio (8-16 kHz)</li>
+</ul>
+</td><td>Set 1: Wideband and Full-band Audio (16-48 kHz) </td><td>Filter coefficient set. </td></tr>
+<tr class="tree_none">
+<td>Callback</td><td>Name must be a valid C symbol</td><td>NULL </td><td>User callback function. </td></tr>
+</table>
+</p>
+<h2><a class="anchor" id="r-src-w-clock-configuration"></a>
+Clock Configuration</h2>
+<p>The SRC_W HAL module does not require a specific clock configuration.</p>
+<h2><a class="anchor" id="r-src-w-pin-configuration"></a>
+Pin Configuration</h2>
+<p>The SRC_W HAL module does not require any specific pin configurations.</p>
+<h1><a class="anchor" id="r-src-w-usage-notes"></a>
+Usage Notes</h1>
+<h2>Data flow mode selection</h2>
+<p>When register input/output is selected, data can be written with <a class="el" href="group___s_r_c___w.html#ga00f493d3033dbda50f752bf670090ec2">R_SRC_W_Write()</a> and read with <a class="el" href="group___s_r_c___w.html#gaf34b6f43304a59c610e7ea6f20b49886">R_SRC_W_Read()</a>. When DAI or PDM input/output is selected, the corresponding configuration must be configured in the DAI and PDM modules, and the SRC lifecycle (open, enable, disable, and close) is managed through those modules.</p>
+<h2>DMA configuration</h2>
+<p>DMA is used when register input/output is selected. In this case, input and output transfers are handled by DMA, and callback events can be used to refill or consume audio buffers. Interrupts must be serviced before DMA returns to the completed half. If interrupts remain masked longer than a half-buffer period, pending events can be delayed or coalesced, and overwritten or stale data cannot be recovered from the callback context alone.</p>
+<h2>Callback events</h2>
+<p>The callback reports a transfer request. Use SRC_EVENT_TRANSFER_REQUEST_IN and SRC_EVENT_TRANSFER_REQUEST_OUT to maintain continuous streaming.</p>
+<h1><a class="anchor" id="r-src-w-examples"></a>
+Examples</h1>
+<h2>Basic Example</h2>
+<p>This is a basic example of minimal use of the SRC_W in an application.</p>
+<div class="fragment"><div class="line"></div><div class="line"><span class="keywordtype">void</span> src_w_basic_example (<span class="keywordtype">void</span>)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a>  err;</div><div class="line">    <a class="code" href="group___s_r_c___a_p_i.html#structsrc__info__t">src_info_t</a> info;</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Initialize SRC_W with user configuration. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#gafdc38c535bcb64b95123abf6b4ac22e3">R_SRC_W_Open</a>(&amp;g_src_w_ctrl, &amp;g_src_w_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Set callback. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga7dd081a5a0076f93c88685a92effb3c0">R_SRC_W_CallbackSet</a>(&amp;g_src_w_ctrl, src_w_example_callback, NULL, NULL);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Start conversion. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga5d4567e2eba038b16ab888c47fa24a8b">R_SRC_W_Enable</a>(&amp;g_src_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Check runtime state information. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga07e790d48905876d3adafdbd924da9f1">R_SRC_W_InfoGet</a>(&amp;g_src_w_ctrl, &amp;info);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <span class="keywordflow">while</span> (SRC_W_EXAMPLE_CB_COUNT_BREAK &gt; g_callback_count)</div><div class="line">    {</div><div class="line">        <span class="comment">/* Data is processed in the callback during conversion. */</span></div><div class="line">    }</div><div class="line"></div><div class="line"></div><div class="line">    <span class="comment">/* Stop conversion and close when finished. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga035cd4ca41c7f1ec03bca6c698d35f5f">R_SRC_W_Disable</a>(&amp;g_src_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#gaa681a02fb1f5be07fd735f0551f16c7d">R_SRC_W_Close</a>(&amp;g_src_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line"></div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gaf0afcbc9a110ac9366a811d96ee06029">FSP_PARAMETER_NOT_USED</a>(info);</div><div class="line">}</div><div class="line"></div><div class="line"><span class="keyword">static</span> <span class="keywordtype">void</span> src_w_example_callback (<a class="code" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> * p_args)</div><div class="line">{</div><div class="line">    <a class="code" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> err;</div><div class="line"></div><div class="line">    <span class="keywordflow">if</span> (<a class="code" href="group___s_r_c___a_p_i.html#gga5a9f60b530e460d31865f9aed83fe52fa56b2bc36daf2cebdb4471b3846a4c9e2">SRC_EVENT_TRANSFER_REQUEST_IN</a> == p_args-&gt;<a class="code" href="group___s_r_c___a_p_i.html#a9c706a6a7ce976341833ef95bf3c9bc2">event</a>)</div><div class="line">    {</div><div class="line"></div><div class="line">        <span class="comment">/* In the callback for the SRC_EVENT_TRANSFER_REQUEST_IN event, write src_w_extended_cfg_t::transfer_length_in</span></div><div class="line"><span class="comment">         * samples x 2 channels (L &amp; R) x the data width specified by src_cfg_t::pcm_width_in to the input buffer. */</span></div><div class="line">        uint32_t bytes = SRC_W_EXAMPLE_TRANSFER_LENGTH_IN * 2U * <span class="keyword">sizeof</span>(int32_t);</div><div class="line">        uint32_t pos   = SRC_W_EXAMPLE_TRANSFER_LENGTH_IN * 2U * (g_callback_count % SRC_W_EXAMPLE_CB_COUNT_BREAK);</div><div class="line"></div><div class="line">        err = <a class="code" href="group___s_r_c___w.html#ga00f493d3033dbda50f752bf670090ec2">R_SRC_W_Write</a>(&amp;g_src_w_ctrl, &amp;g_src_w_app_write_buf[pos], bytes);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    }</div><div class="line">    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="group___s_r_c___a_p_i.html#gga5a9f60b530e460d31865f9aed83fe52fa79a224be886786423142d2d2b4e83153">SRC_EVENT_TRANSFER_REQUEST_OUT</a> == p_args-&gt;<a class="code" href="group___s_r_c___a_p_i.html#a9c706a6a7ce976341833ef95bf3c9bc2">event</a>)</div><div class="line">    {</div><div class="line"></div><div class="line">        <span class="comment">/* In the callback for the SRC_EVENT_TRANSFER_REQUEST_OUT event, read src_w_extended_cfg_t::transfer_length_out</span></div><div class="line"><span class="comment">         * samples x 2 channels (L &amp; R) x the data width specified by src_cfg_t::pcm_width_out to the output buffer. */</span></div><div class="line">        uint32_t bytes = SRC_W_EXAMPLE_TRANSFER_LENGTH_OUT * 2U * <span class="keyword">sizeof</span>(int32_t);</div><div class="line">        uint32_t pos   = SRC_W_EXAMPLE_TRANSFER_LENGTH_OUT * 2U * (g_callback_count % SRC_W_EXAMPLE_CB_COUNT_BREAK);</div><div class="line"></div><div class="line">        err = <a class="code" href="group___s_r_c___w.html#gaf34b6f43304a59c610e7ea6f20b49886">R_SRC_W_Read</a>(&amp;g_src_w_ctrl, &amp;g_src_w_app_read_buf[pos], bytes);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div><div class="line">    }</div><div class="line"></div><div class="line">    g_callback_count++;</div><div class="line">}</div><div class="line"></div></div><!-- fragment --><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structsrc__w__request__state__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#structsrc__w__request__state__t">src_w_request_state_t</a></td></tr>
+<tr class="separator:structsrc__w__request__state__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structsrc__w__extended__cfg__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#structsrc__w__extended__cfg__t">src_w_extended_cfg_t</a></td></tr>
+<tr class="separator:structsrc__w__extended__cfg__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structsrc__w__instance__ctrl__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#structsrc__w__instance__ctrl__t">src_w_instance_ctrl_t</a></td></tr>
+<tr class="separator:structsrc__w__instance__ctrl__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:structsrc__w__dma__context__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#structsrc__w__dma__context__t">src_w_dma_context_t</a></td></tr>
+<tr class="separator:structsrc__w__dma__context__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ga3b0fe91e47dc33333cf4ec1744cffcd5"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga3b0fe91e47dc33333cf4ec1744cffcd5">src_w_sel_in_t</a> </td></tr>
+<tr class="separator:ga3b0fe91e47dc33333cf4ec1744cffcd5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac007d7b6339d157e24b72c32505de232"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gac007d7b6339d157e24b72c32505de232">src_w_sel_out_t</a> </td></tr>
+<tr class="separator:gac007d7b6339d157e24b72c32505de232"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga034aa2e03a6f3059453cd94dcdaa8c45"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga034aa2e03a6f3059453cd94dcdaa8c45">src_w_mode_t</a> </td></tr>
+<tr class="separator:ga034aa2e03a6f3059453cd94dcdaa8c45"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaaf7e3a6590a64cafb4affb17ac1f7578"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gaaf7e3a6590a64cafb4affb17ac1f7578">src_w_filter_bypass_t</a> </td></tr>
+<tr class="separator:gaaf7e3a6590a64cafb4affb17ac1f7578"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga0ebeee8c0400b88bb9f60a12b0402375"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga0ebeee8c0400b88bb9f60a12b0402375">src_w_dithering_t</a> </td></tr>
+<tr class="separator:ga0ebeee8c0400b88bb9f60a12b0402375"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga62987229904849e4455db5344fd07bce"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga62987229904849e4455db5344fd07bce">src_w_pcm_gain_t</a> </td></tr>
+<tr class="separator:ga62987229904849e4455db5344fd07bce"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga909b941f412ad5976017eb95e377248b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga909b941f412ad5976017eb95e377248b">src_w_coeff_set_t</a> </td></tr>
+<tr class="separator:ga909b941f412ad5976017eb95e377248b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaffb6ecf17d5a2b7d57248ffcfd0e15c6"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gaffb6ecf17d5a2b7d57248ffcfd0e15c6">src_w_pdm_clock_mode_t</a> </td></tr>
+<tr class="separator:gaffb6ecf17d5a2b7d57248ffcfd0e15c6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7000ebc846bba3695b32e554c3d337ef"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga7000ebc846bba3695b32e554c3d337ef">src_w_iir_filter_setting_t</a> </td></tr>
+<tr class="separator:ga7000ebc846bba3695b32e554c3d337ef"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae05393bd04097bb3e66209af5b6bb754"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gae05393bd04097bb3e66209af5b6bb754">src_w_transfer_state_t</a> </td></tr>
+<tr class="separator:gae05393bd04097bb3e66209af5b6bb754"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gafb521f8c0bdf039e772259e7f11b1898"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#gafb521f8c0bdf039e772259e7f11b1898">src_w_error_t</a> </td></tr>
+<tr class="separator:gafb521f8c0bdf039e772259e7f11b1898"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7366b874279cf010e623408ca348ed80"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga7366b874279cf010e623408ca348ed80">src_w_request_source_t</a> </td></tr>
+<tr class="separator:ga7366b874279cf010e623408ca348ed80"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7ad4062e31daea8487ba4b6313d8a057"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ga7ad4062e31daea8487ba4b6313d8a057">src_w_request_status_t</a> </td></tr>
+<tr class="separator:ga7ad4062e31daea8487ba4b6313d8a057"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structsrc__w__request__state__t" id="structsrc__w__request__state__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__w__request__state__t">&#9670;&nbsp;</a></span>src_w_request_state_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_w_request_state_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Request states for DAI and PDM. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="ae5232aa6f9791925748a028487fceb9e"></a>volatile uint32_t</td>
+<td class="fieldname">
+open[2]</td>
+<td class="fielddoc">
+Open request states for DAI and PDM. </td></tr>
+<tr><td class="fieldtype">
+<a id="a348c784a3cd3c9184ed56357bd6bfe60"></a>volatile uint32_t</td>
+<td class="fieldname">
+enable[2]</td>
+<td class="fielddoc">
+Enable request states for DAI and PDM. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structsrc__w__extended__cfg__t" id="structsrc__w__extended__cfg__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__w__extended__cfg__t">&#9670;&nbsp;</a></span>src_w_extended_cfg_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_w_extended_cfg_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Extended SRC interface configuration </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a7ab8e94a83382a0c651434e3fbfdb4d9"></a><a class="el" href="group___s_r_c___w.html#ga3b0fe91e47dc33333cf4ec1744cffcd5">src_w_sel_in_t</a></td>
+<td class="fieldname">
+sel_in</td>
+<td class="fielddoc">
+Input source. </td></tr>
+<tr><td class="fieldtype">
+<a id="a20a4cf9a1a36b53991a1d079e631c229"></a><a class="el" href="group___s_r_c___w.html#gac007d7b6339d157e24b72c32505de232">src_w_sel_out_t</a></td>
+<td class="fieldname">
+sel_out</td>
+<td class="fielddoc">
+Output destination. </td></tr>
+<tr><td class="fieldtype">
+<a id="a9979b0e9e607b0bc9b684d8b50d26e7e"></a><a class="el" href="group___s_r_c___w.html#ga034aa2e03a6f3059453cd94dcdaa8c45">src_w_mode_t</a></td>
+<td class="fieldname">
+mode_in</td>
+<td class="fielddoc">
+Input conversion mode. </td></tr>
+<tr><td class="fieldtype">
+<a id="a3226b4e88b973e760125050660973a02"></a><a class="el" href="group___s_r_c___w.html#ga034aa2e03a6f3059453cd94dcdaa8c45">src_w_mode_t</a></td>
+<td class="fieldname">
+mode_out</td>
+<td class="fielddoc">
+Output conversion mode. </td></tr>
+<tr><td class="fieldtype">
+<a id="a8370d9372d565dbf45b41e18f0d98328"></a><a class="el" href="group___s_r_c___w.html#gaaf7e3a6590a64cafb4affb17ac1f7578">src_w_filter_bypass_t</a></td>
+<td class="fieldname">
+bypass_filter</td>
+<td class="fielddoc">
+Bypass input upsampling and output downsampling filter. </td></tr>
+<tr><td class="fieldtype">
+<a id="ac1f9eb8c8d0144f10dc0b9d5d049088d"></a><a class="el" href="group___s_r_c___w.html#ga0ebeee8c0400b88bb9f60a12b0402375">src_w_dithering_t</a></td>
+<td class="fieldname">
+dithering</td>
+<td class="fielddoc">
+Dithering setting. </td></tr>
+<tr><td class="fieldtype">
+<a id="ad8fb995e22809d17f972a742fa3c425a"></a><a class="el" href="group___s_r_c___w.html#ga62987229904849e4455db5344fd07bce">src_w_pcm_gain_t</a></td>
+<td class="fieldname">
+pcm_gain</td>
+<td class="fielddoc">
+Programmable gain in the PCM downsampler. </td></tr>
+<tr><td class="fieldtype">
+<a id="acb752b217048a8f79ab55417fc456bb5"></a><a class="el" href="group___s_r_c___w.html#ga909b941f412ad5976017eb95e377248b">src_w_coeff_set_t</a></td>
+<td class="fieldname">
+coeff_set</td>
+<td class="fielddoc">
+Filter coefficient set. </td></tr>
+<tr><td class="fieldtype">
+<a id="a64551878d3890d6d1e543893dd867eee"></a><a class="el" href="group___s_r_c___w.html#gaffb6ecf17d5a2b7d57248ffcfd0e15c6">src_w_pdm_clock_mode_t</a></td>
+<td class="fieldname">
+pdm_clock_mode_in</td>
+<td class="fielddoc">
+PDM clock mode for input. </td></tr>
+<tr><td class="fieldtype">
+<a id="a91b073c9bce2bb12487d5f96cdd5c172"></a><a class="el" href="group___s_r_c___w.html#gaffb6ecf17d5a2b7d57248ffcfd0e15c6">src_w_pdm_clock_mode_t</a></td>
+<td class="fieldname">
+pdm_clock_mode_out</td>
+<td class="fielddoc">
+PDM clock mode for output. </td></tr>
+<tr><td class="fieldtype">
+<a id="aec7e9bc253462d834bf4a3bef375dd4e"></a>uint32_t</td>
+<td class="fieldname">
+transfer_length_in</td>
+<td class="fielddoc">
+Number of samples written by the write API. </td></tr>
+<tr><td class="fieldtype">
+<a id="a0a4431caf01a93985a0540943f47f50b"></a>uint32_t</td>
+<td class="fieldname">
+transfer_length_out</td>
+<td class="fielddoc">
+Number of samples read by the read API. </td></tr>
+<tr><td class="fieldtype">
+<a id="a48147725687be2d352f829f1b22c4095"></a><a class="el" href="group___s_r_c___w.html#structsrc__w__request__state__t">src_w_request_state_t</a> const  *</td>
+<td class="fieldname">
+p_request</td>
+<td class="fielddoc">
+Pointers to the open request states from DAI and PDM. </td></tr>
+</table>
+
+</div>
+</div>
+<a name="structsrc__w__instance__ctrl__t" id="structsrc__w__instance__ctrl__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__w__instance__ctrl__t">&#9670;&nbsp;</a></span>src_w_instance_ctrl_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_w_instance_ctrl_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>Channel control block. DO NOT INITIALIZE. Initialization occurs when <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a> is called. </p>
+</div><table class="memberdecls">
+<tr><td colspan="2"><h3>Data Fields</h3></td></tr>
+<tr class="memitem:afc1756a088759d24ceeb4b30af95b996"><td class="memItemLeft" align="right" valign="top"><a id="afc1756a088759d24ceeb4b30af95b996"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#afc1756a088759d24ceeb4b30af95b996">open</a></td></tr>
+<tr class="memdesc:afc1756a088759d24ceeb4b30af95b996"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether or not this control block is initialized. <br /></td></tr>
+<tr class="separator:afc1756a088759d24ceeb4b30af95b996"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab787412926cee3106629377337437c92"><td class="memItemLeft" align="right" valign="top"><a id="ab787412926cee3106629377337437c92"></a>
+<a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ab787412926cee3106629377337437c92">p_cfg</a></td></tr>
+<tr class="memdesc:ab787412926cee3106629377337437c92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial configurations. <br /></td></tr>
+<tr class="separator:ab787412926cee3106629377337437c92"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30bec4c84622418b3eb4248b25047dfe"><td class="memItemLeft" align="right" valign="top"><a id="a30bec4c84622418b3eb4248b25047dfe"></a>
+SRC_IF_Type *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#a30bec4c84622418b3eb4248b25047dfe">p_reg</a></td></tr>
+<tr class="memdesc:a30bec4c84622418b3eb4248b25047dfe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointer to SRC register base address. <br /></td></tr>
+<tr class="separator:a30bec4c84622418b3eb4248b25047dfe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e6f98e8a0c0003f41843e601a418efb"><td class="memItemLeft" align="right" valign="top"><a id="a2e6f98e8a0c0003f41843e601a418efb"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#a2e6f98e8a0c0003f41843e601a418efb">enabled</a></td></tr>
+<tr class="memdesc:a2e6f98e8a0c0003f41843e601a418efb"><td class="mdescLeft">&#160;</td><td class="mdescRight">SRC enable state. <br /></td></tr>
+<tr class="separator:a2e6f98e8a0c0003f41843e601a418efb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae49222e8cceb0d4e317c45240a38aa57"><td class="memItemLeft" align="right" valign="top"><a id="ae49222e8cceb0d4e317c45240a38aa57"></a>
+<a class="el" href="group___s_r_c___w.html#gae05393bd04097bb3e66209af5b6bb754">src_w_transfer_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#ae49222e8cceb0d4e317c45240a38aa57">state_in</a></td></tr>
+<tr class="memdesc:ae49222e8cceb0d4e317c45240a38aa57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input transfer state. <br /></td></tr>
+<tr class="separator:ae49222e8cceb0d4e317c45240a38aa57"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa63fa7b16918980a660e878b1dc83840"><td class="memItemLeft" align="right" valign="top"><a id="aa63fa7b16918980a660e878b1dc83840"></a>
+<a class="el" href="group___s_r_c___w.html#gae05393bd04097bb3e66209af5b6bb754">src_w_transfer_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#aa63fa7b16918980a660e878b1dc83840">state_out</a></td></tr>
+<tr class="memdesc:aa63fa7b16918980a660e878b1dc83840"><td class="mdescLeft">&#160;</td><td class="mdescRight">Output transfer state. <br /></td></tr>
+<tr class="separator:aa63fa7b16918980a660e878b1dc83840"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43034765f635204cf88619e1a02c43ac"><td class="memItemLeft" align="right" valign="top"><a id="a43034765f635204cf88619e1a02c43ac"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#a43034765f635204cf88619e1a02c43ac">dma_req_in</a> [2]</td></tr>
+<tr class="memdesc:a43034765f635204cf88619e1a02c43ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">DMA request status for input blocks. <br /></td></tr>
+<tr class="separator:a43034765f635204cf88619e1a02c43ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a395f774a009bffc69d1839fbd9f560e3"><td class="memItemLeft" align="right" valign="top"><a id="a395f774a009bffc69d1839fbd9f560e3"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#a395f774a009bffc69d1839fbd9f560e3">transfer_bytes_in</a></td></tr>
+<tr class="memdesc:a395f774a009bffc69d1839fbd9f560e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of bytes to input transfer. <br /></td></tr>
+<tr class="separator:a395f774a009bffc69d1839fbd9f560e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2387e4115e775459f10bf6e6fe1828ae"><td class="memItemLeft" align="right" valign="top"><a id="a2387e4115e775459f10bf6e6fe1828ae"></a>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#a2387e4115e775459f10bf6e6fe1828ae">transfer_bytes_out</a></td></tr>
+<tr class="memdesc:a2387e4115e775459f10bf6e6fe1828ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of bytes to output transfer. <br /></td></tr>
+<tr class="separator:a2387e4115e775459f10bf6e6fe1828ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aedde175a55ab9162b7a6c11515ab4182"><td class="memItemLeft" align="right" valign="top"><a id="aedde175a55ab9162b7a6c11515ab4182"></a>
+<a class="el" href="group___s_r_c___w.html#structsrc__w__request__state__t">src_w_request_state_t</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___s_r_c___w.html#aedde175a55ab9162b7a6c11515ab4182">p_request</a></td></tr>
+<tr class="memdesc:aedde175a55ab9162b7a6c11515ab4182"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pointers to the open request states from DAI and PDM. <br /></td></tr>
+<tr class="separator:aedde175a55ab9162b7a6c11515ab4182"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+
+</div>
+</div>
+<a name="structsrc__w__dma__context__t" id="structsrc__w__dma__context__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structsrc__w__dma__context__t">&#9670;&nbsp;</a></span>src_w_dma_context_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct src_w_dma_context_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="textblock"><p>DMA callback context for SRC. </p>
+</div><table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="a84dbcbc48ead8bf983496d2d238e070e"></a><a class="el" href="group___s_r_c___w.html#structsrc__w__instance__ctrl__t">src_w_instance_ctrl_t</a> *</td>
+<td class="fieldname">
+p_ctrl</td>
+<td class="fielddoc">
+Pointer to the SRC instance control block. </td></tr>
+<tr><td class="fieldtype">
+<a id="a7f1e25cd300c38d4bc36d50391866be5"></a><a class="el" href="group___s_r_c___w.html#gae05393bd04097bb3e66209af5b6bb754">src_w_transfer_state_t</a></td>
+<td class="fieldname">
+dma_state</td>
+<td class="fielddoc">
+Completed DMA buffer half. </td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga3b0fe91e47dc33333cf4ec1744cffcd5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga3b0fe91e47dc33333cf4ec1744cffcd5">&#9670;&nbsp;</a></span>src_w_sel_in_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga3b0fe91e47dc33333cf4ec1744cffcd5">src_w_sel_in_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Input source. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga3b0fe91e47dc33333cf4ec1744cffcd5a045cd5fa3330971c8787a320165bb6d1"></a>SRC_W_SEL_IN_REG&#160;</td><td class="fielddoc"><p>SRC input mux from SRC_IN registers. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga3b0fe91e47dc33333cf4ec1744cffcd5ae5aec7edf29813db628c0f9466996df7"></a>SRC_W_SEL_IN_DAI&#160;</td><td class="fielddoc"><p>SRC input mux from DAI. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga3b0fe91e47dc33333cf4ec1744cffcd5a83164052fbec200106b669719549be1d"></a>SRC_W_SEL_IN_PDM&#160;</td><td class="fielddoc"><p>SRC input mux from PDM. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gac007d7b6339d157e24b72c32505de232"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac007d7b6339d157e24b72c32505de232">&#9670;&nbsp;</a></span>src_w_sel_out_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#gac007d7b6339d157e24b72c32505de232">src_w_sel_out_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Output destination. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggac007d7b6339d157e24b72c32505de232a3aba77781ebbb4c2ad0c3cfc3cc13bbe"></a>SRC_W_SEL_OUT_REG&#160;</td><td class="fielddoc"><p>SRC output to SRC_OUT registers. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac007d7b6339d157e24b72c32505de232ad93e8604e67e675119f03ff687618c47"></a>SRC_W_SEL_OUT_PDM_RIGHT&#160;</td><td class="fielddoc"><p>SRC output to PDM right channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac007d7b6339d157e24b72c32505de232acf0f25605ebd8e35a69b863c8e4aad6a"></a>SRC_W_SEL_OUT_PDM_LEFT&#160;</td><td class="fielddoc"><p>SRC output to PDM left channel. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac007d7b6339d157e24b72c32505de232a49d1a6220cab4cefcc27d1ce8996da2f"></a>SRC_W_SEL_OUT_PDM_LEFT_RIGHT&#160;</td><td class="fielddoc"><p>SRC output to PDM left and right channels. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggac007d7b6339d157e24b72c32505de232ae34715813902ade475bf8c9893791b85"></a>SRC_W_SEL_OUT_DAI&#160;</td><td class="fielddoc"><p>SRC output to DAI. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga034aa2e03a6f3059453cd94dcdaa8c45"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga034aa2e03a6f3059453cd94dcdaa8c45">&#9670;&nbsp;</a></span>src_w_mode_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga034aa2e03a6f3059453cd94dcdaa8c45">src_w_mode_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Conversion mode. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga034aa2e03a6f3059453cd94dcdaa8c45a973fcb23f66599b589dffd004da8cd5d"></a>SRC_W_MODE_MANUAL&#160;</td><td class="fielddoc"><p>Manual mode. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga034aa2e03a6f3059453cd94dcdaa8c45ad621ee732fb8ce6220a023d83bc2d110"></a>SRC_W_MODE_AUTO&#160;</td><td class="fielddoc"><p>Automatic mode. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaaf7e3a6590a64cafb4affb17ac1f7578"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaaf7e3a6590a64cafb4affb17ac1f7578">&#9670;&nbsp;</a></span>src_w_filter_bypass_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#gaaf7e3a6590a64cafb4affb17ac1f7578">src_w_filter_bypass_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Bypass filter setting. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaaf7e3a6590a64cafb4affb17ac1f7578a8b863f022f1b7f63a717c77bb305c818"></a>SRC_W_FILTER_NORMAL&#160;</td><td class="fielddoc"><p>Do not bypass filter. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaaf7e3a6590a64cafb4affb17ac1f7578a83125bba5a6de05733664982e96fcdcd"></a>SRC_W_FILTER_BYPASS&#160;</td><td class="fielddoc"><p>Bypass filter. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga0ebeee8c0400b88bb9f60a12b0402375"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga0ebeee8c0400b88bb9f60a12b0402375">&#9670;&nbsp;</a></span>src_w_dithering_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga0ebeee8c0400b88bb9f60a12b0402375">src_w_dithering_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Dithering setting. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga0ebeee8c0400b88bb9f60a12b0402375ab9732391f0670fabf52b15e00d8f1440"></a>SRC_W_DITHERING_ENABLE&#160;</td><td class="fielddoc"><p>Dithering on. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga0ebeee8c0400b88bb9f60a12b0402375aa88e47d63ab6d9e0461fad2ce14906ab"></a>SRC_W_DITHERING_DISABLE&#160;</td><td class="fielddoc"><p>Dithering off. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga62987229904849e4455db5344fd07bce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga62987229904849e4455db5344fd07bce">&#9670;&nbsp;</a></span>src_w_pcm_gain_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga62987229904849e4455db5344fd07bce">src_w_pcm_gain_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Programmable gain in the PCM downsampler. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga62987229904849e4455db5344fd07bcea9d52510bba342f7a549ce82780fe5dd2"></a>SRC_W_PCM_GAIN_0DB&#160;</td><td class="fielddoc"><p>0 dB gain. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga62987229904849e4455db5344fd07bcea1d8f9bdfb881cdbc575ff37961377c49"></a>SRC_W_PCM_GAIN_PLUS3DB&#160;</td><td class="fielddoc"><p>3 dB gain. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga62987229904849e4455db5344fd07bcea147528191d27089a793ce88fb6a6a038"></a>SRC_W_PCM_GAIN_MINUS3DB&#160;</td><td class="fielddoc"><p>-3 dB gain. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga909b941f412ad5976017eb95e377248b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga909b941f412ad5976017eb95e377248b">&#9670;&nbsp;</a></span>src_w_coeff_set_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga909b941f412ad5976017eb95e377248b">src_w_coeff_set_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Filter coefficient set. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga909b941f412ad5976017eb95e377248ba6b3c592ac939e0dda333cc3fe30b0284"></a>SRC_W_COEFF_SET_1&#160;</td><td class="fielddoc"><p>Wide band coefficient set (16-48 kHz). </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga909b941f412ad5976017eb95e377248ba95693966549cc5958487afc401a1ae38"></a>SRC_W_COEFF_SET_2&#160;</td><td class="fielddoc"><p>Narrow band coefficient set (8-16 kHz). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gaffb6ecf17d5a2b7d57248ffcfd0e15c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaffb6ecf17d5a2b7d57248ffcfd0e15c6">&#9670;&nbsp;</a></span>src_w_pdm_clock_mode_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#gaffb6ecf17d5a2b7d57248ffcfd0e15c6">src_w_pdm_clock_mode_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>PDM clock mode. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaffb6ecf17d5a2b7d57248ffcfd0e15c6a46c982928dcdb12d4f8282997179b5d3"></a>SRC_W_PDM_CLOCK_NORMAL&#160;</td><td class="fielddoc"><p>Normal PDM clock. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaffb6ecf17d5a2b7d57248ffcfd0e15c6a58b3a3e1b7626c61b583cee6962a076e"></a>SRC_W_PDM_CLOCK_INVERT&#160;</td><td class="fielddoc"><p>Invert PDM clock. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga7000ebc846bba3695b32e554c3d337ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7000ebc846bba3695b32e554c3d337ef">&#9670;&nbsp;</a></span>src_w_iir_filter_setting_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga7000ebc846bba3695b32e554c3d337ef">src_w_iir_filter_setting_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>IIR filter setting. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga7000ebc846bba3695b32e554c3d337efa657036e395e1d48b12b7069d74474490"></a>SRC_W_IIR_FILTER_SETTING_48000_HZ&#160;</td><td class="fielddoc"><p>Up to 48000 Hz sample rate. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7000ebc846bba3695b32e554c3d337efad36e190f48b5874db9710af442f355db"></a>SRC_W_IIR_FILTER_SETTING_96000_HZ&#160;</td><td class="fielddoc"><p>96000 Hz sample rate. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7000ebc846bba3695b32e554c3d337efaf84917ca11deeaf50b5205881ac16c1a"></a>SRC_W_IIR_FILTER_SETTING_192000_HZ&#160;</td><td class="fielddoc"><p>192000 Hz sample rate. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gae05393bd04097bb3e66209af5b6bb754"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae05393bd04097bb3e66209af5b6bb754">&#9670;&nbsp;</a></span>src_w_transfer_state_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#gae05393bd04097bb3e66209af5b6bb754">src_w_transfer_state_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Transfer state. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae05393bd04097bb3e66209af5b6bb754ad6d1c9336b349c3e071bcdf6b9900446"></a>SRC_W_TRANSFER_1ST_BLOCK&#160;</td><td class="fielddoc"><p>First half-block transfer complete. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae05393bd04097bb3e66209af5b6bb754aacb83b400a13f0d8e7c9ec4e77f23290"></a>SRC_W_TRANSFER_2ND_BLOCK&#160;</td><td class="fielddoc"><p>Second half-block transfer complete. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="gafb521f8c0bdf039e772259e7f11b1898"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gafb521f8c0bdf039e772259e7f11b1898">&#9670;&nbsp;</a></span>src_w_error_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#gafb521f8c0bdf039e772259e7f11b1898">src_w_error_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Error type. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggafb521f8c0bdf039e772259e7f11b1898a4a4ac67c6584b5aa4869049d3c68afb7"></a>SRC_W_ERROR_IN&#160;</td><td class="fielddoc"><p>Input overflow/underflow error. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggafb521f8c0bdf039e772259e7f11b1898a8465c8ef32c2757863b174a414ea782a"></a>SRC_W_ERROR_OUT&#160;</td><td class="fielddoc"><p>Output overflow/underflow error. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga7366b874279cf010e623408ca348ed80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7366b874279cf010e623408ca348ed80">&#9670;&nbsp;</a></span>src_w_request_source_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga7366b874279cf010e623408ca348ed80">src_w_request_source_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Request source. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga7366b874279cf010e623408ca348ed80aedd0332a9a6df9445a042b8ef8b25803"></a>SRC_W_REQUEST_SOURCE_DAI&#160;</td><td class="fielddoc"><p>Request from DAI. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7366b874279cf010e623408ca348ed80abc0c90a5ec3c36eb9b303925732a53ec"></a>SRC_W_REQUEST_SOURCE_PDM&#160;</td><td class="fielddoc"><p>Request from PDM. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="ga7ad4062e31daea8487ba4b6313d8a057"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7ad4062e31daea8487ba4b6313d8a057">&#9670;&nbsp;</a></span>src_w_request_status_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___s_r_c___w.html#ga7ad4062e31daea8487ba4b6313d8a057">src_w_request_status_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Status of a request from DAI or PDM. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga7ad4062e31daea8487ba4b6313d8a057af8eaa1f6fef3d48de6923f28e4292cfb"></a>SRC_W_REQUEST_STATUS_INACTIVE&#160;</td><td class="fielddoc"><p>Request is inactive. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7ad4062e31daea8487ba4b6313d8a057ac85eae67679e023706ee91dc4308371c"></a>SRC_W_REQUEST_STATUS_PENDING&#160;</td><td class="fielddoc"><p>Request is pending. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7ad4062e31daea8487ba4b6313d8a057a464ee45f3070ea40a19230f8e1e20162"></a>SRC_W_REQUEST_STATUS_ACTIVE&#160;</td><td class="fielddoc"><p>Request is active. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga7ad4062e31daea8487ba4b6313d8a057acecd9eb8e7a1392531fff96cd98dca49"></a>SRC_W_REQUEST_STATUS_RELEASE_PENDING&#160;</td><td class="fielddoc"><p>Request release is pending. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="gafdc38c535bcb64b95123abf6b4ac22e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gafdc38c535bcb64b95123abf6b4ac22e3">&#9670;&nbsp;</a></span>R_SRC_W_Open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_Open </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a> const *const&#160;</td>
+          <td class="paramname"><em>p_cfg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Open the SRC channel. Implements <a class="el" href="group___s_r_c___a_p_i.html#a3d006100a1dd619d7ef71bfeb7554074">src_api_t::open</a>.</p>
+<p>This function sets the configurations specified in <a class="el" href="group___s_r_c___a_p_i.html#structsrc__cfg__t">src_cfg_t</a>. It also opens transfer instances if they are provided.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Initialize SRC_W with user configuration. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#gafdc38c535bcb64b95123abf6b4ac22e3">R_SRC_W_Open</a>(&amp;g_src_w_ctrl, &amp;g_src_w_cfg);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Channel initialized successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl or p_cfg is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ALREADY_OPEN</td><td>The control block has already been opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_IP_CHANNEL_NOT_PRESENT</td><td>Channel number is not available on this MCU. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga00f493d3033dbda50f752bf670090ec2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga00f493d3033dbda50f752bf670090ec2">&#9670;&nbsp;</a></span>R_SRC_W_Write()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_Write </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void const *const&#160;</td>
+          <td class="paramname"><em>p_src</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t const&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Write data to the SRC_IN_REG of the SRC channel. Implements <a class="el" href="group___s_r_c___a_p_i.html#a12d7971b5c8c167f99ddc1e71ec1964b">src_api_t::write</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>The bytes argument must be equal to the configured <a class="el" href="group___s_r_c___w.html#aec7e9bc253462d834bf4a3bef375dd4e" title="Number of samples written by the write API. ">src_w_extended_cfg_t::transfer_length_in</a> x data byte width x 2 (L and R). </dd>
+<dd>
+The write API cannot be used when the SRC is configured with DAI or PDM as its input source. </dd>
+<dd>
+The expected type of p_src is (int16_t *) when <a class="el" href="group___s_r_c___a_p_i.html#a695ddffaab2b3c3cd29b1b39c47aebdc" title="Audio PCM data width for input. ">src_cfg_t::pcm_width_in</a> is configured as SRC_PCM_WIDTH_16_BITS; otherwise, (int32_t *) is expected. </dd>
+<dd>
+To ensure continuity of the input samples, the write API must only be called from the SRC_EVENT_TRANSFER_REQUEST_IN event callback.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">        <span class="comment">/* In the callback for the SRC_EVENT_TRANSFER_REQUEST_IN event, write src_w_extended_cfg_t::transfer_length_in</span></div><div class="line"><span class="comment">         * samples x 2 channels (L &amp; R) x the data width specified by src_cfg_t::pcm_width_in to the input buffer. */</span></div><div class="line">        uint32_t bytes = SRC_W_EXAMPLE_TRANSFER_LENGTH_IN * 2U * <span class="keyword">sizeof</span>(int32_t);</div><div class="line">        uint32_t pos   = SRC_W_EXAMPLE_TRANSFER_LENGTH_IN * 2U * (g_callback_count % SRC_W_EXAMPLE_CB_COUNT_BREAK);</div><div class="line"></div><div class="line">        err = <a class="code" href="group___s_r_c___w.html#ga00f493d3033dbda50f752bf670090ec2">R_SRC_W_Write</a>(&amp;g_src_w_ctrl, &amp;g_src_w_app_write_buf[pos], bytes);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data written successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_ctrl was null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_SIZE</td><td>The bytes value does not match the expected value. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>Input DMA instances are not configured. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaf34b6f43304a59c610e7ea6f20b49886"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf34b6f43304a59c610e7ea6f20b49886">&#9670;&nbsp;</a></span>R_SRC_W_Read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_Read </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_dest</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t const&#160;</td>
+          <td class="paramname"><em>bytes</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Read data from the SRC_OUT_REG of the SRC channel. Implements <a class="el" href="group___s_r_c___a_p_i.html#a46bd80f6c621543d9411e855c16f587c">src_api_t::read</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>The bytes argument must be equal to the configured <a class="el" href="group___s_r_c___w.html#a0a4431caf01a93985a0540943f47f50b" title="Number of samples read by the read API. ">src_w_extended_cfg_t::transfer_length_out</a> x data byte width x 2 (L and R). </dd>
+<dd>
+The read API cannot be used when the SRC is configured with DAI or PDM as its output source. </dd>
+<dd>
+The expected type of p_dest is (int16_t *) when <a class="el" href="group___s_r_c___a_p_i.html#a15fd4283a8063fe01373259025c29044" title="Audio PCM data width for output. ">src_cfg_t::pcm_width_out</a> is configured as SRC_PCM_WIDTH_16_BITS; otherwise, (int32_t *) is expected. </dd>
+<dd>
+To ensure continuity of the output samples, the read API must only be called from the SRC_EVENT_TRANSFER_REQUEST_OUT event callback.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">        <span class="comment">/* In the callback for the SRC_EVENT_TRANSFER_REQUEST_OUT event, read src_w_extended_cfg_t::transfer_length_out</span></div><div class="line"><span class="comment">         * samples x 2 channels (L &amp; R) x the data width specified by src_cfg_t::pcm_width_out to the output buffer. */</span></div><div class="line">        uint32_t bytes = SRC_W_EXAMPLE_TRANSFER_LENGTH_OUT * 2U * <span class="keyword">sizeof</span>(int32_t);</div><div class="line">        uint32_t pos   = SRC_W_EXAMPLE_TRANSFER_LENGTH_OUT * 2U * (g_callback_count % SRC_W_EXAMPLE_CB_COUNT_BREAK);</div><div class="line"></div><div class="line">        err = <a class="code" href="group___s_r_c___w.html#gaf34b6f43304a59c610e7ea6f20b49886">R_SRC_W_Read</a>(&amp;g_src_w_ctrl, &amp;g_src_w_app_read_buf[pos], bytes);</div><div class="line">        assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Data read successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_ctrl was null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_SIZE</td><td>The bytes value does not match the expected value. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_MODE</td><td>Output DMA instances are not configured. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga5d4567e2eba038b16ab888c47fa24a8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5d4567e2eba038b16ab888c47fa24a8b">&#9670;&nbsp;</a></span>R_SRC_W_Enable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_Enable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Enable SRC channel.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Start conversion. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga5d4567e2eba038b16ab888c47fa24a8b">R_SRC_W_Enable</a>(&amp;g_src_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Channel enabled successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_ctrl was null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_TIMEOUT</td><td>The SRC input or output did not become enabled within the timeout period. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga035cd4ca41c7f1ec03bca6c698d35f5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga035cd4ca41c7f1ec03bca6c698d35f5f">&#9670;&nbsp;</a></span>R_SRC_W_Disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_Disable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Disable SRC channel.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Stop conversion and close when finished. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga035cd4ca41c7f1ec03bca6c698d35f5f">R_SRC_W_Disable</a>(&amp;g_src_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Channel disabled successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_ctrl was null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga07e790d48905876d3adafdbd924da9f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga07e790d48905876d3adafdbd924da9f1">&#9670;&nbsp;</a></span>R_SRC_W_InfoGet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_InfoGet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__info__t">src_info_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_info</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Provide information about SRC channel. Implements <a class="el" href="group___s_r_c___a_p_i.html#a85b8a858c806597c5e1384b2c8cc835e">src_api_t::infoGet</a>.</p>
+<dl class="section note"><dt>Note</dt><dd>If PDM is selected as the source or destination, set sample_rate_in or sample_rate_out to the PDM clock frequency.</dd></dl>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Check runtime state information. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga07e790d48905876d3adafdbd924da9f1">R_SRC_W_InfoGet</a>(&amp;g_src_w_ctrl, &amp;info);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>p_info updated with current instance information. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_ctrl or p_info was null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaa681a02fb1f5be07fd735f0551f16c7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa681a02fb1f5be07fd735f0551f16c7d">&#9670;&nbsp;</a></span>R_SRC_W_Close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_Close </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Close SRC channel. Implements <a class="el" href="group___s_r_c___a_p_i.html#a08c9f883a0424328cdb253c91bc9a398">src_api_t::close</a>.</p>
+<p>This function closes SRC and closes the transfer drivers if they are used.</p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#gaa681a02fb1f5be07fd735f0551f16c7d">R_SRC_W_Close</a>(&amp;g_src_w_ctrl);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Channel closed successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_ctrl was null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga7dd081a5a0076f93c88685a92effb3c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7dd081a5a0076f93c88685a92effb3c0">&#9670;&nbsp;</a></span>R_SRC_W_CallbackSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_CallbackSet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(<a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *)&#160;</td>
+          <td class="paramname"><em>p_callback</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *const&#160;</td>
+          <td class="paramname"><em>p_context</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#structsrc__callback__args__t">src_callback_args_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_callback_memory</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Update the user callback and has option of providing memory for callback structure. Implements <a class="el" href="group___s_r_c___a_p_i.html#a43bac567871d7a70ef54530f7ec5e8df">src_api_t::callbackSet</a></p>
+<p>Example: </p><div class="fragment"><div class="line"></div><div class="line">    <span class="comment">/* Set callback. */</span></div><div class="line">    err = <a class="code" href="group___s_r_c___w.html#ga7dd081a5a0076f93c88685a92effb3c0">R_SRC_W_CallbackSet</a>(&amp;g_src_w_ctrl, src_w_example_callback, NULL, NULL);</div><div class="line">    assert(FSP_SUCCESS == err);</div><div class="line"></div></div><!-- fragment --> <dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Callback updated successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>A required pointer is NULL. </td></tr>
+    <tr><td class="paramname">FSP_ERR_INVALID_POINTER</td><td>p_context is not in non-secure memory when p_callback is non-secure. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NO_CALLBACK_MEMORY</td><td>p_callback is non-secure and p_callback_memory is either secure or NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gab921dde3ef0e27beedc226820843cb62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab921dde3ef0e27beedc226820843cb62">&#9670;&nbsp;</a></span>R_SRC_W_ErrorClear()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___r_e_n_e_s_a_s___e_r_r_o_r___c_o_d_e_s.html#gadfb1288da0fcc7ae1dc88c58601374f8">fsp_err_t</a> R_SRC_W_ErrorClear </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___a_p_i.html#ga09214f0afd127c2e75f078146ac0ef91">src_ctrl_t</a> *const&#160;</td>
+          <td class="paramname"><em>p_api_ctrl</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="group___s_r_c___w.html#gafb521f8c0bdf039e772259e7f11b1898">src_w_error_t</a>&#160;</td>
+          <td class="paramname"><em>error</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Clear error state.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">p_api_ctrl</td><td>Pointer to API control structure. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">error</td><td>Error type to clear.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="retval"><dt>Return values</dt><dd>
+  <table class="retval">
+    <tr><td class="paramname">FSP_SUCCESS</td><td>Error state cleared successfully. </td></tr>
+    <tr><td class="paramname">FSP_ERR_ASSERTION</td><td>The pointer to p_api_ctrl is null. </td></tr>
+    <tr><td class="paramname">FSP_ERR_NOT_OPEN</td><td>The channel is not opened. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- HTML footer for doxygen 1.8.7-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -29,6 +29,10 @@ var group___e_x_t_e_r_n_a_l___i_r_q___a_p_i =
     ] ],
     [ "external_irq_ctrl_t", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#ga3dc909b21d5ebe0d1d671221e4190246", null ],
     [ "external_irq_trigger_t", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#ga2d1960d763da14da209e16fbb972d57c", [
+      [ "EXTERNAL_IRQ_TRIG_LEVEL_HIGH", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#gga2d1960d763da14da209e16fbb972d57ca95c925c82cb30d0d54b8de8981c0cdd7", null ],
+      [ "EXTERNAL_IRQ_TRIG_EDGE_HIGH", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#gga2d1960d763da14da209e16fbb972d57cac67c00b50dd05bed089efc726ee7564d", null ],
+      [ "EXTERNAL_IRQ_TRIG_LEVEL_LOW", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#gga2d1960d763da14da209e16fbb972d57cae0ae8739569bb4721c7ed289397b9c4f", null ],
+      [ "EXTERNAL_IRQ_TRIG_EDGE_LOW", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#gga2d1960d763da14da209e16fbb972d57ca818f3aa6dfe047723536b1b7e9c6d7c9", null ],
       [ "EXTERNAL_IRQ_TRIGGER_FALLING", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#gga2d1960d763da14da209e16fbb972d57ca844b8e1d71f072e3851ae09cb35f4446", null ],
       [ "EXTERNAL_IRQ_TRIGGER_RISING", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#gga2d1960d763da14da209e16fbb972d57ca2807fd02e94df49de80d4a98d377294b", null ],
       [ "EXTERNAL_IRQ_TRIGGER_BOTH_EDGE", "group___e_x_t_e_r_n_a_l___i_r_q___a_p_i.html#gga2d1960d763da14da209e16fbb972d57cac10d825f3f880bd793da60e33a7cb710", null ],
