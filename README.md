@@ -10,7 +10,7 @@ FSP uses an open software ecosystem and provides flexibility in using your prefe
 
 ### Current Release
 
-[RAFW FSP v2.3.2](https://github.com/renesas/rafw-fsp/releases/tag/v2.3.2)
+[RAFW FSP v2.3.3](https://github.com/renesas/rafw-fsp/releases/tag/v2.3.3)
 
 ### Supported RA MCU Kits
 
@@ -22,7 +22,7 @@ FSP uses an open software ecosystem and provides flexibility in using your prefe
 ### Setup Instructions
 
 #### For existing users that are using FSP with e² studio
-- RAFW FSP v2.3.2 requires a minimum e² studio version of 2026-10.1.
+- RAFW FSP v2.3.3 requires a minimum e² studio version of 2026-10.1.
 
 #### For new users that are using FSP with e² studio
 

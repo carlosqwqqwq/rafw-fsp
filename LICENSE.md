@@ -32,6 +32,10 @@
 | ARM CryptoCell (Openable)                             | Arm Limited                        | BSD-3-Clause                                                                                |
 | [Apache Mynewt](https://github.com/apache/mynewt-core)| Apache Software Foundation         | Apache-2.0                                                                                  |
 | [mcumgr](https://github.com/apache/mynewt-mcumgr)     | Apache Software Foundation         | Apache-2.0                                                                                  |
+| [tinyusb](github.com/hathach/tinyusb)                 | Ha Thach                           | MIT                                                                                         |
+| [TF-M](https://github.com/renesas/trusted-firmware-m) | ARM Limited                        | BSD-3-Claude                                                                                |
+| [openthread](https://github.com/openthread/openthread)| The OpenThread Authors             | BSD-3-Claude                                                                                |
+| ZBOSS                                                 | DSR Corporation                    | Proprietary                                                                                 |
 
 ## BSD 3-Clause License
 

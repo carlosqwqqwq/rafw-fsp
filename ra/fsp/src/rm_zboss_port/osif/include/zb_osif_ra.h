@@ -85,9 +85,9 @@ zb_uint32_t zb_osif_sleep(zb_uint32_t sleep_tmo);
 
 #endif                                 /*ZB_USE_SLEEP*/
 
-void        zb_osif_global_lock(void);
-void        zb_osif_global_unlock(void);
-void        zb_osif_mac_osif_init(void);
+void zb_osif_global_lock(void);
+void zb_osif_global_unlock(void);
+void zb_osif_mac_osif_init(void);
 
 #define ZB_START_HW_TIMER()        zb_osif_timer_start()
 #define ZB_STOP_HW_TIMER()         zb_osif_timer_stop()
@@ -186,10 +186,6 @@ typedef struct zb_osif_flash_device_s
 } zb_osif_flash_device_t;
 #endif
 
-/** @addtogroup special_nordic_functions
- * @{
- */
-
 /**
  * @brief Read IEEE long address from FICR registers.
  *
@@ -198,10 +194,6 @@ typedef struct zb_osif_flash_device_s
  */
 
 void zb_osif_get_ieee_eui64(zb_ieee_addr_t ieee_eui64);
-
-/**
- * @}
- */
 
 void zb_osif_crypto_init(void);
 void zb_osif_crypto_deinit(void);
@@ -212,6 +204,6 @@ zb_bool_t zb_osif_is_inside_isr(void);
 
 void zb_osif_radio_api_init(void);
 
-zb_int8_t   zb_osif_getRssi (void);
+zb_int8_t zb_osif_getRssi(void);
 
 #endif                                 /* ZB_OSIF_RA_H */

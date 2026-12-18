@@ -32,11 +32,6 @@ FSP_HEADER
  * Exported global functions (to be accessed by other files)
  **********************************************************************************************************************/
 
-/*******************************************************************************************************************//**
- * @addtogroup BSP_ENTROPY
- * @{
- **********************************************************************************************************************/
-
 /**
  * @brief Get the entropy from an uninitialized region
  *
@@ -59,8 +54,6 @@ uint8_t * bsp_entropy_get_seed(void);           // NOLINT-readability-redundant-
  * @return Size of the generated seed table in bytes.
  */
 size_t bsp_entropy_get_seed_size(void);         // NOLINT-readability-redundant-declaration
-
-/** @} (end addtogroup BSP_ENTROPY) */
 
 /** Common macro for FSP header files. There is also a corresponding FSP_HEADER macro at the top of this file. */
 FSP_FOOTER
