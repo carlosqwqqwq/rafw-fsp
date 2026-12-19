@@ -443,7 +443,7 @@ var searchData=
   ['is_5fqspif_5fs_5faddress',['IS_QSPIF_S_ADDRESS',['../group___b_s_p___d_e_f_i_n_i_t_i_o_n_s.html#ga9e179ec0ddcc7f07040a6b95c20636dc',1,'sdk_defs.h']]],
   ['is_5fram',['is_ram',['../group___q_s_p_i___w.html#a8b564f80ea857405881157fb70291eba',1,'qspi_w_flash_cfg_t']]],
   ['is_5fremapped_5faddress',['IS_REMAPPED_ADDRESS',['../group___b_s_p___d_e_f_i_n_i_t_i_o_n_s.html#ga71162e2f11fb769054de4163e1b9f2de',1,'sdk_defs.h']]],
-  ['is_5fresume',['is_resume',['../struct_a_t_c_m_d___w___o_t_a___u_p_d_a_t_e___c_o_n_f_i_g.html#ad7af9c126a4e31888da7e07f96b991d0',1,'ATCMD_W_OTA_UPDATE_CONFIG::is_resume()'],['../structatcmd__w__ota__update__proc__t.html#ac36aec3d2da78678cf1d3f7ba90acfbb',1,'atcmd_w_ota_update_proc_t::is_resume()']]],
+  ['is_5fresume',['is_resume',['../structatcmd__w__ota__update__proc__t.html#ac36aec3d2da78678cf1d3f7ba90acfbb',1,'atcmd_w_ota_update_proc_t::is_resume()'],['../struct_a_t_c_m_d___w___o_t_a___u_p_d_a_t_e___c_o_n_f_i_g.html#ad7af9c126a4e31888da7e07f96b991d0',1,'ATCMD_W_OTA_UPDATE_CONFIG::is_resume()']]],
   ['is_5from_5faddress',['IS_ROM_ADDRESS',['../group___b_s_p___d_e_f_i_n_i_t_i_o_n_s.html#ga91a6586d8e2a19f82a13e068e89257f8',1,'sdk_defs.h']]],
   ['is_5fsysram_5faddress',['IS_SYSRAM_ADDRESS',['../group___b_s_p___d_e_f_i_n_i_t_i_o_n_s.html#gaa1c2faafc57fe370a78a9bee8d0dc140',1,'sdk_defs.h']]],
   ['iscmplx',['isCmplx',['../structmoa__matrix__instance__f32__t.html#a0f2694e93dd405540b738c23ac6dd79a',1,'moa_matrix_instance_f32_t::isCmplx()'],['../structmoa__matrix__instance__q15__t.html#a3bd2af289083366c99874e2e662dd6c1',1,'moa_matrix_instance_q15_t::isCmplx()']]],

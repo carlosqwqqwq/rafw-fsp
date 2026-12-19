@@ -1,9 +1,5 @@
 var NAVTREEINDEX6 =
 {
-"group___c_a_n___a_p_i.html#a4157f4d2f2bd13acd53ebc43c557c4f8":[5,2,2,1,1,2],
-"group___c_a_n___a_p_i.html#a44ef1a1a3726114b30f228c54b0d44ce":[5,2,2,1,5,0],
-"group___c_a_n___a_p_i.html#a48fa3cf4c8c7e608c25ac8b907450096":[5,2,2,1,3,1],
-"group___c_a_n___a_p_i.html#a49d4261f37f08f5a11cc3fc12c56cdc3":[5,2,2,1,2,0],
 "group___c_a_n___a_p_i.html#a588b90f85a53d2ed50cd3ca0a637895d":[5,2,2,1,4,3],
 "group___c_a_n___a_p_i.html#a59787b23ec15fa38f51d167e10389081":[5,2,2,1,0,4],
 "group___c_a_n___a_p_i.html#a65d574836e756cdd04577173d871816c":[5,2,2,1,3,3],
@@ -249,5 +245,9 @@ var NAVTREEINDEX6 =
 "group___c_g_c___a_p_i.html#ggadcb54f13e507fc97c6a86fa6f587ecb6acedb39a0dab2b5a440119399aa39ef6e":[5,2,11,0,8,0],
 "group___c_g_c___a_p_i.html#structcgc__api__t":[5,2,11,0,5],
 "group___c_g_c___a_p_i.html#structcgc__callback__args__t":[5,2,11,0,0],
-"group___c_g_c___a_p_i.html#structcgc__cfg__t":[5,2,11,0,3]
+"group___c_g_c___a_p_i.html#structcgc__cfg__t":[5,2,11,0,3],
+"group___c_g_c___a_p_i.html#structcgc__clocks__cfg__t":[5,2,11,0,4],
+"group___c_g_c___a_p_i.html#structcgc__divider__cfg__t":[5,2,11,0,2],
+"group___c_g_c___a_p_i.html#structcgc__instance__t":[5,2,11,0,6],
+"group___c_g_c___a_p_i.html#structcgc__pll__cfg__t":[5,2,11,0,1]
 };

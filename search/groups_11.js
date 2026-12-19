@@ -12,7 +12,6 @@ var searchData=
   ['sd_2fmmc_20interface',['SD/MMC Interface',['../group___s_d_m_m_c___a_p_i.html',1,'']]],
   ['smci_20interface',['SMCI Interface',['../group___s_m_c_i___a_p_i.html',1,'']]],
   ['smci_20_28r_5fsmci_5fw_29',['SMCI (r_smci_w)',['../group___s_m_c_i___w.html',1,'']]],
-  ['special_5fnordic_5ffunctions',['Special_nordic_functions',['../group__special__nordic__functions.html',1,'']]],
   ['spi_20interface',['SPI Interface',['../group___s_p_i___a_p_i.html',1,'']]],
   ['spi_20flash_20interface',['SPI Flash Interface',['../group___s_p_i___f_l_a_s_h___a_p_i.html',1,'']]],
   ['spi_20_28r_5fspi_5fw_29',['SPI (r_spi_w)',['../group___s_p_i___w.html',1,'']]],

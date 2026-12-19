@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.3.2</span>
+   &#160;<span id="projectnumber">Release v2.3.3</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -381,22 +381,10 @@ Group Mask. </td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<div class="textblock"><p>ADC calibration information</p>
-<p>ADC Information Structure for Transfer Interface </p>
+<div class="textblock"><p>ADC Information Structure for Transfer Interface</p>
+<p>ADC calibration information </p>
 </div><table class="fieldtable">
 <tr><th colspan="3">Data Fields</th></tr>
-<tr><td class="fieldtype">
-<a id="a702f6cb075d2cc8a3dda6ddc568bf671"></a>adc_w_b_calibration_status_t</td>
-<td class="fieldname">
-calibration_status</td>
-<td class="fielddoc">
-Calibration status. </td></tr>
-<tr><td class="fieldtype">
-<a id="abbc8e41a4c04f7e18cbfbf76c6cdcf75"></a><a class="el" href="structadc__w__b__calibration__info__t.html">adc_w_b_calibration_info_t</a></td>
-<td class="fieldname">
-calibration_data</td>
-<td class="fielddoc">
-Calibration trim data. </td></tr>
 <tr><td class="fieldtype">
 <a id="a4433dc80e2b7d52d84c65dbd21e7bba5"></a>void *</td>
 <td class="fieldname">
@@ -409,6 +397,18 @@ The address to start reading the data from. </td></tr>
 length</td>
 <td class="fielddoc">
 The total number of transfers to read. </td></tr>
+<tr><td class="fieldtype">
+<a id="a702f6cb075d2cc8a3dda6ddc568bf671"></a>adc_w_b_calibration_status_t</td>
+<td class="fieldname">
+calibration_status</td>
+<td class="fielddoc">
+Calibration status. </td></tr>
+<tr><td class="fieldtype">
+<a id="abbc8e41a4c04f7e18cbfbf76c6cdcf75"></a><a class="el" href="structadc__w__b__calibration__info__t.html">adc_w_b_calibration_info_t</a></td>
+<td class="fieldname">
+calibration_data</td>
+<td class="fielddoc">
+Calibration trim data. </td></tr>
 <tr><td class="fieldtype">
 <a id="a779dbfcdb47eb8fb79af75eed3b4284b"></a>__I void *</td>
 <td class="fieldname">
@@ -972,19 +972,19 @@ Pointer to the API structure for this instance. </td></tr>
 </div><div class="memdoc">
 <p>ADC data resolution definitions </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa98a87764e178cbe9086510c2a7827f21"></a>ADC_RESOLUTION_9_BIT&#160;</td><td class="fielddoc"><p>9 bit resolution </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa24283bc621bcaa68a73c8eab142030b8"></a>ADC_RESOLUTION_10_BIT&#160;</td><td class="fielddoc"><p>10 bit resolution </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa7875c696658534e4dc1c7a13a0af74e0"></a>ADC_RESOLUTION_11_BIT&#160;</td><td class="fielddoc"><p>11 bit resolution </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaab35c4dcc6cda85146a9ffd339c5de1c4"></a>ADC_RESOLUTION_12_BIT&#160;</td><td class="fielddoc"><p>12 bit resolution </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaab35c4dcc6cda85146a9ffd339c5de1c4"></a>ADC_RESOLUTION_12_BIT&#160;</td><td class="fielddoc"><p>12 bit resolution </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa24283bc621bcaa68a73c8eab142030b8"></a>ADC_RESOLUTION_10_BIT&#160;</td><td class="fielddoc"><p>10 bit resolution </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa44bdbba9f921732af035c0c855bd589e"></a>ADC_RESOLUTION_7_BIT&#160;</td><td class="fielddoc"><p>7 bit resolution </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa7671759276f4df1ab602544a9cb60de9"></a>ADC_RESOLUTION_4_BIT&#160;</td><td class="fielddoc"><p>4 bit resolution </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa98a87764e178cbe9086510c2a7827f21"></a>ADC_RESOLUTION_9_BIT&#160;</td><td class="fielddoc"><p>9 bit resolution </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa24283bc621bcaa68a73c8eab142030b8"></a>ADC_RESOLUTION_10_BIT&#160;</td><td class="fielddoc"><p>10 bit resolution </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaa7875c696658534e4dc1c7a13a0af74e0"></a>ADC_RESOLUTION_11_BIT&#160;</td><td class="fielddoc"><p>11 bit resolution </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaf88bfcbfc4a19c82f8bb423218d13cdaab35c4dcc6cda85146a9ffd339c5de1c4"></a>ADC_RESOLUTION_12_BIT&#160;</td><td class="fielddoc"><p>12 bit resolution </p>
 </td></tr>
@@ -1059,15 +1059,7 @@ Pointer to the API structure for this instance. </td></tr>
 </div><div class="memdoc">
 <p>ADC callback event definitions </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Scan completed. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a3cf894f2b1bde0607bdf75fa3f32e316"></a>ADC_EVENT_WINDOW_COMPARE_UPPER&#160;</td><td class="fielddoc"><p>Window compare upper threshold crossed. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a80120a495f64764a788e0ae3026d18ac"></a>ADC_EVENT_WINDOW_COMPARE_LOWER&#160;</td><td class="fielddoc"><p>Window compare lower threshold crossed. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a0a95bf6b7955063250a089d8def25832"></a>ADC_EVENT_WINDOW_COMPARE_WITHIN&#160;</td><td class="fielddoc"><p>Window compare value within range. </p>
-</td></tr>
-<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Normal/Group A scan complete. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Normal/Group A scan complete. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a8f67ee666423bc068d379ae85da36252"></a>ADC_EVENT_SCAN_COMPLETE_GROUP_B&#160;</td><td class="fielddoc"><p>Group B scan complete. </p>
 </td></tr>
@@ -1092,6 +1084,14 @@ Pointer to the API structure for this instance. </td></tr>
 <tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847ac8835b0db3fce8fc1a4c566caa97f56a"></a>ADC_EVENT_THD_UNDER&#160;</td><td class="fielddoc"><p>Conversion result was below the threshold. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847aac6bd50b6c15cb03d158bd8d0c5d4bb8"></a>ADC_EVENT_THD_OVER&#160;</td><td class="fielddoc"><p>Conversion result exceeded the threshold. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Scan completed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a3cf894f2b1bde0607bdf75fa3f32e316"></a>ADC_EVENT_WINDOW_COMPARE_UPPER&#160;</td><td class="fielddoc"><p>Window compare upper threshold crossed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a80120a495f64764a788e0ae3026d18ac"></a>ADC_EVENT_WINDOW_COMPARE_LOWER&#160;</td><td class="fielddoc"><p>Window compare lower threshold crossed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a0a95bf6b7955063250a089d8def25832"></a>ADC_EVENT_WINDOW_COMPARE_WITHIN&#160;</td><td class="fielddoc"><p>Window compare value within range. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggae2177d6e5bf43e3749cc60f835456847a32297df4b82ea56a5536bb03fe907e64"></a>ADC_EVENT_SCAN_COMPLETE&#160;</td><td class="fielddoc"><p>Normal/Group A scan complete. </p>
 </td></tr>
@@ -1341,7 +1341,7 @@ Pointer to the API structure for this instance. </td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.3 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

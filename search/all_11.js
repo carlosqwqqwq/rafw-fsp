@@ -2,7 +2,7 @@ var searchData=
 [
   ['ra6b1',['RA6B1',['../group___b_s_p___m_c_u___r_a6_b1.html',1,'']]],
   ['ra6w1',['RA6W1',['../group___b_s_p___m_c_u___r_a6_w1.html',1,'']]],
-  ['interrupts_2eh',['interrupts.h',['../ra6b1_2interrupts_8h.html',1,'(Global Namespace)'],['../ra6w1_2interrupts_8h.html',1,'(Global Namespace)']]],
+  ['interrupts_2eh',['interrupts.h',['../ra6w1_2interrupts_8h.html',1,'(Global Namespace)'],['../ra6b1_2interrupts_8h.html',1,'(Global Namespace)']]],
   ['r_5facomp_5fw_5fclose',['R_ACOMP_W_Close',['../group___a_c_o_m_p___w.html#ga2426430b990cb5fc119a3f62786919fe',1,'r_acomp_w.c']]],
   ['r_5facomp_5fw_5finfoget',['R_ACOMP_W_InfoGet',['../group___a_c_o_m_p___w.html#ga664355cab9193ff2e675cf89f8e4fa9f',1,'r_acomp_w.c']]],
   ['r_5facomp_5fw_5fopen',['R_ACOMP_W_Open',['../group___a_c_o_m_p___w.html#gaad286c4ae6296567610b2cc3ccde039e',1,'r_acomp_w.c']]],
@@ -872,7 +872,7 @@ var searchData=
   ['remove_5fop',['remove_op',['../group___g_a_p___a_p_i.html#aad5761ea38ec3bcd8733aea4d27434b4',1,'st_ble_gap_rem_adv_set_evt_t']]],
   ['remove_5fsleep_5fconstraint',['remove_sleep_constraint',['../group___p_m_g_r___a_p_i.html#abab2ec87d4ca4e39fbb1e5310318f975',1,'pmgr_api_t']]],
   ['rtos',['RTOS',['../group___r_e_n_e_s_a_s___r_t_o_s___m_o_d_u_l_e_s.html',1,'']]],
-  ['renew_5fnotify',['renew_notify',['../struct_a_t_c_m_d___w___o_t_a___u_p_d_a_t_e___c_o_n_f_i_g.html#a4fc27f2f1482439940a9ffb5e7b81473',1,'ATCMD_W_OTA_UPDATE_CONFIG::renew_notify()'],['../structatcmd__w__ota__update__proc__t.html#a9cb1d9589cc13fd8bb0fa6638dd9dd7f',1,'atcmd_w_ota_update_proc_t::renew_notify()']]],
+  ['renew_5fnotify',['renew_notify',['../structatcmd__w__ota__update__proc__t.html#a9cb1d9589cc13fd8bb0fa6638dd9dd7f',1,'atcmd_w_ota_update_proc_t::renew_notify()'],['../struct_a_t_c_m_d___w___o_t_a___u_p_d_a_t_e___c_o_n_f_i_g.html#a4fc27f2f1482439940a9ffb5e7b81473',1,'ATCMD_W_OTA_UPDATE_CONFIG::renew_notify()']]],
   ['rep_5fcount',['rep_count',['../group___i_s_o___a_p_i.html#a7a5b2ce9bc899f08e7be5ed4d9c99c7a',1,'st_ble_iso_biginfo_rept_evt_t']]],
   ['rep_5ffifo_5ffull',['rep_fifo_full',['../group___i_r_g_e_n___a_p_i.html#a1eb77463710bdc7cb34b540e93c3cbb0',1,'irgen_status_t']]],
   ['rep_5ffifo_5fwords',['rep_fifo_words',['../group___i_r_g_e_n___a_p_i.html#a86d9f5778e0de3cdf03b060ee7a69e49',1,'irgen_status_t']]],

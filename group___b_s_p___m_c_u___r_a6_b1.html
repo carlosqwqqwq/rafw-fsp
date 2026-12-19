@@ -115,7 +115,7 @@
   <td id="projectlogo"><img alt="Logo" src="logo_scaled.png"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">RAFW Flexible Software Package Documentation
-   &#160;<span id="projectnumber">Release v2.3.2</span>
+   &#160;<span id="projectnumber">Release v2.3.3</span>
    </div>
   </td>
    <td>        <br /><div id="MSearchBox" class="MSearchBoxInactive">
@@ -640,6 +640,8 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
 Enumerations</h2></td></tr>
+<tr class="memitem:ga1e962f78bb332dfe44840fd60e119a8b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1e962f78bb332dfe44840fd60e119a8b">icu_event_t</a> </td></tr>
+<tr class="separator:ga1e962f78bb332dfe44840fd60e119a8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaebe723200f2a7f181f08324128b9d7b5"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gaebe723200f2a7f181f08324128b9d7b5">elc_event_t</a> </td></tr>
 <tr class="separator:gaebe723200f2a7f181f08324128b9d7b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gacc58cc9dbe0a11d27ecf2b0801295dfd"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#gacc58cc9dbe0a11d27ecf2b0801295dfd">bsp_io_power_t</a> </td></tr>
@@ -648,8 +650,6 @@ Enumerations</h2></td></tr>
 <tr class="separator:ga2cb7897c9d808f5f3a6743c25b0d2328"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga1cae4df949b6b13d014ba4f672a1a150"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1cae4df949b6b13d014ba4f672a1a150">bsp_io_clk_func_t</a> </td></tr>
 <tr class="separator:ga1cae4df949b6b13d014ba4f672a1a150"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga1e962f78bb332dfe44840fd60e119a8b"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1e962f78bb332dfe44840fd60e119a8b">icu_event_t</a> </td></tr>
-<tr class="separator:ga1e962f78bb332dfe44840fd60e119a8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="ga22c0a767e9fb2dbe7fe45daf4a7b5d4d"></a>
@@ -672,6 +672,21 @@ Enumerations</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="ga1e962f78bb332dfe44840fd60e119a8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1e962f78bb332dfe44840fd60e119a8b">&#9670;&nbsp;</a></span>icu_event_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1e962f78bb332dfe44840fd60e119a8b">icu_event_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Events to be used with the IELSR register to link interrupt events to the NVIC </p><dl class="section note"><dt>Note</dt><dd>This list is device specific. </dd></dl>
+
+</div>
+</div>
 <a id="gaebe723200f2a7f181f08324128b9d7b5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gaebe723200f2a7f181f08324128b9d7b5">&#9670;&nbsp;</a></span>elc_event_t</h2>
 
@@ -715,19 +730,13 @@ Enumerations</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga2cb7897c9d808f5f3a6743c25b0d2328">bsp_io_clk_output_t</a></td>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_w1.html#ga2cb7897c9d808f5f3a6743c25b0d2328">bsp_io_clk_output_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Clocks that can be mapped to dedicated BSP_IO </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aea4fc2f1987b5ecfcd128e02e5aaaeda"></a>BSP_IO_CLK_XTAL32M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL32M to dedicated GPIO </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328a7b5407f417c402d90f6bc9b3abfc5c36"></a>BSP_IO_CLK_RCHS_OUT&#160;</td><td class="fielddoc"><p>Map clock RCHS to dedicated GPIO </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328ad33b9e03c782227fe3dcfe359bcffe0a"></a>BSP_IO_CLK_DIVN_OUT&#160;</td><td class="fielddoc"><p>Map clock DIVn to dedicated GPIO </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aa4145bff73756196cbaa003a3e9702aa"></a>BSP_IO_CLK_XTAL40M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to dedicated GPIO </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aa4145bff73756196cbaa003a3e9702aa"></a>BSP_IO_CLK_XTAL40M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to dedicated GPIO </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328ae53128979caa8a1ee07bccc76bf1b5cb"></a>BSP_IO_CLK_RC10M_OUT&#160;</td><td class="fielddoc"><p>Map clock RC10M to dedicated GPIO </p>
 </td></tr>
@@ -741,6 +750,12 @@ Enumerations</h2></td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aa545a9def4e5b01a9b8bde095c0840cd"></a>BSP_IO_CLK_MCLK_OUT&#160;</td><td class="fielddoc"><p>Map clock MCLK to dedicated GPIO </p>
 </td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328aea4fc2f1987b5ecfcd128e02e5aaaeda"></a>BSP_IO_CLK_XTAL32M_OUT&#160;</td><td class="fielddoc"><p>Map clock XTAL32M to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328a7b5407f417c402d90f6bc9b3abfc5c36"></a>BSP_IO_CLK_RCHS_OUT&#160;</td><td class="fielddoc"><p>Map clock RCHS to dedicated GPIO </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga2cb7897c9d808f5f3a6743c25b0d2328ad33b9e03c782227fe3dcfe359bcffe0a"></a>BSP_IO_CLK_DIVN_OUT&#160;</td><td class="fielddoc"><p>Map clock DIVn to dedicated GPIO </p>
+</td></tr>
 </table>
 
 </div>
@@ -752,13 +767,27 @@ Enumerations</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1cae4df949b6b13d014ba4f672a1a150">bsp_io_clk_func_t</a></td>
+          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_w1.html#ga1cae4df949b6b13d014ba4f672a1a150">bsp_io_clk_func_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Clocks that can be mapped to GPIO function FUNC_CLOCK </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a502b326233455f488c9647382b7b9f3e"></a>BSP_IO_CLK_XTAL32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to GPIO function FUNC_CLOCK </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150aff01176d45c791ea6f5955fd644ac222"></a>BSP_IO_CLK_XTAL40M_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a2af57199e9c7e5f4c7079d45e7254868"></a>BSP_IO_CLK_RC10M_FUNC&#160;</td><td class="fielddoc"><p>Map clock RC10M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a502b326233455f488c9647382b7b9f3e"></a>BSP_IO_CLK_XTAL32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a53a5d82553a470e9c45a894ad149d359"></a>BSP_IO_CLK_OSC32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock OSC32K to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a35846944b03fc3950f3c1bd4f40efbf4"></a>BSP_IO_CLK_FPLL98M_FUNC&#160;</td><td class="fielddoc"><p>Map clock FPLL98M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150ac0ccd9d54440b7f9c7120f6cc8cdfab8"></a>BSP_IO_CLK_DPLL480M_FUNC&#160;</td><td class="fielddoc"><p>Map clock DPLL480M to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a89d27bd7de0521f4880891d4fe020173"></a>BSP_IO_CLK_DIVN_FUNC&#160;</td><td class="fielddoc"><p>Map clock DIVn to GPIO function FUNC_CLOCK </p>
+</td></tr>
+<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a502b326233455f488c9647382b7b9f3e"></a>BSP_IO_CLK_XTAL32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to GPIO function FUNC_CLOCK </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a86a5684b368619860cda33cc99b21920"></a>BSP_IO_CLK_RCLP_FUNC&#160;</td><td class="fielddoc"><p>Map clock RCLP to GPIO function FUNC_CLOCK </p>
 </td></tr>
@@ -774,36 +803,7 @@ Enumerations</h2></td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a85681f697c675bee325ae1efb3716eca"></a>BSP_IO_CLK_PLL48M_DIV2_FUNC&#160;</td><td class="fielddoc"><p>Map clock PLL48M_DIV2 (PLLUSB divided by 2) to GPIO function FUNC_CLOCK </p>
 </td></tr>
-<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150aff01176d45c791ea6f5955fd644ac222"></a>BSP_IO_CLK_XTAL40M_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL40M to GPIO function FUNC_CLOCK </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a2af57199e9c7e5f4c7079d45e7254868"></a>BSP_IO_CLK_RC10M_FUNC&#160;</td><td class="fielddoc"><p>Map clock RC10M to GPIO function FUNC_CLOCK </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a502b326233455f488c9647382b7b9f3e"></a>BSP_IO_CLK_XTAL32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock XTAL32K to GPIO function FUNC_CLOCK </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a53a5d82553a470e9c45a894ad149d359"></a>BSP_IO_CLK_OSC32K_FUNC&#160;</td><td class="fielddoc"><p>Map clock OSC32K to GPIO function FUNC_CLOCK </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a35846944b03fc3950f3c1bd4f40efbf4"></a>BSP_IO_CLK_FPLL98M_FUNC&#160;</td><td class="fielddoc"><p>Map clock FPLL98M to GPIO function FUNC_CLOCK </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150ac0ccd9d54440b7f9c7120f6cc8cdfab8"></a>BSP_IO_CLK_DPLL480M_FUNC&#160;</td><td class="fielddoc"><p>Map clock DPLL480M to GPIO function FUNC_CLOCK </p>
-</td></tr>
-<tr><td class="fieldname"><a id="gga1cae4df949b6b13d014ba4f672a1a150a89d27bd7de0521f4880891d4fe020173"></a>BSP_IO_CLK_DIVN_FUNC&#160;</td><td class="fielddoc"><p>Map clock DIVn to GPIO function FUNC_CLOCK </p>
-</td></tr>
 </table>
-
-</div>
-</div>
-<a id="ga1e962f78bb332dfe44840fd60e119a8b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga1e962f78bb332dfe44840fd60e119a8b">&#9670;&nbsp;</a></span>icu_event_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum <a class="el" href="group___b_s_p___m_c_u___r_a6_b1.html#ga1e962f78bb332dfe44840fd60e119a8b">icu_event_t</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Events to be used with the IELSR register to link interrupt events to the NVIC </p><dl class="section note"><dt>Note</dt><dd>This list is device specific. </dd></dl>
 
 </div>
 </div>
@@ -813,7 +813,7 @@ Enumerations</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-        <li class="footer">FSP Release v2.3.2 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
+        <li class="footer">FSP Release v2.3.3 User's Manual Copyright © (2026) Renesas Electronics Corporation. All Rights Reserved.</li>
   </ul>
 </div>
 </body>

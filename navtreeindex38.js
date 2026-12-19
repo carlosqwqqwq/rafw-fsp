@@ -1,9 +1,5 @@
 var NAVTREEINDEX38 =
 {
-"group___w_i_f_i___a_p_i.html#a126cda9de2001d1a5e59f2e07da054fc":[5,2,7,5,5,0],
-"group___w_i_f_i___a_p_i.html#a187b462b0e587cccd5cf3836e852d876":[5,2,7,5,8,2],
-"group___w_i_f_i___a_p_i.html#a1d56b0ba18aebe3a61a4fd6a413b35db":[5,2,7,5,8,0],
-"group___w_i_f_i___a_p_i.html#a1e1281ce26368d300c5ce311dcf380e6":[5,2,7,5,2,1],
 "group___w_i_f_i___a_p_i.html#a2218bc4ef1624f55ecb58c9a6cc70f17":[5,2,7,5,22,4],
 "group___w_i_f_i___a_p_i.html#a2e8547e94dd12a62d599fba66420c435":[5,2,7,5,7,0],
 "group___w_i_f_i___a_p_i.html#a3242fbf68231f2a857d987c5a872c36b":[5,2,7,5,18,1],
@@ -246,8 +242,12 @@ var NAVTREEINDEX38 =
 "group__lw_i_p.html#ae80294d73c9befe17603ea25cdcf8e9e":[5,1,8,12,0,0],
 "group__lw_i_p.html#structlwip__w__cfg__t":[5,1,8,12,0],
 "group__lw_i_p___s_o_c_k_e_t_s___w_r_a_p.html":[5,1,8,1],
-"group__special__nordic__functions.html":[5,4],
-"group__special__nordic__functions.html#ga8640e196171b888093f9d9e283fea4b6":[5,4,0],
+"index.html":[0],
 "index.html":[],
-"index.html":[0]
+"index.html#build-time-configurations":[0,3,4],
+"index.html#documentation-standard":[0,2],
+"index.html#e2-studio-ide":[0,3,5],
+"index.html#ease-of-use-fsp":[0,3,2],
+"index.html#how-to-read":[0,1],
+"index.html#introduction-overview":[0,0]
 };

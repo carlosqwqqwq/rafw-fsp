@@ -1,9 +1,5 @@
 var NAVTREEINDEX14 =
 {
-"group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#aacb6eb2b094bc912ad6e267e09143798":[5,2,7,2,4,11,0],
-"group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#aae938260d8d0cb341d95bbe26cd5129b":[5,2,7,2,4,28,9],
-"group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#ab2f6fac9b77bb4bffe429ec88391a316":[5,2,7,2,4,14,0],
-"group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#ab88810ff56a0f84882b96c23a82299e4":[5,2,7,2,4,28,6],
 "group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#abeb77d206d361ac4178bc8b4d08f8fcc":[5,2,7,2,4,30,3],
 "group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#abf5830b5bdf7150f98b9ce2cf8035ec1":[5,2,7,2,4,2,1],
 "group___g_a_t_t___s_e_r_v_e_r___a_p_i.html#ac06ffe0050389ef7c4ffb751c607a81c":[5,2,7,2,4,1,0],
@@ -249,5 +245,9 @@ var NAVTREEINDEX14 =
 "group___g_p_i_o___w.html#structgpio__w__extended__cfg__t":[5,1,13,2,4],
 "group___g_p_i_o___w.html#structgpio__w__instance__ctrl__t":[5,1,13,2,0],
 "group___g_p_i_o___w.html#structpad__power__t":[5,1,13,2,1],
-"group___g_p_i_o___w.html#structpad__weak__t":[5,1,13,2,2]
+"group___g_p_i_o___w.html#structpad__weak__t":[5,1,13,2,2],
+"group___g_p_i_o___w.html#structsel__pin__clk__out__t":[5,1,13,2,3],
+"group___h_t_t_p_s___a_p_i.html":[5,2,7,3],
+"group___h_t_t_p_s___a_p_i.html#a0336c330f70c54df5a84a9a4f420150f":[5,2,7,3,3,1],
+"group___h_t_t_p_s___a_p_i.html#a09d3b95e89f4c956ee02ca7465fa9ba9":[5,2,7,3,4,1]
 };
