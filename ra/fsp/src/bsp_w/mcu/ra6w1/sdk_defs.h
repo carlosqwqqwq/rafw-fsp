@@ -429,7 +429,7 @@ __RETAINED_CODE void hw_sys_assert_trigger_gpio(void);
                         "msr   primask, r1  \n\t" \
                         : "=r" (__l_irq_rest)     \
                         :                         \
-                        : "r1"                    \
+                        : "r1", "memory"          \
                         );                        \
         /*DBG_CONFIGURE_HIGH(CMN_TIMING_DEBUG, CMNDBG_CRITICAL_SECTION);*/
 
@@ -453,7 +453,7 @@ __RETAINED_CODE void hw_sys_assert_trigger_gpio(void);
     __ASM volatile ("msr   primask, %0  \n\t"                             \
                     :                                                     \
                     : "r" (__l_irq_rest)                                  \
-                    :                                                     \
+                    : "memory"                                            \
                     );                                                    \
 }                                                                         \
     while (0)
