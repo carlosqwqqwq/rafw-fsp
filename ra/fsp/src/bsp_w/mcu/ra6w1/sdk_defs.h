@@ -425,7 +425,7 @@ __RETAINED_CODE void hw_sys_assert_trigger_gpio(void);
     do {                                          \
         unsigned int __l_irq_rest;                \
         __ASM volatile ("mrs   %0, primask  \n\t" \
-                        "mov   r1, $1     \n\t"   \
+                        "mov   r1, #1     \n\t"   \
                         "msr   primask, r1  \n\t" \
                         : "=r" (__l_irq_rest)     \
                         :                         \
